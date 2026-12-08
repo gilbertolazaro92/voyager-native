@@ -9,6 +9,7 @@
 #include "journey_background.hpp"
 #include "journey_terrain_gl.hpp"
 #include "journey_lighting_gl.hpp"
+#include "journey_surface_fx_gl.hpp"
 #include "journey_audio.hpp"
 #include "journey_autosave.hpp"
 #include "return_ui.hpp"
@@ -23,7 +24,7 @@ class JourneyHost {
  SDL_Window*window_;
  pc::Devices devices_;
  JourneyVisual visual_;JourneyVisual::Sprite bookSprite_;
- JourneyBackground background_;JourneyTerrainGL terrain_;JourneyLightingGL lighting_;JourneyLamp lamp_;bool lampGesture_=false;int visualQuality_=1;
+ JourneyBackground background_;JourneyTerrainGL terrain_;JourneyLightingGL lighting_;JourneySurfaceFXGL surfaceFX_;JourneyLamp lamp_;bool lampGesture_=false;int visualQuality_=1;
  JourneyAudio audio_;
  JourneyAutosave autosave_;
  bool autosaveSuspend_=false;
@@ -103,6 +104,7 @@ public:
  JourneyTerrain::Stats terrainStats()const{return terrain_.cacheStats();}
  JourneyTerrainGL::Stats terrainGLStats()const{return terrain_.stats();}
  bool lampOn()const{return lamp_.on;}
+ JourneySurfaceFXGL::Stats surfaceFXStats()const{return surfaceFX_.stats();}
  JourneyLightingGL::Stats lightingStats()const{return lighting_.stats();}
  JourneyAudio::Stats audioStats(){return audio_.stats();}
  void toggleAudioMute(){audio_.toggleMute();}
@@ -214,7 +216,14 @@ public:
    //122 Native terrain consumes retained pristine crust and CURRENT edited tiles; never a new Planet.
    const auto&crust=j.surfaceActive()?j.surface().crust():f.habitat().crust;
    glEnd();terrain_.draw(w,crust,biomes,cx,cy,visualQuality_,layout.offsetX,layout.offsetY,layout.scale);glBegin(GL_QUADS);
+   const auto&fluidWater=j.surfaceActive()?j.surface().water():f.retainedSystems().water;
+   const auto&fluidLava=j.surfaceActive()?j.surface().lava():f.retainedSystems().lava;
+   const auto&bootTrail=j.surfaceActive()?j.surface().trail():f.retainedSystems().trail;
+   JourneySurfaceFX::trail(w,bootTrail,cx,cy,rect);
    if(j.surfaceActive())visual_.habitatImage(j.surface(),camera,rect);else visual_.habitatImage(f,camera,rect);
+   JourneySurfaceFX::water(fluidWater,cx,cy,backgroundClock,rect);
+   glEnd();surfaceFX_.draw(fluidLava,cx,cy,backgroundClock,s.spaceBlend,false,layout,width_,height_,dw,dh);glBegin(GL_QUADS);
+   JourneySurfaceFX::frost(fluidWater,cx,cy,rect);
    if(j.surfaceActive()&&s.spaceBlend<1){auto v=j.surface();JourneyEnvironment::climate(w,biomes,v.weather(),s.free()?v.passenger().x:s.x,cx,cy,visualQuality_,[&](double x,double y,double ww,double hh,uint32_t c){rect(x,y,ww,hh,(c&0xffffff00u)|uint32_t(jr((c&255)*(1-s.spaceBlend))));});}
    JourneyLightingGL::fixtures(s,backgroundClock,camera,rect);
    if(j.phase()==Journey::Phase::Return)visual_.articulatedImage(ship::flight_art::pose(w,s));else visual_.flightImage(f);
@@ -251,7 +260,8 @@ public:
     }
    }
    JourneyEnvironment::tint(backgroundClock,s.spaceBlend,rect);
-   glEnd();lighting_.draw(w,crust,e,lightPose,s,backgroundClock,lamp_.on,camera,layout,width_,height_,dw,dh);glBegin(GL_QUADS);
+   glEnd();surfaceFX_.draw(fluidLava,cx,cy,backgroundClock,s.spaceBlend,true,layout,width_,height_,dw,dh);
+   lighting_.draw(w,crust,e,lightPose,s,backgroundClock,lamp_.on,camera,layout,width_,height_,dw,dh);glBegin(GL_QUADS);
    if(j.surfaceActive()){
     rect(430,100,234,28,0x14283ddd);text(lamp_.on?"LUZ AUTO ON / L / LB":"LUZ OFF / L / LB",438,109,0x99e3dbff);
     auto v=j.surface();rect(10,145,410,38,0x14283ddd);text("HP "+JourneyVisual::integer(v.vital().health)+"  JET "+JourneyVisual::integer(e.fuel)+"  "+(v.tool().fire?"ARMA":"TALADRO"),18,151,0xe7e1c7ff);

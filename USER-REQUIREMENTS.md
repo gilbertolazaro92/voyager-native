@@ -1,3 +1,12 @@
+# Petición vigente124 — superficie y cierre ligero
+
+- Continuar con ritmo alto hasta límite prudente, base1.6.14, integrando agua/lava/hielo/huellas existentes sobre el mismo terreno/reloj, sin abrir estación/campaña a la vez.
+- Fuentes necesarias modificables sin otra consulta; históricos/partidas/originales/entregas protegidos. Sin tocar dueñosApp/Strata/State/economía/guardado.
+- QA proporcional enfocadasCPU/SDLHost y humo cargar–F5–reanudar; regresión123 sin relajar aserciones. No matriz completa rutinaria, ni hardware acreditado por Mesa.
+- Cierre único≤15líneas con «No probado», commit+etiqueta vía plan nuevo y tools/round_close.py. Sin ZIP/Drive/jugable salvo petición/hito correspondiente; distribución122dual conservada.
+
+---
+
 # Petición vigente123 y cierre ligero
 
 - Continuar implementaciones con ritmo alto hasta límite prudente, base1.6.14. Integrar ambiente/luz del dueño actual sin duplicar simulación ni modificar recursos/formatos.

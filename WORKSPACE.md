@@ -1,3 +1,11 @@
+# Actualización124 — Agua, lava, hielo y huellas nativos
+
+Fuentes **0.124.0 / base1.6.14**: Journey sustituye líquidos planos por agua con fase/transparencia, atlas animado de lava con halo nocturno, hielo/rotura y huellas de los módulos existentes. Mismo terreno, flows y reloj actual o retenido; sin segunda simulación ni cambiosApp/Strata/State/recursos/formatos. Copias periódicas de huellas/flash y clippingGL al mundo, sin pintar sobre interfaz.
+
+Contrato: `reference/JOURNEY-SURFACE-FX-124.md`. Cierre único: `cierres/RONDA-124.md`; pruebas enfocadasCPU/SDL, regresión123 literal y humo cargar–F5–reanudar. No matriz completa, paridad visual global ni hardware físico acreditados. Quemaduras/Rig/otrosFX/relieve/estación/campaña siguen abiertos. Sin ZIP, Drive ni nuevo jugable: última distribución **122dual** intacta.
+
+---
+
 # Actualización123 — Ambiente del dueño actual y cierre ligero
 
 Fuentes **0.123.0 / base1.6.14**: tinte día/noche, clima de la simulación actual y luces nativas de casco/botas/Alondra integrados en Journey. Linterna: L, LB o botónLUZ; su preferencia es privada del host. Sin segundo reloj/clima, cambios de recursos, codecs ni dueños compartidosApp/Strata/State. Geometría excavada actual para oclusión; lucesGL1.4 con clipping al mundo, sin oscurecer la interfaz.

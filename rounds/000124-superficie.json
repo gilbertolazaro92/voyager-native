@@ -1,0 +1,77 @@
+{
+  "protect_manifests": [
+    "qa/playable122-dual/protected-deliveries.json"
+  ],
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.122.0-linux-x86.zip": "f3fa28f1c1481c53a7648daada0323a9779e40bf6056d66f64bd56a58d57a456",
+    "/home/user/entregas/voyager-native-0.122.0-linux-x86.sha256": "eadd946f24c9f7ed13c226e94ea3d2f55818410fbe37a8d249905300cde27579",
+    "/home/user/entregas/voyager-native-0.122.0-linux-x86-verification.json": "c66ca7c178ab002e72e95b6778518b1430bc0ab1da6f5536bf0901e6a5fabdca",
+    "/home/user/entregas/JUGAR-122-DUAL.md": "7b6024bcc58f314e2fe10884a4e991e253cac25e4722f8f52aae9a35016f49d3"
+  },
+  "id": "124",
+  "tag": "ronda-124",
+  "closure": "cierres/RONDA-124.md",
+  "changes": [
+    "src/build_identity.hpp",
+    "src/journey_host.hpp",
+    "src/journey_visual.hpp",
+    "src/journey_surface_fx.hpp",
+    "src/journey_surface_fx_gl.hpp",
+    "tests/surface_fx124_tests.cpp",
+    "tests/surface_fx124_sdl_tests.cpp",
+    "tools/check-surface-fx124.py",
+    "reference/JOURNEY-SURFACE-FX-124.md",
+    "reference/active-version.json",
+    "package.json",
+    "package-lock.json",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.6.14.md",
+    "rounds/000124-superficie.json"
+  ],
+  "shared_owners": false,
+  "changed": "Journey: agua/fase, hielo/flash, atlaslava/haloGL1.4 y huellas nativas; proyección periódica y mismo dueño/reloj. Fuentes0.124.0/base1.6.14, sin cambiosApp/Strata/State/economía/codec.",
+  "not_tested": "Matrizi686/sanitizadores, App/título completo, hardware/FPS/audio/mando físico y oráculos históricos lava/frost1.6.7 ausentes; no paridad visual global.",
+  "risks": "Mesa/Xvfb/mando virtual no acreditan hardware. Quemaduras/flamas/Rig, demásFX/relieve/estación/campaña pendientes; sólo presentación privadaHost.",
+  "next": "Integrar efectos del traje/Rig sobre estado actual sin abrir estación/campaña simultáneamente; distribución122dual intacta.",
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "superficie124-cpu-y-regresion123",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-surface-fx124.py",
+          "cpu",
+          "{scratch}"
+        ],
+        "expect": "SURFACE_FX124_CPU_PASS",
+        "timeout": 900
+      },
+      {
+        "name": "superficie124-sdl-y-consumidor123-literal",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-surface-fx124.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "SURFACE_FX124_SDL_PASS",
+        "timeout": 1800
+      }
+    ],
+    "humo": [
+      {
+        "name": "host124-arranque-carga-F5-reanudacion-exacta",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-surface-fx124.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "SURFACE_FX124_SMOKE_PASS",
+        "timeout": 300
+      }
+    ]
+  }
+}

@@ -84,13 +84,13 @@ struct JourneyVisual {
   for(double wx=left;wx<=cx+674+margin;wx+=width)if(wx>=cx-margin)draw(wx-cx);
  }
  template<class Rect>void habitatImage(const SurfaceFlight&f,const Camera&camera,Rect rect){
-  const auto&h=f.habitat();const auto&systems=f.retainedSystems();
-  habitatImage(f.world(),h.trees,h.plants,h.forest,systems.water,systems.lava,camera,rect);
+  const auto&h=f.habitat();
+  habitatImage(f.world(),h.trees,h.plants,h.forest,camera,rect);
  }
  template<class Rect>void habitatImage(ReturnFlight::SurfaceView f,const Camera&camera,Rect rect){
-  const auto&v=f.vegetation();habitatImage(f.world(),v.nativeTrees,v.nativePlants,v.forestTrees,f.water(),f.lava(),camera,rect);
+  const auto&v=f.vegetation();habitatImage(f.world(),v.nativeTrees,v.nativePlants,v.forestTrees,camera,rect);
  }
- template<class Rect>void habitatImage(const World&w,const std::vector<generation::Tree>&trees,const std::vector<generation::Plant>&plants,const std::vector<bool>&forest,const water::Flow&water,const water::Flow&lava,const Camera&camera,Rect rect){
+ template<class Rect>void habitatImage(const World&w,const std::vector<generation::Tree>&trees,const std::vector<generation::Plant>&plants,const std::vector<bool>&forest,const Camera&camera,Rect rect){
   double cx=camera.x-337,cy=camera.y;
   // Repeat wrapped copies on narrow worlds; shortest delta alone omits visible
   // neighbours when the viewport is wider than one circumference.
@@ -105,11 +105,7 @@ struct JourneyVisual {
    });
   }
   for(const auto&p:plants)if(!p.cut)copies(p.x,p.y,24,[&](double x,double y){auto&image=plantImage(p);image.sprite.draw(rect,jr(x)-image.ax,jr(y)-image.ay,1);});
-  int firstX=int(std::floor(cx/TILE)),firstY=int(std::floor(cy/TILE));
-  for(int y=std::max(0,firstY);y<=firstY+int(445/TILE)+1&&y<w.rows;++y)for(int x=firstX;x<=firstX+int(674/TILE)+1;++x){int k=y*w.cols+wrapi(x,w.cols);double xx=x*TILE-cx,bot=(y+1)*TILE-cy;
-   {int n=water.at(k);if(n){bool ice=water.frost.locked.count(k);rect(xx,bot-n,TILE,n,ice?0x94bfceff:0x257ccf99);rect(xx,bot-n,TILE,ice?2:1,ice?0xd5e9eaff:0x70c5e4aa);}}
-   {int n=lava.at(k);if(n){rect(xx,bot-n,TILE,n,0xea5c18ff);rect(xx,bot-n,TILE,1,0xffbf51ff);}}
-  }
+  //124 Fluids/frost now belong to the native Host surface-FX passes, never two overlays.
  }
  ship::CabinCompositor cabin;Sprite vessel,actor;
  std::vector<double>shipKey;std::vector<double>actorKey;

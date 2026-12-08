@@ -182,3 +182,10 @@ Siguiente capa visual: iluminación dinámica/linterna y clima/FX desde el mismo
 Integrar clima leído del Field actual, tinte por reloj/espacio y máscaras/oclusiones nativas de casco, botas y focos de nave apoyada. Preferencia de luz privadaHost con L/LB/ratón y fences de foco/modal/device/resize. Sin cambiosApp/Strata/State/recursos/formatos, ni pasosRNG de render ni mundo duplicado. Contrato `reference/JOURNEY-ENVIRONMENT-123.md`.
 
 Nueva cadencia ligera: pruebas enfocadasCPU/SDL + humoHost123; commit/etiqueta y sólo `cierres/RONDA-123.md` de máximo15líneas. No matriz completa, ZIP/subidaDrive ni nuevo jugable rutinarios. Entrega actual122dual conservada. No paridad final: animación/sonidoRig, restoFX/lava/relieve/estación y campaña siguen pendientes; no hardware/FPS acreditados. Siguiente unidad visual debe completar consumidores reales, no otro módulo aislado.
+
+
+## Ronda124 — Líquidos, hielo y huellas nativos del mismo terreno
+
+Sustituir overlays planos Journey por water::draw/frost/lava atlas/glow y feedback::Trail, desde el estado inicial/Return actual o retainedSystems en vuelo, con el reloj/cámara existentes. Corregir proyección periódica de flash/huellas por subventanas y mantener atlasPOTGL1.4 privado del Host. Sin otro World/Flow/reloj ni cambioApp/Strata/State/guardados/recursos. Contrato `reference/JOURNEY-SURFACE-FX-124.md`.
+
+QA enfocada de streams/píxeles nativos y readonlyCPU, SDLreal con atlas/clipping/lifecycle y Host F5/reanudación; regresión123 literal. Cierre ligero único≤15líneas, commit/tag, sin ZIP/Drive/jugable ni matriz completa rutinarios. No nuevo oráculo original ni paridad final/hardware. Frontera prudente siguiente: quemaduras y flamas/Rig/otrosFX sobre el dueño actual; relieve/estación/campaña no se completan por sumar líquidos. Entrega122dual intacta.
