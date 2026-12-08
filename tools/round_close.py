@@ -136,7 +136,10 @@ def preflight_git(root, plan, changes):
     git(root, 'check-ref-format', 'refs/tags/' + plan['tag'])
     diff = git(root, 'diff', '--name-only', '-z', 'HEAD').stdout.split('\0')
     untracked = git(root, 'ls-files', '--others', '--exclude-standard', '-z').stdout.split('\0')
-    actual = {n for n in diff if n} | {n for n in untracked if n and managed(n)}
+    # Explicit new reference subsets/corpora are legitimate plan entries too.
+    # Keep ignoring unrelated historical untracked data; tracked no-op entries
+    # still fail equality below, and all planned paths were validated first.
+    actual = {n for n in diff if n} | {n for n in untracked if n and (managed(n) or n in changes)}
     require(actual <= set(changes), 'Cambios fuera del plan: ' + ', '.join(sorted(actual - set(changes))))
     require(set(changes) <= actual, 'El plan incluye archivos sin cambios; no registrar trabajo ficticio')
     return git(root, 'rev-parse', 'HEAD').stdout.strip()

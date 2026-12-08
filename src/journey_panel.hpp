@@ -1,6 +1,7 @@
 #pragma once
 #include "journey_controller.hpp"
 #include "journey_book.hpp"
+#include "journey_destination_scope.hpp"
 #include <optional>
 #include <vector>
 namespace vy::expedition {
@@ -8,7 +9,7 @@ namespace vy::expedition {
 // actual fixture remain authoritative. No resource owner or mutable world view.
 struct JourneyPanel {
  using Controller=JourneyController;
- enum class Kind {Checkpoint,Reload,AskDiscard,ConfirmDiscard,CancelDiscard,Pause,Resume,Game,CargoOpen,CargoClose,CargoContainer,CargoPrevious,CargoNext,CargoQuantity,BookOpen,BookClose,BodyPlan,BodyCancel};
+ enum class Kind {Checkpoint,Reload,AskDiscard,ConfirmDiscard,CancelDiscard,Pause,Resume,Game,CargoOpen,CargoClose,CargoContainer,CargoPrevious,CargoNext,CargoQuantity,BookOpen,BookClose,BodyPlan,BodyCancel,DeferredDestination};
  struct Stamp {uint64_t generation=0,revision=0;};
  struct Rect {
   double x=0,y=0,w=0,h=0;
@@ -43,7 +44,7 @@ struct JourneyPanel {
  };
  JourneyBook library;std::string bookSummary;
  Stamp stamp;Controller::View state;
- std::string title,location,modal,storage,reactorSummary,recoverySummary,recoveryDetail;
+ std::string title,location,modal,storage,reactorSummary,recoverySummary,recoveryDetail,destinationSummary;
  std::optional<reactor::Reading>reactorReserve;
  double shipFuel=0,jetFuel=0,progress=0;
  suit::Capabilities capabilities;
@@ -86,6 +87,10 @@ struct JourneyPanel {
   text({690,506,254,18},"Acciones "+std::to_string(buttons.empty()?0:layout.first+1)+"-"+std::to_string(std::min(buttons.size(),layout.first+Layout::ROWS))+" / "+std::to_string(buttons.size()));
   if(state.phase==Journey::Phase::Transit||state.phase==Journey::Phase::Arrival){
    fill({690,531,254,4},0x294b65ff);fill({690,531,254*progress,4},0x64d8b5ff);
+  }
+  if(modal=="natural-confirm"&&!destinationSummary.empty()){
+   fill({12,195,650,62},0x14283df4);text({20,204,630,18},"DESTINO / FICHA ORBITAL 1.7.37",0x99e3dbff);
+   text({20,228,630,20},destinationSummary);
   }
   if(modal=="systems"){
    fill({0,0,674,444},0x101e28ff);text({20,20,630,24},"SISTEMAS / RI-01",0xf4cf82ff);
@@ -160,6 +165,7 @@ struct JourneyPanel {
   }
   if(!bodyTarget.empty()){
    out.modal="natural-confirm";out.title="CONFIRMAR VIAJE NATURAL";out.location="Destino "+bodyTarget+" / entornos completos: "+std::to_string(journey.parkedCount());
+   if(auto presence=journey.orbit()){auto system=catalog::makeSystem(presence->systemSeed);if(const auto*b=system.find(bodyTarget))out.destinationSummary=JourneyDestinationScope::survey(*b);}
    command("VIAJAR a "+bodyTarget+" / 1.7 s / stock actual",Controller::Action::BeginTransit,!out.state.dirty&&journey.bodyTravelReason(bodyTarget).empty(),bodyTarget);
    add(Kind::BodyCancel,"CANCELAR (predeterminado)",ui);
   }else if(out.library.open){
@@ -196,10 +202,11 @@ struct JourneyPanel {
 
    }else if(out.state.phase==Journey::Phase::Flight){
     auto presence=journey.flight().orbit();
-    if(presence){auto system=catalog::makeSystem(presence->systemSeed);if(system.yard)command("Viajar a "+system.yard->id,Controller::Action::BeginTransit,!out.state.dirty,system.yard->id);
+    if(presence){auto system=catalog::makeSystem(presence->systemSeed);if(system.yard){if(JourneyDestinationScope::fortress(*system.yard))out.buttons.push_back({Kind::DeferredDestination,system.yard->id+" / En construccion",ui,Controller::Action::ClosePanel,system.yard->id});else command("Viajar a "+system.yard->id,Controller::Action::BeginTransit,!out.state.dirty,system.yard->id);}
      for(const auto&b:system.bodies)if(b.id!=presence->body&&!b.danger&&!b.fortress.value_or(false)){
       auto why=journey.bodyTravelReason(b.id);out.buttons.push_back({Kind::BodyPlan,"Viaje natural: "+b.id+" / "+b.name+(journey.visitedBody(b.id)?" / VISITADO":" / nuevo"),game&&!out.state.dirty&&why.empty(),Controller::Action::BeginTransit,b.id});
      }
+     for(const auto&b:system.bodies)if(b.id!=presence->body&&JourneyDestinationScope::fortress(b))out.buttons.push_back({Kind::DeferredDestination,b.id+" / Fortaleza: no porteado",ui,Controller::Action::ClosePanel,b.id});
     }
     add(Kind::CargoOpen,"Mochila / bodega...",ui&&journey.cargoPanelReady());
     if(!journey.surfaceActive())command("Activar EVA inicial completa",Controller::Action::ActivateInitialSurface,ship::accessPhase(journey.flight().ship().phase)&&!journey.flight().ship().mooredWreck);
@@ -210,10 +217,11 @@ struct JourneyPanel {
     }
    }else if(out.state.phase==Journey::Phase::Return){
     auto presence=journey.orbit();
-    if(presence){auto system=catalog::makeSystem(presence->systemSeed);if(system.yard)command("Volver a "+system.yard->id,Controller::Action::BeginTransit,!out.state.dirty,system.yard->id);
+    if(presence){auto system=catalog::makeSystem(presence->systemSeed);if(system.yard){if(JourneyDestinationScope::fortress(*system.yard))out.buttons.push_back({Kind::DeferredDestination,system.yard->id+" / En construccion",ui,Controller::Action::ClosePanel,system.yard->id});else command("Volver a "+system.yard->id,Controller::Action::BeginTransit,!out.state.dirty,system.yard->id);}
      for(const auto&b:system.bodies)if(b.id!=presence->body&&!b.danger&&!b.fortress.value_or(false)){
       auto why=journey.bodyTravelReason(b.id);out.buttons.push_back({Kind::BodyPlan,"Viaje natural: "+b.id+" / "+b.name+(journey.visitedBody(b.id)?" / VISITADO":" / nuevo"),game&&!out.state.dirty&&why.empty(),Controller::Action::BeginTransit,b.id});
      }
+     for(const auto&b:system.bodies)if(b.id!=presence->body&&JourneyDestinationScope::fortress(b))out.buttons.push_back({Kind::DeferredDestination,b.id+" / Fortaleza: no porteado",ui,Controller::Action::ClosePanel,b.id});
     }
     add(Kind::CargoOpen,"Mochila / bodega...",ui&&journey.returning().cargoPanelReady());
     const auto&r=journey.returning();const auto&ledger=r.surface().recovery();

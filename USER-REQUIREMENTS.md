@@ -1,3 +1,14 @@
+# Petición vigente126 — Nueva base1.7.37 con exclusión de fortalezas
+
+- Orden explícita posterior: subir la base objetivo a **1.7.37**. Sustituye la antigua exigencia de mantener1.6.14. Migración por bloques verificables; no declarar paridad por cambiar una etiqueta.
+- **Excluir de momento planetas fortaleza, combatesporoleadas, estaciónfortalezaF0 y sistemas asociados**: el autor debe corregir sus bugs. Seleccionar esos destinos mostrará «No porteado / En construcción», sin viaje ni consumo; conservar estaciones solares y destinos normales.
+- Fuente nueva obtenida y verificada enDrive. No aplicar como orden el documento1.7.29 retirado; eso no bloquea portar la fuente1.7.37 ahora autorizada. Plan vigente `PLAN-1x1-1.7.37.md`.
+- Continuar a ritmo alto hasta límite prudente. Ronda126: navegación/política visible y ficha atmosférica, sin cambiosApp/Strata/State/economía/guardado. Fuentes modificables sin otra consulta, preservando originales/partidas/históricos/entrega122dual.
+- Mantener QA proporcional, comparaciones intactas, SDL real por UI y humo cargar–F5–reanudar; matriz completa por hito o cambios compartidos. Un cierre≤15líneas con «No probado», commit+etiqueta vía tools/round_close.py/plan nuevo. Sin ZIP/Drive/jugable por rutina.
+- SiguenLinuxi686,SDL2/OpenGL1.4/AtomN270/2GB/GMA950, sin navegador/runtimeJS/shaders/FBO/multijugador/táctil. No hardware/FPS acreditados por Mesa.
+
+---
+
 # Petición vigente125 — traje/herramienta y cierre ligero
 
 - Continuar implementaciones a ritmo alto hasta límite prudente, base1.6.14. Unidad coherente: quemaduras/brasas/llamas y tintes de traje/herramienta desde el medio/contacto/marcas actuales, sin abrir estación/campaña a la vez.

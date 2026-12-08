@@ -1,0 +1,117 @@
+{
+  "protect_manifests": [
+    "qa/playable122-dual/protected-deliveries.json"
+  ],
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.122.0-linux-x86.zip": "f3fa28f1c1481c53a7648daada0323a9779e40bf6056d66f64bd56a58d57a456",
+    "/home/user/entregas/voyager-native-0.122.0-linux-x86.sha256": "eadd946f24c9f7ed13c226e94ea3d2f55818410fbe37a8d249905300cde27579",
+    "/home/user/entregas/voyager-native-0.122.0-linux-x86-verification.json": "c66ca7c178ab002e72e95b6778518b1430bc0ab1da6f5536bf0901e6a5fabdca",
+    "/home/user/entregas/JUGAR-122-DUAL.md": "7b6024bcc58f314e2fe10884a4e991e253cac25e4722f8f52aae9a35016f49d3"
+  },
+  "id": "126",
+  "tag": "ronda-126",
+  "closure": "cierres/RONDA-126.md",
+  "changes": [
+    "src/build_identity.hpp",
+    "src/journey_panel.hpp",
+    "src/journey_scene.hpp",
+    "src/journey_destination_scope.hpp",
+    "tests/navigation126_tests.cpp",
+    "tests/navigation126_sdl_tests.cpp",
+    "tools/check-navigation126.py",
+    "tools/oracle-navigation126.cjs",
+    "reference/BASE-MIGRATION-126.md",
+    "reference/BASE-137-DELTA-126.json",
+    "reference/active-version.json",
+    "PLAN-1x1-1.7.37.md",
+    "package.json",
+    "package-lock.json",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "rounds/000126-base137.json",
+    "reference/base137-source126/package.json",
+    "reference/base137-source126/src/game/assets.js",
+    "reference/base137-source126/src/game/celestial.js",
+    "reference/base137-source126/src/game/equipment_ink.js",
+    "reference/base137-source126/src/game/eva_model.js",
+    "reference/base137-source126/src/game/expedition_log.js",
+    "reference/base137-source126/src/game/field_combat.js",
+    "reference/base137-source126/src/game/foot_aim.js",
+    "reference/base137-source126/src/game/fort_ground.js",
+    "reference/base137-source126/src/game/fortress.js",
+    "reference/base137-source126/src/game/land_ink.js",
+    "reference/base137-source126/src/game/metal_loot.js",
+    "reference/base137-source126/src/game/orbital_climate.js",
+    "reference/base137-source126/src/game/pack_icons.js",
+    "reference/base137-source126/src/game/patrol.js",
+    "reference/base137-source126/src/game/pilot_livery.js",
+    "reference/base137-source126/src/game/probe_art.js",
+    "reference/base137-source126/src/game/robot_response.js",
+    "reference/base137-source126/src/game/salvage.js",
+    "reference/base137-source126/src/game/sound_events.js",
+    "reference/base137-source126/src/game/starsystem.js",
+    "reference/base137-source126/src/game/tool.js",
+    "reference/base137-source126/src/game/util.js",
+    "reference/base137-source126/src/game/wheel_art.js",
+    "reference/base137-source126/src/game/world.js",
+    "reference/base137-source126/src/game/yard_plan.js",
+    "reference/navigation137-126/bodies.tsv",
+    "reference/navigation137-126/provenance.json",
+    "tools/round_close.py",
+    "tests/round_close_tests.py"
+  ],
+  "shared_owners": false,
+  "changed": "Inicio migracion0.126.0/guia1.7.37 desde1.6.14: fortalezas informativas sin viaje/consumo; S0/destinosnormales intactos y ficha atmosferica original137. Inventario y oraculo nuevos; App/State/Strata/recursos/codecs intactos.",
+  "not_tested": "Migracion completa1.7.37, fortalezas/oleadas/F0 aplazados, partidasWeb1.7.37, App/titulo completo, i686/sanitizadores y hardware/FPS/audio/mando fisicos; sin paridad global.",
+  "risks": "La implementacion no migrada sigue heredada1.6.14; tipo/color/perfilestelar137 y resto de cambios pendientes. SubsetoriginalJS es solo referencia/build-time, no runtime. Mesa/Xvfb/mando virtual.",
+  "next": "Siguiente bloque nofortaleza de1.7.37: vuelo/perfiles de luz o FXrotura desde eventos reales; no desbloquear F0/oleadas ni cambiar partidas por etiqueta. Conservar122dual.",
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "cierre-ligero-referencias-explicitas",
+        "argv": [
+          "{python}",
+          "{root}/tests/round_close_tests.py"
+        ],
+        "expect": "ROUND_CLOSE_TOOL_TESTS_PASS",
+        "timeout": 180
+      },
+      {
+        "name": "base137-oraculo-y-escena126-cpu",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-navigation126.py",
+          "cpu",
+          "{scratch}"
+        ],
+        "expect": "NAVIGATION126_CPU_PASS",
+        "timeout": 900
+      },
+      {
+        "name": "navegacion126-sdl-y-viaje118-literal",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-navigation126.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "NAVIGATION126_SDL_PASS",
+        "timeout": 1500
+      }
+    ],
+    "humo": [
+      {
+        "name": "host126-carga-F5-reanudacion",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-navigation126.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "NAVIGATION126_SMOKE_PASS",
+        "timeout": 300
+      }
+    ]
+  }
+}

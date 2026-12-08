@@ -1,0 +1,25 @@
+# Plan vigente — base objetivo1.7.37, migración parcial desde1.6.14
+
+## Alcance obligatorio del usuario
+
+Sustituye la orden anterior de mantener1.6.14. Nueva guía1.7.37 de Drive, ZIPoriginalSHA256 `953733a32eeab48b397bebc414b1ab71f00f5969e5eac9815d075d5f63b5c517`. No aplicar como instrucción el documento1.7.29 retirado; la fuente1.7.37 sí está autorizada.
+
+**Aplazados:** planetas fortaleza, combates por oleadas, estación fortalezaF0 y sistemas asociados mientras el autor corrige sus bugs. Se conservan en la referencia original, pero no se conectan a gameplay. Seleccionarlos ofrece «No porteado / En construcción», sin viaje ni consumo. La estación solarS0 y los destinos normales NO se excluyen. No inventar otraF0 en el mapa: en el original1.7.37 se accede desde la órbita de su planeta fortaleza, no como segunda estación solar.
+
+## Baseline y fronteras
+
+Port anterior125/base1.6.14 preservado en Git. Fuentes nuevas126 adoptan1.7.37 como guía y mantienen implementación heredada en todo lo no migrado: NO se afirma paridad1.7.37, ni compatibilidad/importación de sus partidasWeb nuevas. Native/Journey/Station mantienen sus lectores/versiones existentes. Distribución122dual intacta, sin reconstrucción implícita.
+
+Inventario `reference/BASE-137-DELTA-126.json`:739archivos en1.7.37 frente a682 en1.6.14;623iguales,59modificados,57nuevos,0retirados. Esto mide archivos, NO avance del port. Fuente completa en la referencia externa verificada y ZIPoriginal; subset reproducible para oráculo en `reference/base137-source126`.
+
+## Unidades coherentes
+
+1. **126 integrada:** política visible de destinosfortaleza sin transacciones; ficha de atmósfera1.7.37 en confirmación de viaje natural. Comprobaciónoriginal175sistemas/1575cuerpos de clasificación/identidad/clima/ancho/padres/atmósfera/estaciónsolar. Confirmación a cancelar y recorrido normal preservados. Contrato `reference/BASE-MIGRATION-126.md`.
+2. **Pendiente:** cambios nofortaleza de vuelo/control/Alondra, y su interacción con clima/perfil de estrella. Revisar flight_model/scene/art/route/rig, starsystem/galaxy, headlamp/night_watch/night_art/render; no conectar por accidente las ramasfortaleza mezcladas en estos módulos. El color/tipo/perfil nuevo de estrella NO se declara migrado por validar cuerpos naturales.
+3. **Pendiente:** FX de minería/rotura de bloques y tala, terreno/vegetación y biome_music. El nuevo harvest_fx requiere eventos reales del dueño, no inferir recursos ganados al dibujar. Conservar Native/Journey actuales y persistencia del terreno editado.
+4. **Pendiente:** talleres/suministros/banco/libro/textos/interfaz y estaciónsolar. Separar diferenciasmixtas de yard_plan/decks/hull/scene/visit para preservar serviciosnormales sin portarF0. Catálogo/combat/supply mezclan usos: no quitar todo combate ni toda estación al excluir fortalezas.
+5. **Aplazado por orden:** fort_inside/fort_watch/fortress/fort_ground, oleadas y estaciónfortaleza, bloqueos/guardianes y ramas asociadas; reconsiderar sólo cuando el usuario entregue correcciones y autorice su integración.
+
+## Cadencia
+
+Ritmo alto en bloques verificables, sin cambiar sólo el número de base. QA proporcional enfocadaCPU/SDL y humo; matriz completa si se tocan dueños compartidos/formatos/economía o se pide hito. Un cierre≤15líneas por ronda con «No probado», commit+etiqueta mediante plan nuevo y tools/round_close.py. ZIP/Drive sólo hitos y una consulta tamaño/MD5 por subida; no nuevo jugable sin petición. Linuxi686/SDL2/OpenGL1.4/AtomN270/2GB/GMA950 siguen siendo objetivo; sin navegador/JSruntime/shaders/FBO/multijugador/táctil. No afirmar FPS o hardware por Mesa/Xvfb.

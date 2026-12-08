@@ -1,3 +1,13 @@
+# Actualización126 — Inicio de migración a1.7.37, fortalezas aplazadas
+
+Fuentes **0.126.0 / guía1.7.37**, migración **parcial desde1.6.14**. Los planetas fortaleza ahora aparecen como destinos informativos: seleccionarlos muestra «No porteado / En construcción», sin iniciar viaje ni consumir recursos. Oleadas, estaciónfortalezaF0 y sistemas asociados quedan fuera por orden del autor; **la estación solarS0 y los destinos normales siguen habilitados**.
+
+La confirmación de viajes naturales muestra la nueva ficha de atmósfera1.7.37 junto al clima del destino. Catálogo contrastado con175sistemas/1575cuerpos del original nuevo. No basta este bloque para declarar migrados el resto del vuelo, arte, física o guardadosWeb1.7.37. Native/Journey/Station actuales permanecen intactos.
+
+Plan vigente: `PLAN-1x1-1.7.37.md`; contrato e inventario: `reference/BASE-MIGRATION-126.md` y `reference/BASE-137-DELTA-126.json`. Cierre único: `cierres/RONDA-126.md`. QA proporcionalCPU/SDL real y humo cargar–F5–reanudar; sin matriz completa, ZIP/Drive ni jugable nuevos. Última distribución **122dual/base1.6.14** intacta. Las secciones siguientes son históricas.
+
+---
+
 # Actualización125 — Traje y herramienta sobre el medio actual
 
 Fuentes **0.125.0 / base1.6.14**: Journey incorpora hollín, brasas y llamas del traje con los módulos nativos existentes; agua/lava tiñen cuerpo y herramienta según el volumen actual. Raster/rig/origen redondeado de EVA nativos, herramienta reflejada y quemaduras limitadas al traje opaco. Sin otro reloj/estado ni cambiosApp/Strata/State/recursos/formatos.

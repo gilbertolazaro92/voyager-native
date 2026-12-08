@@ -68,6 +68,31 @@ class ClosingTests(unittest.TestCase):
         self.refused(); self.assertEqual(head, m.git(self.root, 'rev-parse', 'HEAD').stdout)
         self.assertEqual(text, p.read_text())
 
+    def test_explicit_new_nested_reference_is_committed_without_history_import(self):
+        p = self.root / 'reference/new-oracle/bodies.tsv'
+        p.parent.mkdir(parents=True); p.write_text('NEW ORIGINAL REFERENCE\n')
+        old = self.root / 'reference/old-oracle/bodies.tsv'
+        old.parent.mkdir(parents=True); old.write_text('KEEP OLD UNTRACKED\n')
+        self.plan['changes'].append('reference/new-oracle/bodies.tsv'); self.write()
+        self.close()
+        tracked = m.git(self.root, 'ls-files').stdout.splitlines()
+        self.assertIn('reference/new-oracle/bodies.tsv', tracked)
+        self.assertNotIn('reference/old-oracle/bodies.tsv', tracked)
+        self.assertEqual('KEEP OLD UNTRACKED\n', old.read_text()); self.preserved()
+
+    def test_noop_tracked_nested_reference_still_rejected(self):
+        p = self.root / 'reference/new-oracle/bodies.tsv'
+        p.parent.mkdir(parents=True); p.write_text('NEW ORIGINAL REFERENCE\n')
+        self.plan['changes'].append('reference/new-oracle/bodies.tsv'); self.write()
+        self.close()
+        p2 = self.root / 'rounds/000002.json'
+        plan = dict(self.plan, id='test-2', tag='ronda-test-2', closure='cierres/dos.md',
+                    changes=['rounds/000002.json', 'reference/new-oracle/bodies.tsv'])
+        p2.write_text(json.dumps(plan))
+        with self.assertRaises(m.Refuse), contextlib.redirect_stdout(io.StringIO()):
+            m.execute(self.root, p2, 'enfocada', self.base / 'scratch')
+        self.assertFalse((self.root / 'cierres/dos.md').exists()); self.preserved()
+
     def test_shared_owner_auto_escalates_all_groups(self):
         (self.root / 'src/strata.hpp').write_text('NEW SHARED\n')
         self.plan['changes'].append('src/strata.hpp'); self.write()

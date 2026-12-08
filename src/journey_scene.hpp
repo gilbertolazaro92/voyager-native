@@ -53,6 +53,10 @@ private:
   try{
    Controller::Result result;
    switch(button.kind){
+    case Panel::Kind::DeferredDestination:
+     //126 Pure feedback: never create a command/confirmation/transaction or
+     // advance the serial. In particular, F0 must never fall back to S0.
+     result.code=Controller::Code::Refused;result.message=JourneyDestinationScope::message();break;
     case Panel::Kind::BodyPlan:bodyTarget_=button.id;panelFocus_=true;break;
     case Panel::Kind::BodyCancel:bodyTarget_.clear();break;
     case Panel::Kind::BookOpen:
