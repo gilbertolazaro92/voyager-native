@@ -189,3 +189,10 @@ Nueva cadencia ligera: pruebas enfocadasCPU/SDL + humoHost123; commit/etiqueta y
 Sustituir overlays planos Journey por water::draw/frost/lava atlas/glow y feedback::Trail, desde el estado inicial/Return actual o retainedSystems en vuelo, con el reloj/cámara existentes. Corregir proyección periódica de flash/huellas por subventanas y mantener atlasPOTGL1.4 privado del Host. Sin otro World/Flow/reloj ni cambioApp/Strata/State/guardados/recursos. Contrato `reference/JOURNEY-SURFACE-FX-124.md`.
 
 QA enfocada de streams/píxeles nativos y readonlyCPU, SDLreal con atlas/clipping/lifecycle y Host F5/reanudación; regresión123 literal. Cierre ligero único≤15líneas, commit/tag, sin ZIP/Drive/jugable ni matriz completa rutinarios. No nuevo oráculo original ni paridad final/hardware. Frontera prudente siguiente: quemaduras y flamas/Rig/otrosFX sobre el dueño actual; relieve/estación/campaña no se completan por sumar líquidos. Entrega122dual intacta.
+
+
+## Ronda125 — Efectos nativos del traje y herramienta actual
+
+Conectar eva::scaled/scorch::paint/scorch::flames con el rig, medio/contacto/marcas del mismo dueño inicial/Return; tintar también herramienta/arma reflejada, sin pintar el framebuffer ni el taladro con hollín. Adaptador privado de presentación, sin cambiosApp/Strata/State/recursos/codecs. Origen/escala y aritmética de tintes comparados directamente con SceneArt nativo sin editarlo. Contrato `reference/JOURNEY-SUIT-125.md`.
+
+QA proporcionalCPU/SDLHost con cuerpo+llamasGL píxel-exacto nativo, humo F5/reanudación, regresiones123/124 literales, serialGCacotado. Cierre único ligero, commit/tag, sin matriz completa rutinaria ni ZIP/Drive/jugable. Límite prudente: no oráculoJS histórico ausente ni paridad global/hardware; Rig/sonido de nave, otrosFX/relieve/estación/interfaz/campaña siguen pendientes. Última distribución122dual intacta.

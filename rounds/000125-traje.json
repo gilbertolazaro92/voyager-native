@@ -1,0 +1,76 @@
+{
+  "protect_manifests": [
+    "qa/playable122-dual/protected-deliveries.json"
+  ],
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.122.0-linux-x86.zip": "f3fa28f1c1481c53a7648daada0323a9779e40bf6056d66f64bd56a58d57a456",
+    "/home/user/entregas/voyager-native-0.122.0-linux-x86.sha256": "eadd946f24c9f7ed13c226e94ea3d2f55818410fbe37a8d249905300cde27579",
+    "/home/user/entregas/voyager-native-0.122.0-linux-x86-verification.json": "c66ca7c178ab002e72e95b6778518b1430bc0ab1da6f5536bf0901e6a5fabdca",
+    "/home/user/entregas/JUGAR-122-DUAL.md": "7b6024bcc58f314e2fe10884a4e991e253cac25e4722f8f52aae9a35016f49d3"
+  },
+  "id": "125",
+  "tag": "ronda-125",
+  "closure": "cierres/RONDA-125.md",
+  "changes": [
+    "src/build_identity.hpp",
+    "src/journey_host.hpp",
+    "src/journey_suit_art.hpp",
+    "tests/suit125_tests.cpp",
+    "tests/suit125_fixture.hpp",
+    "tests/suit125_sdl_tests.cpp",
+    "tools/check-suit125.py",
+    "reference/JOURNEY-SUIT-125.md",
+    "reference/active-version.json",
+    "package.json",
+    "package-lock.json",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.6.14.md",
+    "rounds/000125-traje.json"
+  ],
+  "shared_owners": false,
+  "changed": "Journey: trajeEVA escalado nativo con hollín/brasas/llamas y tintes agua/lava del cuerpo/herramienta actual; rig y orígenes alineados con SceneArt. Fuentes0.125.0/base1.6.14; App/Strata/State/recursos/codecs intactos.",
+  "not_tested": "Matrizi686/sanitizadores, App/título completo, oráculosJS scorch/frost/lava1.6.7 ausentes, hardware/FPS/audio/mando físicos; sin paridad visual global.",
+  "risks": "Rasterización acotada sin mediciónAtom/GMA950; Mesa/Xvfb no hardware. Rig/sonido de nave, otrosFX/relieve/estación/campaña pendientes; llama estática reducida para tiempo>1e8s.",
+  "next": "Completar otros consumidoresFX/relieve del terreno actual o presentación de estación, una unidad coherente; preservar122dual, sin nuevo jugable automático.",
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "traje125-cpu-y-superficie124-literal",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-suit125.py",
+          "cpu",
+          "{scratch}"
+        ],
+        "expect": "SUIT125_CPU_PASS",
+        "timeout": 900
+      },
+      {
+        "name": "traje125-sdl-SceneArt-y-regresiones123124",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-suit125.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "SUIT125_SDL_PASS",
+        "timeout": 1800
+      }
+    ],
+    "humo": [
+      {
+        "name": "host125-arranque-carga-F5-reanudacion",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-suit125.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "SUIT125_SMOKE_PASS",
+        "timeout": 300
+      }
+    ]
+  }
+}

@@ -10,6 +10,7 @@
 #include "journey_terrain_gl.hpp"
 #include "journey_lighting_gl.hpp"
 #include "journey_surface_fx_gl.hpp"
+#include "journey_suit_art.hpp"
 #include "journey_audio.hpp"
 #include "journey_autosave.hpp"
 #include "return_ui.hpp"
@@ -23,7 +24,7 @@ class JourneyHost {
  std::unique_ptr<JourneyScene>scene_;
  SDL_Window*window_;
  pc::Devices devices_;
- JourneyVisual visual_;JourneyVisual::Sprite bookSprite_;
+ JourneyVisual visual_;JourneyVisual::Sprite bookSprite_,suitSprite_;uint64_t suitFlames_=0;
  JourneyBackground background_;JourneyTerrainGL terrain_;JourneyLightingGL lighting_;JourneySurfaceFXGL surfaceFX_;JourneyLamp lamp_;bool lampGesture_=false;int visualQuality_=1;
  JourneyAudio audio_;
  JourneyAutosave autosave_;
@@ -103,6 +104,8 @@ public:
  JourneyBackground::Stats backgroundStats()const{return background_.stats();}
  JourneyTerrain::Stats terrainStats()const{return terrain_.cacheStats();}
  JourneyTerrainGL::Stats terrainGLStats()const{return terrain_.stats();}
+ struct SuitStats{uint64_t revisions,flames;};
+ SuitStats suitStats()const{return {suitSprite_.revisions,suitFlames_};}
  bool lampOn()const{return lamp_.on;}
  JourneySurfaceFXGL::Stats surfaceFXStats()const{return surfaceFX_.stats();}
  JourneyLightingGL::Stats lightingStats()const{return lighting_.stats();}
@@ -187,6 +190,7 @@ public:
  // Fixed-function GL1.4 view in logical960x540. Rectangles/bitmap spans are a
  // technical visualization of the actual model, NOT original-art/render parity.
  void draw(){
+  suitFlames_=0;
   int dw=0,dh=0;SDL_GL_GetDrawableSize(window_,&dw,&dh);if(dw<=0||dh<=0)return;
   glViewport(0,0,dw,dh);glMatrixMode(GL_PROJECTION);glLoadIdentity();glOrtho(0,width_,height_,0,-1,1);glMatrixMode(GL_MODELVIEW);glLoadIdentity();
   glDisable(GL_DEPTH_TEST);glDisable(GL_TEXTURE_2D);glDisable(GL_SCISSOR_TEST);glDisable(GL_BLEND);glClearColor(.02f,.03f,.05f,1);glClear(GL_COLOR_BUFFER_BIT);
@@ -248,15 +252,22 @@ public:
     eva::Pose pose;pose.time=e.t;pose.phase=e.phase;pose.walk=std::clamp(std::abs(e.vx)/100.,0.,1.);pose.direction=e.facing;
     if(j.surfaceActive()){
      auto v=j.surface();auto medium=water::sampleLiquids(w,v.water(),v.lava(),e,v.access().aboard());pose=scorch::pose(e,medium,v.swing());
-
     }
     pose.lamp=lamp_.on?1:0;lightPose=pose;
-    visual_.evaImage(pose);auto ep=camera.point(e.x,e.y);double scale=MODEL_SCALE*e.evaScale;visual_.actor.draw(rect,ep.first-42*scale,ep.second-73*scale,scale);
+    auto ep=camera.point(e.x,e.y);double scale=MODEL_SCALE*e.evaScale;
+    bool aboard=j.surfaceActive()?j.surface().access().aboard():s.aboard();
+    const auto*wet=aboard||fluidWater.cells.empty()?nullptr:&fluidWater;const auto*hot=aboard||fluidLava.cells.empty()?nullptr:&fluidLava;
+    const scorch::Marks clean;const auto&marks=aboard?clean:j.surfaceActive()?j.surface().marks():f.retainedSystems().marks;
+    auto body=JourneySuitArt::body(pose,marks,ep.first,ep.second,scale,wet,hot,cx,cy);
+    suitSprite_.set(std::move(body.image));suitSprite_.draw(rect,body.left,body.top,1);
+    scorch::View burnView{w,fluidWater,fluidLava,e,j.surfaceActive()?j.surface().contact().in:f.retainedSystems().contact.in,aboard};
+    JourneySuitArt::flames(burnView,pose,ep.first,ep.second,scale,[&](int x,int y,int ww,int hh,const char*c,double a){++suitFlames_;rect(x,y,ww,hh,JourneyEnvironment::rgba(startup::rgb(c),a));});
     if(j.surfaceActive()&&s.free()){
      auto v=j.surface();const auto&t=v.tool().fire?tool::weapon(v.tool().angle,v.tool().appearance(v.capabilities())):tool::get(v.swing(),v.clock());
      auto grip=eva::grip(pose,ep.first,ep.second,scale);
      auto toolRect=[&](double x,double y,double ww,double hh,RGB c,double a){rect(x,y,ww,hh,uint32_t(c.r)<<24|uint32_t(c.g)<<16|uint32_t(c.b)<<8|uint32_t(a*255));};
-     combat::rgba(t.image.data.data(),t.image.w,t.image.h,grip[0]-24*e.facing,grip[1]-26,e.facing,toolRect);
+     auto hand=JourneySuitArt::hand(t,pose,ep.first,ep.second,scale,wet,hot,cx,cy);
+     combat::rgba(hand.data.data(),hand.w,hand.h,jr(grip[0])-24*e.facing,jr(grip[1])-26,e.facing,toolRect);
     }
    }
    JourneyEnvironment::tint(backgroundClock,s.spaceBlend,rect);

@@ -1,3 +1,12 @@
+# Petición vigente125 — traje/herramienta y cierre ligero
+
+- Continuar implementaciones a ritmo alto hasta límite prudente, base1.6.14. Unidad coherente: quemaduras/brasas/llamas y tintes de traje/herramienta desde el medio/contacto/marcas actuales, sin abrir estación/campaña a la vez.
+- Editar fuentes necesarias sin nueva consulta, proteger históricos/partidas/originales/entregas. No cambiar App/Strata/State/economía/guardado para añadir presentación.
+- EnfocadasCPU + SDLHost real/diferencial nativo, regresiones123/124 sin relajar comparaciones y humo cargar–F5–reanudar. Matriz completa sólo hito o cambios compartidos, no por rutina.
+- Cierre único≤15líneas con «No probado», commit+etiqueta vía nuevo plan125 y tools/round_close.py. Sin ZIP/Drive/jugable rutinario; conservar entrega122dual.
+
+---
+
 # Petición vigente124 — superficie y cierre ligero
 
 - Continuar con ritmo alto hasta límite prudente, base1.6.14, integrando agua/lava/hielo/huellas existentes sobre el mismo terreno/reloj, sin abrir estación/campaña a la vez.

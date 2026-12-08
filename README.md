@@ -1,3 +1,11 @@
+# Actualización125 — Traje y herramienta sobre el medio actual
+
+Fuentes **0.125.0 / base1.6.14**: Journey incorpora hollín, brasas y llamas del traje con los módulos nativos existentes; agua/lava tiñen cuerpo y herramienta según el volumen actual. Raster/rig/origen redondeado de EVA nativos, herramienta reflejada y quemaduras limitadas al traje opaco. Sin otro reloj/estado ni cambiosApp/Strata/State/recursos/formatos.
+
+Contrato: `reference/JOURNEY-SUIT-125.md`. Cierre único: `cierres/RONDA-125.md`; QA enfocadaCPU/SDL con diferencial contra SceneArt y regresiones123/124 literales, más humo cargar–F5–reanudar. No matriz completa ni paridad global/hardware acreditados. Rig/sonido de nave, otrosFX/relieve/estación/campaña siguen pendientes. Sin ZIP/Drive/jugable; última distribución **122dual** intacta.
+
+---
+
 # Actualización124 — Agua, lava, hielo y huellas nativos
 
 Fuentes **0.124.0 / base1.6.14**: Journey sustituye líquidos planos por agua con fase/transparencia, atlas animado de lava con halo nocturno, hielo/rotura y huellas de los módulos existentes. Mismo terreno, flows y reloj actual o retenido; sin segunda simulación ni cambiosApp/Strata/State/recursos/formatos. Copias periódicas de huellas/flash y clippingGL al mundo, sin pintar sobre interfaz.
