@@ -1,3 +1,12 @@
+# Petición vigente123 y cierre ligero
+
+- Continuar implementaciones con ritmo alto hasta límite prudente, base1.6.14. Integrar ambiente/luz del dueño actual sin duplicar simulación ni modificar recursos/formatos.
+- Aclaración expresa: modificar fuentes necesarias para implementar SIN volver a pedir confirmación. Proteger históricos, originales, partidas y entregas; conservar versionesGit.
+- QA proporcional: enfocadas + humo (arranca/carga/guarda); matriz completa sólo hito pedido o dueños compartidos(Strata/App/guardado/economía). Esta ronda cambia presentación privadaHost, no esos dueños; SDL real enfocado sí procede.
+- UN cierre por ronda, máximo15líneas, siempre «No probado», commit+etiqueta. ZIP/subidaDrive sólo hitos; una consulta tamaño/MD5 tras subir. No nuevos jugables sin petición explícita. Usar tools/round_close.py y un plan nuevo.
+
+---
+
 # Petición vigente122
 
 - Continuar implementaciones con ritmo alto y límite prudente desde121cerrada, manteniendo base1.6.14.

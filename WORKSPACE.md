@@ -1,3 +1,11 @@
+# Actualización123 — Ambiente del dueño actual y cierre ligero
+
+Fuentes **0.123.0 / base1.6.14**: tinte día/noche, clima de la simulación actual y luces nativas de casco/botas/Alondra integrados en Journey. Linterna: L, LB o botónLUZ; su preferencia es privada del host. Sin segundo reloj/clima, cambios de recursos, codecs ni dueños compartidosApp/Strata/State. Geometría excavada actual para oclusión; lucesGL1.4 con clipping al mundo, sin oscurecer la interfaz.
+
+Contrato y límites: `reference/JOURNEY-ENVIRONMENT-123.md`. **Único cierre breve:** `cierres/RONDA-123.md`; commit+etiqueta, sin ZIP, Drive, actas/recibos separados ni nuevo jugable. Pruebas enfocadasCPU/SDL y humo del host123, no matriz completa ni hardware físico. Última distribución solicitada sigue siendo **122dual**. Históricos siguientes conservan su contexto original.
+
+---
+
 # Actualización122 — Terreno y estratos nativos en la expedición
 
 Fuentes**0.122.0 / base1.6.14**: Journey sustituye el suelo plano por las placas nativas de materiales, inclusiones, contactos geológicos y paredes de cueva. Usa el mundo editado y la corteza/biomas retenidos del dueño actual, inicial o Return, sin regenerar planetas ni rellenar excavaciones. CachéCPU128placas y un atlasGL1.4 de2MiB, con actualización por cambios reales y liberación al cerrar el host.

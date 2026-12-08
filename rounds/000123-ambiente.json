@@ -1,0 +1,76 @@
+{
+  "id": "123",
+  "tag": "ronda-123",
+  "closure": "cierres/RONDA-123.md",
+  "changes": [
+    "src/build_identity.hpp",
+    "src/journey_host.hpp",
+    "src/journey_environment.hpp",
+    "src/journey_lighting_gl.hpp",
+    "tests/environment123_tests.cpp",
+    "tests/environment123_sdl_tests.cpp",
+    "tools/check-environment123.py",
+    "reference/JOURNEY-ENVIRONMENT-123.md",
+    "reference/active-version.json",
+    "package.json",
+    "package-lock.json",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.6.14.md",
+    "rounds/000123-ambiente.json"
+  ],
+  "shared_owners": false,
+  "changed": "Journey: climaField actual, tinte día/noche y casco/botas/focosGL1.4; luz L/LB/ratón con fences. Fuentes0.123.0/base1.6.14, sin cambios de dueños/formatos.",
+  "not_tested": "Matrizi686/sanitizadores, App/título completo, hardware/FPS/audio/mando físico y oráculos históricos ausentes1.6.7; no paridad visual global.",
+  "risks": "Preferencia de luz no persistente; focos sin animación/sonidoRig; demásFX/relieve/estación/campaña pendientes. QA SDL usa Mesa/Xvfb/mando virtual.",
+  "next": "Completar efectos de superficie y capas de estación sobre el mismo dueño; jugable122dual sigue intacto.",
+  "protect_manifests": [
+    "qa/playable122-dual/protected-deliveries.json"
+  ],
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.122.0-linux-x86.zip": "f3fa28f1c1481c53a7648daada0323a9779e40bf6056d66f64bd56a58d57a456",
+    "/home/user/entregas/voyager-native-0.122.0-linux-x86.sha256": "eadd946f24c9f7ed13c226e94ea3d2f55818410fbe37a8d249905300cde27579",
+    "/home/user/entregas/voyager-native-0.122.0-linux-x86-verification.json": "c66ca7c178ab002e72e95b6778518b1430bc0ab1da6f5536bf0901e6a5fabdca",
+    "/home/user/entregas/JUGAR-122-DUAL.md": "7b6024bcc58f314e2fe10884a4e991e253cac25e4722f8f52aae9a35016f49d3"
+  },
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "ambiente123-cpu",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-environment123.py",
+          "cpu",
+          "{scratch}"
+        ],
+        "expect": "ENVIRONMENT123_CPU_PASS",
+        "timeout": 900
+      },
+      {
+        "name": "ambiente123-sdl",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-environment123.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "ENVIRONMENT123_SDL_PASS",
+        "timeout": 900
+      }
+    ],
+    "humo": [
+      {
+        "name": "host123-arranque-F5-carga-exacta",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-environment123.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "ENVIRONMENT123_SMOKE_PASS",
+        "timeout": 300
+      }
+    ]
+  }
+}

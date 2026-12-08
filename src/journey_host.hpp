@@ -8,6 +8,7 @@
 #include "journey_visual.hpp"
 #include "journey_background.hpp"
 #include "journey_terrain_gl.hpp"
+#include "journey_lighting_gl.hpp"
 #include "journey_audio.hpp"
 #include "journey_autosave.hpp"
 #include "return_ui.hpp"
@@ -22,7 +23,7 @@ class JourneyHost {
  SDL_Window*window_;
  pc::Devices devices_;
  JourneyVisual visual_;JourneyVisual::Sprite bookSprite_;
- JourneyBackground background_;JourneyTerrainGL terrain_;int visualQuality_=1;
+ JourneyBackground background_;JourneyTerrainGL terrain_;JourneyLightingGL lighting_;JourneyLamp lamp_;bool lampGesture_=false;int visualQuality_=1;
  JourneyAudio audio_;
  JourneyAutosave autosave_;
  bool autosaveSuspend_=false;
@@ -101,6 +102,8 @@ public:
  JourneyBackground::Stats backgroundStats()const{return background_.stats();}
  JourneyTerrain::Stats terrainStats()const{return terrain_.cacheStats();}
  JourneyTerrainGL::Stats terrainGLStats()const{return terrain_.stats();}
+ bool lampOn()const{return lamp_.on;}
+ JourneyLightingGL::Stats lightingStats()const{return lighting_.stats();}
  JourneyAudio::Stats audioStats(){return audio_.stats();}
  void toggleAudioMute(){audio_.toggleMute();}
  ~JourneyHost(){audio_.silence();}
@@ -117,6 +120,7 @@ public:
   if(e.type==SDL_QUIT){requestQuit();return;}
   const Uint32 id=SDL_GetWindowID(window_);
   if(e.type==SDL_WINDOWEVENT&&e.window.windowID==id){
+   lamp_.fence();
    if(e.window.event==SDL_WINDOWEVENT_CLOSE)requestQuit();
    else if(e.window.event==SDL_WINDOWEVENT_FOCUS_LOST){autosaveSuspend_=autosaveSuspend_||scene_->controller().view().focused;scene_->focus(false);keys_.fill(false);pointer_.left=pointer_.right=false;closeReady_=false;}
    else if(e.window.event==SDL_WINDOWEVENT_FOCUS_GAINED){scene_->focus(true);closeReady_=false;}
@@ -142,7 +146,15 @@ public:
    int x=0,y=0;Uint32 buttons=SDL_GetMouseState(&x,&y);pointer_.present=true;pointer_.x=x;pointer_.y=y;pointer_.left=buttons&SDL_BUTTON_LMASK;pointer_.right=buttons&SDL_BUTTON_RMASK;
   }
   auto k=semantic();auto pad=devices_.read();auto mouse=pointer_;pointer_.wheel=0;
-  auto panel=scene_->panel();bool mute=keys_[SDL_SCANCODE_M]||pad.buttons[11];
+  auto panel=scene_->panel();
+  auto lampPoint=mouse.present?panel.layout.point(mouse.x,mouse.y):std::optional<std::pair<double,double>>{};
+  bool lampClick=mouse.left&&lampPoint&&JourneyPanel::Rect{430,100,234,28}.contains(lampPoint->first,lampPoint->second);
+  bool lampEligible=panel.state.focused&&!panel.state.paused&&!panel.releaseRequired&&!closing_&&!panel.confirming&&!panel.panelFocus&&!panel.cargoOpen&&!panel.library.open&&panel.modal.empty()&&scene_->controller().journey().surfaceActive();
+  lamp_.sample(keys_[SDL_SCANCODE_L]||pad.buttons[4]||lampClick,lampEligible,pad.device);
+  if(lampGesture_||(lampEligible&&lampClick)){
+   lampGesture_=mouse.left||mouse.right;scene_->focus(panel.state.focused);audio_.sync(*scene_,closing_);return;
+  }
+  bool mute=keys_[SDL_SCANCODE_M]||pad.buttons[11];
   if(mute&&!muteHeld_&&panel.state.focused&&!panel.releaseRequired)audio_.toggleMute();muteHeld_=mute;
   if(!closing_&&panel.state.focused){auto pt=mouse.present?panel.layout.point(mouse.x,mouse.y):std::optional<std::pair<double,double>>{};
    if(!panel.cargoOpen&&panel.modal!="systems"&&!audioGesture_&&mouse.left&&pt&&JourneyPanel::Rect{548,10,106,18}.contains(pt->first,pt->second)){audioGesture_=true;audio_.toggleMute();scene_->focus(panel.state.focused);}
@@ -203,6 +215,8 @@ public:
    const auto&crust=j.surfaceActive()?j.surface().crust():f.habitat().crust;
    glEnd();terrain_.draw(w,crust,biomes,cx,cy,visualQuality_,layout.offsetX,layout.offsetY,layout.scale);glBegin(GL_QUADS);
    if(j.surfaceActive())visual_.habitatImage(j.surface(),camera,rect);else visual_.habitatImage(f,camera,rect);
+   if(j.surfaceActive()&&s.spaceBlend<1){auto v=j.surface();JourneyEnvironment::climate(w,biomes,v.weather(),s.free()?v.passenger().x:s.x,cx,cy,visualQuality_,[&](double x,double y,double ww,double hh,uint32_t c){rect(x,y,ww,hh,(c&0xffffff00u)|uint32_t(jr((c&255)*(1-s.spaceBlend))));});}
+   JourneyLightingGL::fixtures(s,backgroundClock,camera,rect);
    if(j.phase()==Journey::Phase::Return)visual_.articulatedImage(ship::flight_art::pose(w,s));else visual_.flightImage(f);
    visual_.vessel.draw(rect,at.first-140*MODEL_SCALE,at.second-128*MODEL_SCALE,MODEL_SCALE);
    const auto&e=j.surfaceActive()?j.surface().passenger():f.passenger();
@@ -220,12 +234,14 @@ public:
     auto combatRect=[&](double x,double y,double ww,double hh,RGB c,double alpha){rect(x,y,ww,hh,uint32_t(c.r)<<24|uint32_t(c.g)<<16|uint32_t(c.b)<<8|uint32_t(clamp(alpha,0.,1.)*255));};
     combat::draw(v.encounter(),w,cx,cy,v.clock(),combatRect);
    }
+   eva::Pose lightPose;
    if(s.visibleEVA()){
     eva::Pose pose;pose.time=e.t;pose.phase=e.phase;pose.walk=std::clamp(std::abs(e.vx)/100.,0.,1.);pose.direction=e.facing;
     if(j.surfaceActive()){
      auto v=j.surface();auto medium=water::sampleLiquids(w,v.water(),v.lava(),e,v.access().aboard());pose=scorch::pose(e,medium,v.swing());
 
     }
+    pose.lamp=lamp_.on?1:0;lightPose=pose;
     visual_.evaImage(pose);auto ep=camera.point(e.x,e.y);double scale=MODEL_SCALE*e.evaScale;visual_.actor.draw(rect,ep.first-42*scale,ep.second-73*scale,scale);
     if(j.surfaceActive()&&s.free()){
      auto v=j.surface();const auto&t=v.tool().fire?tool::weapon(v.tool().angle,v.tool().appearance(v.capabilities())):tool::get(v.swing(),v.clock());
@@ -234,7 +250,10 @@ public:
      combat::rgba(t.image.data.data(),t.image.w,t.image.h,grip[0]-24*e.facing,grip[1]-26,e.facing,toolRect);
     }
    }
+   JourneyEnvironment::tint(backgroundClock,s.spaceBlend,rect);
+   glEnd();lighting_.draw(w,crust,e,lightPose,s,backgroundClock,lamp_.on,camera,layout,width_,height_,dw,dh);glBegin(GL_QUADS);
    if(j.surfaceActive()){
+    rect(430,100,234,28,0x14283ddd);text(lamp_.on?"LUZ AUTO ON / L / LB":"LUZ OFF / L / LB",438,109,0x99e3dbff);
     auto v=j.surface();rect(10,145,410,38,0x14283ddd);text("HP "+JourneyVisual::integer(v.vital().health)+"  JET "+JourneyVisual::integer(e.fuel)+"  "+(v.tool().fire?"ARMA":"TALADRO"),18,151,0xe7e1c7ff);
     text(v.recovery().phase?"RECUPERACION EN CURSO":"C / RB / click: herramienta  Q / B: cambiar",18,168,0x99e3dbff);
    }

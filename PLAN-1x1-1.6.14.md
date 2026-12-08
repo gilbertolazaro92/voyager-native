@@ -1,4 +1,4 @@
-# Plan vigente — guía original1.6.14 / fuentes0.122.0
+# Plan vigente — guía original1.6.14 / fuentes0.123.0
 
 Este plan sucede a `PLAN-1x1-1.6.11.md`, conservado como historia. La guía nueva se adopta desde una fuente verificada, no por cambiar sólo el número mostrado. Alcance individual Linux/C++17/SDL2/OpenGL1.4; ratón/teclado/mando. Sin navegador, JS de ejecución, shaders/FBO, táctil ni multijugador.
 
@@ -175,3 +175,10 @@ Journey consume el Strata::bake nativo sin cambiarlo, ensamblando campos de arte
 Nuevo oráculo separado original1.6.14,168placas×7tipos×3detalles×edición/seam/parciales; el histórico terrain-generation ausente quedaNOT_RUN. Matriz enfocada nativa/i686/sanitizadores y SDL/App, reutilizando el arnés121literal sin cambiar aserciones. Contrato `reference/JOURNEY-TERRAIN-122.md`. Sin codec nuevo ni jugable rutinario; últimos119x86_64/108i686.
 
 Siguiente capa visual: iluminación dinámica/linterna y clima/FX desde el mismo dueño/reloj, no segunda simulación. La luz estática de pared incorporada aStrata no sustituye lightArt. Estación/interfaz/campaña/encuentros/bloqueos/banco siguen abiertos. No hostiles/interstellar por quitar gates ni cambio de base a1.7.x.
+
+
+## Ronda123 — Ambiente/luz de la misma expedición
+
+Integrar clima leído del Field actual, tinte por reloj/espacio y máscaras/oclusiones nativas de casco, botas y focos de nave apoyada. Preferencia de luz privadaHost con L/LB/ratón y fences de foco/modal/device/resize. Sin cambiosApp/Strata/State/recursos/formatos, ni pasosRNG de render ni mundo duplicado. Contrato `reference/JOURNEY-ENVIRONMENT-123.md`.
+
+Nueva cadencia ligera: pruebas enfocadasCPU/SDL + humoHost123; commit/etiqueta y sólo `cierres/RONDA-123.md` de máximo15líneas. No matriz completa, ZIP/subidaDrive ni nuevo jugable rutinarios. Entrega actual122dual conservada. No paridad final: animación/sonidoRig, restoFX/lava/relieve/estación y campaña siguen pendientes; no hardware/FPS acreditados. Siguiente unidad visual debe completar consumidores reales, no otro módulo aislado.
