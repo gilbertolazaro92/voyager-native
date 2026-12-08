@@ -1,0 +1,42 @@
+#pragma once
+#include "surface_state.hpp"
+namespace vy::expedition {
+class GroundSurfaceView {
+  friend class ReturnFlight;
+  friend class SurfaceFlight;
+  const surface::State&s_;suit::Capabilities caps_;
+  GroundSurfaceView(const surface::State&s,suit::Capabilities c):s_(s),caps_(c){}
+ public:
+  const World&world()const{return s_.world;}
+  const ship::Passenger&passenger()const{return s_.player;}
+  const ship::Access&access()const{return s_.access;}
+  const Inventory&evaStock()const{return s_.inventory;}
+  const Inventory&holdStock()const{return s_.cargoHold;}
+  const recovery::Vital&vital()const{return s_.vital;}
+  const combat::Shield&shield()const{return s_.encounter.shield;}
+  const combat::Unit&tool()const{return s_.encounter.unit;}
+  const book::Field&book()const{return s_.fieldBook;}
+  const surface::Vegetation&vegetation()const{return *s_.vegetation;}
+  const water::Flow&water()const{return s_.surfaceWater;}
+  const water::Flow&lava()const{return s_.surfaceLava;}
+  const std::vector<float>&crust()const{return s_.crust;}
+  double swing()const{return s_.drillRun.swing;}
+  double clock()const{return s_.clock;}
+  double played()const{return s_.played;}
+  const recovery::State&recovery()const{return s_.rescue;}
+  const combat::Field&encounter()const{return s_.encounter;}
+  const feedback::Trail&trail()const{return s_.trail;}
+  const prairie::Life&prairie()const{return s_.prairieLife;}
+  const sail::Flock&sails()const{return s_.sailLife;}
+  const heat::Record&heat()const{return s_.heatVeins;}
+  const std::optional<vesper::Record>&geodes()const{return s_.geodes;}
+  const std::optional<io::Record>&iolite()const{return s_.ioliteVeins;}
+  const std::optional<meadow::Record>&meadow()const{return s_.meadowWatch;}
+  const std::optional<probes::Record>&probes()const{return s_.probeField;}
+  const lava::Contact&contact()const{return s_.thermalContact;}
+  const scorch::Marks&marks()const{return s_.thermalMarks;}
+  const weather::Field&weather()const{return s_.weather;}
+  double anchor()const{return s_.surfaceShipX;}
+  suit::Capabilities capabilities()const{return caps_;}
+ };
+} // namespace vy::expedition

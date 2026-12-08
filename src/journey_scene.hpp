@@ -1,0 +1,247 @@
+#pragma once
+#include "journey_panel.hpp"
+#include "pc_controls.hpp"
+
+namespace vy::expedition {
+//080 Prepared scene adapter, NOT instantiated by App. Receives sampled PC levels
+// from a future SDL host. Owns the079 controller, no second game/resource state.
+class JourneyScene {
+public:
+ using Controller=JourneyController;using Panel=JourneyPanel;
+ struct Keys {bool left=false,right=false,up=false,down=false,primary=false,context=false,enter=false,tab=false,pause=false,save=false,tool=false,toggle=false,book=false;};
+ struct Pointer {bool present=false,left=false,right=false;double x=0,y=0;int wheel=0;};
+ struct Frame {Panel::Stamp stamp;double dt=0;Keys keys;Pointer mouse;pc::Snapshot pad;};
+ enum class Kind {Fenced,Rejected,Model,Interface,Failure};
+ struct Outcome {Kind kind=Kind::Fenced;Controller::Result result;};
+private:
+ std::unique_ptr<Controller>controller_;
+ pc::Controls controls_;
+ Keys previous_;
+ bool previousLeft_=false,seenDevice_=false,released_=false,panelFocus_=false,confirming_=false;
+ int64_t device_=-1;
+ uint64_t revision_=1,observedGeneration_=0;
+ size_t selected_=0;
+ JourneyBook library_;
+ std::string bodyTarget_; //118 ephemeral confirmation only, never travel authority
+ bool cargoOpen_=false,cargoHold_=false;size_t cargoSlot_=0;int cargoQty_=1;
+ int width_=960,height_=540;
+ explicit JourneyScene(std::unique_ptr<Controller>controller):controller_(std::move(controller)),observedGeneration_(controller_->view().generation){}
+ bool current(Panel::Stamp stamp)const{return stamp.generation==controller_->view().generation&&stamp.revision==revision_;}
+ void bump(){if(revision_==std::numeric_limits<uint64_t>::max())throw std::runtime_error("Journey scene revision exhausted");++revision_;}
+ void release()noexcept{released_=false;previous_={};previousLeft_=false;controls_.requireRelease();}
+ void sync()noexcept{
+  if(controller_->view().phase!=Journey::Phase::Flight&&controller_->view().phase!=Journey::Phase::Station&&controller_->view().phase!=Journey::Phase::Return)cargoOpen_=false;
+  if(!controller_->journey().cargoPanelReady())cargoOpen_=false;
+  auto generation=controller_->view().generation;
+  if(generation!=observedGeneration_){observedGeneration_=generation;release();}
+ }
+ static bool neutral(const Frame&f){
+  const auto&k=f.keys;
+  if(k.left||k.right||k.up||k.down||k.primary||k.context||k.enter||k.tab||k.pause||k.save||k.tool||k.toggle||k.book||f.mouse.left||f.mouse.right||f.mouse.wheel)return false;
+  if(f.pad.device>=0){for(bool b:f.pad.buttons)if(b)return false;for(double a:f.pad.axes)if(std::abs(a)>.18)return false;}
+  return true;
+ }
+ static void validate(const Frame&f){
+  if(!std::isfinite(f.dt)||f.dt<=0||f.dt>1||f.mouse.wheel<-64||f.mouse.wheel>64||
+     (f.mouse.present&&(!std::isfinite(f.mouse.x)||!std::isfinite(f.mouse.y))))throw std::runtime_error("Invalid PC scene frame");
+  if(f.pad.device < -1)throw std::runtime_error("Invalid PC scene device identity");
+  for(double a:f.pad.axes)if(!std::isfinite(a)||std::abs(a)>1||(f.pad.device<0&&a!=0))throw std::runtime_error("Invalid PC scene pad axis");
+  if(f.pad.device<0)for(bool b:f.pad.buttons)if(b)throw std::runtime_error("Disconnected PC scene button");
+ }
+ Outcome perform(const Panel::Button&button,Controller::Fault fault){
+  const auto generation=controller_->view().generation;
+  try{
+   Controller::Result result;
+   switch(button.kind){
+    case Panel::Kind::BodyPlan:bodyTarget_=button.id;panelFocus_=true;break;
+    case Panel::Kind::BodyCancel:bodyTarget_.clear();break;
+    case Panel::Kind::BookOpen:
+     if(!controller_->journey().bookReason().empty()||cargoOpen_||confirming_||controller_->view().paused||controller_->view().blocked)break;
+     library_.show(controller_->journey().surface().book());panelFocus_=false;break;
+    case Panel::Kind::BookClose:library_.close();panelFocus_=false;break;
+    case Panel::Kind::CargoOpen:cargoOpen_=true;cargoHold_=false;cargoSlot_=0;cargoQty_=1;panelFocus_=true;break;
+    case Panel::Kind::CargoClose:cargoOpen_=false;break;
+    case Panel::Kind::CargoContainer:cargoHold_=!cargoHold_;cargoSlot_=0;break;
+    case Panel::Kind::CargoPrevious:cargoSlot_=(cargoSlot_+(cargoHold_?32:16)-1)%(cargoHold_?32:16);break;
+    case Panel::Kind::CargoNext:cargoSlot_=(cargoSlot_+1)%(cargoHold_?32:16);break;
+    case Panel::Kind::CargoQuantity:cargoQty_=cargoQty_==1?10:cargoQty_==10?64:1;break;
+    case Panel::Kind::Checkpoint:result=controller_->checkpoint(fault);break;
+    case Panel::Kind::Reload:result=controller_->recover();break;
+    case Panel::Kind::AskDiscard:confirming_=true;break;
+    case Panel::Kind::CancelDiscard:confirming_=false;break;
+    case Panel::Kind::ConfirmDiscard:
+     //081 A failed read closes this one-shot decision too: retrying discard
+     // requires opening and explicitly confirming a fresh dialog.
+     confirming_=false;result=controller_->recover(Controller::Recovery::DiscardLocal);break;
+    case Panel::Kind::Pause:controller_->pause(true);break;
+    case Panel::Kind::Resume:controller_->pause(false);break;
+    case Panel::Kind::Game:{
+     auto view=controller_->view();if(view.lastCommand==std::numeric_limits<uint64_t>::max())throw std::runtime_error("Journey scene command serial exhausted");
+     Controller::Command command;command.generation=view.generation;command.serial=view.lastCommand+1;
+     command.action=button.action;command.id=button.id;command.soil=button.soil;command.cargoIndex=button.cargoIndex;command.cargoQty=button.cargoQty;command.recoveryId=button.recoveryId;
+     if(command.action==Controller::Action::BeginTransit)bodyTarget_.clear();
+     result=controller_->execute(command,fault);if(button.action==Controller::Action::SystemsOpen&&result.code==Controller::Code::Applied)panelFocus_=true;break;
+    }
+   }
+   // Writes/recovery/boundaries already fenced BEFORE publication in079. Only
+   // non-publishing interface/service paths may need an additional input fence.
+   if(controller_->view().generation==generation&&!result.published)controller_->releaseInput();
+   selected_=(button.kind==Panel::Kind::AskDiscard||button.kind==Panel::Kind::BodyPlan)?1:button.kind==Panel::Kind::CargoOpen?4:cargoOpen_?selected_:0; // safe default: cancel
+   if(result.code==Controller::Code::Reloaded)library_.close();
+   sync();release();return {Kind::Interface,std::move(result)};
+  }catch(const std::exception&e){
+   if(controller_->view().generation==generation)controller_->releaseInput();
+   sync();release();Outcome out;out.kind=Kind::Failure;out.result.code=Controller::Code::Refused;out.result.message=e.what();return out;
+  }
+ }
+ Outcome bookCommand(int id){
+  try{
+   if(id==-3)library_.back();
+   else if(id==-1)library_.move(-7);
+   else if(id==-2)library_.move(7);
+   else if(library_.sheet<0&&Inventory::item(id)){
+    library_.selected=id;auto view=controller_->view();Controller::Command cmd;
+    if(view.lastCommand==std::numeric_limits<uint64_t>::max())throw std::runtime_error("Book serial exhausted");
+    cmd.action=Controller::Action::BookRead;cmd.generation=view.generation;cmd.serial=view.lastCommand+1;cmd.bookId=id;
+    auto result=controller_->execute(cmd);if(result.pageRead)library_.sheet=id;
+    controller_->releaseInput();sync();release();return {Kind::Interface,std::move(result)};
+   }
+   controller_->releaseInput();sync();release();return {Kind::Interface};
+  }catch(const std::exception&e){controller_->releaseInput();sync();release();Outcome out;out.kind=Kind::Failure;out.result.code=Controller::Code::Refused;out.result.message=e.what();return out;}
+ }
+ void moveSelection(int delta,const Panel&panel){
+  if(panel.buttons.empty())selected_=0;
+  else selected_=size_t(std::clamp<int64_t>(int64_t(panel.selected)+delta,0,int64_t(panel.buttons.size()-1)));
+ }
+public:
+ JourneyScene(const JourneyScene&)=delete;JourneyScene&operator=(const JourneyScene&)=delete;
+ static std::unique_ptr<JourneyScene>create(const std::string&directory,const std::string&native,Controller::Fault fault=Controller::Fault::None){
+  return std::unique_ptr<JourneyScene>(new JourneyScene(Controller::create(directory,native,fault)));
+ }
+ static std::unique_ptr<JourneyScene>resume(const std::string&directory){return std::unique_ptr<JourneyScene>(new JourneyScene(Controller::resume(directory)));}
+ const Controller&controller()const{return *controller_;}
+ Panel panel()const{return Panel::project(*controller_,revision_,released_,panelFocus_,confirming_,selected_,width_,height_,cargoOpen_,cargoHold_,cargoSlot_,cargoQty_,library_,bodyTarget_);}
+ // These are host events, not queued gameplay commands. No focus toggling hack
+ // is used to handle a controller hotplug or a world/panel context switch.
+ void focus(bool value){bump();if(controller_->view().focused==value)controller_->releaseInput();else controller_->focus(value);sync();release();}
+ void pause(bool value){bump();if(controller_->view().paused==value)controller_->releaseInput();else controller_->pause(value);sync();release();}
+ void resize(int width,int height){Panel::Layout::fit(width,height,selected_);bump();controller_->releaseInput();width_=width;height_=height;sync();release();}
+ //091 Host-only automatic checkpoint. Same token/owner/write path as F5;
+ // never retries a blocked writer or acts inside a discard confirmation.
+ // Suspension is allowed: no gameplay command or focus spoof is required.
+ Outcome automaticCheckpoint(Controller::Fault fault=Controller::Fault::None){
+  const auto state=controller_->view();
+  if(!state.dirty||state.blocked||confirming_)return {Kind::Fenced};
+  bump();
+  try{
+   auto result=controller_->checkpoint(fault);sync();release();
+   return {Kind::Interface,std::move(result)};
+  }catch(const std::exception&e){
+   sync();release();Outcome out;out.kind=Kind::Failure;
+   out.result.code=Controller::Code::Refused;out.result.message=e.what();return out;
+  }
+ }
+ Outcome activate(Panel::Stamp stamp,size_t index,Controller::Fault fault=Controller::Fault::None){
+  if(!current(stamp))return {Kind::Rejected};
+  auto view=panel();bump();
+  if(index>=view.buttons.size()||!view.buttons[index].enabled){controller_->releaseInput();sync();release();return {Kind::Rejected};}
+  return perform(view.buttons[index],fault);
+ }
+ Outcome tick(const Frame&f){
+  validate(f);if(!current(f.stamp))return {Kind::Rejected};
+  auto view=panel();bump();sync();
+  if(seenDevice_&&f.pad.device!=device_){
+   controller_->releaseInput();device_=f.pad.device;controls_.begin(f.pad,f.dt);sync();release();return {Kind::Fenced};
+  }
+  seenDevice_=true;device_=f.pad.device;controls_.begin(f.pad,f.dt);
+  if(!released_){
+   if(!neutral(f))return {Kind::Fenced};
+   released_=true;previous_={};previousLeft_=false;
+   // A neutral frame arms079 without simulating. While paused/blocked there is
+   // no need to arm gameplay: storage/recovery/resume buttons remain reachable.
+   auto state=controller_->view();
+   if(state.focused&&!state.paused&&!state.blocked){auto result=controller_->frame({state.generation,f.dt,0,0,false,false});sync();return {Kind::Fenced,std::move(result)};}
+   return {Kind::Fenced};
+  }
+  const auto&k=f.keys;const auto&m=f.mouse;
+  bool pauseEdge=(k.pause&&!previous_.pause)||controls_.edges[9];
+  bool tabEdge=(k.tab&&!previous_.tab)||controls_.edges[8];
+  bool bookEdge=(k.book&&!previous_.book)||controls_.edges[10];
+  bool backEdge=(k.context&&!previous_.context)||(k.toggle&&!previous_.toggle)||controls_.edges[1];
+  int page=(k.right&&!previous_.right?1:0)-(k.left&&!previous_.left?1:0);
+  bool saveEdge=(k.save&&!previous_.save)||controls_.edges[3];
+  bool choose=(k.enter&&!previous_.enter)||(k.primary&&!previous_.primary)||controls_.edges[0];
+  bool click=m.present&&m.left&&!previousLeft_;
+  int nav=(k.down&&!previous_.down?1:0)-(k.up&&!previous_.up?1:0);
+  if(controls_.nav==2)++nav;else if(controls_.nav==-2)--nav;
+  if(controls_.nav==1)++page;else if(controls_.nav==-1)--page;
+  previous_=k;previousLeft_=m.left;
+  if(!view.state.focused)return {Kind::Fenced};
+  if(!bodyTarget_.empty()){
+   if(backEdge||tabEdge||pauseEdge)return perform({Panel::Kind::BodyCancel,"",true},Controller::Fault::None);
+   if(click){auto hit=view.layout.hit(m.x,m.y,view.buttons.size());if(hit&&view.buttons[*hit].enabled)return perform(view.buttons[*hit],Controller::Fault::None);}
+   if(nav){moveSelection(nav,view);return {Kind::Interface};}
+   if(choose&&view.buttons[view.selected].enabled)return perform(view.buttons[view.selected],Controller::Fault::None);
+   return {Kind::Interface}; // save/tool/book cannot fall through a pending choice
+  }
+  if(library_.open){
+   // A true modal: F5/pause/tools/context/panel clicks cannot fall through.
+   if(pauseEdge||backEdge||tabEdge||bookEdge)return bookCommand(-3);
+   if(click){auto point=view.layout.point(m.x,m.y);if(point){auto id=library_.hit(controller_->journey().surface().book(),point->first,point->second);if(id)return bookCommand(*id);auto hit=view.layout.hit(m.x,m.y,view.buttons.size());if(hit&&view.buttons[*hit].kind==Panel::Kind::BookClose)return perform(view.buttons[*hit],Controller::Fault::None);}}
+   if(library_.sheet<0){if(nav||page||m.wheel){library_.move(nav+page*7-m.wheel);return {Kind::Interface};}if(choose)return bookCommand(library_.selected);}
+   return {Kind::Interface};
+  }
+  if(bookEdge&&!confirming_&&!cargoOpen_&&!view.state.paused&&!view.state.blocked&&controller_->journey().bookReason().empty())return perform({Panel::Kind::BookOpen,"",true},Controller::Fault::None);
+  // A destructive confirmation has its own input context; save/pause shortcuts
+  // cannot silently replace its explicit confirm/cancel choice.
+  if(confirming_){
+   if(click){auto hit=view.layout.hit(m.x,m.y,view.buttons.size());if(hit&&view.buttons[*hit].enabled)return perform(view.buttons[*hit],Controller::Fault::None);}
+   if(nav){moveSelection(nav,view);return {Kind::Interface};}
+   if(choose&&view.buttons[view.selected].enabled)return perform(view.buttons[view.selected],Controller::Fault::None);
+   return {Kind::Interface};
+  }
+  if(pauseEdge)return perform({view.state.paused?Panel::Kind::Resume:Panel::Kind::Pause,"",true},Controller::Fault::None);
+  if(tabEdge&&view.modal=="systems")return perform({Panel::Kind::Game,"",true,Controller::Action::SystemsClose},Controller::Fault::None);
+  if(tabEdge){controller_->releaseInput();if(cargoOpen_){cargoOpen_=false;panelFocus_=true;}else panelFocus_=!panelFocus_;selected_=0;sync();release();return {Kind::Interface};}
+  if(saveEdge)return perform({Panel::Kind::Checkpoint,"",true},Controller::Fault::None);
+  if(cargoOpen_&&click){auto slot=view.cargoHit(m.x,m.y);if(slot){cargoSlot_=*slot;selected_=4;controller_->releaseInput();sync();release();return {Kind::Interface};}}
+  const bool overPanel=m.present&&view.layout.panel(m.x,m.y);
+  if(overPanel&&(m.left||m.right||m.wheel)){
+   if(m.wheel)moveSelection(-m.wheel,view);
+   if(click){auto hit=view.layout.hit(m.x,m.y,view.buttons.size());if(hit){selected_=*hit;if(view.buttons[*hit].enabled)return perform(view.buttons[*hit],Controller::Fault::None);}}
+   // A drag starting on disabled/empty UI must not become a world action when
+   // it leaves the panel. Revoke even though no economic action was accepted.
+   controller_->releaseInput();sync();release();return {Kind::Interface};
+  }
+  if(panelFocus_||cargoOpen_||view.modal=="systems"){
+   if(nav){moveSelection(nav,view);return {Kind::Interface};}
+   if(choose&&view.buttons[view.selected].enabled)return perform(view.buttons[view.selected],Controller::Fault::None);
+   return {Kind::Interface};
+  }
+  if(view.state.paused||view.state.blocked)return {Kind::Fenced};
+  double x=controls_.moveX(double(k.right)-double(k.left));
+  double y=double(k.down)-double(k.up);
+  if(controls_.sample.device>=0){double axis=controls_.sample.axes[1];if(std::abs(axis)>.28)y+=axis;y+=controls_.sample.buttons[13]-controls_.sample.buttons[12];}
+  y=std::clamp(y,-1.,1.);
+  // Mouse primary/context work only over the letterboxed world rectangle.
+  auto point=m.present?view.layout.point(m.x,m.y):std::optional<std::pair<double,double>>{};
+  const bool worldPointer=point&&point->first<674&&point->second<445;
+  bool a=k.primary||controls_.sample.buttons[0]||(worldPointer&&m.left);
+  bool b=k.context||controls_.sample.buttons[2]||(worldPointer&&m.right);
+  JourneyInput::Frame input{controller_->view().generation,f.dt,x,y,a,b};
+  if(view.state.phase==Journey::Phase::Return||(view.state.phase==Journey::Phase::Flight&&controller_->journey().surfaceActive())){
+   // Space/A jump (or ship primary); C/RB/left mouse sustained tool; Q/B toggle;
+   // right stick aims weapons. No mouse press can silently become a jump.
+   input.a=k.primary||controls_.sample.buttons[0];
+   input.tool=k.tool||controls_.sample.buttons[5]||(worldPointer&&m.left);
+   input.toggle=k.toggle||controls_.sample.buttons[1];
+   input.pad=controls_.sample.device>=0&&(controls_.sample.buttons[5]||std::hypot(controls_.sample.axes[2],controls_.sample.axes[3])>.22||!worldPointer);
+   input.pointer=worldPointer&&!input.pad;
+   if(input.pointer){input.aimX=point->first;input.aimY=point->second;}
+   else if(input.pad){input.aimX=controls_.sample.axes[2];input.aimY=controls_.sample.axes[3];}
+  }
+  try{auto result=controller_->frame(input);sync();return {Kind::Model,std::move(result)};}
+  catch(const std::exception&e){controller_->releaseInput();sync();release();Outcome out;out.kind=Kind::Failure;out.result.code=Controller::Code::Refused;out.result.message=e.what();return out;}
+ }
+};
+} // namespace vy::expedition

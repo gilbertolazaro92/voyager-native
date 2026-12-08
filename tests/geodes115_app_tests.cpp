@@ -1,0 +1,20 @@
+#define main voyager_application115_entry
+#include "../src/main.cpp"
+#undef main
+int main(int argc,char**argv){try{
+ auto dir=std::filesystem::absolute(argc>1?argv[1]:"qa/geodes115-app");std::filesystem::create_directories(dir);int checks=0;auto ck=[&](bool b,const char*m){++checks;if(!b)throw std::runtime_error(m);};
+ ck(SDL_Init(SDL_INIT_VIDEO|SDL_INIT_GAMECONTROLLER)==0,"115 App SDL");SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION,1);SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION,4);auto win=SDL_CreateWindow("Voyager115 App geology",0,0,960,540,SDL_WINDOW_OPENGL|SDL_WINDOW_HIDDEN);ck(win,"115 App window");auto gl=SDL_GL_CreateContext(win);ck(gl,"115 App GL14");
+ {App a;a.win=win;a.ink.init("assets");a.front.init("assets",true);
+ auto snapshot=[&](){a.syncBag();auto m=a.snapshot();m.timestamp=1800000000000ll;m.thumb.clear();return serializePrototype(a.world,a.player,a.bag,&m);};
+ for(int layout=27;layout<=29;++layout){auto rec=readPrototype("reference/handoff-native-072/native"+std::to_string(layout)+".vyn");a.config.catalogStart=true;a.config.seed=rec.meta.origin->systemSeed;a.config.catalogBody=rec.meta.origin->body;a.config.catalogIolite=true;a.config.catalogWatch=layout==28;a.config.catalogProbe=layout==29;a.newGame();a.front.change(startup::Page::Game);a.front.nav.visible=true;a.blockGameInput=false;
+ ck(a.geodes&&a.geodes->geodes.size()&&bool(a.ground.meadowWatch)==(layout==28)&&bool(a.ground.probeField)==(layout==29),"115 actual App newGame seeds complete Native30 with selected ecology variant");auto raw=snapshot();ck(parsePrototype(raw).version==30,"115 actual App snapshot saves full30");a.restoreRecord(parsePrototype(raw));ck(snapshot()==raw,"115 actual App restore/capture exact full30");auto q=a.geodes->geodes.front();a.cameraX=q.x()-240;a.cameraY=q.y()-135;a.render(-1);a.ink.present(win);ck(glGetError()==GL_NO_ERROR,"115 actual App cave geode terrain+overlay no GL errors");a.ink.capture(win,(dir/("app115-geode-"+std::to_string(layout)+".bmp")).string());
+ // Explicit legal tunnel fixture using the broken ledger, after natural seeding.
+ auto s=a.ground;int x=q.tx+1,y=q.ty+1;for(int yy=y-4;yy<y;++yy)for(int xx=x-1;xx<=x+1;++xx)if(!(xx==q.tx&&yy==q.ty)&&s.world.at(xx,yy)!=9)s.world.mine(xx,yy);s.player.x=wrap((x+.5)*16,s.world.width());s.player.y=y*16;s.player.vx=s.player.vy=0;s.player.facing=-1;s.player.onGround=true;s.player.fallStartY=s.player.y;s.encounter.unit.fire=false;s.encounter.unit.waitRelease=false;
+ ck(!occupied(s.world,s.player.x,s.player.y,s.player.w,s.player.h),"115 legal test tunnel accommodates real suit");a.restoreRecord(parsePrototype(s.save(true,1)));a.blockGameInput=false;a.cameraX=q.x()-240;a.cameraY=q.y()-135;int before=a.inventory.count(18);for(int n=0;n<80&&a.world.at(q.tx,q.ty)==16;++n)a.updateTool(.05,true,true,q.x(),q.y()-12,0);a.updateTool(0,false,true,q.x(),q.y(),0);
+ ck(a.inventory.count(18)==before+4&&a.world.at(q.tx,q.ty)==0,"115 actual App updateTool mines4 from protruding geode facet into owner stock");auto edited=snapshot();a.restoreRecord(parsePrototype(edited));ck(snapshot()==edited&&a.geodes&&a.world.at(q.tx,q.ty)==0,"115 App current save/resume never replenishes geode");a.render(-1);a.ink.present(win);ck(glGetError()==GL_NO_ERROR,"115 App excavated terrain invalidation and overlay disappearance GL0");a.ink.capture(win,(dir/("app115-extracted-"+std::to_string(layout)+".bmp")).string());
+ a.restoreRecord(rec);ck(!a.geodes&&parsePrototype(snapshot()).version==layout,"115 App historical load no seeding despite new recipe setting enabled");
+ }
+ a.config.catalogStart=false;a.newGame();ck(!a.geodes,"115 legacy local fresh recipes not silently assigned catalogue geology");
+ a.front.destroy(a.ink);a.art.destroy(a.ink);a.floraTool.destroy();a.lightArt.destroy(a.ink);a.reliefArt.destroy(a.ink);a.ink.destroyFrame();glDeleteTextures(1,&a.ink.tex);}
+ SDL_GL_DeleteContext(gl);SDL_DestroyWindow(win);SDL_Quit();std::cout<<"GEODES115_APP_PASS checks="<<checks<<" FULL_NEW_GAME_THREE_ECOLOGIES_FACET_MINE4_RESTORE_LEGACY_ABSENCE_GL0=1\n";return 0;
+ }catch(const std::exception&e){std::cerr<<"GEODES115_APP_FAIL "<<e.what()<<'\n';return 1;}}

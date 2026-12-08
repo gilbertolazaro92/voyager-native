@@ -1,0 +1,48 @@
+#define main journey82_regression_main
+#include "journey82_tests.cpp"
+#undef main
+#include <limits>
+using namespace vy::expedition::audio84;
+static void cpu84(){
+ const auto&b=bank();size_t samples=0;double worst=0;
+ for(int k=0;k<=COUNT;++k){std::string id=k==COUNT?"turbine":specs[k].id;std::ifstream f("reference/journey-audio-084/"+id+".f32le",std::ios::binary);ck(bool(f),"original audio oracle present");std::vector<float>original;while(f.peek()!=EOF){uint32_t bits=readU32(f);float value;std::memcpy(&value,&bits,4);original.push_back(value);}auto&native=k==COUNT?b.motor:b.cue[k];ck(native.size()==original.size(),"PCM original sample count");for(size_t i=0;i<native.size();++i){double error=std::abs(double(native[i])-original[i]);worst=std::max(worst,error);ck(std::isfinite(native[i])&&error<2e-6,"PCM matches original1.6.11 oracle");++samples;}}
+ Mixer m;std::vector<float>out(44100*2);m.sample(out.data(),22050);ck(std::all_of(out.begin(),out.end(),[](float v){return v==0;}),"no source means exact silence");m.world=true;ck(m.play(Open),"known native cue accepted");ck(!m.play(Open),"cue rate limit blocks repeated same callback-time request");m.sample(out.data(),44100);ck(std::any_of(out.begin(),out.end(),[](float v){return v!=0;}),"cue produces real nonzeroPCM");ck(std::all_of(out.begin(),out.end(),[](float v){return std::isfinite(v)&&std::abs(v)<=1;}),"stereo output finite bounded");
+ m.clear();m.drive(1,0,false);m.sample(out.data(),44100);double l=0,r=0;for(size_t i=0;i<out.size();i+=2){l+=out[i]*out[i];r+=out[i+1]*out[i+1];}ck(l>r*2&&r>0,"left engine spatialized from source pan");ck(m.lease==0&&m.motorLeft==0&&out.back()==0,"stalled host lease expires to exact silence without another host update");
+ m.clear();m.drive(0,1,true);m.sample(out.data(),4000);l=r=0;for(int i=0;i<8000;i+=2){l+=out[i]*out[i];r+=out[i+1]*out[i+1];}ck(r>l*2&&l>0,"right engine spatialized independently");
+ m.muted=true;m.clear();ck(!m.play(Receive,1,0,1,true),"mute rejects UI and world cues");m.sample(out.data(),4000);ck(std::all_of(out.begin(),out.begin()+8000,[](float v){return v==0;}),"mute output exactly silent");m.muted=false;m.focused=false;ck(!m.play(Send,1,0,1,true),"no focus rejects even UI cue");m.focused=true;m.world=false;ck(!m.play(Open)&&m.play(Send,1,0,1,true),"pause closes world but explicit UI result can sound");m.clear();m.world=true;m.levels[3]=0;ck(!m.play(Open),"ship family level respected");m.levels[3]=1;m.master=0;ck(!m.play(Send,1,0,1,true),"master0 suppresses result feedback");m.master=1;
+ ck(!m.play(Cue(-1))&&!m.play(Cue(COUNT))&&!m.play(Open,std::numeric_limits<double>::infinity()),"invalid cue and gain rejected");
+ for(auto&v:m.voices)v={int(Open),0,1,1,1,1};m.clock+=1;ck(!m.play(Dock)&&m.dropped>0,"bounded polyphony drops rather than allocating");m.sample(out.data(),22050);ck(std::all_of(out.begin(),out.end(),[](float v){return std::isfinite(v)&&std::abs(v)<=1;}),"overlap limiter bounded");
+ // Pure observer traverses the real owner, not a guessed event sequence.
+ struct Bus {std::array<int,COUNT>count{};void play(Cue c,double=1,double=0,double=1){++count[c];}} bus;
+ auto owner=expedition::Journey::open(doorstep(native(25)));Observer observer;observer.update(*owner,1,bus);int total=0;for(int n:bus.count)total+=n;ck(!total,"initial load primes observer without replay");
+ owner->context();for(int i=0;i<1000&&!owner->flight().ship().seated();++i){owner->stepFlight(.025);observer.update(*owner,1,bus);}ck(bus.count[Ramp]>0&&bus.count[Seal]>0&&bus.count[Boot]>0,"original access threshold and steps from actual owner");
+ owner->primary();for(int i=0;i<3000&&!owner->flight().ship().canNavigate();++i){owner->stepFlight(.025,0,-1);observer.update(*owner,1,bus);}ck(bus.count[Ignition]==2&&bus.count[GearUp]==1,"two real ignition thresholds and one gear retraction");auto old=bus.count;observer.update(*owner,1,bus);observer.update(*owner,2,bus);ck(bus.count==old,"same state or new generation never replays a cue");
+ std::cout<<"JOURNEY84_CPU_PASS checks="<<checks<<" oracleSamples="<<samples<<" maxPCMerror="<<worst<<" pointerBits="<<sizeof(void*)*8<<'\n';
+}
+int main(int argc,char**argv){int result=0;SDL_GLContext gl=nullptr;try{
+ if(argc>1&&std::string(argv[1])=="--device-failure"){
+  expedition::JourneyAudio audio;audio.init({},mixDefaults);ck(!audio.stats().available,"real unavailable audio driver is non-fatal");SDL_Quit();std::cout<<"JOURNEY84_DEVICE_FAILURE_PASS\n";return 0;
+ }
+ cpu84();if(argc>1&&std::string(argv[1])=="--cpu")return 0;
+ ck(journey82_regression_main(argc,argv)==0,"whole082 SDL route unaffected");win82=nullptr;
+ auto root=fs::path("qa/audio84-temp-"+std::to_string(getpid()));fs::create_directories(root);auto evidence=fs::path(argc>1?argv[1]:"qa/audio84-evidence");
+ ck(SDL_Init(SDL_INIT_VIDEO|SDL_INIT_GAMECONTROLLER)==0,"SDL84 initialized");SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION,1);SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION,4);win82=SDL_CreateWindow("Voyager084 audioQA",0,0,960,540,SDL_WINDOW_OPENGL|SDL_WINDOW_RESIZABLE);ck(win82,"audioQA window");gl=SDL_GL_CreateContext(win82);ck(gl,"GL audioQA context");
+ {
+  auto dir=root/"flight";fs::create_directory(dir);Host82 h(win82,Scene82::create(dir.string(),doorstep(native(25))));h.pump();focus82(h,true);neutral82(h);SDL_Delay(50);ck(h.audioStats().available&&h.audioStats().frames>0,"real SDL dummy callback running");
+  auto before=bytes82(h);key82(h,SDL_SCANCODE_M,true);frame82(h);ck(h.audioStats().muted,"keyboard M mutes");frame82(h);ck(h.audioStats().muted,"held M does not toggle repeatedly");key82(h,SDL_SCANCODE_M,false);frame82(h);key82(h,SDL_SCANCODE_M,true);frame82(h);key82(h,SDL_SCANCODE_M,false);ck(!h.audioStats().muted,"fresh M toggles back");
+  // Click audio, drag into world while holding primary: no boarding or landing.
+  before=bytes82(h);mouse82(h,570,16,true);frame82(h);mouse82(h,200,250,true);key82(h,SDL_SCANCODE_E,true);frame82(h);ck(bytes82(h)==before&&h.audioStats().muted,"audio mouse gesture fences world and context during drag");mouse82(h,200,250,false);key82(h,SDL_SCANCODE_E,false);frame82(h);neutral82(h);h.toggleAudioMute();
+  tap82(h,SDL_SCANCODE_E);for(int i=0;i<1000&&!h.scene().controller().journey().flight().ship().seated();++i)frame82(h);tap82(h,SDL_SCANCODE_SPACE);key82(h,SDL_SCANCODE_W,true);for(int i=0;i<3000&&!h.scene().controller().journey().flight().ship().canNavigate();++i)frame82(h);key82(h,SDL_SCANCODE_W,false);SDL_Delay(30);auto engine=h.audioStats();ck(engine.left>0&&engine.right>0,"actual flight drives stereo engine device");
+  auto pose=bytes82(h);auto starts=engine.started;for(int i=0;i<3;++i)draw82(h);ck(bytes82(h)==pose&&h.audioStats().started==starts,"redraw neither mutates owner nor schedules cues");
+  tap82(h,SDL_SCANCODE_ESCAPE);ck(!h.audioStats().world&&h.audioStats().left==0,"pause immediately stops engine and world voices");tap82(h,SDL_SCANCODE_F5);ck(h.audioStats().started[Send]>starts[Send],"durable paused checkpoint has explicit success cue");focus82(h,false);ck(!h.audioStats().world&&h.audioStats().left==0,"focus loss silences immediately without another frame");focus82(h,true);neutral82(h);tap82(h,SDL_SCANCODE_ESCAPE);neutral82(h);
+  // A real virtual controller uses R3 as non-destructive mute control.
+  int index=SDL_JoystickAttachVirtual(SDL_JOYSTICK_TYPE_GAMECONTROLLER,6,SDL_CONTROLLER_BUTTON_MAX,0);ck(index>=0,"virtual audio pad attach");auto*joy=SDL_JoystickOpen(index);ck(joy,"open audio pad");SDL_JoystickSetVirtualAxis(joy,4,-32768);SDL_JoystickSetVirtualAxis(joy,5,-32768);frame82(h);neutral82(h);bool muted=h.audioStats().muted;SDL_JoystickSetVirtualButton(joy,SDL_CONTROLLER_BUTTON_RIGHTSTICK,1);frame82(h);ck(h.audioStats().muted!=muted,"SDL mapped R3 toggles mute");frame82(h);ck(h.audioStats().muted!=muted,"held R3 does not repeat");SDL_JoystickSetVirtualButton(joy,SDL_CONTROLLER_BUTTON_RIGHTSTICK,0);frame82(h);SDL_JoystickClose(joy);SDL_JoystickDetachVirtual(index);frame82(h);neutral82(h);if(h.audioStats().muted)h.toggleAudioMute();
+  tap82(h,SDL_SCANCODE_F5);auto system=catalog::makeSystem(h.scene().controller().journey().flight().orbit()->systemSeed);click82(h,PK82::Game,Action82::BeginTransit,system.yard->id);ck(h.audioStats().left==0&&h.audioStats().right==0,"phase publication immediately retires old flight motors");neutral82(h);for(int i=0;i<80&&h.scene().controller().view().phase==Phase82::Transit;++i)frame82(h);tap82(h,SDL_SCANCODE_F5);click82(h,PK82::Game,Action82::AcceptArrival);Deck82 deck{h};capture(deck);enter(deck,"A-01");click82(h,PK82::Game,Action82::ExchangeOpen);auto received=h.audioStats().started[Receive];click82(h,PK82::Game,Action82::Recycle,"scrap");ck(h.audioStats().started[Receive]>received,"actual resource sale has outcome feedback");tap82(h,SDL_SCANCODE_F5);draw82(h,evidence/"audio84-station.bmp");
+ }
+ {
+  auto dir=root/"disabled";fs::create_directory(dir);expedition::JourneyAudio::Options options;options.enabled=false;Host82 h(win82,Scene82::create(dir.string(),doorstep(native(25))),options);h.pump();focus82(h,true);neutral82(h);ck(!h.audioStats().available,"no-device option starts silent, not a gameplay failure");tap82(h,SDL_SCANCODE_E);ck(!h.scene().controller().journey().flight().ship().free(),"silent host remains fully interactive");draw82(h);
+ }
+ fs::remove_all(root);std::cout<<"JOURNEY84_SDL_GL_AUDIO_PASS checks="<<checks<<" SDL_DUMMY_CALLBACK=1 KEY_MOUSE_VIRTUAL_PAD=1 PHYSICAL_AUDIO_NOT_TESTED=1 pointerBits="<<sizeof(void*)*8<<'\n';
+ }catch(const std::exception&e){std::cerr<<"JOURNEY84_FAIL "<<e.what()<<'\n';result=1;}
+ if(gl)SDL_GL_DeleteContext(gl);if(win82)SDL_DestroyWindow(win82);win82=nullptr;SDL_Quit();return result;
+}

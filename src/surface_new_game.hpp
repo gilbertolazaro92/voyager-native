@@ -1,0 +1,82 @@
+#pragma once
+#include "surface_state.hpp"
+#include "catalog_surface_game.hpp"
+//117 Shared CPU recipe lifted verbatim from App::newGame116. Fresh games ONLY;
+// no loader, legacy activation, runtime tick or restored terrain enters here.
+namespace vy::surface {
+struct FreshGame {generation::Planet natural;World world;Player player;std::array<int,5>items{};SaveMeta meta;};
+inline FreshGame prepareFresh(const Config&config){
+  generation::Options options;
+  options.seed = config.seed;
+  if(!validPlanetType(config.planetType))throw std::runtime_error("Invalid planet recipe");
+  options.type=config.planetType;
+  if(config.planetExtra!=0&&config.planetExtra!=96&&config.planetExtra!=192&&config.planetExtra!=320)throw std::runtime_error("Invalid horizon");
+  options.baseWidth=256;options.width=256+config.planetExtra;
+  auto origin=config.catalogStart?std::optional<catalog::Origin>{catalog::selectedOrigin(config.seed,config.catalogBody)}:std::nullopt;
+  generation::Planet planet=origin?catalog::originPlanet(*origin):generation::Planet(options);
+  options=planet.options;
+  if (!origin && options.seed == 12345 && options.type=="normal" && !config.planetExtra)
+    generation::verifyInitialWorld(planet.world);
+  Player eva;
+  eva.spawn(planet.world);
+  int items[5]{};
+  SaveMeta meta;
+  meta.origin=origin;
+  meta.heat=heat::Record{};
+  World next=planet.world;
+  if(options.type=="scorched"){
+    meta.heat->enabled=true;
+    double berth=ship::berth(planet.world,planet.trees,planet.world.spawnX+6*TILE);
+    meta.heat->veins=heat::survey(next,planet.heights,berth,planet.options.baseWidth);
+  }
+  if(origin&&origin->recipe==2&&config.catalogIolite){
+    double landing=ship::berth(planet.world,planet.trees,planet.world.spawnX+6*TILE);
+    meta.iolite=io::generate(planet,*origin,landing,*meta.heat);io::install(next,*meta.iolite);
+  }
+  if(meta.iolite&&origin){double berth=ship::berth(planet.world,planet.trees,planet.world.spawnX+6*TILE);meta.geodes=vesper::generate(planet,*origin,berth,*meta.heat,*meta.iolite);vesper::install(next,*meta.geodes);}
+  meta.relief=true;
+  meta.prairie=prairie::Life{};
+  meta.prairie->reset(planet,ship::berth(planet.world,planet.trees,planet.world.spawnX+6*TILE));
+  meta.sails=sail::Flock{};meta.sails->reset(planet,*meta.prairie);
+  double landing=ship::berth(planet.world,planet.trees,planet.world.spawnX+6*TILE);
+  std::vector<std::pair<double,double>> zones{{next.spawnX,14},{landing,14}};
+  for(const auto &g:meta.prairie->groups)zones.push_back({g.site.x,9});
+  meta.water=options.type=="garden"?water::pools(planet,zones,landing,ship::foot(next,landing)):water::Flow(next,false);
+  if(options.type=="garden"||options.type=="frozen"){
+    meta.water=water::pools(planet,zones,landing,ship::foot(next,landing),false,true,options.type=="garden"?meta.water:std::nullopt);
+    meta.water->frost.attach(*meta.water,planet,false);
+  }
+  // First expanded visit only, after the real pools/frost. Historical empty life stays empty.
+  if(!origin && config.planetExtra && options.type=="garden" && meta.prairie->groups.empty()){
+    std::set<int> wet;for(const auto &[k,c]:meta.water->cells){(void)c;wet.insert(k%next.cols);}
+    meta.prairie->settle(planet,landing,ship::foot(next,landing),wet);
+    meta.sails->reset(planet,*meta.prairie);
+  }
+  meta.lava=water::Flow(next,false);meta.lava->lava=true;
+  if(options.type=="scorched"){
+    for(const auto&v:meta.heat->veins)zones.push_back({(v.tx+.5)*TILE,2});
+    // Existing native hot gameplay recipe; not expedition fieldLayout or interior generation.
+    meta.lava=water::pools(planet,zones,landing,ship::foot(next,landing),false,false,std::nullopt,true);
+  }
+  meta.scorch=scorch::Marks{};
+  recovery::State rs;rs.enabled=true;recovery::Vital vs;vs.enabled=true;vs.fall=eva.y;meta.returns=std::make_pair(rs,vs);
+  meta.combat=combat::Field{};meta.combat->enabled=true;meta.combat->post=origin?std::optional<combat::Post>{}:combat::place(planet,ship::foot(next,landing));meta.combat->patrolEnabled=true;meta.combat->robots=origin?catalog::surfaceRoster(planet,landing,*origin):combat::createRoster(next,(planet.options.type=="scorched"||planet.options.type=="frozen")?2:0,ship::foot(next,landing),meta.combat->post);
+  if(origin&&meta.iolite&&config.catalogWatch&&meadow::available(*origin)){meta.meadow=meadow::generate(planet,*origin,landing,*meta.heat,*meta.iolite);meadow::append(meta.combat->robots,*meta.meadow);}
+  if(origin&&meta.iolite&&config.catalogProbe&&probes::available(*origin)){meta.probes=probes::generate(planet,*origin,landing,*meta.heat,*meta.iolite);meta.combat->post=probes::place(planet,*origin,landing);meta.combat->robots=probes::roster(planet,*origin,landing);}
+  return {std::move(planet),std::move(next),eva,{},std::move(meta)};
+}
+// All existing systems are materialized before capture, just as App installation.
+// A deterministic timestamp makes retries inspectable; not a stock/identity token.
+inline std::string freshNative(const Config&config){
+ auto p=prepareFresh(config);auto h=Habitat::build(p.natural,p.world,p.meta);
+ auto s=Systems(p.natural,p.world,p.player,p.items.data(),p.meta,h);
+ auto state=State::stage(p.natural,std::move(p.world),p.meta,std::move(h),std::move(s));
+ return state.save(true,1);
+}
+struct FreshOrigin {
+ uint32_t seed=12345;std::string body;
+ Config config()const{Config c;c.seed=seed;c.catalogStart=true;c.catalogBody=body;c.catalogIolite=c.catalogWatch=c.catalogProbe=true;(void)catalog::selectedOrigin(seed,body);return c;}
+ std::string native()const{return freshNative(config());}
+ std::string summary()const{auto o=catalog::selectedOrigin(seed,body);auto b=catalog::originBody(o);return "SISTEMA "+std::to_string(seed)+" / "+b.id+" / "+b.name+" / "+b.kind+" / "+b.type+" / RIESGO "+std::to_string(b.danger);}
+};
+} // namespace vy::surface

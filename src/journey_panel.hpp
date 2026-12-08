@@ -1,0 +1,276 @@
+#pragma once
+#include "journey_controller.hpp"
+#include "journey_book.hpp"
+#include <optional>
+#include <vector>
+namespace vy::expedition {
+//080 Renderer-neutral presentation only. Offers are advisory; the controller and
+// actual fixture remain authoritative. No resource owner or mutable world view.
+struct JourneyPanel {
+ using Controller=JourneyController;
+ enum class Kind {Checkpoint,Reload,AskDiscard,ConfirmDiscard,CancelDiscard,Pause,Resume,Game,CargoOpen,CargoClose,CargoContainer,CargoPrevious,CargoNext,CargoQuantity,BookOpen,BookClose,BodyPlan,BodyCancel};
+ struct Stamp {uint64_t generation=0,revision=0;};
+ struct Rect {
+  double x=0,y=0,w=0,h=0;
+  bool contains(double px,double py)const{return px>=x&&py>=y&&px<x+w&&py<y+h;}
+ };
+ struct Button {
+  Kind kind;std::string label;bool enabled;
+  Controller::Action action=Controller::Action::ClosePanel;
+  std::string id;int soil=4;int cargoIndex=0,cargoQty=1;uint64_t recoveryId=0;
+ };
+ struct Layout {
+  double scale=1,offsetX=0,offsetY=0;size_t first=0;
+  static constexpr size_t ROWS=10;
+  static Layout fit(int w,int h,size_t selected){
+   if(w<320||h<180||w>16384||h>16384)throw std::runtime_error("Invalid journey viewport");
+   double scale=std::min(w/960.,h/540.);
+   return {scale,(w-960*scale)/2,(h-540*scale)/2,(selected/ROWS)*ROWS};
+  }
+  std::optional<std::pair<double,double>>point(double x,double y)const{
+   if(!std::isfinite(x)||!std::isfinite(y))return {};
+   x=(x-offsetX)/scale;y=(y-offsetY)/scale;
+   if(x<0||x>=960||y<0||y>=540)return {};
+   return std::pair<double,double>{x,y};
+  }
+  static Rect row(size_t visible){return {690,138+double(visible)*32,254,28};}
+  bool panel(double x,double y)const{auto p=point(x,y);return p&&Rect{674,0,286,540}.contains(p->first,p->second);}
+  std::optional<size_t>hit(double x,double y,size_t count)const{
+   auto p=point(x,y);if(!p)return {};
+   for(size_t i=0;i<ROWS&&first+i<count;++i)if(row(i).contains(p->first,p->second))return first+i;
+   return {};
+  }
+ };
+ JourneyBook library;std::string bookSummary;
+ Stamp stamp;Controller::View state;
+ std::string title,location,modal,storage,reactorSummary,recoverySummary,recoveryDetail;
+ std::optional<reactor::Reading>reactorReserve;
+ double shipFuel=0,jetFuel=0,progress=0;
+ suit::Capabilities capabilities;
+ std::optional<double>health,shield;
+ std::optional<int64_t>credits;
+ std::vector<Button>buttons;
+ size_t selected=0;bool panelFocus=false,confirming=false,releaseRequired=true;
+ Layout layout;
+ bool cargoOpen=false,cargoHold=false;size_t cargoSlot=0;int cargoQty=1;
+ static Rect cargoRow(size_t i){return {13+double(i/16)*328,84+double(i%16)*21,320,20};}
+ std::optional<size_t>cargoHit(double x,double y)const{
+  if(!cargoOpen)return {};auto p=layout.point(x,y);if(!p)return {};
+  for(size_t i=0;i<cargoRows.size();++i)if(cargoRow(i).contains(p->first,p->second))return i;return {};
+ }
+ std::vector<std::string>cargoRows;std::string cargoSummary,cargoPermission;
+
+ // Logical 960x540 draw list. The future GL1.4 host applies layout's transform
+ // and clips every text primitive to rect. No font/texture/GL allocation here.
+ struct Paint {enum class Kind {Fill,Text};Kind kind;Rect rect;uint32_t rgba;std::string text;};
+ std::vector<Paint>paint()const{
+  std::vector<Paint>out;
+  auto fill=[&](Rect r,uint32_t color){out.push_back({Paint::Kind::Fill,r,color,{}});};
+  auto text=[&](Rect r,const std::string&s,uint32_t color=0xd9e5efff){out.push_back({Paint::Kind::Text,r,color,s});};
+  fill({674,0,286,540},0x111e2bff);
+  text({690,12,254,22},title);
+  text({690,36,254,20},location);
+  text({690,60,254,20},storage,state.blocked?0xff847aff:0xf4cf82ff);
+  text({690,84,254,18},"Fuel "+std::to_string(int(shipFuel))+" / Jet "+std::to_string(int(jetFuel))+"/"+std::to_string(capabilities.maxJet()));
+  std::string suit=health?"HP "+std::to_string(int(*health))+"/"+std::to_string(capabilities.maxHealth()):"HP --";
+  suit+=shield?" / Shield "+std::to_string(int(*shield))+"/"+std::to_string(capabilities.maxShield()):" / Shield --";
+  suit+=credits?" / Cr "+std::to_string(*credits):" / Cr --";
+  text({690,106,254,20},suit);
+  for(size_t row=0;row<Layout::ROWS&&layout.first+row<buttons.size();++row){
+   size_t i=layout.first+row;auto r=Layout::row(row);const auto&b=buttons[i];
+   fill(r,i==selected?0x294b65ff:0x1b2d3eff);
+   text({r.x+5,r.y+4,r.w-10,r.h-8},b.label,b.enabled?0xe5f2ffff:0x788996ff);
+  }
+  text({690,462,254,18},confirming?"Descarte: confirmar o cancelar":panelFocus?"Panel: Enter/A / Tab-Back para salir":"Mundo: Tab-Back abre panel");
+  text({690,484,254,18},releaseRequired?"Suelta botones y ejes para continuar":state.paused?"Pausa":!state.focused?"Sin foco":modal.empty()?"Sin servicio abierto":modal);
+  text({690,506,254,18},"Acciones "+std::to_string(buttons.empty()?0:layout.first+1)+"-"+std::to_string(std::min(buttons.size(),layout.first+Layout::ROWS))+" / "+std::to_string(buttons.size()));
+  if(state.phase==Journey::Phase::Transit||state.phase==Journey::Phase::Arrival){
+   fill({690,531,254,4},0x294b65ff);fill({690,531,254*progress,4},0x64d8b5ff);
+  }
+  if(modal=="systems"){
+   fill({0,0,674,444},0x101e28ff);text({20,20,630,24},"SISTEMAS / RI-01",0xf4cf82ff);
+   text({20,60,630,24},reactorSummary);
+   text({20,102,630,24},"Recarga: 1 termoxita libre = 1 unidad de reserva");
+   text({20,138,630,24},"Maximo 100 / 20 por banda de salto (viajes no habilitados)");
+   text({20,174,630,24},"El material protegido no se consume. Solo mochila, no bodega.");
+   text({20,210,630,24},"Instalacion desde la pila seleccionada en MOCHILA y en cabina.");
+   if(reactorReserve)for(size_t i=0;i<5;++i){fill({20+double(i)*124,258,112,22},0x294b65ff);fill({20+double(i)*124,258,112*reactorReserve->segments[i]/20.,22},0x64d8b5ff);}
+  }
+  if(!library.open&&!bookSummary.empty())text({18,424,630,18},bookSummary,0xf4cf82ff);
+  if(!library.open&&!cargoOpen&&!recoverySummary.empty()){
+   fill({10,190,650,44},0x14283ddd);text({18,193,634,18},recoverySummary,0xf4cf82ff);text({18,214,634,17},recoveryDetail,0x99e3dbff);
+  }
+  if(cargoOpen){
+   fill({0,0,674,444},0x101e28ff);
+   text({16,12,642,22},cargoHold?"BODEGA / 32 RANURAS":"MOCHILA / 16 RANURAS");
+   text({16,36,642,20},cargoSummary,0xf4cf82ff);
+   text({16,58,642,20},cargoPermission,0x91c5b5ff);
+   for(size_t i=0;i<cargoRows.size();++i){double x=16+double(i/16)*328,y=86+double(i%16)*21;
+    if(i==cargoSlot)fill(cargoRow(i),0x294b65ff);
+    text({x,y,314,18},cargoRows[i],i==cargoSlot?0xffffffff:0xc6d8e5ff);
+   }
+   text({16,426,642,16},"[P] protegida / cantidad 1,10,64 / sin paso de mundo en esta vista",0xf4cf82ff);
+  }
+  return out;
+ }
+ static JourneyPanel project(const Controller&c,uint64_t revision,bool ready,bool panelFocus,bool confirming,size_t selected,int width,int height,bool cargoOpen=false,bool cargoHold=false,size_t cargoSlot=0,int cargoQty=1,JourneyBook library={},const std::string&bodyTarget=""){
+  JourneyPanel out;out.library=library;out.state=c.view();out.stamp={out.state.generation,revision};
+  out.cargoOpen=cargoOpen&&!confirming&&(c.journey().cargoPanelReady());out.cargoHold=cargoHold;
+  out.cargoQty=cargoQty==10||cargoQty==64?cargoQty:1;
+  out.panelFocus=panelFocus;out.confirming=confirming;out.releaseRequired=!ready;
+  out.storage=out.state.blocked?"Guardado bloqueado: reintentar o recuperar":out.state.dirty?"Cambios sin guardar":out.state.durability==Controller::Durability::Uncertain?"Publicado: durabilidad incierta":out.state.durability==Controller::Durability::Unknown?"Cargado: durabilidad no confirmada":"Guardado confirmado";
+  const bool ui=ready&&out.state.focused;
+  const bool game=ui&&!out.state.paused&&!out.state.blocked&&out.state.armed;
+  auto add=[&](Kind kind,const std::string&label,bool enabled){out.buttons.push_back({kind,label,enabled});};
+  auto command=[&](const std::string&label,Controller::Action action,bool available,const std::string&id="",int soil=4){out.buttons.push_back({Kind::Game,label,game&&available,action,id,soil});};
+  const auto&journey=c.journey();out.capabilities=journey.capabilities();
+  if(out.state.phase==Journey::Phase::Flight){
+   const auto&f=journey.flight();out.title="Superficie / vuelo: "+f.ship().phase;
+   out.shipFuel=f.ship().fuel;out.jetFuel=f.passenger().fuel;
+   if(f.surfaceActive()){auto v=f.surface();out.health=v.vital().health;out.shield=v.shield().value;}
+   auto presence=f.orbit();out.location=presence?presence->body:"Sin presencia orbital ligada";
+  }else if(out.state.phase==Journey::Phase::Return){
+   const auto&r=journey.returning();const auto&f=r.trajectory();const auto&v=r.resources().state();auto surface=r.surface();
+   out.title=r.arrived()?"Regreso / "+f.ship().phase:"Transito al planeta de origen";out.location=r.from()+" -> "+r.to();
+   out.shipFuel=f.ship().fuel;out.jetFuel=surface.passenger().fuel;out.health=surface.vital().health;out.shield=surface.shield().value;out.credits=v.work.credits;
+   out.reactorReserve=reactor::reserve(v.core);out.reactorSummary=std::string(v.core.installed?"Instalado":"No instalado")+" / Reserva "+std::to_string(out.reactorReserve->charge)+"/100 / Bandas "+std::to_string(out.reactorReserve->jumps)+"/5";out.modal=journey.modal();out.progress=r.elapsed()/ReturnFlight::DURATION;
+  }else if(out.state.phase==Journey::Phase::Transit||out.state.phase==Journey::Phase::Arrival){
+   const auto t=journey.passage();out.title=out.state.phase==Journey::Phase::Arrival?"Llegada pendiente":"Transito local";
+   out.location=t.from+" -> "+t.to;out.shipFuel=t.fuel;out.jetFuel=t.jet;
+   out.progress=std::clamp(t.elapsed/t.duration,0.,1.);
+  }else{
+   const auto&s=journey.station();const auto&session=s.session();const auto&v=session.yard().visit();
+   out.title=s.holding()?"Espera en estacion":"Visita "+std::to_string(s.visitNumber())+": "+v.stage;
+   out.location=s.body()+" / "+v.node;out.modal=session.yard().modal();out.shipFuel=v.fuel;out.jetFuel=v.eva.jetFuel;
+   out.health=v.eva.health;out.shield=v.eva.shield;out.credits=session.yard().state().work.credits;
+   out.reactorReserve=s.reserve();auto reserve=*out.reactorReserve;out.reactorSummary=std::string(session.yard().state().core.installed?"Instalado":"No instalado")+" / Reserva "+std::to_string(reserve.charge)+"/100 / Bandas "+std::to_string(reserve.jumps)+"/5";
+  }
+  if(journey.surfaceActive()||out.state.phase==Journey::Phase::Return){
+   auto surface=journey.surface();const auto&ledger=surface.recovery();out.recoverySummary="Cargas selladas: "+std::to_string(ledger.rows.size());
+   if(const auto*q=ledger.get(ledger.selected)){
+    int amount=0;for(const auto&a:q->load)if(a)amount+=a.n;
+    out.recoverySummary+=" / #"+std::to_string(q->id)+" / "+std::to_string(amount)+" uds";
+    auto point=q->anchor.value_or(q->fall);double dx=wrapDelta(surface.passenger().x,point.x,surface.world().width());
+    out.recoveryDetail=std::string(q->anchor?"Baliza ":"Anclaje pendiente ")+(dx<0?"< ":"> ")+std::to_string(int(std::abs(dx)/16))+"t / profundidad "+std::to_string(int(q->depth))+" / "+q->kind;
+    auto why=journey.recoveryReason(true,q->id);out.recoveryDetail+=why.empty()?" / LISTA":(" / "+why);
+   }else out.recoveryDetail=ledger.phase?"Rescate en curso; espera para recuperar":"Sin cargas pendientes";
+  }
+  if(journey.surfaceActive()){
+   const auto&b=journey.surface().book();out.bookSummary="LIBRO "+std::to_string(b.data.known.size())+"/"+std::to_string(items::COUNT)+" / NUEVO "+std::to_string(b.data.unread.size())+" / K-L3 en cabina";
+  }
+  if(!bodyTarget.empty()){
+   out.modal="natural-confirm";out.title="CONFIRMAR VIAJE NATURAL";out.location="Destino "+bodyTarget+" / entornos completos: "+std::to_string(journey.parkedCount());
+   command("VIAJAR a "+bodyTarget+" / 1.7 s / stock actual",Controller::Action::BeginTransit,!out.state.dirty&&journey.bodyTravelReason(bodyTarget).empty(),bodyTarget);
+   add(Kind::BodyCancel,"CANCELAR (predeterminado)",ui);
+  }else if(out.library.open){
+   add(Kind::BookClose,"Cerrar libro de campo",ui);
+  }else if(confirming){
+   add(Kind::ConfirmDiscard,"CONFIRMAR descarte local y recargar",ui);
+   add(Kind::CancelDiscard,"Cancelar: conservar estado local",ui);
+  }else{
+   add(Kind::Checkpoint,out.state.blocked?"Reintentar guardado":"Guardar cambios / confirmar disco",ui);
+   add(Kind::Reload,"Recargar sin descartar cambios",ui&&!out.state.dirty&&!out.state.blocked);
+   add(Kind::AskDiscard,"Descartar estado local y recargar...",ui&&(out.state.dirty||out.state.blocked));
+   add(out.state.paused?Kind::Resume:Kind::Pause,out.state.paused?"Continuar":"Pausar",ui);
+   if(out.cargoOpen){
+    const auto&f=journey;const auto&e=f.evaStock();const auto&h=f.holdStock();const auto&v=cargoHold?h:e;
+    out.cargoSlot=std::min(cargoSlot,v.slots.size()-1);
+    out.cargoSummary="Mochila "+std::to_string(e.used())+"/16 ("+std::to_string(e.total())+") / Bodega "+std::to_string(h.used())+"/32 ("+std::to_string(h.total())+")";
+    auto link=cargo::link(f.cargoContext());out.cargoPermission="Enlace: "+link.kind+" / retiro solo con enlace de cabina";
+    for(size_t i=0;i<v.slots.size();++i){const auto&a=v.slots[i];out.cargoRows.push_back(std::to_string(i+1)+" / "+(a?std::string(items::catalog[a.id].id)+" x"+std::to_string(a.n)+(a.favorite?" [P]":""):"--"));}
+    add(Kind::CargoClose,"Cerrar mochila / bodega",ui);
+    add(Kind::CargoContainer,cargoHold?"Ver MOCHILA":"Ver BODEGA",ui);
+    add(Kind::CargoPrevious,"Pila anterior",ui);add(Kind::CargoNext,"Pila siguiente",ui);
+    add(Kind::CargoQuantity,"Cantidad: "+std::to_string(out.cargoQty)+" (cambiar)",ui);
+    using Op=SurfaceFlight::CargoOp;auto op=cargoHold?Op::Withdraw:Op::Send;auto favorite=cargoHold?Op::FavoriteHold:Op::FavoriteEva;
+    auto transferWhy=f.cargoReason(op,int(out.cargoSlot),out.cargoQty);auto favoriteWhy=f.cargoReason(favorite,int(out.cargoSlot),out.cargoQty);
+    auto cargoCommand=[&](std::string label,Controller::Action action,const std::string&why){
+     command(label+(why.empty()?"":" / "+why),action,why.empty());out.buttons.back().cargoIndex=int(out.cargoSlot);out.buttons.back().cargoQty=out.cargoQty;
+    };
+    cargoCommand(cargoHold?"Retirar a mochila":"Enviar a bodega",cargoHold?Controller::Action::CargoWithdraw:Controller::Action::CargoSend,transferWhy);
+    cargoCommand("Proteger / liberar pila",cargoHold?Controller::Action::CargoFavoriteHold:Controller::Action::CargoFavoriteEva,favoriteWhy);
+    auto match=f.cargoReason(Op::Match,0);command("Enviar coincidentes libres"+(match.empty()?std::string{}:" / "+match),Controller::Action::CargoMatch,match.empty());
+    if((out.state.phase==Journey::Phase::Station||out.state.phase==Journey::Phase::Return)&&!cargoHold&&v.slots[out.cargoSlot]&&v.slots[out.cargoSlot].id==reactor::CORE_ITEM){
+     auto why=journey.installReason(int(out.cargoSlot));cargoCommand("Instalar RI-01 (consume 1)",Controller::Action::ReactorInstall,why);
+    }
+
+   }else if(out.state.phase==Journey::Phase::Flight){
+    auto presence=journey.flight().orbit();
+    if(presence){auto system=catalog::makeSystem(presence->systemSeed);if(system.yard)command("Viajar a "+system.yard->id,Controller::Action::BeginTransit,!out.state.dirty,system.yard->id);
+     for(const auto&b:system.bodies)if(b.id!=presence->body&&!b.danger&&!b.fortress.value_or(false)){
+      auto why=journey.bodyTravelReason(b.id);out.buttons.push_back({Kind::BodyPlan,"Viaje natural: "+b.id+" / "+b.name+(journey.visitedBody(b.id)?" / VISITADO":" / nuevo"),game&&!out.state.dirty&&why.empty(),Controller::Action::BeginTransit,b.id});
+     }
+    }
+    add(Kind::CargoOpen,"Mochila / bodega...",ui&&journey.cargoPanelReady());
+    if(!journey.surfaceActive())command("Activar EVA inicial completa",Controller::Action::ActivateInitialSurface,ship::accessPhase(journey.flight().ship().phase)&&!journey.flight().ship().mooredWreck);
+    else{
+     const auto&ledger=journey.surface().recovery();auto next=journey.recoveryReason(false),why=journey.recoveryReason(true,ledger.selected);
+     command("Seguir otra carga"+(next.empty()?std::string{}:" / "+next),Controller::Action::RecoveryNext,next.empty()&&ledger.rows.size()>1);
+     command("Recoger carga #"+std::to_string(ledger.selected)+(why.empty()?std::string{}:" / "+why),Controller::Action::RecoveryCollect,why.empty());out.buttons.back().recoveryId=ledger.selected;
+    }
+   }else if(out.state.phase==Journey::Phase::Return){
+    auto presence=journey.orbit();
+    if(presence){auto system=catalog::makeSystem(presence->systemSeed);if(system.yard)command("Volver a "+system.yard->id,Controller::Action::BeginTransit,!out.state.dirty,system.yard->id);
+     for(const auto&b:system.bodies)if(b.id!=presence->body&&!b.danger&&!b.fortress.value_or(false)){
+      auto why=journey.bodyTravelReason(b.id);out.buttons.push_back({Kind::BodyPlan,"Viaje natural: "+b.id+" / "+b.name+(journey.visitedBody(b.id)?" / VISITADO":" / nuevo"),game&&!out.state.dirty&&why.empty(),Controller::Action::BeginTransit,b.id});
+     }
+    }
+    add(Kind::CargoOpen,"Mochila / bodega...",ui&&journey.returning().cargoPanelReady());
+    const auto&r=journey.returning();const auto&ledger=r.surface().recovery();
+    auto nextWhy=journey.recoveryReason(false);
+    command("Seguir otra carga"+(nextWhy.empty()?std::string{}:" / "+nextWhy),Controller::Action::RecoveryNext,nextWhy.empty()&&ledger.rows.size()>1);
+    auto collectWhy=journey.recoveryReason(true,ledger.selected);
+    command("Recoger carga #"+std::to_string(ledger.selected)+(collectWhy.empty()?std::string{}:" / "+collectWhy),Controller::Action::RecoveryCollect,collectWhy.empty());out.buttons.back().recoveryId=ledger.selected;
+    if(out.modal=="systems"){
+     command("Cerrar sistemas",Controller::Action::SystemsClose,true);
+     auto quote=journey.chargeQuote();command("Recargar RI-01: "+std::to_string(quote.n)+" / libres "+std::to_string(quote.free)+(quote.why.empty()?"":" / "+quote.why),Controller::Action::ReactorRecharge,quote.why.empty());
+    }else{
+     auto why=journey.systemsReason(true);command("Sistemas RI-01"+(why.empty()?std::string{}:" / "+why),Controller::Action::SystemsOpen,why.empty());
+    }
+   }else if(out.state.phase==Journey::Phase::Transit){
+    command("Cancelar transito",Controller::Action::CancelTransit,!out.state.dirty);
+   }else if(out.state.phase==Journey::Phase::Arrival){
+    command("Aceptar llegada guardada",Controller::Action::AcceptArrival,!out.state.dirty);
+   }else{
+    const auto&s=journey.station();const auto&session=s.session();const auto&v=session.yard().visit();
+    add(Kind::CargoOpen,"Mochila / bodega...",ui&&out.modal.empty());
+    if(out.modal=="systems"){
+     command("Cerrar sistemas",Controller::Action::SystemsClose,true);
+     auto quote=s.chargeQuote();command("Recargar RI-01: "+std::to_string(quote.n)+" / libres "+std::to_string(quote.free)+(quote.why.empty()?"":" / "+quote.why),Controller::Action::ReactorRecharge,quote.why.empty());
+    }else {
+     auto why=s.systemsReason(true);command("Sistemas RI-01"+(why.empty()?std::string{}:" / "+why),Controller::Action::SystemsOpen,why.empty());
+    }
+    if(s.holding()){
+     command("Regresar al planeta de origen",Controller::Action::BeginReturn,!out.state.dirty&&out.modal.empty()&&s.resources().fuel()>0);
+     command("Volver a entrar en esta estacion",Controller::Action::DockAgain,!out.state.dirty&&out.modal.empty());
+    }
+    else{
+     // No archive serialization/copy on every HUD projection. This const view
+     // observes completion only; the consuming transaction revalidates it.
+     command("Aceptar salida fisica",Controller::Action::AcceptDeparture,!out.state.dirty&&session.departureReady());
+     if(!out.modal.empty()&&out.modal!="systems")command("Cerrar panel de servicio",Controller::Action::ClosePanel,true);
+     if(out.modal=="shop"){
+      command("Abrir intercambio",Controller::Action::ExchangeOpen,true);
+      command("Comprar kit (permiso/precio del modelo)",Controller::Action::VendKit,true);
+     }else if(out.modal=="recycle"){
+      command("Volver a tienda",Controller::Action::ExchangeClose,true);
+      for(const auto&offer:supply::EXCHANGE_ITEMS)command(std::string("Reciclar libres: ")+offer.id,Controller::Action::Recycle,true,offer.id);
+     }else if(out.modal=="workbench"){
+      command("Pagina de modulos",Controller::Action::EnvironmentClose,true);
+      command("Pagina de entorno",Controller::Action::EnvironmentOpen,true);
+      for(auto id:workshop::BRANCHES)command(std::string("Mejora: ")+id,Controller::Action::Upgrade,true,id);
+      for(auto id:workshop::CHANNELS)command(std::string("Liner: ")+id,Controller::Action::Liner,true,id);
+     }else if(out.modal=="mineralMill"){
+      for(int soil=0;soil<=8;++soil)command("Prensa: tierra "+std::to_string(soil)+" / piedra "+std::to_string(8-soil),Controller::Action::Mill,true,"",soil);
+     }else if(out.modal=="shipyard"){
+      auto quote=s.coreQuote();command("RI-01: 30 IO + 20 CR"+(quote.why.empty()?std::string{}:" / "+quote.why),Controller::Action::BuyCore,quote.why.empty());
+     }
+    }
+   }
+  }
+  if(!out.library.open&&!confirming&&!out.cargoOpen&&journey.surfaceActive())add(Kind::BookOpen,"Libro de campo / cabina",game&&journey.bookReason().empty()&&out.modal.empty());
+  out.selected=out.buttons.empty()?0:std::min(selected,out.buttons.size()-1);
+  out.layout=Layout::fit(width,height,out.selected);return out;
+ }
+};
+} // namespace vy::expedition

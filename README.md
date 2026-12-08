@@ -1,0 +1,185 @@
+# Actualización122 — Terreno y estratos nativos en la expedición
+
+Fuentes**0.122.0 / base1.6.14**: Journey sustituye el suelo plano por las placas nativas de materiales, inclusiones, contactos geológicos y paredes de cueva. Usa el mundo editado y la corteza/biomas retenidos del dueño actual, inicial o Return, sin regenerar planetas ni rellenar excavaciones. CachéCPU128placas y un atlasGL1.4 de2MiB, con actualización por cambios reales y liberación al cerrar el host.
+
+Se añade un oráculo independiente NUEVO de1.6.14:168placas en siete tipos, antes/después de excavar y tres detalles. El corpus histórico ausente no se regenera ni cuenta como ejecutado. Detalles: `reference/JOURNEY-TERRAIN-122.md`; resultados efectivos en `qa/validation-records122.json` y recibos de cierre. Iluminación dinámica, clima/FX y estación siguen pendientes de unificación. No paridad global ni rendimiento físico acreditados.
+
+Esta ronda modifica fuentes, **no distribuciones jugables**. Se conservan119x86_64/108i686 y los guardados existentes, sin formato nuevo.
+
+---
+
+# Actualización121 — Fondos nativos en la partida completa
+
+Fuentes**0.121.0 / base1.6.14**: la expedición inicial y el regreso con equipo comprado consumen cielo por bioma/hora, sol/luna, nubes y horizonte nativos desde su entorno actual. App y Journey comparten los comandos de fondo existentes; las cachés sólo conservan arte derivado y dibujar no avanza el mundo ni modifica recursos. Se usa la calidad guardada al abrir el host.
+
+**Primera capa de integración visual, no paridad final:** terreno/estratos, iluminación, otros efectos y arte de estación siguen pendientes de unificación. No cambia el guardado ni los viajes admitidos. Contrato: `reference/JOURNEY-BACKGROUND-121.md`. QA dirigida en `qa/evidence121/`; los recibos finales determinan lo realmente aprobado. Últimos jugables119x86_64/108i686 intactos; esta ronda no crea otra distribución.
+
+---
+
+# Actualización120 — Viajes locales con el equipo actual
+
+Fuentes**0.120.0 / base1.6.14**: tras comprar mejoras en el astillero, la Alondra puede viajar también a otros cuerpos **pacíficos del mismo sistema**, conservando traje, recursos, herramienta, almacenamiento y libro actuales. En órbita física: guardar con F5, Tab → Viaje natural → confirmar; el tránsito puede cancelarse antes de llegar. Después hay que aceptar la llegada y se puede descender/desembarcar como hasta ahora.
+
+Los entornos visitados se guardan completos y sin otro inventario gastable. Al volver al astillero se retiene el cuerpo actual como destino del siguiente regreso, no se restaura forzosamente el primer planeta. Journey7 conserva el tránsito pendiente con dueño extendido y los descubrimientos de objetos comprados/consumidos antes de EVA; se siguen leyendo1–6. No se habilitan hostiles, fortalezas, combate orbital ni otros sistemas. [Contrato120](reference/PAID-NAVIGATION-120.md).
+
+**Esta ronda actualiza fuentes, no ejecutables distribuidos**. Se conservan los últimos paquetes solicitados119x86_64/108i686. QA dirigida en `qa/evidence120/`; no rendimientoAtom/GMA950 acreditado desde el sandbox.
+
+---
+
+# Actualización119 — Nueva partida con vuelo
+
+Fuentes0.119.0/base1.6.14: **Jugar → Nueva partida** ahora crea un registro completo en una ranura vacía, con confirmación cancelable, y entra directamente al circuito de la Alondra. **Continuar** reanuda el registro completo guardado más reciente; **Cargar** muestra las seis ranuras compartidas con el gestor. «Antiguas / sólo superficie» mantiene las partidas Native anteriores sin migrarlas ni sobrescribirlas.
+
+El origen del título elige semilla/cuerpo del sistema; desde configuraciones locales antiguas se anuncia el inicio recomendado antes de crear. No requiere demos ni abrir el gestor para empezar. E embarca, Espacio inicia despegue y W/arriba asciende una vez sentado; Tab abre panel, F5 guarda. No combate orbital/interstellar ni viajes naturales desde equipo comprado todavía. Detalles y límites: `reference/TITLE-GAME-119.md`.
+
+**Los ejecutables distribuidos no se actualizan al editar fuentes**: último jugable64=0.118.0 y32=0.108.0. Esta integración119 requiere compilar las fuentes actuales (`bash recompilar.sh --x86_64` o `--i686`). No nuevo paquete jugable rutinario en esta ronda.
+
+---
+
+# Actualización118 — Viajar entre cuerpos pacíficos conservando la superficie
+
+**Fuentes0.118.0 / guía1.6.14.** Desde una órbita física de una expedición inicial completa, el panel ofrece viajes a planetas/lunas pacíficos del mismo sistema. Selección→confirmación con cancelar predeterminado→tránsito1,7s→llegada explícita→descenso/EVA reales. Al regresar se recupera el terreno visitado y sus sistemas persistentes, con la **misma tripulación/stock actual**, sin recargas gratuitas ni otra partida independiente.
+
+Journey6 guarda de forma conjunta el dueño actual, entornos completos estacionados sin mochila/bodega duplicadas y tránsito pendiente. Cancelación, IO, reanudación y copias pasan por el repositorio habitual. **Bloque acotado:** no destinos hostiles/fortalezas, viajes interestelares o redirección desde el regreso con equipo comprado; esos casos no se simulan ni se habilitan sólo desde el atlas. [Contrato118](reference/LOCAL-NAVIGATION-118.md) · [acta118](ESTADO-PORT-118.md).
+
+Los paquetes distribuidos siguen115x86_64/108i686; no incluyen118. Ver QA definitiva en `qa/evidence118/` y recibos de cierre/respaldo118, sin nuevo porcentaje o rendimiento físico acreditado.
+
+---
+
+# Actualización117 — Crear y jugar una expedición desde el gestor
+
+**Fuentes0.117.0 / guía1.6.14, sin subir a1.7.12.** F8/RB o **NUEVA EXPEDICION** abre la creación con semilla reproducible, elección de planeta/luna del catálogo y confirmación con cancelar predeterminado. Se prepara todo el suelo y se publica Journey5 activa en una ranura vacía; después se entra al host real para jugar/guardar/reanudar. No requiere generar/importar un Native externo ni traslada stock de otra partida.
+
+La App habitual y el gestor comparten ahora su receta de creación, no dos generadores divergentes. Se conserva la política histórica del origen recomendado y las variantes completas existentes de los explícitos (iolita/Vesperita/pradera/sondas donde corresponden). **No es viaje entre cuerpos, campaña multisuperficie, banco de mejoras ni paridad completa del original.** [Contrato117](reference/FRESH-EXPEDITION-117.md) · [acta117](ESTADO-PORT-117.md).
+
+Últimos paquetes jugables permanecen x86_64 **0.115.0** e i686 **0.108.0**, ninguno incluye116/117. Verificación de esta ronda en `qa/evidence117/`; sin porcentaje global o rendimiento físico nuevo.
+
+---
+
+# Actualización116 — Importar y jugar el suelo completo
+
+**Fuentes0.116.0 / guía1.6.14.** El gestor importa Native24–30 con EVA inicial completa activa desde su primer guardado, incluso lejos de la nave: sin teletransportar, reponer mineral o copiar un segundo stock. F7/LB o **PARTIDAS LOCALES** abre el explorador de los Native locales sin modificarlos. Selección y confirmación explícitas; cancelar por defecto. Journey1–5 existentes se copian exactamente y muestran su versión real. [Contrato116](reference/INITIAL-IMPORT-116.md) · [acta116](ESTADO-PORT-116.md).
+
+Los ejecutables distribuidos siguen siendo x86_64 **0.115.0** e i686 **0.108.0**; no incluyen116. El índice de historial/entregas retiradas del workspace está en `/home/user/archivo-historico/LEEME.md`. No se ha actualizado un porcentaje global ni acreditado rendimiento físico.
+
+---
+
+## Contexto del port hasta115 · guía1.6.14
+
+Port parcial para **Linux, C++17, SDL2 y OpenGL1.4**, orientado al equipo histórico AtomN270/2GB/GMA950. Sin navegador, JavaScript de ejecución, shaders/FBO ni multijugador. Sólo ratón, teclado y mando; táctil está excluido, no pendiente.
+
+## Estado actual
+
+**Guía verificada:** `reference/original-1.6.14/`, procedente del ZIP fuente facilitado por el usuario. La comparación con1.6.11 y los límites de adopción están en [las notas de cambio](reference/PORT-LINUX-CAMBIOS-1.6.11-a-1.6.14.md). Se conservan los originales1.6.7/1.6.11 y sus corpus sin regenerarlos.
+
+La superficie base tiene movimiento/EVA, minería, flora/fauna, líquidos, combate, recuperación y persistencia en los ámbitos documentados. La **Expedición local experimental** conecta vuelo, astillero, servicios, recursos actuales y regreso. El modelo del regreso ya ejecuta el tick terrestre completo sobre un candidato privado, concilia sus recursos actuales y guarda el entorno persistente junto con el viaje. **La ronda111 conecta la EVA del regreso a la escena PC real**: desembarco, caminar/saltar/jet, herramienta sostenida y arma, reembarque y archivo del mismo dueño. Es una integración experimental, no paridad completa ni un nuevo paquete ejecutable.
+
+### Ronda115
+
+- **Vesperita natural integrada:** geodas de cuevas en partidas nuevas explícitas del catálogo experimental con iolite habilitada. Facetas de puntería y racimo original, tile16→Vesperita18, extracción indivisible4, dureza/sonido y descubrimiento en el libro actual.
+- **Native30 completo:** añade identidad de geodas conservando todos los bloques persistentes y seleccionando explícitamente las modalidades anteriores27/28/29 (sin extra, pradera o sondas). Una geoda excavada no reaparece; las partidas1–29 mantienen su ausencia. Journey5/4 incorporan el Native completo sin otro esquema ni stock histórico gastable.
+- Probado el circuito mineral realmente extraído→ORBE→regreso con el terreno vacío y el stock gastado, además de App/SDL y controles PC. No se afirma equivalencia del `fieldLayout` completo: se conserva el orden de capas nativo anterior. El contrato detalla fixtures de acceso/túnel y límites.
+- [Contrato115](reference/GEODES-115.md) · [acta115](ESTADO-PORT-115.md). Sin nuevo jugable ni prueba física Atom/GMA950/FPS. Banco de portada y campaña/navegación multisuperficie siguen pendientes.
+
+### Ronda114 (histórica)
+
+- **Libro de campo en la expedición actual:** K o L3, o botón del panel, sólo en cabina terrestre estable con suelo completo activo (inicial113 o regreso110). Catálogo de19 materiales, fichas, iconos, usos originales y marcas de no leído.
+- Consultar una ficha conocida marca su lectura en el State vigente; no cambia bolsas, créditos ni Session, no descubre materiales por abrir la vista. La lectura sobrevive al guardado y al circuito real de estación/regreso sin nuevo formato.
+- Modal PC: flechas/stick/cruceta, páginas izquierda/derecha, Enter/A o ratón para abrir, Esc/B para índice/cerrar. No pasan movimiento, herramientas ni F5 al mundo mientras está abierto; cerrar y luego F5 confirma la lectura. Aviso de nuevos materiales y sonidos originales `logEntry`/`pageTurn`, sin repetirse al cargar.
+- [Contrato114](reference/JOURNEY-BOOK-114.md) · [acta114](ESTADO-PORT-114.md). No geodas nuevas, navegación ni otro jugable.
+
+### Ronda113 (histórica)
+
+- **EVA inicial completa, de activación explícita:** en el panel Tab/Back, «Activar EVA inicial completa». Conserva el modo anterior para partidas/recorridos heredados; no se activa ni sustituye recursos silenciosamente al importar.
+- Tick terrestre compartido: movimiento/salto/jet, minería/taladro/arma, clima/ecología/líquidos, daños/rescate y recogida, mochila/depósito y favoritos. Misma escena PC/puntería/Foley que el regreso; no otro bucle parcial.
+- Journey5 guarda el entorno persistente Native completo con los recursos iniciales actuales y el frame físico separado. Despegue, cancelación/carga del primer tránsito, aceptación real del astillero y regreso conservan la excavación y no reviven el inventario original.
+- Ver [contrato113](reference/INITIAL-GROUND-113.md) y [acta113](ESTADO-PORT-113.md). Sin Native30 ni nuevo jugable. Los reinicios de transitorios al cargar siguen siendo los del contrato Native/110; no se promete snapshot exacto de clima/proyectiles.
+
+### Ronda112 (histórica)
+
+- La mochila se abre también en EVA del regreso; permite proteger pilas lejos de la nave. Enviar materiales requiere estar a diez tiles o menos del pie de la nave; retirar o cambiar la protección de bodega sigue exigiendo cabina cerrada.
+- El panel muestra cargas selladas, identificador, orientación, profundidad y motivo de bloqueo. «Seguir otra carga» y «Recoger carga» usan teclado, ratón o mando; sólo se recoge la selección alcanzable, segura y con espacio suficiente, nunca parcialmente.
+- Las balizas se dibujan en su anclaje actual y la recogida usa el sonido original. Carga, favoritos, retirada de fila, Session/recibo y archivo se concilian en el mismo dueño; una repetición no duplica recursos.
+- Envío de coincidentes corregido para los19materiales, incluida vesperita. Ver [contrato112](reference/GROUND-CARGO-112.md) y [acta112](ESTADO-PORT-112.md). No nuevo ejecutable jugable.
+
+### Ronda111 (histórica)
+
+- E / X / clic derecho: desembarcar o embarcar dentro del alcance físico. Espacio / A: salto fuera o acción primaria de nave dentro. A-D / stick izquierdo: movimiento; W / stick arriba: jet.
+- C / RB / clic izquierdo en el mundo: herramienta sostenida. Q / B: alternar taladro/arma; ratón o stick derecho apuntan. Tab / Back: panel; F5 / Y: guardar; Esc / Start: pausa.
+- Cámara, actor/herramienta, flora/fauna/combate y HUD leen el State actual; feedback de pasos/salto/aterrizaje/extracción usa Foley existente. Foco, panel, cambio de dispositivo, rampas y cambios de modo exigen soltar controles.
+- Journey4 de110 sin otro formato ni otra mochila. Ver [contrato111](reference/JOURNEY-SCENE-111.md) y [acta111](ESTADO-PORT-111.md). No nuevo fullgamebuild/distribución.
+
+### Ronda110 (histórica)
+
+- Tick compartido105 sobre un State completo independiente; terreno, flora, líquidos, encuentros, recuperación y recursos se publican juntos o no se publican.
+- Journey4 conserva todo el entorno persistente Native1–29 con un sentinela vacío y la Session actual como única autoridad de bolsas/equipo. Journey1–3 mantienen su contrato previo. No es un checkpoint exacto de los transitorios del runtime: véase [el contrato110](reference/JOURNEY-GROUND-110.md).
+- Recorrido de modelo: regreso, desembarco, minería, archivo/recarga, reembarco, segunda visita al astillero y segundo regreso sobre la misma excavación.
+- Controller/SDL mantienen bloqueados los controles de suelo de Return4 hasta su integración, evitando una EVA parcial por importar un guardado. Sin nuevo ejecutable jugable.
+
+### Ronda107
+
+- Vesperita se añade como objeto nativo18, sin renumerar los18objetos anteriores.
+- Mochila/bodega, organización y favoritos, ficha19del libro y canje en ORBE a4unidades libres por1crédito.
+- La nueva oferta es consumida por el panel/controller reales; pagos, recibos, retorno con State actual y archivo conjunto conservan el stock.
+- **No se implementan todavía las geodas**, el tile16 minable, su arte/faceta/extracción ni el nuevo gesto del banco de portada. No hay adquisición de Vesperita desde el terreno nativo en esta ronda. Las fixtures de stock no se presentan como minería jugable.
+- Los formatos mantienen su forma, pero los lectores antiguos no conocen el objeto/ficha nuevos: conservar copias antes de volver a un binario anterior.
+
+Detalles y QA: [ESTADO-PORT-107.md](ESTADO-PORT-107.md), [contrato107](reference/STOCK-107.md), `qa/validation-records107.json`. Plan vigente: [PLAN-1x1-1.6.14.md](PLAN-1x1-1.6.14.md).
+
+**Fuentes y ejecutables no son lo mismo.** Ronda108 prepara por petición expresa **jugablei6860.108.0/base1.6.14**; la últimax86_64sigue0.102.0/base1.6.11. Los recibos `qa/build108-i686/package-verification.json` y `qa/playable108-backup.json` acreditan prueba/empaquetado/respaldo al terminar cada fase. No se recompilóx86_64. El informe106 permanece como corte histórico111/106; esta ronda no recalcula el porcentaje global.
+
+## Ronda108: prueba física y entrega i686
+
+[Guía del paquete y hardware](HARDWARE-i686-108.md), [estado108](ESTADO-PORT-108.md). Nuevos informes opt-in del GL real, arquitectura, memoria y tiempos; separación de presupuesto determinista y sonda por reloj. Script `probar-hardware.sh CARPETA_NUEVA [2..60]` con perfiles aislados, sin tocar partidas ni forzar softwareGL. No es un avance de EVA/geodas/campaña: el hito funcional pendiente continúa intacto.
+
+El script necesita un binario nuevo con soporte de diagnóstico: **el `bin/` histórico del workspace se conserva sin reemplazarlo**. Usa el paquete108 o recompila explícitamentei686 primero. El lanzador del paquete108eligei686incluso en un host64.
+
+## Ronda109: staging privado del viaje
+
+Las llegadas, revisitas y regreso preparan candidatos privados desde la historia ya validada, sin volver a generar el planeta para clonar cada dueño. La historia compartida es inmutable; el State del regreso tiene copias propias de terreno, flora y líquidos y recibe sólo los recursos actuales. Los lectores de disco y sus límites siguen siendo estrictos.
+
+Esto cierra una dependencia de ownership, **no habilita aún EVA libre al regresar**. Sin nuevo formato parcial ni ejecutable distribuido. Véase [estado109](ESTADO-PORT-109.md). Últimos jugables: i686108 y x86_64102, sin reemplazar los binarios históricos del workspace.
+
+## Compilar en Debian13
+
+Los scripts no instalan paquetes ni modifican partidas automáticamente:
+
+```sh
+bash recompilar.sh --deps             # instrucciones de dependencias
+bash recompilar.sh --plan --ambas     # muestra órdenes, sin compilar
+bash recompilar.sh --check --ambas    # sondas pequeñas, no juego completo
+bash recompilar.sh --ambas           # compila ambos destinos secuencialmente
+# Alternativas: --i686 o --x86_64
+```
+
+Salidas: `bin/voyager-native-i686` y `bin/voyager-native-x86_64`. Con poca RAM puede usarse `OPT_LEVEL=1`. Un host sólo32bits no puede ejecutar un resultado64bits. La compilación con el ABI de la distribución no certifica otras bibliotecas ni hardware físico.
+
+`./jugar.sh` usa los binarios presentes: **no incorpora automáticamente cambios de fuentes que no se hayan recompilado**. `recompilar-i686.sh` se conserva como acceso especializado32bits. No reconstruir una distribución por rutina para ejecutar QA focalizada.
+
+## Controles y partidas
+
+- **F1:** guíaPC de la escena. Los controles dependen del contexto; las acciones que aún no tienen recorrido integrado no se consideran jugables por figurar en un manual original.
+- Superficie base: mochila **I**, libro **K** cuando corresponde, acceso contextual **C**, guardado/carga **F5/F9**, pausa **Esc**. Consultar la guíaPC para herramienta, apuntado, mando y catálogo.
+- Expedición experimental: **F5** guarda su registro conjunto; **Tab** cambia el foco del panel o cierra la tarjeta de sistemas, **Esc** pausa. El panel muestra el contexto legítimo, no permisos para viajar a destinos no integrados.
+- Datos: `$XDG_DATA_HOME/voyager-native-dev-0.20/`; preferencias: `$XDG_CONFIG_HOME/voyager-native-prototype/`. Los valores HOME se usan cuando esas variables no están definidas.
+- No hay compatibilidad automática de todas las partidas webxdc. Cargar no convierte el terreno antiguo en un mundo recién sembrado ni permite gastar el inventario histórico de Journey como si fuese actual.
+
+Conservar copias de guardados y exportaciones antes de probar ejecutables antiguos. No borrar partidas para resolver una carga rechazada.
+
+## QA y desarrollo
+
+```sh
+# Ronda110: ejecutar secuencialmente; no construye el juego completo.
+python3 -B tools/check-returned-surface110.py native
+python3 -B tools/check-returned-surface110.py i686
+python3 -B tools/check-returned-surface110.py sanitizers
+
+# Contenido Vesperita107 (batería independiente):
+make check-reference107
+make check-reference107-i686
+make check-reference107-sanitizers
+```
+
+Son pruebas CPU/consumidor enfocadas, no una distribución del juego. SDL usa Mesa/Xvfb y mando virtual; no certifica FPS, sonido físico o todos los mandos comerciales. Los ensayos históricos incompletos y corpus ausentes no se convierten enPASS por actualizar la guía.
+
+Los recibos de cierre están en `qa/closure*.json`; los respaldos cotejados, en `qa/backup*.json`. El workspace mantiene los insumos necesarios y compacta metadata histórica sin perder sus bytes. Véase [WORKSPACE.md](WORKSPACE.md) antes de lanzar recetas antiguas. El historial detallado está en los documentos `ESTADO-PORT-*.md`, contratos `reference/` y respaldos; se retiró de esta portada la acumulación de estados obsoletos para no confundirlos con el estado vigente.

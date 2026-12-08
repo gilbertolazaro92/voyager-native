@@ -1,0 +1,35 @@
+# Cofres locales y custodia persistente · fuentes053
+
+Autoridad intacta: `original-1.6.7/src/game/vestige_chest.js`, inicialización/forma/encuadre de `watch_room.js`, carga/transferencia de `inventory.js`. Núcleo nuevo en `src/vestige_chests.hpp` y `src/watch_state.hpp`; no integración App, ranuras, interiores visitables o IA de combate.
+
+## Estado de custodia
+
+`watchroom::newWatch`: definiciones lab/dome/loom/spool, HP finito redondeado como Math.round y acotado al máximo; answer sólo denied/cleared, pose acotada x32..336/y−47..−14 cuando su suma numérica es finita. Respeta las particularidades JSON del original (null/bool suman numéricamente; strings no). Los restos sólo se restauran si el HP **de entrada** es exactamente0, cantidad entera segura entre0 y scrap×3, metal ausente o exactamente1, al menos una pieza, x entero seguro próximo al anclaje original o pose. HP redondeado a0 no concede restos retroactivos. No calcula muertes, contraseñas ni genera nuevos restos. Shape y roomFrame son consultas puras; no renderizan y esperan parámetros operativos finitos/medidas positivas. RuntimeView es sólo una vista t/x para la consulta, no el reloj o máquina de combate de watch_room.
+
+## Contenido y persistencia por valor
+
+`fillVestiges(list, planetSeed)` recibe sitios validados por051 **por valor**, genera2cofres de8huecos por sitio con RNG independiente seed/salt/tx/índice. Lab produce créditos1..3; dome, chatarra1..4 y una selección original de metal/cristal1..3. Un payload stored verdadero limita cada recurso a min(generado,remanente guardado), no importa materiales ajenos ni aumenta cantidades; lab valida crédito entero, nunca repone registros vacíos. Guard inicializado desde el mismo payload. El resultado Resident conserva geometría propia, custodio/cofres propios y deja site.stored en null como representación tipada de la propiedad consumida. La lista de entrada no se toca. No volver a inicializar un Resident como si fuera un sitio fresco: al continuar, usar su registro guardado.
+
+`loadBag` importa sólo los datos de saco usados aquí (slots/favorites o diccionario antiguo); conserva parseInt decimal prefijado, límite64, Number de propiedades JSON/arrays, tamaños8/16/32 y favoritos válidos. No evalúa código ni abre archivos. `bagJson` usa formato v3. El parser no se instala en el loader del juego ni promete una migración nueva. Se reutilizan las operaciones del Inventory nativo previo, sin modificarlas.
+
+`saveVestiges(systemSeed,bodyId,residents)` produce el sello original v1/seed/body y lista con kind/tx/ty, HP, answer/pose/drop opcionales y cajas; **la semilla del sello es la del sistema**, mientras que la generación de botín usa la del planeta. El dueño debe aportar las identidades correctas. La restauración física/sello completo pertenece a placeVestiges051 antes de este bloque. No hay IO ni sustitución de partidas personales, ni garantía nueva de migración.
+
+## Acceso y transferencias locales
+
+Context enlaza por referencia residentes, mochila, armario, créditos, interior y modal. Los flags son una **instantánea por llamada**: crear/refrescar Context desde el estado real para cada consulta/operación; no conservar un Context con flags viejos al pausar, abrir mochila o cambiar permisos. Context/Box/View y currentRuin no deben sobrevivir a sus dueños, realocación de vectores o cambios de escena. View copia las pilas para consulta y contiene punteros prestados; no es un permiso persistente para transferir después. moveBox vuelve a resolver acceso en el Context actual y se ejecuta sincrónicamente. Coordenadas interiores finitas, inventarios válidos y residentes de fillVestiges son precondiciones del dominio nativo, no un deserializador de structs arbitrarios.
+
+- currentRuin exige id y familia de sala coincidentes.
+- localBoxAt soporta sólo cofres lab/dome y locker personal; pausa/mochila/astillero/nave no libre y alcance horizontal mayor que25 los invalidan. Personal exige bunk sin sitio, habitación y permiso de dueño efectivo. El adaptador futuro traduce ausencia de tripulación activa a ownerAccess=true; no instala multijugador.
+- La rama original enemy&&!inside.site no puede encontrar currentRuin; se preserva su ausencia, no se inventa acceso.
+- openBox sólo cambia el modal si hay acceso; primer hueco ocupado o0. View cash para lab, materiales para dome, depósito sólo en locker. La selección de lado no habilita depositar en ruinas.
+- moveBox valida índices/cantidades enteros seguros, favoritos de origen y capacidad del destino (incluida protección de favoritos), limita la transferencia material a64 y descuenta sólo lo admitido. Los créditos se retiran sólo si la suma sigue siendo un entero seguro JS; no se cobra de nuevo de una caja agotada. Lectura/apertura no entrega botín.
+
+Las ramas **orbital wreck y fortBox/takeFort/markInside/munición del Alcaudón no están portadas**: el contexto orbital/external rechaza la operación local. No presentar localBoxAt como port completo de boxAt ni toda la economía de vestige_chest. No se emula un cofre de fortaleza como un Inventory8.
+
+## QA real y exclusiones
+
+`sh tools/check-chests.sh`: objetivo CPU64 nuevo. `sh tools/check-chests-sanitizers.sh`: ASan/UBSan. Cinco corpus guards/bags/fills/access/transactions, con doble exportación byteidéntica del JS original. Los escenarios económicos son fixtures sintéticos explícitos; se añaden170sitios realmente colocados por el original en superficies frescas de8sistemasG00, sin forzar patrocinioSol. No son170visitas ni ruinas nuevas jugables. Hay HP/drop/pose malformados, formas/encuadres, inventarios antiguos/modernos,64semillas y anclajes límite, topes/agotamiento/roundtrip, accesos en ambos cofres y locker a±25 y fuera, cambios de permiso durante secuencias y conservación de materiales/créditos. Las vistas del exportador se copian al registrar cada paso para evitar que mutaciones posteriores alteren la instantánea del oráculo.
+
+No watch_room completo: sin persecución/ataques/proyectiles/daño, rendición ni recogida automática de restos. Sin UI/render/audio, controles nuevos, navegación/visitas, combate interior, economía de estación/fortaleza o integración nueva en App. Fuentes053, binarios048/guardado24 intactos. Sin recompilación del juego ni batería histórica/AppGL/i686/hardware053; diferidos al punto de control. Usuario validó positivamente0.46 en hardware, no extender automáticamente a053 ni inventar FPS/RAM.
+
+Recuperar los5gzip desde ZIP053 usando qa/pruned53.json; regenerar con `npm ci --ignore-scripts; node --experimental-vm-modules tools/export_chests.cjs`. Node/canvas sólo desarrollo. Fuentes/originales/tests/recursos e históricosDrive conservados, temporales/corpus sólo se podan tras respaldo propio cotejado. Evidencia final en qa/focused53.log, sanitizer53.log, oracle53.json, source-package53.json y closure53.json cuando esté cerrado. Objetivo exclusivoPC Linuxi686/SDL2/OpenGL1.4 sin navegador/JSruntime/shaders/FBO/táctil/multijugador; entorno/env_gear pasivo, sin dañoHP ambiental inventado ni tallergratis.

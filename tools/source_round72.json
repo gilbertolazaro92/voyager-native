@@ -1,0 +1,168 @@
+{
+  "round": "72",
+  "version": "0.72.0",
+  "previous_closure": "qa/closure71.json",
+  "previous_frozen": "qa/frozen71.json",
+  "drive_parent": "1MDPHx-YWsFlTBZGQmvxAWVVHCX7COTdy",
+  "allowed_changes": [
+    "src/yard_repository.hpp",
+    "reference/active-version.json",
+    "Makefile",
+    "README.md",
+    "WORKSPACE.md",
+    "PLAN-1x1-1.6.11.md",
+    "package.json",
+    "package-lock.json"
+  ],
+  "allowed_additions": [
+    "reference/EXPEDITION-HANDOFF-072.md",
+    "reference/handoff-native-072/manifest.json",
+    "reference/handoff-native-072/native24.vyn",
+    "reference/handoff-native-072/native25.vyn",
+    "reference/handoff-native-072/native26.vyn",
+    "reference/handoff-native-072/native27.vyn",
+    "reference/handoff-native-072/native28.vyn",
+    "reference/handoff-native-072/native29.vyn",
+    "src/atomic_record_repository.hpp",
+    "src/expedition_handoff.hpp",
+    "tests/handoff72_fixture_game.cpp",
+    "tests/handoff72_tests.cpp",
+    "tests/source_round_tests.py",
+    "tools/check-handoff72-sanitizers.sh",
+    "tools/check-handoff72.sh",
+    "tools/handoff-regression72.sh",
+    "tools/source_round.py",
+    "tools/source_round72.json"
+  ],
+  "cxx_audit_summary": "Only yard_repository.hpp becomes a compatible policy alias; sharedIO lexical equivalence to071 PASS. App/state/codecs/Session/mechanical economics unchanged.",
+  "required_logs": {
+    "qa/focused72.log": "FOCUSED_72_PASS=1",
+    "qa/sanitizers72.log": "HANDOFF72_SANITIZERS_CPU32_PASS=1",
+    "qa/regression72.log": "HANDOFF72_ADJACENT_CPU_REGRESSION_PASS=1",
+    "qa/fixture72.log": "HANDOFF72_APP_FIXTURES_PASS",
+    "qa/closure-tool72.log": "SOURCE_ROUND_TOOL72_PASS"
+  },
+  "empty_logs": [
+    "qa/build72.log",
+    "qa/sanitizers-build72.log",
+    "qa/regression-build72.log",
+    "qa/fixture-build72.log",
+    "qa/closure-tool-build72.log"
+  ],
+  "qa_include": [
+    "baseline72.json",
+    "change-audit72.json",
+    "integration72.patch",
+    "delivery-mode.json",
+    "runtime48.json",
+    "playable58-backup.json",
+    "focused72.log",
+    "build72.log",
+    "sanitizers72.log",
+    "sanitizers-build72.log",
+    "regression72.log",
+    "regression-build72.log",
+    "drive-destination.json",
+    "drive-retention-after67.json",
+    "workspace-audit72.json",
+    "initial72-notes.md",
+    "fixture72.log",
+    "fixture-build72.log",
+    "closure-tool72.log",
+    "closure-tool-build72.log",
+    "timing72.json",
+    "final72.json"
+  ],
+  "extraction_command": [
+    "sh",
+    "tools/check-handoff72.sh"
+  ],
+  "extraction_pass": "FOCUSED_72_PASS=1",
+  "report": "ESTADO-PORT-072.md",
+  "cpu_log": "qa/focused72.log",
+  "cpu_prefix": "HANDOFF72_CPU_PASS",
+  "scope_status": "PREPARATORY_SINGLE_RECORD_HANDOFF_RECEIVER_WITH_RETAINED_VALIDATED_NATIVE_SURFACE_NO_ORBIT_APP_SCENE",
+  "qa_summary": "CPU64/ASanUBSan/CPUi686 +071 complete +070/069 original1.6.11 oracles. Appsrc066 SDLGL1.4 softwareGL generated6native fixtures24to29 with3excavations/exactrestore; no new yard scene. Common closure tool tested on owned fake tree17checks including interrupted cleanup and idempotence.",
+  "not_run": "No orbital presence/arrival, full expedition/App recipient loader, yardSDL scene, new executable/playable package, fullgame32, hardware/FPS/Void, global historical suite or physical powercut. Missing pruned048corpus not run/not regenerated.",
+  "limits": "Retained native surface is history, not current stock. Atomic acceptance+settled resource recipient ONLY in samehandoff file; no global exactly-once/authentication/rollback protection or commit withApp/two repositories. Sources072/Appsrc066/runtime048/playable058 distinguished.",
+  "progress": "Subjective~50%,range45–55%,weighted49/100 unchanged; no function count or0.72=72%.",
+  "cleanup_paths": [
+    "qa/extracted72",
+    "qa/handoff72-sanitizers",
+    "qa/before72",
+    "qa/run72.sh",
+    "qa/cpu72.log",
+    "qa/cpu-build72.log",
+    "qa/pre-final72.log",
+    "qa/pre-final-build72.log",
+    "bin/handoff72-tests",
+    "bin/handoff72-tests-i686",
+    "bin/handoff72-fixture-game",
+    "bin/archive71-tests",
+    "bin/session70-tests",
+    "bin/supply69-tests"
+  ],
+  "cleanup_globs": [
+    "qa/handoff72-temp-*",
+    "qa/handoff72-fixture-temp-*"
+  ],
+  "extraction_equivalence": {
+    "before": "qa/before72/src/yard_repository.hpp",
+    "after": "src/atomic_record_repository.hpp",
+    "marker": "#include <cerrno>",
+    "replace": [
+      [
+        "namespace vy::yard {\nclass Repository {",
+        "namespace vy {\ntemplate<class Codec>class AtomicRecordRepository {\n using Value=typename Codec::Value;"
+      ],
+      [
+        "SessionArchive::MAX_BYTES",
+        "Codec::MAX_BYTES"
+      ],
+      [
+        "SessionArchive::decode",
+        "Codec::decode"
+      ],
+      [
+        "SessionArchive::encode",
+        "Codec::encode"
+      ],
+      [
+        "unique_ptr<Session>",
+        "unique_ptr<Value>"
+      ],
+      [
+        "const Session&",
+        "const Value&"
+      ],
+      [
+        "explicit Repository(",
+        "explicit AtomicRecordRepository("
+      ],
+      [
+        "Repository(const Repository&)",
+        "AtomicRecordRepository(const AtomicRecordRepository&)"
+      ],
+      [
+        "Repository&operator=(const Repository&)",
+        "AtomicRecordRepository&operator=(const AtomicRecordRepository&)"
+      ],
+      [
+        "\"session.vysession\"",
+        "Codec::FILE_NAME"
+      ],
+      [
+        "\".yard-session.lock\"",
+        "Codec::LOCK_NAME"
+      ],
+      [
+        "auto name=\".yard-session-\"+",
+        "auto name=std::string(Codec::TEMP_PREFIX)+"
+      ],
+      [
+        "} // namespace vy::yard",
+        "} // namespace vy"
+      ]
+    ]
+  }
+}

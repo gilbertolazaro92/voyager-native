@@ -1,0 +1,67 @@
+{
+  "round": "79",
+  "version": "0.79.0",
+  "previous_closure": "qa/closure78.json",
+  "previous_frozen": "qa/frozen78.json",
+  "drive_parent": "1MDPHx-YWsFlTBZGQmvxAWVVHCX7COTdy",
+  "allowed_changes": [
+    "Makefile",
+    "README.md",
+    "WORKSPACE.md",
+    "PLAN-1x1-1.6.11.md",
+    "package.json",
+    "package-lock.json",
+    "reference/active-version.json"
+  ],
+  "allowed_additions": [
+    "src/journey_input.hpp",
+    "src/journey_controller.hpp",
+    "tests/journey79_tests.cpp",
+    "tools/source_round79.json",
+    "reference/JOURNEY-CONTROLLER-079.md"
+  ],
+  "cxx_audit_summary": "UNCOMPILED. Prior src and tests unchanged, includingJourney078/Archives/Session/IO/physics/pc_controls/App/native codecs. New headless controller owns singleJourney+exacttoken and consumes existing repository/transactions with dirty/blocked/durability/checkpoint/recovery. Normalized input fence/typed deduplicated service commands, no SDL mapping/App activation/new format.",
+  "required_logs": {
+    "qa/static79.log": "ROUND79_STATIC_ONLY_PASS",
+    "qa/closure-tool79.log": "SOURCE_ROUND_TOOL75_STATIC_PASS checks=29"
+  },
+  "empty_logs": [
+    "qa/static-build79.log",
+    "qa/closure-tool-build79.log"
+  ],
+  "qa_include": [
+    "baseline79.json",
+    "change-audit79.json",
+    "integration79.patch",
+    "static-contract79.json",
+    "static79.log",
+    "static-build79.log",
+    "closure-tool79.log",
+    "closure-tool-build79.log",
+    "initial79-notes.md",
+    "timing79.json",
+    "final79.json",
+    "drive-destination.json",
+    "runtime48.json",
+    "playable58-backup.json",
+    "i68674-backup.json",
+    "i68674-package.json"
+  ],
+  "extraction_pass": "ROUND79_STATIC_ONLY_PASS",
+  "report": "ESTADO-PORT-079.md",
+  "scope_status": "UNCOMPILED_SOURCE079_CONTROLLER_RECOVERY_DIRTY_TOKEN_DURABILITY_NORMALIZED_INPUT_NO_APP",
+  "qa_summary": "STATIC/Python ONLY: allowlists/hashes/includes/lexical delimiters/PythonAST/existing-schema coverage/preserved078andPCcontrols;29fake-treeclosurechecks;source pack byte-identical/static-only.075through079CXX/IO/inputdevices/concurrency/sanitizers NOT_RUN.",
+  "not_run": "NO_COMPILATION_BY_USER remains in force. No compiler/linker/make/syntax-only/native tests/oracles/IO fault or concurrency execution/sanitizers/App/GL/physical devices/hardware.075through079CXX uncompiled.",
+  "limits": "Headless consumer of078 only: explicit create/resume and dirty/blocked/token/durability/checkpoint/recovery; normalized input gate/typed services. No App or device mapping/new format/return from station/new routes/autosave/external durable idempotency. All CXX unverified.",
+  "progress": "~50%,45–55%,49/100 unchanged; uncompiled persistence preparation is not validated gameplay.",
+  "cleanup_paths": [
+    "qa/extracted79",
+    "qa/before79"
+  ],
+  "cleanup_globs": [],
+  "validation_mode": "static-only",
+  "static_validator": "tools/static_source_check.py",
+  "static_log": "qa/static79.log",
+  "static_prefix": "ROUND79_STATIC_ONLY_PASS",
+  "static_contract": "static-contract79.json"
+}

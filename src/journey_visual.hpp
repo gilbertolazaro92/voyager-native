@@ -1,0 +1,184 @@
+#pragma once
+#include "journey_panel.hpp"
+#include "ship_cabin.hpp"
+#include "ship_flight_art.hpp"
+#include "tree_art.hpp"
+#include "journey_ground_view.hpp"
+#include "prairie_art.hpp"
+#include "sail_art.hpp"
+#include "combat_art.hpp"
+namespace vy::expedition {
+//083 Presentation only. No scene/controller mutation, clock, GL object or resource owner.
+struct JourneyVisual {
+ struct Camera {
+  double x=0,y=0,width=0;
+  std::pair<double,double> point(double wx,double wy)const{return {337+wrapDelta(x,wx,width),wy-y};}
+ };
+ static Camera cameraAt(double x,double y,double vx,double vy,double width){
+  if(!std::isfinite(x)||!std::isfinite(y)||!std::isfinite(vx)||!std::isfinite(vy)||!std::isfinite(width)||width<=0)throw std::runtime_error("Invalid visual camera");
+  return {wrap(x+std::clamp(vx*.25,-48.,48.),width),y-300+std::clamp(vy*.2,-35.,35.),width};
+ }
+ static const startup::Glyph*glyph(uint32_t ch){
+  if(ch==' ')return nullptr;auto*g=startup::glyph(ch,true);return g?g:startup::glyph('?',true);
+ }
+ static std::string integer(double value){return std::isfinite(value)&&std::abs(value)<=1e12?std::to_string(static_cast<int64_t>(value)):"--";}
+ static Camera camera(const SurfaceFlight&f){
+  const auto&s=f.ship();const auto&e=f.passenger();
+  // Stateless and bounded look-ahead: independent of render rate and reload.
+  // Use shortest wrapped delta for every actor, never interpolate across a seam.
+  return cameraAt(s.free()?e.x:s.x,s.free()?e.y:s.y,s.vx,s.vy,f.world().width());
+ }
+ static Camera camera(const ReturnFlight::SurfaceView&v){auto c=GroundView::from(v);return {c.x,c.y,c.width};}
+ static std::vector<uint32_t> codepoints(const std::string&s){
+  std::vector<uint32_t>out;out.reserve(s.size());
+  for(size_t i=0;i<s.size();){uint8_t b=s[i];if(b<128){out.push_back(b);++i;continue;}
+   int n=b>=0xc2&&b<=0xdf?2:b>=0xe0&&b<=0xef?3:b>=0xf0&&b<=0xf4?4:0;uint32_t c=n?b&((1u<<(7-n))-1):0;bool ok=n&&i+size_t(n)<=s.size();
+   for(int k=1;k<n&&ok;++k){uint8_t a=s[i+k];if((a&0xc0)!=0x80)ok=false;else c=(c<<6)|(a&63);}
+   if(ok&&(c<(n==2?0x80u:n==3?0x800u:0x10000u)||c>0x10ffff||(c>=0xd800&&c<=0xdfff)))ok=false;
+   out.push_back(ok?c:uint32_t('?'));i+=ok?size_t(n):1;
+  }return out;
+ }
+ static std::vector<std::vector<uint32_t>> lines(const std::string&s,size_t columns,size_t rows){
+  if(!columns||!rows)return {};auto chars=codepoints(s);std::vector<std::vector<uint32_t>>out(1);
+  for(size_t i=0;i<chars.size();++i){auto c=chars[i];if(c=='\r')continue;
+   if(c=='\n'||out.back().size()==columns){if(out.size()==rows){auto&last=out.back();while(last.size()>columns-std::min(size_t(3),columns))last.pop_back();for(size_t k=0;k<std::min(size_t(3),columns);++k)last.push_back('.');return out;}out.emplace_back();if(c=='\n')continue;}
+   out.back().push_back(c<32?' ':c);
+  }return out;
+ }
+ struct Span {int x,y,w;uint32_t rgba;};
+ struct Sprite {
+  Raster pixels;std::vector<Span>spans;uint64_t revisions=0;
+  void set(Raster next){
+   if(pixels.w==next.w&&pixels.h==next.h&&pixels.data==next.data)return;
+   pixels=std::move(next);spans.clear();
+   for(int y=0;y<pixels.h;++y)for(int x=0;x<pixels.w;){auto color=[&](int at){size_t k=(size_t(y)*pixels.w+at)*4;return uint32_t(pixels.data[k])<<24|uint32_t(pixels.data[k+1])<<16|uint32_t(pixels.data[k+2])<<8|pixels.data[k+3];};uint32_t c=color(x);int first=x++;while(x<pixels.w&&color(x)==c)++x;if(c&255)spans.push_back({first,y,x-first,c});}
+   ++revisions;
+  }
+  template<class Rect>void draw(Rect rect,double x,double y,double scale)const{for(const auto&s:spans)rect(x+s.x*scale,y+s.y*scale,s.w*scale,scale,s.rgba);}
+ };
+ //099 Bounded read-only environment presentation. Keys include all raster
+ // inputs, not addresses or tree indices that can alias after reload/cargo copy.
+ using FloraKey=std::tuple<int,std::string,int,int,int,double,int,bool>;
+ struct Foliage {Sprite sprite;int ax=0,ay=0;uint64_t used=0;};
+ std::map<FloraKey,Foliage>foliage;
+ botany::Library floraLibrary;
+ uint64_t floraAge=0;
+ static constexpr size_t FLORA_LIMIT=64;
+ Foliage&treeImage(const generation::Tree&t,bool forest){
+  FloraKey key{0,t.kind,t.height,t.width,t.phase,t.variant,0,forest};
+  auto it=foliage.find(key);if(it==foliage.end()){
+   if(foliage.size()>=FLORA_LIMIT){auto old=foliage.begin();for(auto q=foliage.begin();q!=foliage.end();++q)if(q->second.used<old->second.used)old=q;foliage.erase(old);}
+   auto image=botany::canopyKind(t.kind)?botany::canopy(floraLibrary,t,forest):botany::fallback(t);
+   Foliage f;f.ax=image.ax;f.ay=image.ay;f.sprite.set(std::move(image.image));it=foliage.emplace(key,std::move(f)).first;
+  }it->second.used=++floraAge;return it->second;
+ }
+ Foliage&plantImage(const generation::Plant&p){
+  FloraKey key{1,p.kind,0,0,0,p.variant,p.x,false};auto it=foliage.find(key);if(it==foliage.end()){
+   if(foliage.size()>=FLORA_LIMIT){auto old=foliage.begin();for(auto q=foliage.begin();q!=foliage.end();++q)if(q->second.used<old->second.used)old=q;foliage.erase(old);}
+   Foliage f;f.ax=11;f.ay=15;f.sprite.set(landscape::plant(p));it=foliage.emplace(key,std::move(f)).first;
+  }it->second.used=++floraAge;return it->second;
+ }
+ template<class Draw>static void wrappedCopies(double cx,double width,double x,double margin,Draw draw){
+  if(!std::isfinite(cx+width+x+margin)||width<=0||margin<0||width<16||std::abs(cx)>1e12||std::abs(x)>1e12||margin>1024)throw std::runtime_error("Invalid habitat projection");
+  double base=wrap(x,width),left=base+std::floor((cx-base-margin)/width)*width;
+  for(double wx=left;wx<=cx+674+margin;wx+=width)if(wx>=cx-margin)draw(wx-cx);
+ }
+ template<class Rect>void habitatImage(const SurfaceFlight&f,const Camera&camera,Rect rect){
+  const auto&h=f.habitat();const auto&systems=f.retainedSystems();
+  habitatImage(f.world(),h.trees,h.plants,h.forest,systems.water,systems.lava,camera,rect);
+ }
+ template<class Rect>void habitatImage(ReturnFlight::SurfaceView f,const Camera&camera,Rect rect){
+  const auto&v=f.vegetation();habitatImage(f.world(),v.nativeTrees,v.nativePlants,v.forestTrees,f.water(),f.lava(),camera,rect);
+ }
+ template<class Rect>void habitatImage(const World&w,const std::vector<generation::Tree>&trees,const std::vector<generation::Plant>&plants,const std::vector<bool>&forest,const water::Flow&water,const water::Flow&lava,const Camera&camera,Rect rect){
+  double cx=camera.x-337,cy=camera.y;
+  // Repeat wrapped copies on narrow worlds; shortest delta alone omits visible
+  // neighbours when the viewport is wider than one circumference.
+  auto copies=[&](double x,double y,double margin,auto draw){
+   if(y-cy < -32||y-cy>445+520)return;
+   wrappedCopies(cx,w.width(),x,margin,[&](double sx){draw(sx,y-cy);});
+  };
+  for(size_t i=0;i<trees.size();++i){const auto&t=trees[i];if(t.cut)continue;
+   copies(t.x,t.y,520,[&](double x,double y){auto&image=treeImage(t,forest[i]);if(x-image.ax>674||x-image.ax+image.sprite.pixels.w<0||y-image.ay>445||y-image.ay+image.sprite.pixels.h<0)return;
+    if(botany::canopyKind(t.kind))botany::roots(w,t,[&](int u,int v,RGB c){rect(jr(x)+u,jr(y)+v,1,1,uint32_t(c.r)<<24|uint32_t(c.g)<<16|uint32_t(c.b)<<8|255);});
+    image.sprite.draw(rect,jr(x)-image.ax,jr(y)-image.ay,1);
+   });
+  }
+  for(const auto&p:plants)if(!p.cut)copies(p.x,p.y,24,[&](double x,double y){auto&image=plantImage(p);image.sprite.draw(rect,jr(x)-image.ax,jr(y)-image.ay,1);});
+  int firstX=int(std::floor(cx/TILE)),firstY=int(std::floor(cy/TILE));
+  for(int y=std::max(0,firstY);y<=firstY+int(445/TILE)+1&&y<w.rows;++y)for(int x=firstX;x<=firstX+int(674/TILE)+1;++x){int k=y*w.cols+wrapi(x,w.cols);double xx=x*TILE-cx,bot=(y+1)*TILE-cy;
+   {int n=water.at(k);if(n){bool ice=water.frost.locked.count(k);rect(xx,bot-n,TILE,n,ice?0x94bfceff:0x257ccf99);rect(xx,bot-n,TILE,ice?2:1,ice?0xd5e9eaff:0x70c5e4aa);}}
+   {int n=lava.at(k);if(n){rect(xx,bot-n,TILE,n,0xea5c18ff);rect(xx,bot-n,TILE,1,0xffbf51ff);}}
+  }
+ }
+ ship::CabinCompositor cabin;Sprite vessel,actor;
+ std::vector<double>shipKey;std::vector<double>actorKey;
+ void shipImage(const ship::GroundPose&p,const ship::CabinPose&c,double ramp,bool supports){
+  const Raster&body=cabin.get(c);
+  std::vector<double>key{double(cabin.revision),p.legL,p.legR,p.anchorL,p.anchorR,ramp,double(supports)};
+  if(supports)for(const auto&point:p.deck){key.push_back(point[0]);key.push_back(point[1]);}
+  if(key==shipKey)return;
+  // Ground renderer is reused unchanged; flight uses the native hull/cabin only,
+  // not a fabricated landing pose. Full original articulated flight art remains pending.
+  if(supports)vessel.set(ship::render(p,false,320,320,140,128,1,true,&body,ramp));
+  else{startup::Canvas image(320,320);image.image(body,14,9);vessel.set(std::move(image.r));}
+  shipKey=std::move(key);
+ }
+ //095 Cache only derived presentation. Exact same pose reuses raster and spans;
+ // time participates only while dynamic flames/RCS/compression buzz can change.
+ void articulatedImage(const ship::flight_art::Pose&p){
+  const auto&body=cabin.get(p.cabin,false);
+  (void)body;
+  bool moving=p.left>=.035||p.right>=.035||std::abs(p.rcs)>.06||p.engine>.74;
+  std::vector<double>key{-95,double(cabin.revision),moving?p.time:0.,p.gear,p.compression,p.engine,p.left,p.right,p.altitude,p.vx,p.rcs,p.tilt,p.ramp,p.legL,p.legR,p.anchorL,p.anchorR,double(p.deck)};
+  if(p.deck)for(auto&q:p.points){key.push_back(q[0]);key.push_back(q[1]);}
+  if(key==shipKey)return;
+  auto image=ship::flight_art::render(p,cabin);
+  vessel.set(std::move(image));shipKey.swap(key);
+ }
+ void flightImage(const SurfaceFlight&f){articulatedImage(ship::flight_art::pose(f.world(),f.ship()));}
+ // Same default-livery renderer at the real D0 berth. No terrain or fabricated ship flight.
+ void dockImage(const yard::Visit&v){
+  auto q=v.pose();auto n=[&](const char*k){return q.get(web::u16(k)).number;};
+  ship::flight_art::Pose p;p.time=n("time");p.gear=n("gear");p.compression=n("compression");p.engine=n("engine");p.left=p.right=p.engine;p.altitude=n("altitude");p.ramp=n("ramp");
+  p.cabin={p.time,n("hatch"),n("pilot"),false,false,false};articulatedImage(p);
+ }
+ void evaImage(const eva::Pose&p){
+  std::vector<double>key{p.time,p.phase,p.walk,p.air,p.fly,p.thrust,p.crouch,p.rise,double(p.direction),double(p.lamp),p.tool,p.stroke,double(p.swim)};if(key==actorKey)return;
+  actor.set(eva::model(p));actorKey=std::move(key);
+ }
+ static std::string guidance(const Journey&j,const JourneyPanel&p){
+  if(p.confirming)return "Recuperacion: confirma el descarte o cancela para conservar cambios.";
+  if(p.state.blocked)return "Disco bloqueado: conserva el estado local; reintenta guardar o recupera explicitamente.";
+  if(!p.state.focused)return "Sin foco: simulacion detenida. Al volver, suelta botones y ejes.";
+  if(p.state.paused)return "Pausa: Esc/Start continua; F5/Y guarda sin reanudar.";
+  if(p.releaseRequired)return "Suelta teclas, botones y ejes antes de la siguiente accion.";
+  if(j.phase()==Journey::Phase::Return){const auto&r=j.returning();
+   if(!r.arrived())return "Regreso local al planeta de origen. Sin regeneracion durante el transito.";
+   if(r.surfaceActive()&&!r.surface().access().aboard())return r.surface().recovery().phase?"Recuperacion del traje en curso. F5 / Y guarda tambien esta fase.":"A-D / stick: caminar. Espacio / A: saltar. W: jet. C / RB / click: herramienta. Q / B: cambiar. E / X: embarcar cerca de nave. F5 / Y guarda.";
+   if(r.trajectory().ship().seated())return "Aterrizaje completo. E / X: desembarcar. Espacio / A: despegar. Tab / Back: bodega y sistemas. F5 / Y guarda.";
+   return r.trajectory().orbit()?"Orbita actual: guarda con F5 / Y. Tab / Back: naturales pacificos o astillero; Espacio / A aterriza.":"Regreso en nave: Espacio / A aterriza; ejes controlan vuelo. Sin EVA ni saltos. F5 / Y guarda.";
+  }
+  if(j.phase()==Journey::Phase::Flight){const auto&f=j.flight();const auto&s=f.ship();
+   if(s.mooredWreck)return "Nave inmovilizada: esta importacion no permite embarcar.";
+   if(f.surfaceActive()&&s.free())return "A-D / stick: caminar. Espacio / A: salto. W: jet. C / RB / click: herramienta. Q / B: modo. E / X: embarcar. F5 / Y guarda.";
+   if(!f.surfaceActive()&&ship::accessPhase(s.phase))return "Tab / Back: activar EVA inicial completa. El modo anterior sigue disponible sin activarla.";
+   if(s.free())return s.canBoard(f.world(),f.passenger())?"E / X: embarcar. EVA libre y mineria aun no estan en este modo.":"Fuera de alcance: importa junto a la nave o usa la demo. No hay teletransporte ni EVA libre.";
+   if(s.seated())return "Espacio / A: encender motores. E / X: salir a superficie.";
+   if(s.canNavigate())return p.state.dirty?"Orbita alcanzada: F5 / Y guarda antes de viajar.":"Orbita confirmada: Tab / Back abre panel para elegir el viaje.";
+   if(s.phase=="flight")return "W / eje arriba: ascender. A-D / eje horizontal: deriva. Espacio / A: aterrizar.";
+   return "Maniobra: "+s.phase+". Espera su final; no se omiten fases.";
+  }
+  if(j.phase()==Journey::Phase::Transit)return "Transito en curso. El panel permite cancelar tras guardar el estado actual.";
+  if(j.phase()==Journey::Phase::Arrival)return p.state.dirty?"Llegada pendiente: F5 / Y guarda primero.":"Tab / Back: acepta la llegada desde el panel. No vuelvas a importar la partida.";
+  const auto&s=j.station();const auto&v=s.session().yard().visit();
+  if(s.holding())return "Espera segura: panel para volver a entrar en esta misma estacion.";
+  if(!p.modal.empty())return "Servicio: "+p.modal+". Tab / Back y Enter / A para elegir; permisos y precios del modelo.";
+  if(v.stage=="hold")return "Espacio / A: solicitar captura de la nave.";
+  if(v.stage=="berth")return "E / X: salir a cubierta. Espacio / A solicita liberacion cuando proceda.";
+  if(v.walk()){auto near=v.near();return near?"E / X: interactuar con "+near->to+". Flechas / eje: caminar.":"Flechas / eje: caminar hasta una puerta o servicio. E / X interactua al acercarte.";}
+  return "Maniobra de estacion: "+v.stage+". Espera; el estado real dirige la animacion.";
+ }
+ static uint32_t terrain(uint8_t tile){static constexpr uint32_t colors[]={0,0x736a50ff,0x7d6555ff,0x556a64ff,0x606c5bff,0x87764fff,0x67768aff,0x527e8cff,0x8b7767ff,0x303746ff};return colors[std::min(size_t(tile),size_t(9))];}
+};
+} // namespace vy::expedition

@@ -1,0 +1,69 @@
+{
+  "round": "80",
+  "version": "0.80.0",
+  "previous_closure": "qa/closure79.json",
+  "previous_frozen": "qa/frozen79.json",
+  "drive_parent": "1MDPHx-YWsFlTBZGQmvxAWVVHCX7COTdy",
+  "allowed_changes": [
+    "Makefile",
+    "README.md",
+    "WORKSPACE.md",
+    "PLAN-1x1-1.6.11.md",
+    "package.json",
+    "package-lock.json",
+    "reference/active-version.json",
+    "src/journey_controller.hpp",
+    "src/yard_session.hpp"
+  ],
+  "allowed_additions": [
+    "src/journey_panel.hpp",
+    "src/journey_scene.hpp",
+    "tests/journey80_tests.cpp",
+    "tools/source_round80.json",
+    "reference/JOURNEY-SCENE-080.md"
+  ],
+  "cxx_audit_summary": "UNCOMPILED. App/PC controls/Journey/archives/repository/physics and all prior tests intact. Two minimal API additions only: controller input fence and const Session departureReady. New scene owns079 controller, maps semantic PC levels to normalized input and projects renderer-neutral HUD/actions/layout/paint, ephemeral tickets/exclusive UI and explicit discard/recovery. No App activation/SDL/GL/new format.",
+  "required_logs": {
+    "qa/static80.log": "ROUND80_STATIC_ONLY_PASS",
+    "qa/closure-tool80.log": "SOURCE_ROUND_TOOL75_STATIC_PASS checks=29"
+  },
+  "empty_logs": [
+    "qa/static-build80.log",
+    "qa/closure-tool-build80.log"
+  ],
+  "qa_include": [
+    "baseline80.json",
+    "change-audit80.json",
+    "integration80.patch",
+    "static-contract80.json",
+    "static80.log",
+    "static-build80.log",
+    "closure-tool80.log",
+    "closure-tool-build80.log",
+    "initial80-notes.md",
+    "timing80.json",
+    "final80.json",
+    "drive-destination.json",
+    "runtime48.json",
+    "playable58-backup.json",
+    "i68674-backup.json",
+    "i68674-package.json"
+  ],
+  "extraction_pass": "ROUND80_STATIC_ONLY_PASS",
+  "report": "ESTADO-PORT-080.md",
+  "scope_status": "UNCOMPILED_SOURCE080_SCENE_ADAPTER_PANEL_PAINT_TICKETS_PC_LEVELS_UI_EXCLUSION_CONFIRMATION_NO_APP",
+  "qa_summary": "STATIC/Python ONLY: hashes/allowlists/includes/lexical delimiters/PythonAST/preserved previous sources and two insert-only API changes;29fake-treeclosurechecks;packCRC/allbytes/static extraction. CXX075through080/IO/device/render/sanitizer behavior NOT_RUN.",
+  "not_run": "NO_COMPILATION_BY_USER remains in force. No compiler/linker/make/syntax-only/native tests/IO faults/concurrency/crash/allocations/sanitizers/App/SDL/GL/devices/hardware. CXX075through080 UNCOMPILED.",
+  "limits": "Prepared scene adapter and renderer-neutral panel only; semantic PC levels, not activated SDL key bindings or GL drawing. No world renderer/audio/new routes/return from station/format/autosave. Model remains service authority; native behavior unverified.",
+  "progress": "~50%,45–55%,49/100 unchanged; uncompiled persistence preparation is not validated gameplay.",
+  "cleanup_paths": [
+    "qa/extracted80",
+    "qa/before80"
+  ],
+  "cleanup_globs": [],
+  "validation_mode": "static-only",
+  "static_validator": "tools/static_source_check.py",
+  "static_log": "qa/static80.log",
+  "static_prefix": "ROUND80_STATIC_ONLY_PASS",
+  "static_contract": "static-contract80.json"
+}

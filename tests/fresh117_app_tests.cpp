@@ -1,0 +1,14 @@
+#define main voyager_application117_entry
+#include "../src/main.cpp"
+#undef main
+int main(int argc,char**argv){try{
+ auto dir=std::filesystem::absolute(argc>1?argv[1]:"qa/fresh117-app");std::filesystem::create_directories(dir);int checks=0;auto ck=[&](bool b,const char*m){++checks;if(!b)throw std::runtime_error(m);};
+ ck(SDL_Init(SDL_INIT_VIDEO|SDL_INIT_GAMECONTROLLER)==0,"117 App SDL");SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION,1);SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION,4);auto win=SDL_CreateWindow("Voyager117 shared App fresh factory",0,0,960,540,SDL_WINDOW_OPENGL|SDL_WINDOW_HIDDEN);ck(win,"117 App window");auto gl=SDL_GL_CreateContext(win);ck(gl,"117 App GL14");
+ {App a;a.win=win;a.ink.init("assets");a.front.init("assets",true);
+ std::vector<Config>configs;for(int k=0;k<7;++k){Config c;c.seed=12345+k;c.planetType=planetTypes[k];c.planetExtra=k%2?96:0;configs.push_back(c);}configs.push_back(surface::FreshOrigin{}.config());
+ for(int layout=27;layout<=29;++layout){auto rec=readPrototype("reference/handoff-native-072/native"+std::to_string(layout)+".vyn");configs.push_back(surface::FreshOrigin{rec.meta.origin->systemSeed,rec.meta.origin->body}.config());}
+ int index=0;for(auto c:configs){a.config=c;auto expected=surface::freshNative(c);a.newGame();a.front.change(startup::Page::Game);a.front.nav.visible=true;a.blockGameInput=false;a.syncBag();auto m=a.snapshot();m.timestamp=1;m.thumb.clear();m.cameraX=m.cameraY=0;auto raw=serializePrototype(a.world,a.player,a.bag,&m);ck(raw==expected,"117 real App newGame and CPU/manager fresh recipe ALL persistent fields identical except normalized camera");auto identity=a.activeIdentity.terrain;a.restoreRecord(parsePrototype(raw));a.syncBag();m=a.snapshot();m.timestamp=1;m.thumb.clear();m.cameraX=m.cameraY=0;ck(serializePrototype(a.world,a.player,a.bag,&m)==raw&&a.activeIdentity.terrain==identity,"117 actual App restore retains generated full state, no new recipe");a.render(-1);a.ink.present(win);ck(glGetError()==GL_NO_ERROR,"117 actual generated App art/world render GL0");if(index==0||index==8||index==10)a.ink.capture(win,(dir/("app117-fresh-"+std::to_string(index)+".bmp")).string());++index;}
+ auto stable=a.ground.save(true,1);a.config.planetType="not-a-planet";bool rejected=false;try{a.newGame();}catch(const std::exception&){rejected=true;}ck(rejected&&a.ground.save(true,1)==stable,"117 invalid fresh recipe preserves installed playable App state");
+ a.front.destroy(a.ink);a.art.destroy(a.ink);a.floraTool.destroy();a.lightArt.destroy(a.ink);a.reliefArt.destroy(a.ink);a.ink.destroyFrame();glDeleteTextures(1,&a.ink.tex);}
+ SDL_GL_DeleteContext(gl);SDL_DestroyWindow(win);SDL_Quit();std::cout<<"FRESH117_APP_PASS checks="<<checks<<" ACTUAL_NEWGAME_SHARED_ALL_PERSISTENT_FIELDS_11_RECIPES_RESTORE_RENDER_GL0=1\n";return 0;
+ }catch(const std::exception&e){std::cerr<<"FRESH117_APP_FAIL "<<e.what()<<'\n';return 1;}}

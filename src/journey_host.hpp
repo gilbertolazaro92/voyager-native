@@ -1,0 +1,321 @@
+#pragma once
+#include "hardware_report.hpp"
+#include "save_exchange.hpp"
+#include "build_identity.hpp"
+#include "journey_scene.hpp"
+#include "sdl_pad.hpp"
+#include "startup_canvas.hpp"
+#include "journey_visual.hpp"
+#include "journey_background.hpp"
+#include "journey_terrain_gl.hpp"
+#include "journey_audio.hpp"
+#include "journey_autosave.hpp"
+#include "return_ui.hpp"
+#include <SDL2/SDL_opengl.h>
+#include <fstream>
+#include <iostream>
+namespace vy::expedition {
+//082 Opt-in technical scene. Same owner/record as079; no mutable world adapter.
+// Caller owns SDL lifetime/window/context. Devices close BEFORE SDL_Quit.
+class JourneyHost {
+ std::unique_ptr<JourneyScene>scene_;
+ SDL_Window*window_;
+ pc::Devices devices_;
+ JourneyVisual visual_;JourneyVisual::Sprite bookSprite_;
+ JourneyBackground background_;JourneyTerrainGL terrain_;int visualQuality_=1;
+ JourneyAudio audio_;
+ JourneyAutosave autosave_;
+ bool autosaveSuspend_=false;
+ bool muteHeld_=false,audioGesture_=false;
+ std::array<bool,SDL_NUM_SCANCODES>keys_{};
+ JourneyScene::Pointer pointer_;
+ bool quit_=false,closing_=false,closeReady_=false,wasPaused_=false;
+ bool previousEnter_=false,previousClick_=false;
+ int closeSelection_=1,width_=960,height_=540;
+ int64_t dialogDevice_=-2;
+ std::string notice_="Expedicion experimental: F5 guarda / Tab panel / Esc pausa";
+ static bool key(const std::array<bool,SDL_NUM_SCANCODES>&k,SDL_Scancode a,SDL_Scancode b){return k[a]||k[b];}
+ JourneyScene::Keys semantic()const{
+  JourneyScene::Keys k;
+  k.left=key(keys_,SDL_SCANCODE_A,SDL_SCANCODE_LEFT);k.right=key(keys_,SDL_SCANCODE_D,SDL_SCANCODE_RIGHT);
+  k.up=key(keys_,SDL_SCANCODE_W,SDL_SCANCODE_UP);k.down=key(keys_,SDL_SCANCODE_S,SDL_SCANCODE_DOWN);
+  k.tool=keys_[SDL_SCANCODE_C];k.toggle=keys_[SDL_SCANCODE_Q];k.primary=keys_[SDL_SCANCODE_SPACE];k.context=keys_[SDL_SCANCODE_E];k.enter=keys_[SDL_SCANCODE_RETURN];
+  k.book=keys_[SDL_SCANCODE_K];k.tab=keys_[SDL_SCANCODE_TAB];k.pause=keys_[SDL_SCANCODE_ESCAPE];k.save=keys_[SDL_SCANCODE_F5];return k;
+ }
+ static bool neutral(const JourneyScene::Keys&k,const JourneyScene::Pointer&m,const pc::Snapshot&p){
+  if(k.left||k.right||k.up||k.down||k.primary||k.context||k.enter||k.tab||k.pause||k.save||k.tool||k.toggle||k.book||m.left||m.right||m.wheel)return false;
+  for(bool b:p.buttons)if(b)return false;for(double a:p.axes)if(std::abs(a)>.18)return false;return true;
+ }
+ void message(const JourneyScene::Outcome&o){
+  // Only a confirmed write (manual, phase boundary or automatic) re-arms a
+  // failed/uncertain automatic saver. A read/recovery is not confirmation.
+  if(o.result.code==JourneyController::Code::Saved&&o.result.durable)autosave_.confirmed();
+  else if(o.kind==JourneyScene::Kind::Failure||o.result.code==JourneyController::Code::PublishedUncertain||o.result.code==JourneyController::Code::Reloaded)autosave_.inhibit();
+  audio_.sync(*scene_,closing_,&o);
+  using Code=JourneyController::Code;
+  if(o.kind==JourneyScene::Kind::Failure){notice_="ERROR: "+o.result.message.substr(0,480);return;}
+  switch(o.result.code){
+   case Code::Refused:case Code::NeedsCheckpoint:notice_=o.result.message.empty()?"Accion rechazada: revisar permisos/estado":o.result.message;break;
+   case Code::Saved:notice_="Guardado confirmado";break;
+   case Code::PublishedUncertain:notice_="Publicado, durabilidad incierta: reintenta guardar";break;
+   case Code::Reloaded:notice_="Registro recuperado; entrada revocada";break;
+   case Code::Applied:
+    if(o.result.recovered||o.result.message.rfind("RI-01",0)==0)notice_=o.result.message;
+    else if(o.result.amount)notice_="Intercambio: "+std::to_string(o.result.amount);
+    else if(o.result.mill.ore>=0)notice_="Prensa: mineral "+std::to_string(o.result.mill.ore);
+    else if(!o.result.message.empty())notice_=o.result.message;
+    else if(o.kind==JourneyScene::Kind::Interface)notice_="Accion aplicada";
+    break;
+   default:break;
+  }
+  if(notice_.size()>512)notice_.resize(512);
+ }
+ void automaticSave(double dt,bool controlsNeutral,bool pauseEdge){
+  auto p=scene_->panel();const auto&s=p.state;
+  JourneyAutosave::Sample sample{dt,s.dirty,s.blocked,p.confirming,closing_,s.focused,s.paused,controlsNeutral,autosaveSuspend_||pauseEdge};
+  autosaveSuspend_=false;
+  if(!autosave_.due(sample))return;
+  auto outcome=scene_->automaticCheckpoint();message(outcome);
+  if(outcome.result.code==JourneyController::Code::Saved&&outcome.result.durable)notice_="Autoguardado confirmado";
+  else if(outcome.kind==JourneyScene::Kind::Failure)notice_="Autoguardado detenido: "+notice_+" / F5 para reintentar";
+ }
+ void finishClose(int selection){
+  if(selection==1){closing_=false;scene_->pause(wasPaused_);audio_.sync(*scene_);return;}
+  if(selection==2){quit_=true;return;} // explicit local discard; NEVER deletes disk
+  auto p=scene_->panel();size_t i=0;for(;i<p.buttons.size();++i)if(p.buttons[i].kind==JourneyPanel::Kind::Checkpoint)break;
+  if(i==p.buttons.size()||!p.buttons[i].enabled){notice_="Suelta controles antes de guardar";return;}
+  auto result=scene_->activate(p.stamp,i);message(result);
+  auto state=scene_->controller().view();
+  // Publication is not enough when directory sync was uncertain. Keep the dialog
+  // for another explicit checkpoint; never report a durable save from a read.
+  if(result.kind!=JourneyScene::Kind::Failure&&!state.dirty&&!state.blocked&&state.durability==JourneyController::Durability::Confirmed)quit_=true;
+  else{closeReady_=false;closeSelection_=1;}
+ }
+public:
+ JourneyHost(SDL_Window*window,std::unique_ptr<JourneyScene>scene,JourneyAudio::Options options=JourneyAudio::Options{},const std::array<int,9>&levels=mixDefaults,int visualQuality=JourneyBackground::settingsQuality()):scene_(std::move(scene)),window_(window),visualQuality_(std::clamp(visualQuality,0,5)){
+  if(!window_||!scene_)throw std::runtime_error("Journey host needs window and scene");
+  SDL_GetWindowSize(window_,&width_,&height_);scene_->resize(width_,height_);scene_->focus((SDL_GetWindowFlags(window_)&SDL_WINDOW_INPUT_FOCUS)!=0);devices_.init();audio_.init(options,levels);audio_.sync(*scene_);
+ }
+ JourneyHost(const JourneyHost&)=delete;JourneyHost&operator=(const JourneyHost&)=delete;
+ const JourneyScene&scene()const{return *scene_;}
+ JourneyBackground::Stats backgroundStats()const{return background_.stats();}
+ JourneyTerrain::Stats terrainStats()const{return terrain_.cacheStats();}
+ JourneyTerrainGL::Stats terrainGLStats()const{return terrain_.stats();}
+ JourneyAudio::Stats audioStats(){return audio_.stats();}
+ void toggleAudioMute(){audio_.toggleMute();}
+ ~JourneyHost(){audio_.silence();}
+ bool quitting()const{return quit_;}bool closing()const{return closing_;}
+ const std::string&notice()const{return notice_;}
+ void requestQuit(){
+  if(quit_||closing_)return;
+  if(scene_->panel().confirming){notice_="Resuelve primero el dialogo de recuperacion";return;}
+  auto s=scene_->controller().view();if(!s.dirty&&!s.blocked&&s.durability==JourneyController::Durability::Confirmed){quit_=true;return;}
+  wasPaused_=s.paused;closing_=true;closeReady_=false;closeSelection_=1;dialogDevice_=-2;scene_->pause(true);audio_.sync(*scene_,true);
+ }
+ void event(const SDL_Event&e){
+  devices_.event(e);
+  if(e.type==SDL_QUIT){requestQuit();return;}
+  const Uint32 id=SDL_GetWindowID(window_);
+  if(e.type==SDL_WINDOWEVENT&&e.window.windowID==id){
+   if(e.window.event==SDL_WINDOWEVENT_CLOSE)requestQuit();
+   else if(e.window.event==SDL_WINDOWEVENT_FOCUS_LOST){autosaveSuspend_=autosaveSuspend_||scene_->controller().view().focused;scene_->focus(false);keys_.fill(false);pointer_.left=pointer_.right=false;closeReady_=false;}
+   else if(e.window.event==SDL_WINDOWEVENT_FOCUS_GAINED){scene_->focus(true);closeReady_=false;}
+   else if(e.window.event==SDL_WINDOWEVENT_SIZE_CHANGED){
+    // SDL may transiently report zero while minimized. Do not feed an invalid
+    // viewport to080; there is no simulation or time catch-up while minimized.
+    if(e.window.data1>=320&&e.window.data2>=180&&e.window.data1<=16384&&e.window.data2<=16384){width_=e.window.data1;height_=e.window.data2;scene_->resize(width_,height_);closeReady_=false;}
+   }else if(e.window.event==SDL_WINDOWEVENT_MINIMIZED){autosaveSuspend_=autosaveSuspend_||scene_->controller().view().focused;scene_->focus(false);closeReady_=false;}
+   else if(e.window.event==SDL_WINDOWEVENT_RESTORED){scene_->focus((SDL_GetWindowFlags(window_)&SDL_WINDOW_INPUT_FOCUS)!=0);closeReady_=false;}
+  }
+  if(e.type==SDL_WINDOWEVENT&&e.window.windowID==id)audio_.sync(*scene_,closing_);
+  if((e.type==SDL_KEYDOWN||e.type==SDL_KEYUP)&&e.key.windowID==id){auto sc=e.key.keysym.scancode;if(sc>=0&&sc<SDL_NUM_SCANCODES)keys_[sc]=e.type==SDL_KEYDOWN;}
+  if(e.type==SDL_MOUSEMOTION&&e.motion.windowID==id){pointer_.present=true;pointer_.x=e.motion.x;pointer_.y=e.motion.y;}
+  if((e.type==SDL_MOUSEBUTTONDOWN||e.type==SDL_MOUSEBUTTONUP)&&e.button.windowID==id){pointer_.present=true;pointer_.x=e.button.x;pointer_.y=e.button.y;if(e.button.button==SDL_BUTTON_LEFT)pointer_.left=e.type==SDL_MOUSEBUTTONDOWN;if(e.button.button==SDL_BUTTON_RIGHT)pointer_.right=e.type==SDL_MOUSEBUTTONDOWN;}
+  if(e.type==SDL_MOUSEWHEEL&&e.wheel.windowID==id){int amount=std::clamp(e.wheel.y,-64,64);if(e.wheel.direction==SDL_MOUSEWHEEL_FLIPPED)amount=-amount;pointer_.wheel=std::clamp(pointer_.wheel+amount,-64,64);}
+ }
+ void pump(){SDL_Event e;while(SDL_PollEvent(&e))event(e);SDL_GameControllerUpdate();}
+ void frame(double dt,bool physical=true){
+  if(!std::isfinite(dt)||dt<=0||dt>1)throw std::runtime_error("Invalid host tick");
+  if(quit_){audio_.silence();return;}
+  if(physical&&scene_->controller().view().focused){
+   const Uint8*k=SDL_GetKeyboardState(nullptr);for(size_t i=0;i<keys_.size();++i)keys_[i]=k[i]!=0;
+   int x=0,y=0;Uint32 buttons=SDL_GetMouseState(&x,&y);pointer_.present=true;pointer_.x=x;pointer_.y=y;pointer_.left=buttons&SDL_BUTTON_LMASK;pointer_.right=buttons&SDL_BUTTON_RMASK;
+  }
+  auto k=semantic();auto pad=devices_.read();auto mouse=pointer_;pointer_.wheel=0;
+  auto panel=scene_->panel();bool mute=keys_[SDL_SCANCODE_M]||pad.buttons[11];
+  if(mute&&!muteHeld_&&panel.state.focused&&!panel.releaseRequired)audio_.toggleMute();muteHeld_=mute;
+  if(!closing_&&panel.state.focused){auto pt=mouse.present?panel.layout.point(mouse.x,mouse.y):std::optional<std::pair<double,double>>{};
+   if(!panel.cargoOpen&&panel.modal!="systems"&&!audioGesture_&&mouse.left&&pt&&JourneyPanel::Rect{548,10,106,18}.contains(pt->first,pt->second)){audioGesture_=true;audio_.toggleMute();scene_->focus(panel.state.focused);}
+   if(audioGesture_){if(!mouse.left&&!mouse.right)audioGesture_=false;audio_.sync(*scene_,closing_);return;}
+  }
+  // Refresh an expiring motor lease only from the host tick, never from draw.
+  audio_.sync(*scene_,closing_);
+  if(closing_){
+   if(pad.device!=dialogDevice_){dialogDevice_=pad.device;closeReady_=false;}
+   if(!scene_->controller().view().focused)return;
+   if(!closeReady_){
+    if(neutral(k,mouse,pad)){JourneyScene::Frame f;f.stamp=scene_->panel().stamp;f.dt=dt;f.pad=pad;scene_->tick(f);closeReady_=!scene_->panel().releaseRequired;previousEnter_=previousClick_=false;}
+    return;
+   }
+   bool enter=k.enter||k.primary||pad.buttons[0],click=mouse.present&&mouse.left;
+   if(k.pause||pad.buttons[1]){finishClose(1);return;}
+   // Navigation is press-to-select, not an action repeat. Re-arm dialog after a
+   // move so holding direction and confirm cannot choose a destructive row.
+   if(k.up||k.down||pad.buttons[12]||pad.buttons[13]||std::abs(pad.axes[1])>.55){closeSelection_=std::clamp(closeSelection_+((k.down||pad.buttons[13]||pad.axes[1]>.55)?1:-1),0,2);closeReady_=false;return;}
+   if(click&&!previousClick_){auto p=scene_->panel().layout.point(mouse.x,mouse.y);if(p)for(int i=0;i<3;++i)if(JourneyPanel::Rect{200,220.+i*40,500,32}.contains(p->first,p->second)){finishClose(i);break;}}
+   else if(enter&&!previousEnter_)finishClose(closeSelection_);
+   previousEnter_=enter;previousClick_=click;return;
+  }
+  const bool pausedBefore=scene_->controller().view().paused;
+  JourneyScene::Frame f;f.stamp=scene_->panel().stamp;f.dt=dt;f.keys=k;f.mouse=mouse;f.pad=pad;message(scene_->tick(f));
+  automaticSave(dt,neutral(k,mouse,pad),!pausedBefore&&scene_->controller().view().paused);
+ }
+ // Fixed-function GL1.4 view in logical960x540. Rectangles/bitmap spans are a
+ // technical visualization of the actual model, NOT original-art/render parity.
+ void draw(){
+  int dw=0,dh=0;SDL_GL_GetDrawableSize(window_,&dw,&dh);if(dw<=0||dh<=0)return;
+  glViewport(0,0,dw,dh);glMatrixMode(GL_PROJECTION);glLoadIdentity();glOrtho(0,width_,height_,0,-1,1);glMatrixMode(GL_MODELVIEW);glLoadIdentity();
+  glDisable(GL_DEPTH_TEST);glDisable(GL_TEXTURE_2D);glDisable(GL_SCISSOR_TEST);glDisable(GL_BLEND);glClearColor(.02f,.03f,.05f,1);glClear(GL_COLOR_BUFFER_BIT);
+  auto panel=scene_->panel();auto layout=panel.layout;
+  JourneyPanel::Rect clip{0,0,960,540};
+  auto rect=[&](double x,double y,double w,double h,uint32_t c){
+   double l=std::max(x,clip.x),r=std::min(x+w,clip.x+clip.w),t=std::max(y,clip.y),b=std::min(y+h,clip.y+clip.h);if(l>=r||t>=b)return;
+   glColor4ub(c>>24,(c>>16)&255,(c>>8)&255,c&255);
+   l=layout.offsetX+l*layout.scale;r=layout.offsetX+r*layout.scale;t=layout.offsetY+t*layout.scale;b=layout.offsetY+b*layout.scale;
+   glVertex2d(l,t);glVertex2d(r,t);glVertex2d(r,b);glVertex2d(l,b);
+  };
+  auto glyphs=[&](const std::vector<uint32_t>&chars,double x,double y,uint32_t color){
+   for(auto ch:chars){auto*g=JourneyVisual::glyph(ch);if(g)for(int i=0;i<g->count;++i){auto span=startup::uiSpans[g->offset+i];rect(x+span.x,y+span.y,span.w,1,color);}x+=6;if(x>=clip.x+clip.w)break;}
+  };
+  auto text=[&](const std::string&s,double x,double y,uint32_t color){glyphs(JourneyVisual::codepoints(s),x,y,color);};
+  auto paragraph=[&](const std::string&s,double x,double y,size_t cols,size_t rows,uint32_t color){auto lines=JourneyVisual::lines(s,cols,rows);for(size_t i=0;i<lines.size();++i)glyphs(lines[i],x,y+i*12,color);};
+  glEnable(GL_BLEND);glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA);
+  glBegin(GL_QUADS);rect(0,0,674,540,0x0c1b2aff);clip={0,0,674,445};
+  const auto&j=scene_->controller().journey();
+  if(j.phase()==Journey::Phase::Flight||(j.phase()==Journey::Phase::Return&&j.returning().arrived())){
+   const auto&f=j.phase()==Journey::Phase::Flight?j.flight():j.returning().trajectory();const auto&s=f.ship();const auto&w=j.surfaceActive()?j.surface().world():f.world();auto camera=j.surfaceActive()&&ship::accessPhase(s.phase)?JourneyVisual::camera(j.surface()):JourneyVisual::camera(f);auto at=camera.point(s.x,s.y);
+   //121 Same live/retained environment and clock; presentation never advances RNG/model.
+   const auto&biomes=(j.surfaceActive()||j.phase()==Journey::Phase::Return)?j.surface().vegetation().nativeBiomes:f.habitat().biomes;
+   double backgroundClock=j.phase()==Journey::Phase::Return?j.returning().surface().clock():j.surfaceActive()?j.surface().clock():f.retainedMeta().clock;
+   background_.draw(w,biomes,backgroundClock,s.free()?(j.surfaceActive()?j.surface().passenger().x:f.passenger().x):s.x,camera.x-337,camera.y,s.spaceBlend,visualQuality_,rect);
+   double cx=camera.x-337,cy=camera.y;
+   //122 Native terrain consumes retained pristine crust and CURRENT edited tiles; never a new Planet.
+   const auto&crust=j.surfaceActive()?j.surface().crust():f.habitat().crust;
+   glEnd();terrain_.draw(w,crust,biomes,cx,cy,visualQuality_,layout.offsetX,layout.offsetY,layout.scale);glBegin(GL_QUADS);
+   if(j.surfaceActive())visual_.habitatImage(j.surface(),camera,rect);else visual_.habitatImage(f,camera,rect);
+   if(j.phase()==Journey::Phase::Return)visual_.articulatedImage(ship::flight_art::pose(w,s));else visual_.flightImage(f);
+   visual_.vessel.draw(rect,at.first-140*MODEL_SCALE,at.second-128*MODEL_SCALE,MODEL_SCALE);
+   const auto&e=j.surfaceActive()?j.surface().passenger():f.passenger();
+   if(j.surfaceActive()){
+    auto v=j.surface();auto emit=[&](double x,double y,double ww,double hh,const char*c){auto rgb=startup::rgb(c);rect(x,y,ww,hh,uint32_t(rgb.r)<<24|uint32_t(rgb.g)<<16|uint32_t(rgb.b)<<8|255);};
+    for(const auto&q:v.recovery().rows)if(q.anchor){
+     auto p=camera.point(q.anchor->x,q.anchor->y);
+     if(p.first>=-20&&p.first<=694&&p.second>=0&&p.second<=465){
+      recovery::caseArt(p.first,p.second,emit);
+      if(q.id==v.recovery().selected){rect(p.first-12,p.second-22,25,2,0xf4cf82ff);text("#"+std::to_string(q.id),p.first+14,p.second-22,0xf4cf82ff);}
+     }
+    }
+    if(v.geodes())vesper::draw(w,*v.geodes(),cx,cy,674,445,emit);
+    prairie::draw(v.prairie(),w,cx,cy,674,445,emit);sail::draw(v.sails(),w,cx,cy,674,445,emit);
+    auto combatRect=[&](double x,double y,double ww,double hh,RGB c,double alpha){rect(x,y,ww,hh,uint32_t(c.r)<<24|uint32_t(c.g)<<16|uint32_t(c.b)<<8|uint32_t(clamp(alpha,0.,1.)*255));};
+    combat::draw(v.encounter(),w,cx,cy,v.clock(),combatRect);
+   }
+   if(s.visibleEVA()){
+    eva::Pose pose;pose.time=e.t;pose.phase=e.phase;pose.walk=std::clamp(std::abs(e.vx)/100.,0.,1.);pose.direction=e.facing;
+    if(j.surfaceActive()){
+     auto v=j.surface();auto medium=water::sampleLiquids(w,v.water(),v.lava(),e,v.access().aboard());pose=scorch::pose(e,medium,v.swing());
+
+    }
+    visual_.evaImage(pose);auto ep=camera.point(e.x,e.y);double scale=MODEL_SCALE*e.evaScale;visual_.actor.draw(rect,ep.first-42*scale,ep.second-73*scale,scale);
+    if(j.surfaceActive()&&s.free()){
+     auto v=j.surface();const auto&t=v.tool().fire?tool::weapon(v.tool().angle,v.tool().appearance(v.capabilities())):tool::get(v.swing(),v.clock());
+     auto grip=eva::grip(pose,ep.first,ep.second,scale);
+     auto toolRect=[&](double x,double y,double ww,double hh,RGB c,double a){rect(x,y,ww,hh,uint32_t(c.r)<<24|uint32_t(c.g)<<16|uint32_t(c.b)<<8|uint32_t(a*255));};
+     combat::rgba(t.image.data.data(),t.image.w,t.image.h,grip[0]-24*e.facing,grip[1]-26,e.facing,toolRect);
+    }
+   }
+   if(j.surfaceActive()){
+    auto v=j.surface();rect(10,145,410,38,0x14283ddd);text("HP "+JourneyVisual::integer(v.vital().health)+"  JET "+JourneyVisual::integer(e.fuel)+"  "+(v.tool().fire?"ARMA":"TALADRO"),18,151,0xe7e1c7ff);
+    text(v.recovery().phase?"RECUPERACION EN CURSO":"C / RB / click: herramienta  Q / B: cambiar",18,168,0x99e3dbff);
+   }
+   rect(10,100,220,36,0x14283ddd);text("ALT "+JourneyVisual::integer(s.altitude)+"  VX "+JourneyVisual::integer(s.vx)+"  VY "+JourneyVisual::integer(s.vy),18,108,0xe7e1c7ff);
+   rect(18,124,100,4,0x365968ff);rect(18,124,s.fuel,4,s.fuel<15?0xff847aff:0x64d8b5ff);text("FUEL "+JourneyVisual::integer(s.fuel),128,121,0xe7e1c7ff);
+  }else if(j.phase()==Journey::Phase::Station){
+   const auto&v=j.station().session().yard().visit();double scale=std::min(1.,620./v.cell().width),left=28;
+   rect(left,310,scale*v.cell().width,5,0x819ba4ff);
+   for(const auto&d:v.cell().doors){rect(left+d.x*scale-9,241,18,69,0x202c3aff);rect(left+d.x*scale-7,245,14,65,0x365968ff);text(d.to,left+d.x*scale-10,228,0x99e3dbff);}
+   for(const auto&a:v.cell().anchors)if(a.kind=="fixture-01"){rect(left+a.x*scale-10,276,20,34,0xb78359ff);text(a.id,left+a.x*scale-16,260,0xf4cf82ff);}
+   if(v.node=="D0"){
+    if(v.stage=="berth"||v.stage=="walk"||v.stage=="board"||v.stage=="exit"){
+     visual_.dockImage(v);double vs=.7*scale;visual_.vessel.draw(rect,left+v.def().shipX*scale-140*vs,310-128*vs,vs);
+    }else rect(left+v.def().shipX*scale-34,292,68,18,0xc7d8c3ff); // exterior remains technical
+   }
+   if(auto near=v.near()){rect(left+near->x*scale-13,316,26,3,0x99e3dbff);text("E / X",left+near->x*scale-14,330,0x99e3dbff);}
+   if(!v.aboard()){eva::Pose pose;pose.time=v.clock;pose.walk=v.eva.walk;pose.phase=v.eva.phase;pose.direction=v.eva.facing;visual_.evaImage(pose);double es=.65*scale;visual_.actor.draw(rect,left+v.eva.x*scale-42*es,310+v.eva.y*scale-73*es,es);}
+   text("ESTACION / "+v.node+" / "+v.stage,16,105,0x99e3dbff);
+   for(size_t i=0;i<v.actions().size();++i){auto action=v.actions()[i];text(action.key+": "+action.label+" "+action.to,16,129+i*18,0xf4cf82ff);}
+   if(j.station().holding())text("Salida aceptada: reentrada desde panel",16,210,0xe7e1c7ff);
+  }else{text(panel.title,150,180,0x99e3dbff);text(panel.location,150,210,0xe7e1c7ff);rect(100,280,450*panel.progress,8,0x64d8b5ff);text(j.phase()==Journey::Phase::Return?"Regreso local: espera la orbita de origen":"Guarda y acepta llegada desde panel",100,320,0xf4cf82ff);}
+  clip={10,6,650,84};rect(10,6,650,84,0x142435ee);text("EXPEDICION / VISTA EXPERIMENTAL",18,14,0x99e3dbff);auto audio=audio_.stats();rect(548,10,106,18,0x294b65ff);text(!audio.available?"AUDIO NO DISP.":audio.muted?"AUDIO OFF":"AUDIO ON",552,15,0xf4cf82ff);paragraph(JourneyVisual::guidance(j,panel),18,34,104,4,0xe7e1c7ff);
+  clip={10,449,650,87};paragraph(notice_,16,452,106,3,0xf4cf82ff);text("WASD/ejes: mover / Espacio/A: primaria / E/X: contexto",16,496,0xd9e5efff);text("Tab/Back: panel / F5/Y: guardar / Esc/Start: pausa",16,511,0xd9e5efff);text("M / R3 / clic AUDIO: silencio - Cerrar: guardar / descartar",16,526,0xd9e5efff);
+  for(const auto&paint:panel.paint()){clip=paint.rect;if(paint.kind==JourneyPanel::Paint::Kind::Fill)rect(clip.x,clip.y,clip.w,clip.h,paint.rgba);else text(paint.text,clip.x,clip.y,paint.rgba);}
+  if(panel.library.open&&j.surfaceActive()){
+   clip={0,0,674,445};rect(0,0,674,445,0x0c1c27ff);
+   bookSprite_.set(panel.library.render(j.surface().book(),devices_.preferred>=0).r);
+   bookSprite_.draw(rect,0,JourneyBook::top,JourneyBook::scale);
+  }
+  if(closing_){clip={180,170,550,220};rect(180,170,550,220,0x182f40ff);text("CERRAR EXPEDICION - CAMBIOS O DISCO SIN CONFIRMAR",200,188,0xf4cf82ff);const char*labels[]={"Guardar y salir (exige durabilidad confirmada)","Volver (predeterminado)","Descartar cambios locales y salir"};for(int i=0;i<3;++i){rect(200,220+i*40,500,32,i==closeSelection_?0x365968ff:0x203748ff);text(labels[i],210,230+i*40,0xe7e1c7ff);}text(closeReady_?"Enter/A o clic para elegir":"Suelta botones/ejes para continuar",200,363,0xf4cf82ff);}
+  glEnd();glDisable(GL_BLEND);
+ }
+};
+inline std::string readJourneyNative(const std::string&path){
+ std::ifstream f(path,std::ios::binary);if(!f)throw std::runtime_error("Cannot read Native source");
+ f.seekg(0,std::ios::end);auto length=f.tellg();if(length<=0||length>16*1024*1024)throw std::runtime_error("Native source size outside host limit");f.seekg(0);
+ std::string bytes(size_t(length),'\0');if(!f.read(bytes.data(),length))throw std::runtime_error("Cannot read complete Native source");return bytes;
+}
+inline int journeyEntry(int argc,char**argv){
+ SDL_Window*window=nullptr;SDL_GLContext context=nullptr;int result=0;
+ try{
+  std::string create,resume,directory,hardwarePath;double probeSeconds=0;int frames=0;bool frameOption=false;JourneyAudio::Options sound;
+  for(int i=1;i<argc;++i){std::string a=argv[i];auto value=[&](){if(++i>=argc)throw std::runtime_error("Missing journey option value");return std::string(argv[i]);};
+   if(a=="--journey-create")create=value();else if(a=="--journey-resume")resume=value();else if(a=="--journey-dir")directory=value();
+   else if(a=="--hardware-report")hardwarePath=value();
+   else if(a=="--probe-seconds")probeSeconds=hardware::duration(value());
+   else if(a=="--journey-silent")sound.muted=true;
+   else if(a=="--journey-no-audio")sound.enabled=false;
+   else if(a=="--journey-volume"){auto s=value();size_t used=0;sound.volume=std::stoi(s,&used);if(used!=s.size()||sound.volume<0||sound.volume>100)throw std::runtime_error("Invalid journey volume");}
+   else if(a=="--journey-frames"){auto s=value();size_t used=0;frames=std::stoi(s,&used);if(used!=s.size()||frames<1||frames>10000)throw std::runtime_error("Invalid journey frame limit");frameOption=true;}
+   else throw std::runtime_error("Unknown journey option: "+a);
+  }
+  if((create.empty()==resume.empty())||(!resume.empty()&&!directory.empty())||(!create.empty()&&directory.empty()))throw std::runtime_error("Use --journey-create Native --journey-dir EXISTING_DIR OR --journey-resume EXISTING_DIR");
+  if(!hardwarePath.empty())hardware::Report::destination(hardwarePath);
+  if(probeSeconds>0&&(hardwarePath.empty()||frameOption||!create.empty()))throw std::runtime_error("Journey wall-clock probe requires --journey-resume and --hardware-report, without --journey-frames/create");
+  // Validate data/create-only before device setup. Opening a saved record never
+  // falls back to Native, and no new profile/slot migrates implicitly.
+  auto scene=create.empty()?JourneyScene::resume(resume):JourneyScene::create(directory,readJourneyNative(create));
+  if(SDL_Init(SDL_INIT_VIDEO|SDL_INIT_GAMECONTROLLER))throw std::runtime_error(SDL_GetError());
+  SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION,1);SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION,4);SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER,1);SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE,0);
+  window=SDL_CreateWindow(VY_BUILD_TITLE " / Expedicion",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,960,540,SDL_WINDOW_OPENGL|SDL_WINDOW_RESIZABLE|SDL_WINDOW_ALLOW_HIGHDPI);
+  if(!window)throw std::runtime_error(SDL_GetError());SDL_SetWindowMinimumSize(window,320,180);context=SDL_GL_CreateContext(window);if(!context)throw std::runtime_error(SDL_GetError());SDL_GL_SetSwapInterval(1);
+  {
+   auto levels=JourneyAudio::settingsLevels();JourneyHost host(window,std::move(scene),sound,levels);Uint64 before=SDL_GetPerformanceCounter();int rendered=0;
+   std::optional<hardware::Report> report;
+   if(!hardwarePath.empty())report.emplace(window,"journey_host",frameOption?"deterministic_frame_budget":probeSeconds>0?"render_only_wall_clock_probe":"interactive");
+   while(!host.quitting()){
+    double updateBegin=report?report->elapsed():0;
+    host.pump();auto now=SDL_GetPerformanceCounter();double dt=double(now-before)/SDL_GetPerformanceFrequency();before=now;
+    // QA frame-budget is deliberately render-only: no hidden unsaved simulation
+    // on a forced exit. Interactive simulation uses bounded dt, never catch-up.
+    if(!frameOption&&probeSeconds==0&&dt>0)host.frame(std::min(dt,.05));
+    double drawBegin=report?report->elapsed():0;host.draw();
+    if(glGetError()!=GL_NO_ERROR)throw std::runtime_error("Journey OpenGL error");
+    double drawEnd=report?report->elapsed():0;SDL_GL_SwapWindow(window);
+    if(report)report->frame(drawBegin-updateBegin,drawEnd-drawBegin,report->elapsed()-drawEnd);
+    if((frameOption&&++rendered>=frames)||(probeSeconds>0&&report->elapsed()>=probeSeconds))break;SDL_Delay(1);
+   }
+   if(report){exportNewFile(hardwarePath,report->json(window));std::cout<<"HARDWARE_REPORT_WRITTEN=1\n";}
+  }
+ }catch(const std::exception&e){std::cerr<<"JOURNEY_HOST_ERROR "<<e.what()<<'\n';result=1;}
+ if(context)SDL_GL_DeleteContext(context);if(window)SDL_DestroyWindow(window);SDL_Quit();return result;
+}
+} // namespace vy::expedition

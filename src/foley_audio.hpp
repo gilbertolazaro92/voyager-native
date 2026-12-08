@@ -1,0 +1,378 @@
+#pragma once
+#include "action_audio_data.hpp"
+#include "field_book_audio_data.hpp"
+#include "recovery_audio_data.hpp"
+#include "core.hpp"
+#include "foley_data.hpp"
+#include "lighting_audio_data.hpp"
+#include "wind_audio.hpp"
+#include <array>
+namespace vy::foley {
+constexpr int RATE = 22050;
+constexpr double TAU = 6.283185307179586;
+struct Noise {
+  uint32_t s = 16777619;
+  explicit Noise(const std::string &id) {
+    for (unsigned char c : id)
+      s = (s ^ c) * 16777619u;
+  }
+  double next() {
+    s ^= s << 13;
+    s ^= s >> 17;
+    s ^= s << 5;
+    return double(s) / 2147483648. - 1;
+  }
+};
+inline double coef(double f) {
+  return 1 - std::exp(-TAU * f / RATE);
+}
+inline std::vector<float> synth(const Spec &s) {
+  double end = 0;
+  for (auto &l : s.layers)
+    end = std::max(end, l.at + l.dt);
+  std::vector<float> out(size_t(std::ceil((end + .006) * RATE)));
+  Noise noise(s.id);
+  for (auto &l : s.layers) {
+    int n = int(std::floor(l.dt * RATE + .5)), base = int(std::floor(l.at * RATE + .5));
+    double high = coef(l.hi ? l.hi : 1), low = coef(l.lo ? l.lo : 1), p = 0, x = 0, y = 0;
+    for (int j = 0; j < n; ++j) {
+      double u = double(j) / n, t = double(j) / RATE;
+      double env =
+                 std::min(1., t / l.attack) * std::exp(-3.65 * u) * std::min(1., (l.dt - t) / .012),
+             v;
+      if (l.shape) {
+        p += TAU * (l.a + (l.b - l.a) * u) / RATE;
+        v = std::sin(p);
+        if (l.shape == 2)
+          v = .75 * v + .19 * std::sin(p * 2) + .1 * std::sin(p * 3);
+        if (l.shape == 3)
+          v = .72 * v + .28 * std::sin(p * 2.67);
+      } else {
+        x += high * (noise.next() - x);
+        y += low * (x - y);
+        v = 1.65 * (x - y) * (l.flutter ? .73 + .27 * std::sin(TAU * l.flutter * t) : 1);
+      }
+      out[size_t(base + j)] = float(out[size_t(base + j)] + v * env * l.v);
+    }
+  }
+  return out;
+}
+inline std::vector<float> jetPCM() {
+  int n = 2 * RATE, seam = 1024;
+  std::vector<float> out(n);
+  Noise rand("jet");
+  double x = 0, y = 0, a = coef(3730), b = coef(220);
+  for (int j = 0; j < n + seam; ++j) {
+    double t = double(j) / RATE, ph = TAU * t, white = rand.next();
+    x += a * (white - x);
+    y += b * (x - y);
+    double flutter = .82 + .18 * std::sin(ph * 32);
+    double v =
+        1.85 * (x - y) * .86 * flutter * (.8 + .12 * std::sin(ph * 1.5) + .08 * std::cos(ph * 2));
+    double k = ph * 115;
+    v += .35 *
+         (.49 * std::sin(k) + .26 * std::sin(2 * k) + .17 * std::sin(3 * k) +
+          .08 * std::sin(5 * k)) *
+         (.91 + .09 * std::sin(ph * 3.5));
+    if (j < n)
+      out[j] = float(v);
+    else {
+      int i = j - n;
+      double k = double(i) / seam;
+      out[i] = float(out[i] * k + v * (1 - k));
+    }
+  }
+  return out;
+}
+struct Sample {
+  std::string id;
+  int family;
+  std::vector<float> pcm;
+};
+inline const std::vector<Sample> &bank() {
+  static const auto all = []() {
+    std::vector<Sample> a;
+    for (auto &s : specs)
+      a.push_back({s.id, s.family, synth(s)});
+    for (auto &s : lightingSpecs)
+      a.push_back({s.id, s.family, synth(s)});
+    for (auto &s : actionSpecs)
+      a.push_back({s.id, s.family, synth(s)});
+    for (auto &s : bookSpecs) a.push_back({s.id, s.family, synth(s)});
+    for(auto&s:recoverySpecs)a.push_back({s.id,s.family,synth(s)});
+    a.push_back({"jet", 4, jetPCM()});
+    a.push_back({"windPass", 1, startup::windSamples()});
+    return a;
+  }();
+  return all;
+}
+inline int index(const std::string &id) {
+  const auto &b = bank();
+  for (size_t i = 0; i < b.size(); ++i)
+    if (b[i].id == id)
+      return int(i);
+  return -1;
+}
+// Fixed voices, no allocation, locking, synthesis or file IO in the SDL callback.
+// Native linear resampling/equal-power pan; no claim of WebAudio compressor equivalence.
+struct Mixer {
+  struct Voice {
+    int id = -1, rank = 0;
+    double pos = 0, speed = 1, amp = 0, left = 1, right = 1, age = 0, fade = -1;
+    bool grain = false, burn = false;
+  };
+  std::array<Voice, 16> voices{};
+  std::array<double, 64> last{};
+  std::array<double, 9> levels{{1, .25, 1, 1, 1, 1, 1, 1, 1}}, target = levels;
+  bool open = false, muted = false, command = false, visible = true;
+  uint32_t serial = 0;
+  double clock = 0, power = 0, lease = 0, nextGrain = 0, offset = 0;
+  uint64_t starts = 0, dropped = 0, grains = 0, toneStarts = 0;
+  struct Tone {
+    double hz = 0, time = 0, duration = 0, volume = 0, phase = 0, fade = -1;
+    int family = 6;
+    bool triangle = false, ui = false;
+  };
+  std::array<Tone, 8> tones{};
+  std::array<uint64_t, 64> started{};
+  static bool uiCue(const std::string &id) {
+    return id == "packClose" || id == "stack" || id == "mark" || id == "send" || id == "receive" ||
+           id == "logEntry" || id == "pageTurn" || id == "partial" || id == "deny" || id == "detent" || id == "panel";
+  }
+  void setVisible(bool value) {
+    visible = value;
+    if (!value) {
+      for (auto &v : voices)
+        if (v.id >= 0)
+          v.fade = 0;
+      for (auto &t : tones)
+        if (t.hz)
+          t.fade = 0;
+      driveJet(0, false);
+    }
+  }
+  bool tone(double hz, double seconds, bool triangle, double volume, bool ui = true,
+            int family = 7) {
+    if (family < 1 || family > 8 || !std::isfinite(seconds) || !std::isfinite(volume))
+      return false;
+    if (!visible || (!open && !ui) || muted || target[0] <= 0 || target[family] <= 0 ||
+        !std::isfinite(hz) || hz <= 0 || hz > 12000 || seconds <= .008 || seconds > 2 ||
+        volume <= 0)
+      return false;
+    size_t seat = 0;
+    for (size_t i = 0; i < tones.size(); ++i)
+      if (!tones[i].hz) {
+        seat = i;
+        break;
+      } else if (tones[i].time > tones[seat].time)
+        seat = i;
+    tones[seat] = {hz, 0, seconds, volume, 0, -1, family, triangle, ui};
+    ++toneStarts;
+    return true;
+  }
+  Mixer() {
+    last.fill(-5);
+  }
+  void setLevels(const std::array<int, 9> &l, bool mute) {
+    if (mute && !muted) {
+      for (auto &v : voices)
+        if (v.id >= 0)
+          v.fade = 0;
+      for (auto &t : tones)
+        if (t.hz)
+          t.fade = 0;
+      command = false;
+      power = lease = offset = 0;
+    }
+    muted = mute;
+    for (size_t i = 0; i < 9; ++i)
+      target[i] = (i == 0 && mute) ? 0 : l[i] / 100.;
+  }
+  void clearFamily(int family) {
+    for (auto &v : voices)
+      if (v.id >= 0 && bank()[v.id].family == family)
+        v.fade = 0;
+  }
+  void setOpen(bool active) {
+    if (active == open)
+      return;
+    open = active;
+    if (!open) {
+      for (auto &v : voices)
+        if (v.id >= 0 && !uiCue(bank()[v.id].id))
+          v.fade = 0;
+      for (auto &t : tones)
+        if (t.hz && !t.ui)
+          t.fade = 0;
+      command = false;
+      power = lease = offset = 0;
+      last.fill(-5);
+    }
+  }
+  bool usable(int family) const {
+    return visible && open && !muted && target[0] > 0 && target[family] > 0;
+  }
+  bool play(const std::string &id, double amp = 1, double pan = 0, double pitch = 1) {
+    int k = index(id);
+    if (k < 0)
+      return false;
+    const auto &s = bank()[k];
+    bool ui = uiCue(id);
+    double gap = id == "deny" ? .21 : id == "hoof" ? .075 : .028;
+    if (!visible || (!open && !ui) || muted || target[0] <= 0 || target[s.family] <= 0 ||
+        !std::isfinite(amp) || !std::isfinite(pan) || !std::isfinite(pitch) || amp <= .007 ||
+        clock - last[k] < gap)
+      return false;
+    int rank = s.family == 2                                                  ? -1
+               : ui                                                           ? 2
+               : id.rfind("boot", 0) == 0 || id == "hoof" || id == "windPass" ? 0
+                                                                              : 1;
+    int seat = -1, count = 0;
+    for (int i = 0; i < 14; ++i) {
+      if (voices[i].id < 0) {
+        if (seat < 0)
+          seat = i;
+      } else
+        ++count;
+    }
+    if (count == 14) {
+      seat = 0;
+      for (int i = 1; i < 14; ++i)
+        if (voices[i].rank < voices[seat].rank)
+          seat = i;
+      if (voices[seat].rank > rank) {
+        ++dropped;
+        return false;
+      }
+    }
+    if (s.family != 2)
+      ++serial;
+    double variation = s.family == 2 || ui ? 1 : 1 + (int((serial * 7u) % 13u) - 6) * .004;
+    pan = clamp(pan, -1., 1.);
+    voices[seat] = {k,
+                    rank,
+                    0,
+                    clamp(pitch * variation, .6, 1.65),
+                    clamp(amp, 0., 1.3),
+                    std::cos((pan + 1) * TAU / 8),
+                    std::sin((pan + 1) * TAU / 8),
+                    0,
+                    -1,
+                    false,
+                    id == "jetOn"};
+    last[k] = clock;
+    ++starts;
+    ++started[k];
+    return true;
+  }
+  void driveJet(double p, bool dry) {
+    if (!(p > 0) || !usable(4)) {
+      bool was = command;
+      command = false;
+      power = lease = 0;
+      offset = 0;
+      if (was) {
+        for (auto &v : voices)
+          if (v.id >= 0 && v.burn)
+            v.fade = 0;
+        if (open)
+          play(dry ? "jetDry" : "jetOff", .65);
+      }
+      return;
+    }
+    if (!command) {
+      command = true;
+      nextGrain = clock;
+      offset = 0;
+      play("jetOn", .78);
+    }
+    power = p;
+    lease = .19; // heartbeat: a stalled simulation cannot leave a permanent jet loop.
+  }
+  void sample(double &left, double &right, int rate) {
+    double dt = 1. / rate;
+    for (size_t i = 0; i < 9; ++i)
+      levels[i] += (target[i] - levels[i]) * std::min(1., dt / .015);
+    if (command) {
+      lease -= dt;
+      if (lease <= 0) {
+        command = false;
+        power = 0;
+        for (auto &v : voices)
+          if (v.id >= 0 && v.burn)
+            v.fade = 0;
+      }
+    }
+    if (command && clock >= nextGrain) {
+      int k = index("jet"), seat = voices[14].id < 0 ? 14 : 15;
+      double speed = .77 + .42 * power;
+      if (offset + .115 * speed >= 2)
+        offset = 0;
+      voices[seat] = {
+          k, 0,  offset * RATE, speed, .58 * power, .7071067811865476, .7071067811865476,
+          0, -1, true,          true};
+      offset += .1 * speed;
+      nextGrain = clock + .1;
+      ++grains;
+    }
+    left = right = 0;
+    for (auto &v : voices) {
+      if (v.id < 0)
+        continue;
+      auto &s = bank()[v.id];
+      size_t a = size_t(v.pos);
+      if (a >= s.pcm.size() || (v.grain && v.age >= .115) || (v.fade >= .01)) {
+        v.id = -1;
+        continue;
+      }
+      double f = v.pos - a,
+             value = s.pcm[a] * (1 - f) + s.pcm[std::min(a + 1, s.pcm.size() - 1)] * f;
+      double env = v.grain ? std::min(1., v.age / .015) * std::min(1., (.115 - v.age) / .015) : 1;
+      if (v.fade >= 0) {
+        env *= std::max(0., 1 - v.fade / .01);
+        v.fade += dt;
+      }
+      value *= v.amp * env * levels[s.family] * levels[0] * .47;
+      left += value * v.left;
+      right += value * v.right;
+      v.pos += v.speed * RATE / rate;
+      v.age += dt;
+    }
+    for (auto &t : tones) {
+      if (!t.hz)
+        continue;
+      if (t.time >= t.duration + .01 || t.fade >= .01) {
+        t.hz = 0;
+        continue;
+      }
+      double peak = std::max(.00011, t.volume / .62),
+             env = t.time < .008
+                       ? .0001 * std::pow(peak / .0001, t.time / .008)
+                       : peak * std::pow(.0001 / peak, (t.time - .008) / (t.duration - .008));
+      if (t.fade >= 0) {
+        env *= std::max(0., 1 - t.fade / .01);
+        t.fade += dt;
+      }
+      double v = (t.triangle ? 2 / std::acos(-1.) * std::asin(std::sin(t.phase * TAU))
+                             : (t.phase < .5 ? 1. : -1.)) *
+                 env * .18 * levels[0] * levels[t.family];
+      left += v;
+      right += v;
+      t.phase = std::fmod(t.phase + t.hz / rate, 1.);
+      t.time += dt;
+    }
+    clock += dt;
+  }
+  bool live() const {
+    if (command)
+      return true;
+    for (const auto &t : tones)
+      if (t.hz)
+        return true;
+    for (auto &v : voices)
+      if (v.id >= 0)
+        return true;
+    return false;
+  }
+};
+} // namespace vy::foley

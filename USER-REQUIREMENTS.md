@@ -1,0 +1,150 @@
+# Petición vigente122
+
+- Continuar implementaciones con ritmo alto y límite prudente desde121cerrada, manteniendo base1.6.14.
+- Unidad elegida: unir terreno/estratos nativos con la expedición actual y excavaciones guardadas, sin reconstruir fieldLayout ni mundo/inventario paralelos. Reutilizar el rasterizador existente y comprobar el atlas/cachés, clipping y lifecycleGL.
+- QA nativa/i686/sanitizadores por memoria y caché; SDL/App reales por cambios de escena y recursosGL, preservando controles y navegación vigentes. Oráculo nuevo separado1.6.14, sin regenerar históricos ausentes. Sin jugable implícito, podaDrive ni informe global rutinario.
+- Proteger originales/partidas/corpus/entregas119x86_64/108i686 y cierres anteriores. Respaldar y cotejar antes de retirar temporales propios; no repetir121/120 por ZIP/cachéausentes deliberadamente.
+
+---
+
+# Petición vigente121
+
+- Continuar desde fuentes120 cerradas con la mayor integración coherente y prudente, manteniendo base1.6.14 y ritmo alto.
+- Bloque anunciado121 tras la consulta visual: unir fondos existentes con el mismo dueño de expedición, reloj/biomas reales, sin duplicar simulación/inventario ni declarar acabado final. No implementar cambios de lógica orbital por adornar el render.
+- QA por riesgo: regresión del compositor compartido y consumidores App/Journey, redraw/guardado/foco/calidad/cambio de cuerpo, i686/sanitizadores para cachés y SDL real. Sin jugable de distribución automático.
+- Las limpiezas explícitas posteriores120 archivaron históricos y entregas antiguas con cotejo. Conservar los archivos actuales y resolver las rutas históricas mediante sus índices externos, sin repetir cierres/subidas por ausencia intencional. No nueva podaDrive ni estimación global rutinaria.
+
+---
+
+# Petición vigente120
+
+- Continuar con la siguiente ronda de implementaciones a ritmo alto hasta el límite prudente, manteniendo base1.6.14.
+- Bloque anunciado: navegación local pacífica desde Return con equipo comprado, mismo recibo/Session vigente, retención íntegra de entornos, cancelación/guardado/control PC. No hostiles, combate, fortalezas ni interestelar.
+- QA principal/i686/sanitizadores por ownership/persistencia y SDL real por interfaz; no fullgamebuild/jugable rutinario. Los paquetes119x86_64/108i686 ya entregados se preservan.
+- Proteger fuentes/originales/partidas/terrenos/corpus y respaldos; cierre y respaldo verificados, sin nueva podaDrive ni porcentaje global.
+
+---
+
+# Petición vigente119
+
+- Continuar implementaciones a ritmo alto hasta límite prudente, manteniendo base1.6.14. Tras aclarar al usuario que Nueva partida normal no habilitaba vuelo, priorizar integración de esa entrada con el dueño completo de Alondra ya existente, no otro módulo aislado.
+- Nueva/Cargar/Continuar desde el menú normal, mismo registro completo/ranuras, creación explícita exclusiva y desmontaje secuencial de App antes del host. Preservar Native antiguos sin migración/sobrescritura automática ni duplicar recursos.
+- QA por ownership/persistencia y UI: principal/i686/sanitizadores más App/SDL reales PC, foco/confirmación/guardado/reanudación y regresiones afectadas. Sin cambiar codecs ni prometer combate/interstellar/Return-equipment navigation.
+- Fuente119 no cambia el jugable118x86_64 recién entregado ni108i686. No fullgamebuild/distribución rutinarios, podaDrive o nuevo porcentaje global. Proteger entregas/fuentes/originales/partidas/terrenos/corpus.
+
+---
+
+# Petición vigente118
+
+- Continuar implementaciones a ritmo alto hasta límite prudente; se mantiene base1.6.14, sin adopción de1.7.12.
+- Unidad elegida y anunciada: navegación local inicial entre planetas/lunas pacíficos desde órbita física, conservación íntegra de superficies visitadas y recursos únicos, confirmación/tránsito/cancelación/llegada/host y guardado conjunto. Equipo comprado/hostiles/interstellar quedan excluidos explícitamente si requieren otra conciliación; no presentar ese límite como campaña completa.
+- QA por riesgo ownership/persistencia: arquitectura principal+i686+sanitizadores y SDL real con regresión de consumidores afectados. Oráculo independiente original114 sin reescribir corpus. Fuentes/originales/saves/terrenos/entregas protegidos.
+- No podaDrive ni restauración/regeneración histórica por rutina. No porcentaje global, fullgamebuild o nuevo jugable sin corresponder. Últimos paquetes115x86_64/108i686 intactos.
+
+---
+
+# Petición vigente117
+
+- El usuario decide continuar con la versión base actual **1.6.14**, sin adoptar1.7.12. Pide siguiente ronda con ritmo alto hasta límite prudente para evitar errores.
+- Unidad elegida: crear una expedición nueva desde el gestor con semilla/origen natural explícitos, generador compartido con App, dueño completo antes de la primera publicación y entrada real al host/guardado/reanudación. Sin exigir Native externo, inventar stock histórico ni disfrazar esa creación de viaje multisuperficie.
+- QA por riesgo: principal/i686/sanitizadores, SDL real PC/gestor y App por extracción del generador; negativos/IO/concurrencia/OOM/preservación y oracle original1.6.14 nuevo sin reescribir los históricos.
+- Fuentes/originales/partidas/terrenos/corpus/entregas actuales protegidos; no podaDrive ni limpieza histórica repetida. No nuevo porcentaje global, fullgamebuild o distribución rutinaria. Jugables115x86_64/108i686 intactos.
+
+---
+
+# Petición vigente116
+
+- Continuar la siguiente ronda con ritmo alto hasta el límite prudente; integrar lo ya preparado antes de abrir módulos independientes.
+- Bloque elegido: importación Native24–30 del gestor con dueño inicial completo desde el primer guardado, incluso EVA lejos de nave, acceso PC de sólo lectura a partidas locales y copia exacta de Journey1–5. Sin teletransporte, inventarios históricos adicionales o nuevos formatos parciales.
+- QA por riesgo principal/i686/sanitizadores y gestor/host SDL real; preservar fuentes originales, corpus, partidas, entregas actuales y el índice del historial archivado. No repetir cierres históricos ni reponer archivos retirados por la limpieza autorizada para simular que siguen locales.
+- Sin nuevo porcentaje/informe global, poda de Drive o compilación/distribución jugable rutinaria. Últimos jugables pedidos: x86_64 0.115.0 e i686 0.108.0.
+
+---
+
+# Petición vigente115
+
+- Continuar la siguiente ronda con ritmo alto hasta el límite prudente. Bloque integrado elegido: Vesperita natural, extracción/presentación y persistencia completa de identidad/excavaciones en App y Journey, sin resiembras en legado ni terreno editado.
+- Native30 sólo completo: conservar todos los bloques persistentes existentes, incluidas modalidades pradera/sondas; no fieldLayout fresco ni stock histórico gastable. QA por riesgo principal/i686/sanitizadores y SDL/App real, referencia original1.6.14 independiente.
+- Preservar fuentes/guardados/terrenos/originales/corpus/entregas. Sólo compactación de duplicados propios cotejados; no podaDrive nueva, porcentaje/informe global o compilación/distribución completa rutinarios.
+
+---
+
+# Petición vigente114
+
+- Continuar la siguiente ronda con ritmo alto hasta el límite prudente; integrar preparado antes de añadir mecánicas aisladas. Bloque elegido: libro de campo completo dentro de la expedición vigente, autoridad de cabina, modal PC y lecturas persistentes inicial/regreso, no otra wiki independiente.
+- QA por riesgo: principal/i686/sanitizadores para lectura y persistencia; SDL real para teclado/ratón/mando/foco/modal/audio. Original1.6.14 ejecutado en herramientas de prueba, sin JavaScript en runtime del juego.
+- Guardados, terrenos, corpus, originales y entregas protegidos; limpieza sólo de representaciones propias cotejadas. No podaDrive nueva, porcentaje/informe global ni compilación/distribución completa rutinarios.
+
+---
+
+# Petición vigente113
+
+- Continuar la siguiente ronda con ritmo alto hasta el límite prudente. Bloque elegido: EVA inicial completa integrada, controles PC y continuidad de recursos/terreno en el primer viaje real, no quitar una barrera sobre un tick parcial.
+- QA por riesgo: i686 y sanitizadores por ownership/persistencia; SDL real por escena/input. Mantener recorridos y formatos anteriores, preservar originales/partidas/terrenos/respaldos y limpiar sólo temporales propios cotejados.
+- Sin nuevo informe/porcentaje global ni fullgamebuild/jugable rutinario; no nueva autorización de podaDrive.
+
+---
+
+# Petición vigente112
+
+- Eliminar lo no imprescindible del workspace: retirar temporales y duplicados cotejados, compactar evidencias restaurables; preservar fuentes/originales/corpus/partidas/rollback/terrenos/respaldos únicos/entregas protegidas.
+- Continuar la siguiente ronda con ritmo alto hasta límite prudente. Bloque elegido: ciclo de carga terrestre del regreso integrado con el State/Session actual, controles PC y persistencia conjunta.
+- QA por riesgo, sin fullgamebuild/distribución rutinaria ni informe global solicitado; no autoriza nueva podaDrive.
+
+---
+
+# Petición vigente111
+
+- Continuar la siguiente ronda con ritmo alto hasta límite prudente: integrar escena/input/feedback del suelo ya preparado en110, no añadir módulos aislados.
+- Mismo dueño/recursos actuales, desembarco físico, caminar/minar/reembarcar y guardado/carga; mouse/teclado/mando, foco/modales y QA SDL real.
+- QA por riesgo; no nueva distribución rutinaria ni porcentaje/informe global solicitado. Preservación y respaldo cotejado; no podaDrive nueva.
+
+---
+
+# Petición vigente109
+
+- Continuar con el mayor bloque coherente y prudente; ritmo alto sin recortar controles críticos.
+- Limpiar temporales/duplicados comprobados, con preservación byte exacta de los históricos necesarios.
+- La excepción de compilar sóloi686 fue cumplida en108.109vuelve a QA por riesgo: principal, i686 y sanitizadores por ownership; no fullgamebuild ni nueva distribución jugable implícita.
+- Prioridad funcional: continuidad terrestre–viaje.109cierra el staging privado integrado de los dueños actuales, sin reconstrucción procedural durante transiciones. EVA libre/archivo ambiental completo siguen pendientes; no Native30/Journey4parcial.
+- No nuevo informe/porcentaje global solicitado.
+
+---
+
+# Petición vigente108
+
+- Continuar con la mayor unidad coherente y prudente, ritmo alto sin recortar controles críticos.
+- **Compilar un jugable sóloi686 esta vez**, para probar en el hardware objetivo; nox86_64nuevo. Se conservan binarios/entregas anteriores.
+- Excepción explícita a la cadencia normal sin fullgamebuild: entregar acumulado actual con QA de la compilación y prueba aislada de hardware, sin afirmar que el sandbox sea el Atom/GMA950.
+- El plan vigente es `PLAN-1x1-1.6.14.md`; las menciones anteriores a1.6.11 o a no distribuir implícitamente son históricas. No nuevo informe/porcentaje global solicitado.
+
+---
+
+# Actualización vigente solicitada después de106
+
+- Guía activa: **original1.6.14**, fuente verificada en `reference/original-1.6.14/`; plan `PLAN-1x1-1.6.14.md`. Se conservan1.6.7/1.6.11 y sus pruebas como historia, no se renombran como114.
+- Limpieza solicitada: retirar temporales/duplicados prescindibles con cotejo previo; conservar fuentes, pruebas, corpus, partidas, originales, respaldos únicos y entregas protegidas. No es una nueva autorización de podaDrive.
+- El cambio de guía no acredita paridad completa. Esta ronda no autoriza otro informe comparativo/porcentaje ni una distribución jugable implícita.
+
+---
+
+# Requisitos explícitos persistentes
+
+- Port exclusivo para PC Linuxi686/SDL2/OpenGL1.4, AtomN270/2GB/GMA950; sin navegador/JS de ejecución/shaders/FBO/multijugador.
+- **Sólo controles de mouse, teclado y mando. No implementar controles táctiles ni seguir contándolos como deuda o trabajo pendiente.** Instrucción reafirmada por el usuario al iniciar ronda035. Las fuentes originales táctiles se conservan intactas, sólo como referencia histórica.
+- Mantener ritmo alto por ronda, hasta un límite coherente que evite errores; cerrar con QA real, respaldo propio verificado y limpieza autorizada de temporales.
+- Demás restricciones y contrato: PLAN-1x1-1.6.14.md (vigente;1.6.11/1.6.7quedan históricos). No extrapolar controles de sistemas todavía no jugables a implementación de esos sistemas.
+
+- Desde049, aprobado por el usuario: rondas rápidas con compilación/pruebas enfocadas de lo afectado, normalmente una arquitectura; no reconstruir juego, ambas arquitecturas, regresión completa ni entrega jugable en cada ronda. Versiones de control al completar sistemas importantes o varias rondas; adelantar pruebas críticas de i686/guardado/renderizado cuando corresponda. Mantener respaldo propio cotejado; distinguir versión de fuentes y binarios anteriores.
+
+- Cambio de guía solicitado: original1.6.11 desde el cierre064; conservar1.6.7 como referencia histórica. Limpiar el workspace de temporales y duplicados prescindibles al terminar, sin eliminar fuentes, pruebas, partidas ni respaldos necesarios.
+
+- Mantenimiento posterior a090: el usuario recompila/prueba el juego en Debian13. Script de recompilación dual i686/x86_64 desde host32/64, dependencias diagnosticadas sin instalación automática. No recompilar el juego aquí por rutina. QA mínima dirigida en rondas normales; amplia por hito/riesgo.
+- RetenciónDrive autorizada y aplicada una vez:089+090+último jugable086 y referencias originales; antiguos a papelera recuperable, nunca vaciarla. No interpretar como permiso continuo para futuras podas.
+
+
+# Continuidad110 de la petición de ritmo alto
+
+- Se trabaja el bloque coherente de modelo terrestre completo, conciliación de recursos actuales y archivo conjunto del regreso. No se interpreta el cierre109 como permiso para habilitar EVA sin persistencia.
+- La excepción «sóloi686 esta vez»108 ya terminó;110 usa i686/sanitizadores por riesgo de ownership y archivo, sin reconstrucción rutinaria del juego.
+- El siguiente consumidor pendiente es la escena/control real. No se añade soporte táctil, no se altera la guía1.6.14 ni se recalcula el informe global106.

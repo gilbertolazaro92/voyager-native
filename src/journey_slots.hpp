@@ -1,0 +1,138 @@
+#pragma once
+#include "journey_scene.hpp"
+#include "surface_new_game.hpp"
+#include "save_exchange.hpp"
+#include "record_copy.hpp"
+#include <dirent.h>
+#include <sys/syscall.h>
+#include <linux/fs.h>
+namespace vy::expedition {
+// Dedicated slots. Native/default-App slots are NEVER opened for writing.
+class JourneySlots {
+ struct FD {int n=-1;explicit FD(int v=-1):n(v){}~FD(){if(n>=0)::close(n);}FD(const FD&)=delete;FD&operator=(const FD&)=delete;};
+ FD root_;std::string rootPath_;
+ static void need(bool b,const char*s){if(!b)throw std::runtime_error(s);}
+ std::string anchor()const{return "/proc/self/fd/"+std::to_string(root_.n)+"/";}
+ static std::string readFD(int fd,size_t limit){struct stat s{};need(fd>=0&&fstat(fd,&s)==0&&S_ISREG(s.st_mode)&&s.st_nlink==1&&s.st_size>0&&uint64_t(s.st_size)<=limit,"Archivo inseguro, vacio o demasiado grande");std::string bytes(size_t(s.st_size),'\0');size_t n=0;while(n<bytes.size()){auto k=::read(fd,bytes.data()+n,bytes.size()-n);if(k<0&&errno==EINTR)continue;need(k>0,"Lectura incompleta");n+=size_t(k);}char extra;need(::read(fd,&extra,1)==0,"El archivo cambio durante la lectura");return bytes;}
+ static std::string phaseName(const Journey&j){switch(j.phase()){case Journey::Phase::Return:return "REGRESO / "+j.returning().trajectory().ship().phase;case Journey::Phase::Flight:return "VUELO / "+j.flight().ship().phase;case Journey::Phase::Transit:return "TRANSITO";case Journey::Phase::Arrival:return "LLEGADA PENDIENTE";case Journey::Phase::Station:return "ESTACION / "+j.station().session().yard().visit().node;}return "?";}
+ struct Lock {FD fd;explicit Lock(int root):fd(::openat(root,".slots.lock",O_RDWR|O_CREAT|O_NOFOLLOW|O_CLOEXEC|O_NONBLOCK,0600)){struct stat s{};need(fd.n>=0&&fstat(fd.n,&s)==0&&S_ISREG(s.st_mode)&&s.st_nlink==1,"Lock de ranuras inseguro");need(::flock(fd.n,LOCK_EX)==0,"No se pudo bloquear ranuras");}};
+public:
+ static constexpr int COUNT=6;
+ enum class Status {Empty,Valid,Invalid};
+ struct Slot {Status status=Status::Empty;std::string title="VACIA",detail;};
+ enum class SourceKind {Native,Journey};
+ struct ExportPreview {int slot=-1;std::string bytes,summary;};
+ struct Preview {std::string path,bytes,summary;int version=0;SourceKind kind=SourceKind::Native;std::shared_ptr<const std::string>sourceToken;size_t entry=0;};
+ struct SourceRow {std::string raw,summary,error;int version=0;SourceKind kind=SourceKind::Native;};
+ struct SourceBundle {std::string path;std::shared_ptr<const std::string>token;std::vector<SourceRow>rows;bool bank=false;};
+ enum class Fault {None,BeforeStage,RecordMidWrite,AfterRecord,BeforePublish,DirectorySync};
+ struct Imported {bool published=false,durable=false;std::string message;};
+ static std::string name(int index){need(index>=0&&index<COUNT,"Ranura invalida");return "slot-0"+std::to_string(index+1);}
+ explicit JourneySlots(const std::string&root):rootPath_(root){
+  need(!root.empty(),"Falta directorio de expediciones");
+  // Parent must exist; no recursive tree creation or traversal of a final symlink.
+  bool created=::mkdir(root.c_str(),0700)==0;if(!created)need(errno==EEXIST,"No se puede crear directorio de expediciones");
+  root_.n=::open(root.c_str(),O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC);need(root_.n>=0,"Directorio de expediciones inseguro");
+  {FD parent(::openat(root_.n,"..",O_RDONLY|O_DIRECTORY|O_CLOEXEC));need(parent.n>=0&&::fsync(parent.n)==0,"Directorio creado, sincronizacion del padre sin confirmar; reabrir antes de importar");}
+ }
+ JourneySlots(const JourneySlots&)=delete;JourneySlots&operator=(const JourneySlots&)=delete;
+ const std::string&rootPath()const{return rootPath_;}
+ static std::string source(const std::string&path,size_t limit=4*1024*1024){FD f(::open(path.c_str(),O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_NONBLOCK));return readFD(f.n,limit);}
+ static SourceBundle inspect(const std::string&path){
+  SourceBundle bundle;bundle.path=std::filesystem::absolute(path).lexically_normal().string();bundle.token=std::make_shared<const std::string>(source(bundle.path,MAX_NATIVE_BANK));
+  const auto&bytes=*bundle.token;
+  if(bytes.rfind("VY-JOURNEY-",0)==0){
+   auto journey=JourneyArchive::decode(bytes);
+   need(JourneyArchive::encode(*journey)==bytes,"Journey no canonico: vuelve a guardar con una version compatible");
+   SourceRow row;row.raw=bytes;row.kind=SourceKind::Journey;row.version=int(JourneyArchive::payload(*journey).get(u"version").number);
+   row.summary="Journey"+std::to_string(row.version)+" COMPLETO / "+phaseName(*journey);
+   bundle.rows.push_back(std::move(row));return bundle;
+  }
+  std::vector<BankEntry>entries;
+  if(bytes.rfind("VOYAGER-NATIVE-PROTOTYPE ",0)==0)entries.push_back({bytes,0,0});
+  else if(bytes.rfind("VOYAGER-NATIVE-EXCHANGE ",0)==0){entries=decodeBank(bytes,true);bundle.bank=true;}
+  else if(bytes.rfind("VOYAGER-NATIVE-BANK ",0)==0){entries=decodeBank(bytes,false);bundle.bank=true;}
+  else throw std::runtime_error("Solo Native, banco nativo o Journey completo; no JSON web");
+  for(auto&e:entries){SourceRow row;row.raw=std::move(e.raw);
+   try{need(!row.raw.empty(),"Entrada vacia");need(row.raw.size()<=4*1024*1024,"Native demasiado grande");auto record=parsePrototype(row.raw);auto journey=Journey::openInitialSurface(row.raw);auto&f=journey->flight();
+    row.version=record.version;row.summary="Native"+std::to_string(row.version)+" / "+phaseName(*journey)+" / EVA COMPLETA / FUEL "+std::to_string(int(f.ship().fuel));
+   }catch(const std::exception&e){row.error=e.what();row.summary="NO COMPATIBLE / "+row.error;}
+   bundle.rows.push_back(std::move(row));
+  }return bundle;
+ }
+ static Preview select(const SourceBundle&b,size_t index){
+  need(index<b.rows.size()&&bool(b.token),"Entrada de banco invalida");auto&row=b.rows[index];if(!row.error.empty())throw std::runtime_error(row.error);
+  Preview p;p.path=b.path;p.bytes=row.raw;p.version=row.version;p.summary=(b.bank?"ENTRADA "+std::to_string(index+1)+" / ":"")+row.summary;p.sourceToken=b.token;p.entry=index;p.kind=row.kind;return p;
+ }
+ static Preview preview(const std::string&path,size_t index=0){return select(inspect(path),index);}
+ std::array<Slot,COUNT>scan()const{
+  std::array<Slot,COUNT>slots;
+  for(int i=0;i<COUNT;++i){auto n=name(i);struct stat s{};if(::fstatat(root_.n,n.c_str(),&s,AT_SYMLINK_NOFOLLOW)!=0){if(errno==ENOENT)continue;slots[i]={Status::Invalid,"ERROR DE LECTURA","Sin permiso o directorio inaccesible"};continue;}
+   try{need(S_ISDIR(s.st_mode),"No es directorio propio regular");FD d(::openat(root_.n,n.c_str(),O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC));need(d.n>=0,"Directorio de ranura inaccesible");FD f(::openat(d.n,JourneyCodec::FILE_NAME,O_RDONLY|O_NOFOLLOW|O_NONBLOCK|O_CLOEXEC));auto raw=readFD(f.n,JourneyArchive::MAX_BYTES);auto j=JourneyArchive::decode(raw);slots[i]={Status::Valid,phaseName(*j),"Registro valido; abrir no cambia la partida"};}
+   catch(const std::exception&e){slots[i]={Status::Invalid,"OCUPADA / NO ABRIR",e.what()};}
+  }return slots;
+ }
+ Imported import(int index,const Preview&p,Fault fault=Fault::None){
+  auto slot=name(index);auto current=inspect(p.path);
+  need(p.sourceToken&&*p.sourceToken==*current.token,"El archivo fuente cambio: vuelve a previsualizar");
+  auto checked=select(current,p.entry);need(!p.bytes.empty()&&checked.bytes==p.bytes&&checked.kind==p.kind,"La entrada seleccionada cambio durante la validacion");
+  auto candidate=p.kind==SourceKind::Journey?JourneyArchive::decode(checked.bytes):Journey::openInitialSurface(checked.bytes);
+  return publish(index,std::move(candidate),fault,p.kind==SourceKind::Journey?&checked.bytes:nullptr);
+ }
+ Imported create(int index,const surface::FreshOrigin&origin,Fault fault=Fault::None){
+  // Validate name/choice before expensive generation. Publication rechecks while
+  // locked, so a concurrent creator can never overwrite even a broken slot.
+  (void)name(index);auto candidate=Journey::openInitialSurface(origin.native());
+  return publish(index,std::move(candidate),fault,nullptr);
+ }
+//119 Normal title uses the same complete recipe and exclusive publisher.
+ Imported createGame(int index,const Config&config,Fault fault=Fault::None){
+  (void)name(index);need(config.catalogStart,"Una partida con vuelo necesita origen de sistema");
+  auto candidate=Journey::openInitialSurface(surface::freshNative(config));
+  return publish(index,std::move(candidate),fault,nullptr);
+ }
+private:
+ Imported publish(int index,std::unique_ptr<Journey>candidate,Fault fault,const std::string*exact){
+  auto slot=name(index);
+  Lock lock(root_.n);struct stat s{};need(::fstatat(root_.n,slot.c_str(),&s,AT_SYMLINK_NOFOLLOW)!=0&&errno==ENOENT,"Ranura ocupada: nunca se sobrescribe");
+  Imported result{false,false,"Ranura publicada, durabilidad del directorio sin confirmar. NO repetir creacion/importacion; reabrir para recuperar"};std::string success="Expedicion publicada; selecciona la ranura para entrar";
+  need(fault!=Fault::BeforeStage,"Fallo antes de staging");static std::atomic<uint64_t>seq{0};auto serial=seq.fetch_add(1);need(serial<9007199254740991ull,"Contador de importacion agotado");auto temp=".import85-"+std::to_string(getpid())+"-"+std::to_string(serial);
+  need(::mkdirat(root_.n,temp.c_str(),0700)==0,"No se pudo crear staging exclusivo");bool published=false;
+  try{
+   // The same durable full-record staging for either source. Native gets the
+   // COMPLETE initial owner113, not a frame-only import followed by dirty activation.
+   auto expected=JourneyArchive::encode(*candidate);JourneyRepository staged(anchor()+temp);
+   auto written=staged.save(*candidate,{},fault==Fault::RecordMidWrite?JourneyRepository::Fault::MidWrite:JourneyRepository::Fault::None);
+   need(written.durable&&written.token==expected,"Staging no coincide con copia completa");
+   if(exact)need(written.token==*exact,"Staging Journey cambio el registro original");
+   need(fault!=Fault::AfterRecord&&fault!=Fault::BeforePublish,"Fallo antes de publicar ranura");
+   need(::syscall(SYS_renameat2,root_.n,temp.c_str(),root_.n,slot.c_str(),RENAME_NOREPLACE)==0,"No se pudo publicar sin reemplazo");published=true;
+   result.published=true;result.durable=fault!=Fault::DirectorySync&&::fsync(root_.n)==0;
+   if(result.durable)result.message.swap(success);return result; // no allocation after publication
+  }catch(...){if(!published){FD d(::openat(root_.n,temp.c_str(),O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC));if(d.n>=0){::unlinkat(d.n,JourneyCodec::FILE_NAME,0);::unlinkat(d.n,JourneyCodec::LOCK_NAME,0);}::unlinkat(root_.n,temp.c_str(),AT_REMOVEDIR);}throw;}
+ }
+public:
+ ExportPreview exportPreview(int index)const{
+  auto slot=name(index);FD dir(::openat(root_.n,slot.c_str(),O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC));need(dir.n>=0,"Ranura no disponible para copiar");
+  FD file(::openat(dir.n,JourneyCodec::FILE_NAME,O_RDONLY|O_NOFOLLOW|O_NONBLOCK|O_CLOEXEC));
+  auto bytes=readFD(file.n,JourneyArchive::MAX_BYTES);auto journey=JourneyArchive::decode(bytes);
+  need(JourneyArchive::encode(*journey)==bytes,"Solo se exporta un registro canonico completo");
+  auto summary="RANURA "+std::to_string(index+1)+" / "+phaseName(*journey);
+  return {index,std::move(bytes),std::move(summary)};
+ }
+ RecordCopy::Written exportCopy(const ExportPreview&p,const std::string&directory,RecordCopy::Fault fault=RecordCopy::Fault::None)const{
+  // Last source observation is the snapshot boundary, not a cross-file lock.
+  // An independent writer may advance AFTER this check; copied bytes stay exact.
+  auto current=exportPreview(p.slot);need(!p.bytes.empty()&&current.bytes==p.bytes,"La ranura cambio: vuelve a preparar la copia");
+  static std::atomic<uint64_t>seq{0};auto serial=seq.fetch_add(1);need(serial<9007199254740991ull,"Contador de exportaciones agotado");
+  auto filename="expedicion-"+name(p.slot)+"-"+std::to_string(getpid())+"-"+std::to_string(serial)+".vyjourney";
+  return RecordCopy::create(directory,filename,current.bytes,fault);
+ }
+ std::unique_ptr<JourneyScene>resume(int index){
+  auto slot=name(index);FD d(::openat(root_.n,slot.c_str(),O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC));need(d.n>=0,"Ranura no disponible");
+  // Sync publication of the slot directory too; opening bytes alone is not fsync.
+  need(::fsync(root_.n)==0,"No se pudo confirmar directorio; conserva los archivos y reintenta");
+  return JourneyScene::resume("/proc/self/fd/"+std::to_string(d.n)+"/.");
+ }
+};
+} // namespace vy::expedition

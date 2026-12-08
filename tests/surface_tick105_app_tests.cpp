@@ -1,0 +1,27 @@
+//105 Focused sanitizer consumer: existing surface97 route + verbatim102 ecology body.
+// Normal mode keeps the complete historical App battery once.
+#define VY97_COMBINED
+#include "surface97_app_tests.cpp"
+int main(int argc,char**argv){int result=surface97_app::run(argc,argv);if(result)return result;
+ auto dir=std::filesystem::absolute(argc>1?argv[1]:"qa/encounter102-app");
+ try{int checks=0;auto ck=[&](bool b,const char*s){++checks;if(!b)throw std::runtime_error(s);};
+ ck(SDL_Init(SDL_INIT_VIDEO|SDL_INIT_GAMECONTROLLER)==0,"102 ecological App SDL");SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION,1);SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION,4);auto win=SDL_CreateWindow("102 ecosystem consumer",0,0,960,540,SDL_WINDOW_OPENGL|SDL_WINDOW_HIDDEN);ck(win,"102 ecosystem window");auto gl=SDL_GL_CreateContext(win);ck(gl,"102 ecosystem GL");
+ {App a;a.win=win;a.ink.init("assets");a.front.init("assets",true);a.config.seed=27;a.config.planetType="garden";a.newGame();a.front.nav.page=startup::Page::Game;a.front.nav.visible=true;a.blockGameInput=false;
+ ck(a.prairieLife.groups.size()==1&&a.sailLife.pairs.size()==1,"102 actual natural garden27 has living herd+bird pair");auto site=a.prairieLife.groups.front().site;a.player.putOnSurface(a.world,site.x+115);a.cameraX=site.x-240;a.cameraY=site.y-182;
+ auto snapshot=[&](){a.syncBag();auto m=a.snapshot();m.timestamp=1800000000000ll;m.thumb.clear();return serializePrototype(a.world,a.player,a.bag,&m);};
+ auto save=[&](int n){auto raw=snapshot();auto out=dir/("ecology102-"+std::to_string(n)+".vyn");std::ofstream(out,std::ios::binary)<<raw;ck(parsePrototype(raw).version==24,"102 ecological run remains same complete Native24");return raw;};
+ auto fauna=[&](){std::ostringstream o;prairie::write(o,a.prairieLife);sail::write(o,a.sailLife);return o.str();};auto first=fauna();
+ for(int n=0;n<960;++n){
+  a.weather.kind=n%240<120?weather::Rain:weather::Dust;a.weather.active=n%80<40;a.weather.intensity=(n%11)/10.;a.weather.t=0;a.weather.next=2;
+  if(n==240||n==480){auto before=snapshot();if(n==240)a.paused=true;else a.bookUI.open=true;for(int z=0;z<6;++z)a.stepGame(.1,false,false);ck(snapshot()==before,"102 pause and modal freeze whole ecological/encounter/surface state");a.paused=false;a.bookUI.open=false;}
+  a.stepGame(.02,false,false);
+  if(n%240==0){auto raw=save(n);a.restoreRecord(parsePrototype(raw));a.blockGameInput=false;ck(snapshot()==raw,"102 ecology+combat dynamic state exact durable reload");a.render(-1);a.ink.present(win);ck(glGetError()==GL_NO_ERROR,"102 actual ecological App render no GL errors");}
+ }
+ ck(fauna()!=first,"102 ecological comparison not dormant, herd/birds actually evolve");save(960);a.render(-1);a.ink.present(win);a.ink.capture(win,(dir/"ecology102-live.bmp").string());
+#ifdef VY102_OWNER_ASSERTIONS
+ auto held=a.ground.vegetation;auto oldTrees=held->nativeTrees.size();a.art.destroy(a.ink);
+ ck(held->nativeTrees.size()==oldTrees&&a.ground.vegetation==held,"102 renderer teardown cannot clear surface vegetation");
+#endif
+ a.front.destroy(a.ink);a.art.destroy(a.ink);a.floraTool.destroy();a.lightArt.destroy(a.ink);a.reliefArt.destroy(a.ink);a.ink.destroyFrame();glDeleteTextures(1,&a.ink.tex);}
+ SDL_GL_DeleteContext(gl);SDL_DestroyWindow(win);SDL_Quit();std::cout<<"ENCOUNTER102_ECOLOGY_APP_PASS checks="<<checks<<" NATURAL_GARDEN27_960TICKS=1 MODAL_RELOAD=1 GL_ERRORS=0\n";return 0;
+ }catch(const std::exception&e){std::cerr<<"ENCOUNTER102_APP_FAIL "<<e.what()<<'\n';return 1;}}

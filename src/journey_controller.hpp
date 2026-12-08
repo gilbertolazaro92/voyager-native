@@ -1,0 +1,248 @@
+#pragma once
+#include "journey_repository.hpp"
+#include "journey_input.hpp"
+#include "journey_ground_view.hpp"
+
+namespace vy::expedition {
+//079 Headless consumer of078, NOT an enabled App scene or another resource owner.
+// Owns the single Journey and its exact repository revision; callers cannot pass
+// arbitrary tokens, mutate children, replace native stock or install callbacks.
+class JourneyController {
+ JourneyRepository repository_;
+ std::unique_ptr<Journey>live_;
+ std::string token_;
+ JourneyInput input_;
+ bool dirty_=false,blocked_=false;
+public:
+ enum class Durability {Unknown,Confirmed,Uncertain};
+ enum class Code {NoEffect,InputFenced,Applied,Refused,NeedsCheckpoint,AwaitingArrival,Saved,PublishedUncertain,Reloaded};
+ enum class Recovery {KeepLocal,DiscardLocal};
+ enum class Action {BeginReturn,BeginTransit,CancelTransit,AcceptArrival,AcceptDeparture,DockAgain,
+                    ClosePanel,ExchangeOpen,ExchangeClose,EnvironmentOpen,EnvironmentClose,
+                    VendKit,Recycle,Upgrade,Liner,Mill,BuyCore,CargoSend,CargoWithdraw,CargoMatch,CargoFavoriteEva,CargoFavoriteHold,SystemsOpen,SystemsClose,ReactorInstall,ReactorRecharge,RecoveryNext,RecoveryCollect,ActivateInitialSurface,BookRead};
+ using Fault=JourneyRepository::Fault;
+ struct Command {
+  Action action=Action::ClosePanel;uint64_t generation=0,serial=0;
+  std::string id,batch="all";int soil=4;int cargoIndex=0,cargoQty=1;uint64_t recoveryId=0;int bookId=-1;
+ };
+ struct Result {
+  struct GroundFeedback {bool tick=false,boot=false,jump=false,land=false,excavated=false,firing=false;int tile=0,bootTile=0;};
+  GroundFeedback ground;
+  Code code=Code::NoEffect;bool published=false,durable=false,recovered=false,pageRead=false;int discoveries=0;
+  std::string message;int amount=0;supply::MillResult mill;
+ };
+ struct View {
+  Journey::Phase phase;bool dirty,blocked,focused,paused,armed;
+  Durability durability;uint64_t generation,lastCommand;
+ };
+private:
+ Durability durability_=Durability::Unknown;
+ explicit JourneyController(const std::string&directory):repository_(directory){}
+ // Written already owns both strings before rename. Move/swap only afterwards;
+ // do not allocate an error message or advance the input generation here.
+ Result published(JourneyRepository::Written&&written)noexcept{
+  Result result;
+  result.code=written.durable?Code::Saved:Code::PublishedUncertain;
+  result.published=written.published;result.durable=written.durable;
+  result.message=std::move(written.warning);
+  token_.swap(written.token);dirty_=false;blocked_=false;
+  durability_=written.durable?Durability::Confirmed:Durability::Uncertain;
+  return result;
+ }
+ static Result status(Code code,const char*message=""){Result r;r.code=code;r.message=message;return r;}
+ static bool boundary(Action a){return a==Action::BeginReturn||a==Action::BeginTransit||a==Action::CancelTransit||a==Action::AcceptArrival||a==Action::AcceptDeparture||a==Action::DockAgain;}
+ static bool cargoAction(Action a){return a==Action::CargoSend||a==Action::CargoWithdraw||a==Action::CargoMatch||a==Action::CargoFavoriteEva||a==Action::CargoFavoriteHold;}
+ bool suitable(Action a)const{
+  const auto p=live_->phase();
+  if(a==Action::BookRead)return p==Journey::Phase::Flight||p==Journey::Phase::Return;
+  if(a==Action::ActivateInitialSurface)return p==Journey::Phase::Flight;
+  if(a==Action::RecoveryNext||a==Action::RecoveryCollect)return p==Journey::Phase::Return||p==Journey::Phase::Flight;
+  if(cargoAction(a))return p==Journey::Phase::Flight||p==Journey::Phase::Station||p==Journey::Phase::Return;
+  if(a==Action::SystemsOpen||a==Action::SystemsClose||a==Action::ReactorInstall||a==Action::ReactorRecharge)return p==Journey::Phase::Station||p==Journey::Phase::Return;
+  if(a==Action::BeginTransit)return p==Journey::Phase::Flight||p==Journey::Phase::Return;
+  if(a==Action::CancelTransit)return p==Journey::Phase::Transit;
+  if(a==Action::AcceptArrival)return p==Journey::Phase::Arrival;
+  return p==Journey::Phase::Station;
+ }
+ Result transition(const Command&c,Fault fault){
+  if(dirty_)return status(Code::NeedsCheckpoint,"Checkpoint current changes before changing journey phase");
+  input_.fence(); // also fences unsuccessful attempts; before any possible rename
+  try{
+   JourneyRepository::Written written;
+   switch(c.action){
+    case Action::BeginReturn:written=JourneyTransaction::returnInto(live_,repository_,token_,fault);break;
+    case Action::BeginTransit:written=JourneyTransaction::beginTransitInto(live_,repository_,token_,c.id,fault);break;
+    case Action::CancelTransit:written=JourneyTransaction::cancelTransitInto(live_,repository_,token_,fault);break;
+    case Action::AcceptArrival:written=JourneyTransaction::arriveInto(live_,repository_,token_,fault);break;
+    case Action::AcceptDeparture:written=JourneyTransaction::acceptDepartureInto(live_,repository_,token_,fault);break;
+    case Action::DockAgain:written=JourneyTransaction::dockAgainInto(live_,repository_,token_,fault);break;
+    default:return status(Code::Refused,"Not a journey boundary");
+   }
+   if(!written.published){Result r;r.code=Code::Refused;r.message=std::move(written.warning);return r;}
+   return published(std::move(written));
+  }catch(...){blocked_=true;throw;}
+ }
+public:
+ JourneyController(const JourneyController&)=delete;JourneyController&operator=(const JourneyController&)=delete;
+ static std::unique_ptr<JourneyController>create(const std::string&directory,const std::string&native,Fault fault=Fault::None){
+  auto out=std::unique_ptr<JourneyController>(new JourneyController(directory));
+  auto candidate=Journey::open(native);auto written=out->repository_.save(*candidate,{},fault);
+  out->live_.swap(candidate);out->published(std::move(written));return out;
+ }
+ static std::unique_ptr<JourneyController>resume(const std::string&directory){
+  auto out=std::unique_ptr<JourneyController>(new JourneyController(directory));auto loaded=out->repository_.load();
+  out->live_.swap(loaded.session);out->token_.swap(loaded.token);return out;
+ }
+ const Journey&journey()const{return *live_;}
+ View view()const{return {live_->phase(),dirty_,blocked_,input_.focused(),input_.paused(),input_.armed(),durability_,input_.generation(),input_.lastCommand()};}
+ //080 Device/context changes may revoke queued input without toggling real focus.
+ void releaseInput(){input_.fence();}
+ void focus(bool value){input_.focus(value);}
+ void pause(bool value){input_.pause(value);}
+ // Explicit checkpoint. Failure freezes further gameplay, but keeps current live
+ // resources/modal and old token for a retry. Never reload or reconstruct native
+ // as an implicit response to IO/corruption/conflict. No stale-token overwrite.
+ Result checkpoint(Fault fault=Fault::None){
+  if(!dirty_&&!blocked_&&durability_==Durability::Confirmed)return status(Code::NoEffect);
+  input_.fence();
+  try{auto written=repository_.save(*live_,token_,fault);return published(std::move(written));}
+  catch(...){blocked_=true;throw;}
+ }
+ Result recover(Recovery choice=Recovery::KeepLocal){
+  if((dirty_||blocked_)&&choice!=Recovery::DiscardLocal)return status(Code::Refused,"Explicit discard of local state required");
+  input_.fence();
+  try{
+   auto loaded=repository_.load(); // all allocation/validation before replacing owner/token
+   Result result;result.code=Code::Reloaded;
+   live_.swap(loaded.session);token_.swap(loaded.token);dirty_=blocked_=false;
+   durability_=Durability::Unknown; // reading bytes is NOT a directory fsync
+   return result;
+  }catch(...){blocked_=true;throw;}
+ }
+ Result frame(const JourneyInput::Frame&frame){
+  // Validate framing even when blocked; sample may update only ephemeral input.
+  auto sample=input_.sample(frame);
+  if(blocked_)return status(Code::Refused,"Storage recovery required before gameplay");
+  if(sample.kind!=JourneyInput::Kind::Ready)return status(Code::InputFenced);
+  const auto phase=live_->phase();
+  if(phase==Journey::Phase::Arrival)return status(dirty_?Code::NeedsCheckpoint:Code::AwaitingArrival);
+  if(live_->modal()=="systems")return status(Code::NoEffect);
+  if(phase==Journey::Phase::Station&&live_->station().holding())return status(Code::NoEffect);
+
+  // Conservative dirty marking precedes any potentially allocating owner action.
+  // A refused action/error may leave dirty=true even when durable bytes are equal.
+  dirty_=true;
+  if(phase==Journey::Phase::Return||(phase==Journey::Phase::Flight&&live_->surfaceActive())){
+   bool active=live_->surfaceActive();const auto&ship=phase==Journey::Phase::Return?live_->returning().trajectory().ship():live_->flight().ship();
+   // A landed return B enters the existing full owner; never the historical
+   // flight context. Held actions are disjoint from jump/flight primary edges.
+   if(sample.b){input_.fence();return status(live_->surfaceContext()?Code::Applied:Code::NoEffect);}
+   if(sample.toggle&&active){input_.fence();return status(live_->toggleSurfaceTool()?Code::Applied:Code::NoEffect);}
+   if(sample.a&&(!active||!live_->surface().access().free())){input_.fence();return status(live_->primary()?Code::Applied:Code::NoEffect);}
+   if(active&&ship::accessPhase(ship.phase)){
+    auto v=live_->surface();auto c=GroundView::from(v);surface::TickInput i;
+    i.dt=sample.dt;i.drive=sample.x;i.thrust=std::max(0.,-sample.y);i.swim=sample.y;i.jump=sample.a;
+    i.toolHeld=i.fireHeld=sample.heldTool;i.pointer=frame.pointer;i.pad=frame.pad;
+    i.width=674;i.height=445;i.followY=300;i.aim.view={c.x-337,c.y,674,445};i.aim.pad=!frame.pointer;
+    i.aim.x=frame.aimX;i.aim.y=frame.aimY;i.toolX=wrap(c.x-337+frame.aimX,c.width);i.toolY=c.y+frame.aimY;
+    auto known=v.book().data.known.size();auto out=live_->stepSurface(i);Result result;result.code=Code::Applied;
+    result.discoveries=int(live_->surface().book().data.known.size()-known);result.ground={true,out.motion.events.boot,out.motion.events.jump,out.motion.events.land&&out.landAudible,bool(out.tool.excavated),out.tool.firing,out.tool.tile,out.bootTile};return result;
+   }else live_->stepFlight(sample.dt,sample.x,sample.y);
+  }else if(phase==Journey::Phase::Flight){
+   if(sample.b)live_->context();else if(sample.a)live_->primary();
+   live_->stepFlight(sample.dt,sample.x,sample.y);
+  }else if(phase==Journey::Phase::Transit){
+   live_->stepTransit(sample.dt);
+   if(live_->phase()==Journey::Phase::Arrival){input_.fence();return status(Code::NeedsCheckpoint);}
+  }else{
+   Result r;r.code=Code::Applied;r.message=live_->stepStation(sample.dt,sample.x,sample.a,sample.b);return r;
+  }
+  return status(Code::Applied);
+ }
+ Result execute(const Command&c,Fault fault=Fault::None){
+  // Bounded, typed UI payload. No arbitrary JSON/resources/path/token imports.
+  if(c.id.size()>64||c.batch.size()>32||c.soil<0||c.soil>8)return status(Code::Refused,"Invalid command payload");
+  switch(c.action){
+   case Action::BeginReturn:case Action::BeginTransit:case Action::CancelTransit:case Action::AcceptArrival:case Action::AcceptDeparture:case Action::DockAgain:
+   case Action::ClosePanel:case Action::ExchangeOpen:case Action::ExchangeClose:case Action::EnvironmentOpen:case Action::EnvironmentClose:
+   case Action::CargoSend:case Action::CargoWithdraw:case Action::CargoMatch:case Action::CargoFavoriteEva:case Action::CargoFavoriteHold:
+   case Action::BookRead:case Action::ActivateInitialSurface:case Action::RecoveryNext:case Action::RecoveryCollect:
+   case Action::SystemsOpen:case Action::SystemsClose:case Action::ReactorInstall:case Action::ReactorRecharge:
+   case Action::VendKit:case Action::Recycle:case Action::Upgrade:case Action::Liner:case Action::Mill:case Action::BuyCore:break;
+   default:return status(Code::Refused,"Unknown journey action");
+  }
+  if(cargoAction(c.action)&&(c.cargoIndex<0||c.cargoIndex>=32||(c.cargoQty!=1&&c.cargoQty!=10&&c.cargoQty!=64)))return status(Code::Refused,"Invalid cargo command");
+  if(c.action==Action::BookRead&&!Inventory::item(c.bookId))return status(Code::Refused,"Invalid field book entry");
+  if(c.action==Action::ReactorInstall&&(c.cargoIndex<0||c.cargoIndex>=16))return status(Code::Refused,"Invalid reactor slot");
+  if(blocked_)return status(Code::Refused,"Storage recovery required before gameplay");
+  if(!input_.command(c.generation,c.serial))return status(Code::InputFenced);
+  if(!suitable(c.action))return status(Code::Refused,"Action does not belong to the current journey phase");
+  if(c.action==Action::BeginTransit){
+   auto presence=live_->orbit();
+   if(!presence)return status(Code::Refused,"Physical linked orbit required");
+   auto system=catalog::makeSystem(presence->systemSeed);
+   if((!system.yard||system.yard->id!=c.id)&&!live_->bodyTravelReason(c.id).empty())return status(Code::Refused,"Natural destination unavailable or not integrated");
+  }
+  if(c.action==Action::BookRead){
+   auto why=live_->bookReason(c.bookId);if(!why.empty())return status(Code::Refused,("Libro: "+why).c_str());
+   input_.fence();Result r;r.pageRead=true;
+   if(live_->readBook(c.bookId)){dirty_=true;r.code=Code::Applied;}
+   return r;
+  }
+  if(c.action==Action::ActivateInitialSurface){
+   input_.fence();Result r;r.code=Code::Applied;r.message="Suelo inicial completo activado; F5 guarda";
+   if(live_->activateInitialSurface())dirty_=true;else{r.code=Code::NoEffect;r.message.clear();}return r;
+  }
+  if(c.action==Action::RecoveryNext||c.action==Action::RecoveryCollect){
+   const bool collect=c.action==Action::RecoveryCollect;
+   auto why=live_->recoveryReason(collect,c.recoveryId);
+   if(!why.empty())return status(Code::Refused,("Recuperacion: "+why).c_str());
+   input_.fence();Result r;r.code=Code::Applied;
+   r.message=collect?"Carga recuperada en mochila; guarda para confirmar":"Senal de carga seleccionada";
+   auto change=live_->recoveryChange(collect,c.recoveryId);r.amount=change.n;r.recovered=collect&&change.changed;
+   if(change.changed)dirty_=true;else{r.code=Code::NoEffect;r.message.clear();}return r;
+  }
+  if(cargoAction(c.action)){
+   using Op=SurfaceFlight::CargoOp;Op op=c.action==Action::CargoSend?Op::Send:c.action==Action::CargoWithdraw?Op::Withdraw:c.action==Action::CargoMatch?Op::Match:c.action==Action::CargoFavoriteEva?Op::FavoriteEva:Op::FavoriteHold;
+   auto why=live_->cargoReason(op,c.cargoIndex,c.cargoQty);
+   if(!why.empty())return status(Code::Refused,("Carga: "+why).c_str());
+   // Fence and allocate feedback before mutation; stale/held commands cannot replay.
+   input_.fence();Result r;r.code=Code::Applied;
+   r.message=c.action==Action::CargoFavoriteEva||c.action==Action::CargoFavoriteHold?"Proteccion de pila actualizada":"Transferencia de carga aplicada";
+   auto changed=live_->cargoChange(op,c.cargoIndex,c.cargoQty);r.amount=changed.n;
+   if(changed.changed)dirty_=true;else{r.code=Code::NoEffect;r.message.clear();}
+   return r;
+  }
+  if(c.action==Action::SystemsOpen||c.action==Action::SystemsClose||c.action==Action::ReactorInstall||c.action==Action::ReactorRecharge){
+   const bool card=c.action==Action::SystemsOpen||c.action==Action::SystemsClose;
+   auto why=card?live_->systemsReason(c.action==Action::SystemsOpen):c.action==Action::ReactorInstall?live_->installReason(c.cargoIndex):live_->chargeQuote().why;
+   if(!why.empty())return status(Code::Refused,("Reactor: "+why).c_str());
+   input_.fence();Result r;r.code=Code::Applied;r.message=card?"Panel de sistemas actualizado":c.action==Action::ReactorInstall?"RI-01 instalado; reserva 0/100":"RI-01 recarga +"+std::to_string(live_->chargeQuote().n);
+   bool changed=false;
+   if(card)changed=live_->systems(c.action==Action::SystemsOpen);
+   else{auto applied=live_->reactorChange(c.action==Action::ReactorInstall,c.cargoIndex);changed=applied.changed;r.amount=applied.n;}
+   if(changed)dirty_=true;else{r.code=Code::NoEffect;r.message.clear();}return r;
+  }
+  if(boundary(c.action)&&live_->modal()=="systems")return status(Code::Refused,"Close systems before changing station phase");
+  if(boundary(c.action))return transition(c,fault);
+  if(live_->station().holding())return status(Code::Refused,"No active station visit");
+  dirty_=true;Result r;r.code=Code::Applied;
+  switch(c.action){
+   case Action::ClosePanel:live_->close();break;
+   case Action::ExchangeOpen:case Action::ExchangeClose:
+    if(!live_->exchange(c.action==Action::ExchangeOpen))r.code=Code::Refused;break;
+   case Action::EnvironmentOpen:case Action::EnvironmentClose:
+    if(!live_->environment(c.action==Action::EnvironmentOpen))r.code=Code::Refused;break;
+   case Action::VendKit:r.message=live_->vendKit();break;
+   case Action::Recycle:r.amount=live_->recycle(c.id.empty()?"scrap":c.id,c.batch);if(!r.amount)r.code=Code::Refused;break;
+   case Action::Upgrade:r.message=live_->upgrade(c.id);break;
+   case Action::Liner:r.message=live_->liner(c.id);break;
+   case Action::Mill:r.mill=live_->mill(catalog::json(c.soil));if(!r.mill.error.empty())r.code=Code::Refused;break;
+   case Action::BuyCore:r.message=live_->buyCore();break;
+   default:break; // exhaustively classified above; boundary actions already returned
+  }
+  if(!r.message.empty())r.code=Code::Refused;
+  return r;
+ }
+};
+} // namespace vy::expedition

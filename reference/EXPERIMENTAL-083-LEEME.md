@@ -1,0 +1,83 @@
+# Voyager Native0.83 — Linux i686, modo de expedición experimental
+
+Este paquete contiene el prototipo habitual y una **vista técnica interactiva** de la cadena de expedición. El host SDL/OpenGL de esa cadena permite: vuelo físico, tránsito local, llegada, estación, servicios existentes, guardado y recuperación. **No es el arte final ni el juego completo.** El arranque habitual y su HUD conservan la identidad histórica App066; la versión de estas fuentes y del nuevo modo es0.83.0.
+
+No necesita navegador, Node ni JavaScript de ejecución. Sólo teclado, ratón y mando SDL. Sin shaders, FBO ni multijugador.
+
+## Presentación083
+
+Nave en superficie con arte nativo de cabina/rampa/apoyos y EVA procedural durante acceso y estación. Cámara de vuelo con anticipación acotada, indicadores de altitud/velocidad/combustible, guía contextual y avisos de guardado multilínea. En órbita se usa casco/cabina nativos con toberas sencillas: faltan tren/inclinación/FX completos. Estación todavía esquemática; sin audio nuevo. No cambia física, formato ni permisos. No habilita EVA libre/minería de superficie.
+
+## Probar sin tocar tus partidas
+
+Extrae en una carpeta NUEVA. Conserva siempre tus partidas originales. Para probar la expedición con una partida de laboratorio cerca de la nave:
+
+```sh
+chmod +x *.sh bin/voyager-native-i686
+./probar-expedicion.sh "$PWD/mi-prueba-nueva"
+```
+
+La carpeta indicada **no debe existir**: el script falla en vez de copiar encima. La demo procede de un fixture de laboratorio Native25, no de tus partidas ni de una partida nueva normal. Tiene recursos de prueba y una presencia de sistema válida; no representa balance de campaña.
+
+Para volver a esa expedición:
+
+```sh
+./expedicion.sh --journey-resume "$PWD/mi-prueba-nueva"
+```
+
+Para arrancar el prototipo habitual:
+
+```sh
+./jugar.sh
+./jugar.sh --game
+```
+
+## Controles y recorrido corto
+
+- **E / clic derecho / X del mando**: contexto. Cerca de la nave inicia el embarque.
+- **Espacio / clic izquierdo / A**: acción primaria. Tras completar el embarque, inicia el encendido.
+- **WASD o flechas / stick izquierdo o D-pad**: ejes de vuelo y desplazamiento en estación.
+- **Tab / Back**: entrar o salir del foco del panel.
+- **Enter o Espacio / A**: elegir fila del panel. Arriba/abajo navega; también hay clic y rueda.
+- **F5 / Y**: guardar; **Esc / Start**: pausa.
+- Cerrar la ventana con cambios o disco no confirmado abre **Guardar y salir / Volver / Descartar**. Volver es la opción inicial. Si el guardado falla no sale; si su durabilidad es incierta exige reintentar o elegir explícitamente otro camino.
+
+Recorrido de demo: E → esperar embarque → Espacio → W para ascender → F5 → Tab → seleccionar viaje al destino real → esperar tránsito → F5 → aceptar llegada → A para captura → X/contexto para salir a cubierta. En estación, acércate a puertas y dispositivos y usa contexto; el panel ofrece sus acciones cuando el modelo concede el modal. Guarda antes de aceptar fronteras de llegada/salida/reatraque. No hay aceptación ni guardado automáticos.
+
+Suelta botones y ejes tras cargar, pausar, cambiar foco, cambiar mando o usar una acción del panel. Esa barrera es intencionada: evita acciones retenidas y clics que también actúen sobre el mundo.
+
+## Crear desde un Native propio, de forma explícita
+
+Sólo Native24–29 compatibles con la cadena existente. Crear exige una carpeta de repositorio existente y **sin un journey previo**:
+
+```sh
+mkdir "$PWD/otra-expedicion"
+./expedicion.sh --journey-create /ruta/copia-de-partida.vyn --journey-dir "$PWD/otra-expedicion"
+```
+
+No modifica el Native de origen ni migra slots normales. No combina automáticamente antiguos archivos experimentales de estación. Si existe un registro, crear falla en vez de sobrescribirlo; para cargar se usa `--journey-resume`. Una lectura corrupta/ausente nunca inicia silenciosamente otra partida. Si la creación se publicó pero falla después el dispositivo gráfico, vuelve con **resume**, no intentes crear encima.
+
+**Limitación importante:** la EVA libre/minería de superficie sigue en el prototipo habitual. Este modo visualiza su superficie retenida y el vuelo, pero no permite caminar libremente desde una posición remota hasta la nave. Para importar un Native útil para este recorrido, debe estar ya junto a la nave; si no, usa la demo de laboratorio. Native24 no recibe un sistema/destino ficticio.
+
+## Estado gráfico y límites
+
+Geometría técnica basada en datos reales: terreno visible retenido, pose de nave/pasajero, sala, puertas, dispositivo y tripulante. Rectángulos y texto bitmap, no paridad visual del original. Panel con letterboxing y texto recortado. Los identificadores de servicio son todavía técnicos; caracteres noASCII se muestran como interrogaciones. Resolución recomendada mínima960x540; la legibilidad física a escalas inferiores no está certificada.
+
+No incorpora audio nuevo de expedición, apuntado/minería del mundo, nuevas rutas, regreso de estación al planeta, Native30, autosave ni integración de esta expedición en slots del menú habitual. La carga conserva el último guardado explícito, no un frame no guardado. Las ofertas del panel son consultivas: el modelo revalida precio, stock, cercanía, página y cooldown.
+
+`--journey-frames N` es una opción de QA **sólo de render**, sin simulación ni guardado implícito; no sirve como benchmark de jugabilidad.
+
+## Requisitos, integridad y recompilación
+
+Linux x86/i686 con SSE2, SDL2, OpenGL1.4, zlib y libstdc++. El binario es **ELF32 dinámico**: en Linux64 requiere loader y bibliotecas32. No incluye libc ni drivers. La compilación del sandbox no garantiza ABI de un Void antiguo o musl. Consulta `qa/build-validation.json` y el recibo de entrega; si el ABI no coincide, recompila en el equipo objetivo, **sin copiar libc de otra distribución**.
+
+```sh
+sha256sum -c SHA256SUMS
+file bin/voyager-native-i686
+ldd bin/voyager-native-i686
+./recompilar-i686.sh
+```
+
+El script usa `make -B -j1 ARCH=i686 all`, nunca `-march=native` ni un fallback64. Se incluyen fuentes y assets para el ejecutable; las baterías/corpus completos están en el paquete de fuentes separado. Instala las dependencias de desarrollo de SDL2/OpenGL/zlib/C++17 para32bits de tu distribución y configura pkg-config hacia su ABI cuando compiles con multilib.
+
+La QA automatizada usa eventos SDL inyectados, mando virtual y Xvfb/Mesa por software. **No demuestra teclado/mando físicos, audio nuevo, FPS, AtomN270/GMA950 ni hardware real.** ASan/UBSan gráfico se ejecuta sin LSan por las dependencias externas SDL/Mesa; las pruebas CPU de dueño se ejecutan con fugas habilitadas. No se afirma crash/powercut ni asignación exhaustivos.

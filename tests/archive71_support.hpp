@@ -1,0 +1,23 @@
+//071 test support derived from the retained070 harness; not a runtime schema oracle.
+#include "../src/yard_session.hpp"
+#include <iostream>
+#include <zlib.h>
+#include <type_traits>
+using namespace vy;using J=catalog::J;
+inline long checks=0;inline std::string where;
+inline void ck(bool b,const std::string&m){++checks;if(!b)throw std::runtime_error(where+": "+m);}
+inline std::string text(const J&j){ck(j.type==J::String,"string");return web::narrow(j.string);}
+inline double number(const J&j){ck(j.type==J::Number,"number");return j.number;}
+inline bool boolean(const J&j){return j.type==J::Bool&&j.boolean;}
+inline void same(const J&a,const J&b,const std::string&path=""){
+ ck(a.type==b.type,path+" type");if(a.type==J::Object){ck(a.keys.size()==b.keys.size(),path+" keys");for(size_t i=0;i<b.keys.size();++i){ck(a.has(b.keys[i]),path+" missing "+web::narrow(b.keys[i]));same(a.get(b.keys[i]),b.values[i],path+"/"+web::narrow(b.keys[i]));}}
+ else if(a.type==J::Array){ck(a.values.size()==b.values.size(),path+" array length");for(size_t i=0;i<b.values.size();++i)same(a.values[i],b.values[i],path+"/"+std::to_string(i));}
+ else if(a.type==J::String)ck(a.string==b.string,path+" string "+web::narrow(a.string)+" != "+web::narrow(b.string));else if(a.type==J::Number)ck(a.number==b.number,path+" exact number");else if(a.type==J::Bool)ck(a.boolean==b.boolean,path+" bool");
+}
+inline J capture(const screw::Unit&u){auto j=catalog::object();catalog::put(j,"save",u.save());catalog::put(j,"cap",catalog::json(u.cap()));catalog::put(j,"appearance",catalog::json(u.appearance()));catalog::put(j,"bars",catalog::json(u.bars()));catalog::put(j,"waitRelease",catalog::json(u.waitRelease()));catalog::put(j,"flash",catalog::json(u.flash()));catalog::put(j,"angle",catalog::json(u.angle()));catalog::put(j,"padAim",J{});return j;}
+inline J invJson(const Inventory&inv){auto j=catalog::object(),a=catalog::array();for(auto&s:inv.slots){auto r=catalog::object();catalog::put(r,"id",catalog::json(s.id));catalog::put(r,"n",catalog::json(s.n));catalog::put(r,"fav",catalog::json(s.favorite));a.values.push_back(r);}catalog::put(j,"slots",a);catalog::put(j,"epoch",catalog::json(double(inv.stockEpoch)));return j;}
+inline J resources(const supply::State&s){auto j=catalog::object(),p=catalog::object();catalog::put(j,"eva",invJson(s.eva));catalog::put(j,"cargo",invJson(s.cargo));catalog::put(j,"locker",invJson(s.storage.locker));catalog::put(j,"progress",s.storage.progress);catalog::put(j,"distant",s.storage.distant);catalog::put(j,"star",catalog::json(s.storage.star));catalog::put(j,"body",catalog::json(s.storage.body));catalog::put(j,"hab",catalog::json(s.storage.habitation));catalog::put(j,"work",workshop::json(s.work));catalog::put(j,"core",reactor::json(s.core));catalog::put(j,"millCount",catalog::json(s.millCount));catalog::put(j,"stats",workshop::json(s.stats));catalog::put(j,"health",catalog::json(s.health));catalog::put(j,"shield",catalog::json(s.shield));catalog::put(j,"jetFuel",catalog::json(s.jetFuel));catalog::put(j,"shieldRechargeDelay",catalog::json(s.shieldRechargeDelay));catalog::put(j,"toolAvailable",catalog::json(s.toolAvailable));auto fits=catalog::array();for(auto x:s.fitRequests)fits.values.push_back(catalog::json(x));catalog::put(j,"fitRequests",fits);return j;}
+inline J capture(const yard::Session&s){auto j=resources(s.yard().state()),v=s.yard().visit().snapshot();const auto&y=s.yard().visit();catalog::put(v,"doorFlash",catalog::json(y.doorFlash));catalog::put(v,"millTime",catalog::json(y.millTime));catalog::put(v,"phase",catalog::json(y.eva.phase));catalog::put(v,"walk",catalog::json(y.eva.walk));catalog::put(v,"fuel",catalog::json(y.fuel));catalog::put(v,"pose",y.pose());catalog::put(j,"visit",v);catalog::put(j,"modal",catalog::json(s.yard().modal()));catalog::put(j,"tool",s.tool()?capture(*s.tool()):J{});catalog::put(j,"settled",catalog::json(s.settled()));return j;}
+inline J toolData(){return web::Parser{std::string("{\"v\":1,\"mode\":\"fuego\",\"heat\":8,\"lock\":1.75,\"delay\":0.12}")}.parse();}
+inline supply::State stocked(){supply::State s;s.eva.add(3,64);s.eva.add(13,1);s.eva.add(4,50);s.eva.add(6,16);s.eva.add(7,16);s.eva.slots[8]={4,64,true};s.eva.slots[9]={2,64,true};s.cargo.add(4,64);s.cargo.add(1,1); // remove below in tours; protects stored-stock detection tests
+ s.storage.star="real-local";s.storage.body="retained-body";s.storage.habitation=true;s.storage.locker.add(14,7);s.storage.progress=web::Parser{std::string("{\"elsewhere\":{\"excavations\":[1,3,7],\"owner\":\"local\"}}")}.parse();s.storage.distant=web::Parser{std::string("{\"G12\":{\"B0\":{\"tiles\":[4,6,9]}}}")}.parse();return s;}

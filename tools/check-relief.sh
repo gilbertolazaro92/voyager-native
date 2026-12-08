@@ -1,0 +1,20 @@
+#!/bin/sh
+# Focused030 optical/natural-map/save changes; not a claim of full historical validate.sh.
+set -eu
+cd "$(dirname "$0")/.."
+export MESA_GL_VERSION_OVERRIDE=1.4 SDL_AUDIODRIVER=dummy MESA_SHADER_CACHE_DISABLE=true
+# Corpus dependencies: see WORKSPACE.md. Never download/restore all historical QA by default.
+cpu='relief-tests lighting-tests feedback-tests weather-tests cultivation-tests ecology-tests ship-access-save-tests pack-cargo-tests eva-tests planet-save-tests save-tests exchange-tests settings-tests startup-tests'
+gl='relief-game-tests lighting-game-tests feedback-game-tests weather-game-tests cultivation-game-tests ecology-game-tests drill-gl-tests cabin-cargo-game-tests ship-access-game-tests render-pipeline-tests eva-gl-tests'
+for arch in native i686;do
+ suffix='';[ "$arch" != i686 ]||suffix='-i686'
+ targets="all bin/ship-surface-tests$suffix"
+ for name in $cpu $gl;do targets="$targets bin/$name$suffix";done
+ make -j2 ARCH="$arch" $targets
+ for name in $cpu;do "./bin/$name$suffix";done
+ for name in $gl;do xvfb-run -a "./bin/$name$suffix";done
+done
+for name in relief lighting feedback weather cultivation ecology drill cabin_cargo ship_access_game resolution eva settings;do
+ xvfb-run -a -s '-screen 0 1024x600x24' python3 "tests/${name}_interactive.py"
+done
+printf 'FOCUSED_30_PASS=1\n'

@@ -1,0 +1,104 @@
+#pragma once
+#include "journey_visual.hpp"
+#include "native_background.hpp"
+namespace vy::expedition {
+//121 Presentation cache only. No World/State pointer, resource, RNG, clock or GL owner retained.
+// Exact existing sky/sun/cloud commands; existing generated horizon bands. Not final scene parity.
+class JourneyBackground {
+ using Key=std::tuple<uint32_t,int,int,int>;
+ struct Band {landscape::Band art;uint64_t age=0;};
+ std::map<Key,Band>bands_;
+ uint64_t age_=0;
+ atmosphere::Field atmosphere_;
+ bool atmosphereReady_=false;
+ uint32_t atmosphereSeed_=0;
+ struct FrameKey {
+  uint32_t seed=0;int cols=0,family=-1,layers=0;std::array<int,3>shifts{};
+  bool operator==(const FrameKey&b)const{return seed==b.seed&&cols==b.cols&&family==b.family&&layers==b.layers&&shifts==b.shifts;}
+ };
+ struct Frame {FrameKey key;Raster image;RGB bottom{};};
+ std::array<Frame,2>frames_;
+ JourneyVisual::Sprite panorama_;
+ FrameKey lastA_,lastB_;double lastMix_=-1;
+ RGB panoramaBottom_{};
+ uint64_t frameBuilds_=0,bandBuilds_=0;
+ static uint32_t rgba(RGB c,double alpha){return uint32_t(c.r)<<24|uint32_t(c.g)<<16|uint32_t(c.b)<<8|uint32_t(jr(clamp(alpha,0.,1.)*255));}
+ const landscape::Band&band(uint32_t seed,int cols,int family,int layer){
+  Key key{seed,cols,family,layer};auto it=bands_.find(key);
+  if(it==bands_.end()){
+   auto next=landscape::horizon(seed,cols,family,layer);
+   if(bands_.size()>=6){auto old=std::min_element(bands_.begin(),bands_.end(),[](const auto&a,const auto&b){return a.second.age<b.second.age;});bands_.erase(old);}
+   it=bands_.emplace(key,Band{std::move(next),0}).first;++bandBuilds_;
+  }
+  it->second.age=++age_;return it->second.art;
+ }
+ FrameKey frameKey(const World&w,int family,int layers,double cx){
+  FrameKey key;key.seed=w.seed;key.cols=w.cols;key.family=family;key.layers=layers;
+  for(int l=3-layers;l<3;++l){const auto&b=band(w.seed,w.cols,family,l);key.shifts[l]=jr((wrap(cx,w.width())/w.width())*b.cycles*b.image.w)%b.image.w;}
+  return key;
+ }
+ void frame(size_t slot,const FrameKey&key){
+  if(frames_[slot].key==key)return;
+  Frame next;next.key=key;next.image=Raster(674,160);
+  for(int l=3-key.layers;l<3;++l){
+   const auto&b=band(key.seed,key.cols,key.family,l);next.bottom=b.bottom;
+   for(int y=0;y<160;++y)for(int x=0;x<674;++x){size_t s=(size_t(y)*b.image.w+wrapi(x+key.shifts[l],b.image.w))*4,d=(size_t(y)*674+x)*4;
+    if(b.image.data[s+3])std::copy_n(b.image.data.data()+s,4,next.image.data.data()+d);
+   }
+  }
+  frames_[slot]=std::move(next);++frameBuilds_;
+ }
+ void panorama(const World&w,double cx,BiomeMix mix,const Quality&q){
+  const int layers=std::clamp(q.ridges,0,3);if(!layers)return;
+  int a=landscape::familyOfArt(mix.a,false,""),b=landscape::familyOfArt(mix.b,false,"");
+  double t=a==b?0.:mix.t;
+  auto first=frameKey(w,a,layers,cx),second=t>0?frameKey(w,b,layers,cx):first;
+  // Each frame has an independent slot; switching/reload/eviction never binds another world's pointer.
+  frame(0,first);if(t>0)frame(1,second);
+  if(first==lastA_&&second==lastB_&&t==lastMix_)return;
+  Raster next=frames_[0].image;
+  if(t>0)for(size_t k=0;k<next.data.size();++k)next.data[k]=uint8_t(jr(next.data[k]+(int(frames_[1].image.data[k])-next.data[k])*t));
+  RGB bottom=t>0?colorMix(frames_[0].bottom,frames_[1].bottom,t):frames_[0].bottom;
+  panorama_.set(std::move(next));panoramaBottom_=bottom;lastA_=first;lastB_=second;lastMix_=t;
+ }
+ public:
+ struct Stats {size_t bands;uint64_t bandBuilds,frameBuilds,panoramaRevisions;};
+ Stats stats()const{return {bands_.size(),bandBuilds_,frameBuilds_,panorama_.revisions};}
+ static int settingsQuality(){
+  const char*x=std::getenv("XDG_CONFIG_HOME"),*home=std::getenv("HOME");
+  if((!x||!*x)&&(!home||!*home))return 1;
+  auto root=x&&*x?std::filesystem::path(x):std::filesystem::path(home)/".config";
+  return std::clamp(loadConfig(root/"voyager-native-prototype/settings.txt").quality,0,5); // read only
+ }
+ static BiomeMix mix(const World&w,const std::vector<generation::Biome>&biomes,double focus){
+  if(w.cols<16||w.cols>2048||biomes.size()!=size_t(w.cols)||!std::isfinite(focus)||std::abs(focus)>1e12)throw std::runtime_error("Invalid background biomes");
+  Strata view;view.p=&w;view.biomes.reserve(biomes.size());
+  constexpr uint8_t ids[]={BIO_TEMPLATE,BIO_DESERT,BIO_TUNDRA,BIO_VOLCANIC,BIO_CRYSTAL,BIO_BARREN,BIO_PRAIRIE,BIO_HOT_WASTE,BIO_ICE_WASTE,BIO_REGOLITH};
+  for(auto b:biomes){if(int(b)<0||int(b)>=10)throw std::runtime_error("Invalid background biome ID");view.biomes.push_back(ids[int(b)]);}
+  return view.mixAt(focus); // exact existing native blending, no art fields or world materialization
+ }
+ template<class Rect>void draw(const World&w,const std::vector<generation::Biome>&biomes,double clock,double focus,double cx,double cy,double space,int quality,Rect rect){
+  for(double v:{clock,focus,cx,cy,space})if(!std::isfinite(v)||std::abs(v)>1e12)throw std::runtime_error("Invalid background coordinates");
+  if(clock<0||space<0||space>1||quality<0||quality>5||w.rows<1||w.surface.size()!=size_t(w.cols))throw std::runtime_error("Invalid background state");
+  auto m=mix(w,biomes,focus);const auto&q=qualities[quality];double hour=wrap(12+clock/60,24.);auto day=cycle(hour);
+  if(!atmosphereReady_||atmosphereSeed_!=w.seed){
+   atmosphere::Field next;next.generate(w.seed,480,270);atmosphere_=std::move(next);atmosphereSeed_=w.seed;atmosphereReady_=true;
+  }
+  auto emit=[&](double x,double y,double width,double height,RGB c,double a){rect(x,y,width,height,rgba(c,a));};
+  auto skyDay=day;skyDay.stars=0;
+  background::sky(674,445,atmosphere_,q.stars,[&](double x,double y,double width,double height,RGB c,double a){emit(x,y,width,height,colorMix(c,{5,9,20},space),a);},cy,m,skyDay);
+  atmosphere_.starRects(674,445,cy,q.stars,std::max(day.stars,space),emit);
+  if(space>=1)return;
+  auto fade=[&](double x,double y,double width,double height,RGB c,double a){emit(x,y,width,height,c,a*(1-space));};
+  background::sun(674,445,fade,cx,m,hour,q);background::clouds(674,atmosphere_,fade,cx,clock,m,q);
+  if(q.ridges>0){
+   panorama(w,cx,m,q);double total=0;int count=0;
+   for(int x=0;x<=674;x+=32){total+=w.surface[wrapi(int(std::floor(wrap(cx+x,w.width())/TILE)),w.cols)];++count;}
+   int y=jr(clamp(total/count-cy,-30.,461.)-108);
+   auto fadedRect=[&](double x,double yy,double width,double height,uint32_t c){uint32_t alpha=uint32_t(jr((c&255)*(1-space)));rect(x,yy,width,height,(c&0xffffff00u)|alpha);};
+   panorama_.draw(fadedRect,0,y,1);
+   if(y+160<445)fade(0,y+160,674,445-y-160,panoramaBottom_,1);
+  }
+ }
+};
+} // namespace vy::expedition

@@ -1,0 +1,21 @@
+#include "../src/catalog_surface_game.hpp"
+#include <iostream>
+#include <set>
+using namespace vy;
+int main(){try{
+ size_t checks=0,bodies=0,robots=0,forts=0,moons=0;std::set<int>risks;std::set<std::string>types;
+ auto ck=[&](bool b,const char*s){++checks;if(!b)throw std::runtime_error(s);};auto bad=[&](auto f){bool no=false;try{f();}catch(const std::exception&){no=true;}ck(no,"invalid selection accepted");};
+ for(uint32_t i=0;i<128;++i){uint32_t seed=i<64?i:i*0x9e3779b9u;auto sys=catalog::makeSystem(seed);auto choices=catalog::originChoices(seed);ck(choices.size()==sys.bodies.size(),"all natural bodies exactly once including default");std::set<std::string>unique;
+  for(const auto &choice:choices){auto o=catalog::selectedOrigin(seed,choice);auto b=catalog::originBody(o);++bodies;ck(unique.insert(b.id).second,"unique effective choices");ck(o.recipe==(choice.empty()?1:2),"recipe preserves recommended25 and selected26");auto p=catalog::originPlanet(o);auto original=catalog::makeSurface(sys,b.id);auto id=identify(p);ck(p.world.original==original.world.original&&p.name==b.name&&p.options.width==b.width,"reuse exact raw surface generator");catalog::validateOrigin(o,id);ck(regenerate(id).world.original==p.world.original,"base restores independently");
+   types.insert(b.type);risks.insert(b.danger);moons+=b.kind=="luna";forts+=b.fortress.value_or(false);
+   auto landing=ship::berth(p.world,p.trees,p.world.spawnX+6*TILE);auto roster=catalog::surfaceRoster(p,landing,o);auto expected=o.recipe==1?std::vector<combat::Robot>{}:field::createRoster(p.world,b,ship::foot(p.world,landing),std::nullopt);ck(roster.size()==expected.size()&&roster.size()<=40,"risk and fortress quotas exact");for(size_t k=0;k<roster.size();++k){auto&a=roster[k];auto&v=expected[k];ck(a.id==v.id&&a.cave==v.cave&&a.wheel==v.wheel&&a.base==v.base&&a.floor==v.floor&&a.phase==v.phase,"exact deterministic reserved patrol site");}robots+=roster.size();if(!b.danger)ck(roster.empty(),"safe catalogue has no inferred enemies");combat::Field f;f.enabled=f.patrolEnabled=true;f.robots=roster;f.validate(p.world,true,o.recipe==2?40:8);std::ostringstream patrol;combat::writePatrol(patrol,f);std::istringstream pf(patrol.str());combat::Field rf;rf.enabled=true;combat::readPatrol(pf,rf,p.world,true,o.recipe==2?40:8);ck(rf.robots.size()==roster.size(),"bounded native26 patrol codec supports field roster");
+   if(roster.size()>8){bad([&]{f.validate(p.world,true);});std::istringstream old(patrol.str());combat::Field oldf;oldf.enabled=true;bad([&]{combat::readPatrol(old,oldf,p.world,true);});}
+   for(auto&a:f.robots){a.hp=0;a.state=2;f.drop(p.world,a,a.id);}f.validate(p.world,true,o.recipe==2?40:8);
+   std::ostringstream loot;combat::writePatrol(loot,f);std::istringstream lootIn(loot.str());combat::Field lf;lf.enabled=true;combat::readPatrol(lootIn,lf,p.world,true,o.recipe==2?40:8);ck(lf.loot.size()==f.loot.size(),"all-owner salvage survives expanded quota");
+   std::ostringstream out;catalog::writeOrigin(out,o,id);std::istringstream in(out.str());ck(catalog::readOrigin(in,id,o.recipe==1?25:26)==o,"origin recipe codec exact");bad([&]{std::istringstream r(out.str());catalog::readOrigin(r,id,o.recipe==1?26:25);});auto corrupt=id;corrupt.options.width++;bad([&]{catalog::validateOrigin(o,corrupt);});auto wrong=o;wrong.recipe=3;bad([&]{catalog::originBody(wrong);});if(choice.size()){wrong=o;wrong.recipe=1;bad([&]{catalog::originBody(wrong);});}
+  }
+  for(auto id:{"S0","G00","P99","P0L99","P0/..","","-"}){if(std::string(id).empty())continue;bad([&]{catalog::selectedOrigin(seed,id);});}
+ }
+ {combat::Field f;f.enabled=true;std::istringstream over("PATROL23 1 41");bad([&]{combat::readPatrol(over,f,World{},true,40);});std::istringstream loot("PATROL23 1 0 PATROL_LOOT23 161");bad([&]{combat::readPatrol(loot,f,World{},true,40);});bad([&]{f.validate(World{},true,41);});}
+ ck(moons>0&&forts>0&&robots>0&&risks.size()==3&&types.size()>=4,"coverage moons forts patrols all risks types");std::cout<<"SELECTION61_CPU_PASS seeds=128 bodies="<<bodies<<" checks="<<checks<<" robots="<<robots<<" moons="<<moons<<" forts="<<forts<<" risks="<<risks.size()<<" types="<<types.size()<<'\n';
+}catch(const std::exception&e){std::cerr<<"SELECTION61_CPU_FAIL "<<e.what()<<'\n';return 1;}}

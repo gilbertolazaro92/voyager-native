@@ -1,0 +1,174 @@
+# Actualización122 — Terreno y estratos nativos en la expedición
+
+Fuentes**0.122.0 / base1.6.14**: Journey sustituye el suelo plano por las placas nativas de materiales, inclusiones, contactos geológicos y paredes de cueva. Usa el mundo editado y la corteza/biomas retenidos del dueño actual, inicial o Return, sin regenerar planetas ni rellenar excavaciones. CachéCPU128placas y un atlasGL1.4 de2MiB, con actualización por cambios reales y liberación al cerrar el host.
+
+Se añade un oráculo independiente NUEVO de1.6.14:168placas en siete tipos, antes/después de excavar y tres detalles. El corpus histórico ausente no se regenera ni cuenta como ejecutado. Detalles: `reference/JOURNEY-TERRAIN-122.md`; resultados efectivos en `qa/validation-records122.json` y recibos de cierre. Iluminación dinámica, clima/FX y estación siguen pendientes de unificación. No paridad global ni rendimiento físico acreditados.
+
+Esta ronda modifica fuentes, **no distribuciones jugables**. Se conservan119x86_64/108i686 y los guardados existentes, sin formato nuevo.
+
+---
+
+# Actualización121 — Fondos nativos en la partida completa
+
+Fuentes**0.121.0 / base1.6.14**: la expedición inicial y el regreso con equipo comprado consumen cielo por bioma/hora, sol/luna, nubes y horizonte nativos desde su entorno actual. App y Journey comparten los comandos de fondo existentes; las cachés sólo conservan arte derivado y dibujar no avanza el mundo ni modifica recursos. Se usa la calidad guardada al abrir el host.
+
+**Primera capa de integración visual, no paridad final:** terreno/estratos, iluminación, otros efectos y arte de estación siguen pendientes de unificación. No cambia el guardado ni los viajes admitidos. Contrato: `reference/JOURNEY-BACKGROUND-121.md`. QA dirigida en `qa/evidence121/`; los recibos finales determinan lo realmente aprobado. Últimos jugables119x86_64/108i686 intactos; esta ronda no crea otra distribución.
+
+---
+
+# Estado actual120
+
+Fuentes0.120.0/base1.6.14: navegación natural pacífica con Return y Session/equipo vigentes, Journey7 para tramo pendiente extendido y libro portátil no reconstruible antes de EVA, historia relinkada privada y mismo consumidorPC/repo. Contrato `reference/PAID-NAVIGATION-120.md`; pruebas dirigidas `tools/check-local120.py`. Paquetes119x86_64/108i686 preservados; sin nuevo fullgame/jugable rutinario. Las secciones previas son históricas.
+
+# Actualización119 — Nueva partida con vuelo
+
+Fuentes0.119.0/base1.6.14: **Jugar → Nueva partida** ahora crea un registro completo en una ranura vacía, con confirmación cancelable, y entra directamente al circuito de la Alondra. **Continuar** reanuda el registro completo guardado más reciente; **Cargar** muestra las seis ranuras compartidas con el gestor. «Antiguas / sólo superficie» mantiene las partidas Native anteriores sin migrarlas ni sobrescribirlas.
+
+El origen del título elige semilla/cuerpo del sistema; desde configuraciones locales antiguas se anuncia el inicio recomendado antes de crear. No requiere demos ni abrir el gestor para empezar. E embarca, Espacio inicia despegue y W/arriba asciende una vez sentado; Tab abre panel, F5 guarda. No combate orbital/interstellar ni viajes naturales desde equipo comprado todavía. Detalles y límites: `reference/TITLE-GAME-119.md`.
+
+**Los ejecutables distribuidos no se actualizan al editar fuentes**: último jugable64=0.118.0 y32=0.108.0. Esta integración119 requiere compilar las fuentes actuales (`bash recompilar.sh --x86_64` o `--i686`). No nuevo paquete jugable rutinario en esta ronda.
+
+---
+
+# Estado actual118 y continuidad
+
+Fuentes0.118.0/base1.6.14. Navegación local de expediciones iniciales completas entre orígenes/destinos naturales pacíficos, desde órbita física, con confirmación/tránsito1.7/cancelación/llegada y descenso/EVA. Journey6 encapsula payload anterior del único dueño actual y los Native completos inertes de mundos estacionados, con stock portátil sentinela; no Native31 ni archivo de campaña lateral.
+
+Contrato `reference/LOCAL-NAVIGATION-118.md`, QA `qa/evidence118/`, acta `ESTADO-PORT-118.md`; respaldo/cierre/completion118 sólo válidos cuando sus recibos estén presentes. Fuentes117 quedaron cerradas antes de empezar; no repetir su pack/uploads/GET por ausencia local del ZIP.
+
+Limitado a equipo inicial y riesgo0/sin fortaleza en ambos extremos. Desde el circuito de estación/regreso pagado se conserva el mapa visitado, pero aún no hay cambio de planeta habilitado. Hostiles/combate orbital/interstellar/banco de portada/campaña siguen pendientes. Jugables115x86_64/108i686 intactos, sin distribución nueva rutinaria. No1.7.12.
+
+---
+
+# Estado actual117 y continuidad del workspace
+
+Fuentes0.117.0/base1.6.14. Creación directa desde gestor: semilla→origen natural→confirmación→primer registro Journey5 completo→host jugable/F5/reanudar. Generador compartido con App; misma publicación no-replace que las importaciones116, que siguen conservando Native/Journey fuente. Contrato `reference/FRESH-EXPEDITION-117.md`, evidencias `qa/evidence117/`, acta `ESTADO-PORT-117.md`.
+
+Los resultados, preservación, respaldo y cierre se consultan en los recibos117 correspondientes. No confundir el número de fuente con el ejecutable distribuido: siguen115x86_64/108i686. No se adoptó1.7.12. Abrir otra semilla crea otra rama; no es navegación/campaña multisuperficie. El banco de portada completo continúa pendiente. No reponer archivos históricos archivados ni repetir cierres anteriores.
+
+---
+
+# Estado actual116 y continuidad del workspace
+
+Fuentes0.116.0 / base1.6.14. Unidad: importación Native24–30 con suelo completo antes de la primera publicación; entrada PC a partidas locales; Journey1–5 de origen permanecen copias exactas. Contrato `reference/INITIAL-IMPORT-116.md`, QA `qa/evidence116/`, acta `ESTADO-PORT-116.md`.
+
+La limpieza integral solicitada antes de116 dejó los históricos no imprescindibles en Drive. Índice de recuperación: `/home/user/archivo-historico/LEEME.md`; manifiesto y helper selectivo están en esa carpeta. Ausencias locales archivadas NO son un motivo para regenerar oráculos ni repetir cierres. Los nuevos baselines parten del árbol ya limpiado.
+
+Últimos jugables existentes:0.115.0Linuxx86_64 y0.108.0i686; rootbin históricos intactos.116no distribuye otro ejecutable ni inicia117 automáticamente. Las notas inferiores son historia y no sustituyen el estado actual.
+
+---
+
+# Actualización115 — geodas naturales, minería y archivo completo
+
+Fuentes0.115.0/base1.6.14. Vesperita integrada como capa natural de creación explícita de catálogo con iolite, facetas/arte/paleta tile16, minería4→ID18, libro/sonido y recursos actuales App/Journey. Native30 conserva íntegros los sistemas persistentes existentes con selector explícito27/28/29 y registro de identidad geológica; nunca se siembra al cargar ni se repone una geoda excavada. Journey5/4 ya encapsulan ese Native completo; ancla y transitorios mantienen su contrato anterior. `reference/GEODES-115.md`; `qa/evidence115/`.
+
+QA por riesgo principal/i686/sanitizadores y SDL/App reales; oráculo independiente original114 para algoritmo/facetas/arte. No paridad del layout planetario completo ni nuevo fullgamebuild/jugable. Últimos i686108/x86_64102 intactos. Sin podaDrive ni nuevo porcentaje global. Navegación/campaña, banco de portada y rendimiento físico siguen pendientes.
+
+---
+
+# Actualización114 — biblioteca actual de expedición
+
+Fuentes0.114.0/base1.6.14. Libro de campo preparado ahora consumido por Journey inicial activo y regreso activo: autoridad de cabina terrestre, lectura transaccional del Field actual, modal PC con fichas/iconos originales y señales de descubrimiento/lectura. Persiste por Native/Journey ya completos, no nuevo schema. Reutiliza BookUI sólo como renderer/controles prestados, no como dueño mutable. `reference/JOURNEY-BOOK-114.md`; `qa/evidence114/`.
+
+No sustituye bolsas ni Session ni descubre por renderizar. Los formatos antiguos y el tick original siguen sin cambios. Sin otro fullgamebuild/jugable; últimos i686108 y x86_64102 intactos. Geodas, navegación y campaña siguen pendientes; no se afirma FPS en hardware objetivo.
+
+---
+
+# Actualización113 — EVA inicial completa y continuidad del primer viaje
+
+Fuentes0.113.0/base1.6.14. SurfaceFlight posee State privado opcional completo, activado explícitamente desde controller/panel, tick105 compartido y publicación conjunta con frame. Journey5 en fases iniciales flight/transit/arrival encapsula todo el entorno persistente Native y sus recursos base actuales; la Session posterior se prepara desde el snapshot vigente en órbita real. No cambian Journey1–4 sin activar ni formatos Native24–29. Contrato `reference/INITIAL-GROUND-113.md`; QA nueva `qa/evidence113/`.
+
+La vista de superficie de sólo lectura se comparte con ReturnFlight; escena/input/render/audio existentes también consumen el dueño inicial. Sin nuevo fullgamebuild o jugable; últimos i686108/x86_64102 intactos. No paridad completa/campaña multisuperficie, ni FPS/hardware medidos. Preservación y limpieza propia tras cotejo; sin podaDrive.
+
+---
+
+# Actualización112 — ciclo de carga del regreso
+
+Fuentes0.112.0/base1.6.14. Mochila exterior, depósito por geometría, seguimiento y recogida transaccional de cargas selladas en el State/Session actual. Journey4 conserva su contrato110, sin formato nuevo ni stock histórico gastable. Contrato: `reference/GROUND-CARGO-112.md`; QA nueva en `qa/evidence112/`. Últimos jugables i686108/x86_64102 intactos.
+
+Limpieza previa solicitada:260listados/capturas/logs históricos se compactaron tras readback SHA256 (16010754B→1805208B); archivo restaurable `/home/user/archivo-historico/qa-historica-pre112.tar.xz`, recibo `qa/workspace-cleanup-pre112.json`. Frozen111 se conserva sin reescribir: los caminos compactados están representados por sus mismos bytes en archivos históricos. Fuentes, originales, corpus, partidas y entregas protegidas no se podan. No limpiezaDrive.
+
+---
+
+# Actualización111 — escena PC del regreso terrestre
+
+Fuentes0.111.0/base1.6.14. Controller/escena/host consumen State/Session110 para desembarcar, caminar/saltar/jet, usar taladro/arma, reembarcar y guardar/cargar. Render y puntería comparten proyección actual; feedback existente de Foley, barreras PC/foco/panel/modal/dispositivo. Ver `reference/JOURNEY-SCENE-111.md` y evidencias nuevas `qa/evidence111/`. Sin nuevo fullgamebuild ni jugable; últimos i686108/x86_64102 intactos.
+
+Los9canónicos raw salvados tras congelar110 se conservan bajo `qa/evidence110/canonical/` y se incluyen con su recibo en el respaldo111. Las evidencias/cierres históricos no se reescriben.
+
+---
+
+# Actualización110 — tick terrestre, recursos actuales y archivo del regreso
+
+Fuentes0.110.0/base1.6.14. Bloque de modelo/persistencia: candidato State completo con tick105, frame y Session/recibo preparados antes de intercambios no-throw, archivo Journey4 del entorno persistente Native completo, stock interno sentinela vacío y capacidades actuales. Los detalles del contrato y sus reinicios de transitorios están en `reference/JOURNEY-GROUND-110.md`.
+
+La cadena del segundo viaje conserva la excavación y el ancla original; el archivo no ofrece importar recursos históricos. Controles EVA de regreso aún bloqueados por controller; no hay nuevo fullgamebuild ni jugable. Últimos jugables: i686108 yx86_64102. La QA nueva y recibos están separados bajo `qa/evidence110/` y `qa/*110.json`; no se reescriben evidencias109.
+
+---
+
+# Actualización109 — staging privado de la cadena de viaje
+
+Fuentes0.109.0/base1.6.14; últimos jugables i686108/x86_64102. No fullgamebuild ni entrega jugable nueva en109. Los detalles108de abajo quedan históricos.
+
+Cambios de ownership integrados en llegada, revisita y regreso: historia validada inmutable compartida, frames/recursos/entorno mutable separados y candidatos preparados antes de publicar. Se conserva el codec existente; EVA completa y su archivo ambiental siguen pendientes.
+
+Limpieza previa:4listados QA de cierre107/108 compactados y cotejados byte exacto en `/home/user/archivo-historico/qa-listados-cierre107-108.tar.xz`; manifiesto restaurable y recibo `qa/workspace-cleanup-pre109.json`. Baseline/frozen108, fuentes, pruebas, originales, partidas y entregas protegidas permanecen. No podaDrive.
+
+---
+
+# Actualización108 — entrega i686 solicitada
+
+Fuentes0.108.0/base1.6.14. Esta vez el usuario solicita expresamente recompilar sóloi686 para probar el hardware objetivo. Se compila en un staging propio, **sin reemplazar los tres binarios históricos de `bin/` ni las entregas protegidas**. No hay nueva compilaciónx86_64, ni siquiera de tests en esta ronda. El paquete108 contiene su propio lanzador explícitoi686.
+
+Instrumentación opt-in y `probar-hardware.sh`: informes locales, memoria constante para histogramas, rechazo de reportes existentes y perfiles de ensayo nuevos. No se modifican kernels, inventarios, terreno o codecs. App/Journey/gestor consumen el diagnóstico real; las sondas Journey son render-only. No se habilita EVA parcial.
+
+Resultados en `qa/validation-records108.json`, evidencias en `qa/evidence108/`, respaldo jugable en `qa/playable108-backup.json` y cierre fuente en `qa/closure108.json` una vez completados. `HARDWARE-i686-108.md` explica la prueba física; los resultados del sandbox no acreditan Atom/GMA950.
+
+La limpieza final sólo afecta staging/compilados/perfiles/extracciones108tras su cotejo; elZIPjugable108se conserva como nueva entrega protegida. No hay podaDrive ni retirada de fuentes/partidas/originales. El archivo histórico compacto anterior sigue siendo necesario.
+
+---
+
+## Corte previo107 (histórico, detalles de conservación)
+
+### Workspace107 / guía1.6.14
+
+## Fuentes de verdad
+
+- Plan: `PLAN-1x1-1.6.14.md`; requisitos: `USER-REQUIREMENTS.md`.
+- Referencia: `reference/active-version.json` y `reference/original-1.6.14/`. Originales111/167 retenidos, no sustituidos.
+- Estado de esta ronda: `ESTADO-PORT-107.md`, `reference/STOCK-107.md`, `qa/validation-records107.json`.
+- Versión de fuentes107; últimos jugables64=102/i686086. Los binarios presentes no se deben tomar como resultado de compilar las fuentes107.
+- Un cierre sólo existe cuando su recibo `qa/closure107.json` acredita el respaldo. Los recibos de etapas precedentes no sustituyen la siguiente.
+
+## Lo que debe conservarse
+
+`src/`, `tests/`, herramientas vigentes y dependencias de compilación, `assets/`, originales, corpus disponibles, fixtures de terreno, partidas/importaciones/rollback, respaldos únicos, recibos y entregas protegidas. Las fuentes originales táctiles permanecen como referencia histórica aunque táctil no sea alcance del port.
+
+Las copias `qa/*.cpp` que incluyen los tests actuales **son código de soporte**, no basura por estar enqa. En particular, `qa/return106-support.cpp` y `qa/consumer096106.cpp` son dependencias transitorias reales de la matriz107.
+
+## Limpieza aplicada tras106 y durante107
+
+Se compactaron32metadata históricos `cleanup-plan`, `pruned`, `baseline` y `frozen`, conservando los últimos baseline/frozen106 vivos. Se verificó cada archivo porSHA256 y tamaño dentro del archivo local **antes** de retirar las copias sueltas.
+
+- Archivo: `/home/user/archivo-historico/qa-metadatos-hasta106.tar.xz`.
+- SHA256: `74a783e11574f3606d241c595231367002a64899bec4105667e5cd398b38488c`.
+-11613611bytes sueltos→243120bytes; ahorro neto11370491bytes.
+- Índice y comprobaciones: `qa/workspace-cleanup-post106.json`; el archivo incluye `MANIFEST-RESTORE.json` y las rutas originales.
+
+Algunas rutas del manifiesto frozen106 están por tanto archivadas, no presentes sueltas. No interpretar su ausencia como pérdida ni recrear sus valores: cotejar con ese índice o recuperar los bytes exactos cuando un audit histórico lo requiera. El baseline107 se creó **después** de esta compactación.
+
+También se retira el binario diagnóstico107 reproducible, conservando todos sus logs y el fallo de fixture. Al cerrar se retiran exclusivamente compilados/capturasBMP redundantes/directorios de extracción propios después de preservar evidencias y cotejar el respaldo. No se limpia Drive; la autorización histórica de poda no se reutiliza.
+
+Las portadas README/WORKSPACE ya no acumulan más de treinta estados «vigentes» antiguos. Sus bytes previos se conservan en `qa/before107/` y en el respaldo fuente106; el historial real continúa en contratos, informes de estado y cierres. No se eliminaron fuentes ni pruebas para reducir documentación.
+
+## Pruebas históricas
+
+No ejecutar recetas antiguas suponiendo que sus temporales o corpus podados siguen presentes. Un corpus ausente esNOT_RUN; los timeouts históricos de codec/IO32san090/091 siguenINCOMPLETE. La nueva batería107 usa un corpus114 separado por nombres, porque un catálogo cerrado de18objetos no es el mismo contrato que el catálogo19.
+
+No regenerar corpus antiguos con la guía nueva. No aplicar `fieldLayout` fresco sobre terreno restaurado. No habilitar EVA parcial de regreso ni crear Native30/Journey4incompletos.
+
+El nuevo stock nominal no implica generación de geodas: ni las partidas anteriores ni las nuevas reciben Vesperita del terreno en esta ronda. Los fixtures económicos permiten comprobar continuidad y permisos, no afirmar un recorrido de adquisición no implementado.
+
+## Cadencia
+
+QA enfocada por riesgo; i686 y sanitizadores cuando cambian memoria/ownership/persistencia. SDL real sobre cambios de escena/input. No fullgamebuild ni distribución jugable automáticos en cada ronda. Medición de tiempos en `qa/timing107.json`; no hay una promesa de aceleración oFPS basada en contar pruebas.

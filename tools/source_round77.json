@@ -1,0 +1,68 @@
+{
+  "round": "77",
+  "version": "0.77.0",
+  "previous_closure": "qa/closure76.json",
+  "previous_frozen": "qa/frozen76.json",
+  "drive_parent": "1MDPHx-YWsFlTBZGQmvxAWVVHCX7COTdy",
+  "allowed_changes": [
+    "src/yard_transit.hpp",
+    "src/station_archive.hpp",
+    "src/station_repository.hpp",
+    "Makefile",
+    "README.md",
+    "WORKSPACE.md",
+    "PLAN-1x1-1.6.11.md",
+    "package.json",
+    "package-lock.json",
+    "reference/active-version.json"
+  ],
+  "allowed_additions": [
+    "tests/station77_tests.cpp",
+    "tools/source_round77.json",
+    "reference/STATION-ARRIVAL-077.md"
+  ],
+  "cxx_audit_summary": "UNCOMPILED. Transit only adds private StationArchive friendship. StationArchive adds private stageArrival; existing076 serialization and validators preserved byte-for-byte. StationTransaction adds create-only initial-arrival publication, existing repeat/departure methods unchanged. No new owner/format, no changes to Session/physics/IO/App/native codecs.",
+  "required_logs": {
+    "qa/static77.log": "ROUND77_STATIC_ONLY_PASS",
+    "qa/closure-tool77.log": "SOURCE_ROUND_TOOL75_STATIC_PASS checks=29"
+  },
+  "empty_logs": [
+    "qa/static-build77.log",
+    "qa/closure-tool-build77.log"
+  ],
+  "qa_include": [
+    "baseline77.json",
+    "change-audit77.json",
+    "integration77.patch",
+    "static-contract77.json",
+    "static77.log",
+    "static-build77.log",
+    "closure-tool77.log",
+    "closure-tool-build77.log",
+    "initial77-notes.md",
+    "timing77.json",
+    "final77.json",
+    "drive-destination.json",
+    "runtime48.json",
+    "playable58-backup.json",
+    "i68674-backup.json",
+    "i68674-package.json"
+  ],
+  "extraction_pass": "ROUND77_STATIC_ONLY_PASS",
+  "report": "ESTADO-PORT-077.md",
+  "scope_status": "UNCOMPILED_SOURCE077_INITIAL_ARRIVED_VISIT_INGESTION_CREATE_ONLY_NOT_TRANSIT_PERSISTENCE_OR_APP",
+  "qa_summary": "STATIC/Python ONLY. Allowlists/hashes/includes/lexical delimiters/Python AST/schema member coverage/preserved076 fragments;29fake-treeclosure checks. Extracted source static-only/byte check. CXX075076077/tests/IO/fault/concurrency/sanitizers NOT_RUN.",
+  "not_run": "NO_COMPILATION_BY_USER remains in force. No compiler/linker/make/type analysis/native executable/CXX tests/sanitizers/IO fault or fork tests/App/GL/hardware.075076077 remain uncompiled.",
+  "limits": "Initial arrived074 session can be staged into075 owner and create-only published in076 station record before input. NOT persistent in-flight/transit states, not atomic replacement of a previous travel file, no global recovery controller/anti-rollback/App/Native30. CXX behavior unverified.",
+  "progress": "~50%,45–55%,49/100 unchanged; uncompiled persistence preparation is not validated gameplay.",
+  "cleanup_paths": [
+    "qa/extracted77",
+    "qa/before77"
+  ],
+  "cleanup_globs": [],
+  "validation_mode": "static-only",
+  "static_validator": "tools/static_source_check.py",
+  "static_log": "qa/static77.log",
+  "static_prefix": "ROUND77_STATIC_ONLY_PASS",
+  "static_contract": "static-contract77.json"
+}

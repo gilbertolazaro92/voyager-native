@@ -1,0 +1,72 @@
+{
+  "round": "75",
+  "version": "0.75.0",
+  "previous_closure": "qa/closure74.json",
+  "previous_frozen": "qa/frozen74.json",
+  "drive_parent": "1MDPHx-YWsFlTBZGQmvxAWVVHCX7COTdy",
+  "allowed_changes": [
+    "src/yard_transit.hpp",
+    "src/yard_session.hpp",
+    "src/expedition_handoff.hpp",
+    "tools/source_round.py",
+    "tests/source_round_tests.py",
+    "Makefile",
+    "README.md",
+    "WORKSPACE.md",
+    "PLAN-1x1-1.6.11.md",
+    "package.json",
+    "package-lock.json",
+    "reference/active-version.json"
+  ],
+  "allowed_additions": [
+    "src/yard_departure_commit.hpp",
+    "src/station_expedition.hpp",
+    "tests/station75_tests.cpp",
+    "tools/check-station75.py",
+    "tools/source_round75.json",
+    "reference/STATION-RECEIVER-075.md"
+  ],
+  "cxx_audit_summary": "UNCOMPILED by explicit user instruction. Handoff072 acceptance extracted to shared staged memory commit (strict historical binding and repository publication text unchanged). Session070 private repeat-visit factory and Transit074 friend consumed by StationExpedition. App066/state/native codecs/originals unchanged.",
+  "required_logs": {
+    "qa/static75.log": "STATION75_STATIC_ONLY_PASS",
+    "qa/closure-tool75.log": "SOURCE_ROUND_TOOL75_STATIC_PASS checks=29"
+  },
+  "empty_logs": [
+    "qa/static-build75.log",
+    "qa/closure-tool-build75.log"
+  ],
+  "qa_include": [
+    "baseline75.json",
+    "change-audit75.json",
+    "integration75.patch",
+    "static-contract75.json",
+    "static75.log",
+    "static-build75.log",
+    "closure-tool75.log",
+    "closure-tool-build75.log",
+    "initial75-notes.md",
+    "timing75.json",
+    "final75.json",
+    "drive-destination.json",
+    "runtime48.json",
+    "playable58-backup.json",
+    "i68674-backup.json",
+    "i68674-package.json"
+  ],
+  "extraction_pass": "STATION75_STATIC_ONLY_PASS",
+  "report": "ESTADO-PORT-075.md",
+  "scope_status": "UNCOMPILED_SOURCE075_STAGED_ACTUAL_STATION_RECEIVER_AND_REPEAT_VISIT_NO_APP_NO_FULL_EXPEDITION_DISK",
+  "qa_summary": "STATIC ONLY: hashes/allowlists/local includes/lexical delimiter balance/Python AST/historical bind+disk publication text checks. Python closure tool fake-tree29checks incl static-only extraction metadata/no native command. Prepared CXX tests NOT_COMPILED/NOT_RUN; no sanitizers/native regressions/oracles/runtime build this round.",
+  "not_run": "NO_COMPILATION_BY_USER: all CXX compilation/linking/type checking/native tests/sanitizers/regressions/oracles/AppSDLGL/hardware/FPS/full expedition codec. No new executable. Existing074i686 package remains unchanged, not evidence for075.",
+  "limits": "In-memory actual074 departure receiver at ordinary station and repeat visit with current extended resources. Shared commit reused from072 but strict ground-snapshot Handoff072 is not used to misbind live orbital fuel/body. No full expedition persistence/return to planet/route contacts/App scene/Native30. All new and affected CXX remains uncompiled and behavior unverified.",
+  "progress": "Subjective~50%,range45–55%,weighted49/100 unchanged. Uncompiled source work is not validated gameplay.",
+  "cleanup_paths": [
+    "qa/extracted75",
+    "qa/before75"
+  ],
+  "cleanup_globs": [],
+  "validation_mode": "static-only",
+  "static_validator": "tools/check-station75.py",
+  "static_log": "qa/static75.log",
+  "static_prefix": "STATION75_STATIC_ONLY_PASS"
+}

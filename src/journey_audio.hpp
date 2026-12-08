@@ -1,0 +1,152 @@
+#pragma once
+#include "journey_scene.hpp"
+#include "journey_audio_data.hpp"
+#include "foley_audio.hpp"
+#include "action_sound.hpp"
+#include <SDL2/SDL.h>
+namespace vy::expedition {
+namespace audio84 {
+enum Cue : int {Ramp,Open,Seal,Boot,Ignition,GearUp,GearDown,Skids,Dock,KitDrop,KitLatch,Reserve,Dry,Send,Receive,Deny,Panel,Press,COUNT};
+inline std::vector<float> turbinePCM(){
+ const int n=2*foley::RATE,seam=1024;std::vector<float>out(n);foley::Noise noise("turbine");double x=0,y=0,a=foley::coef(turbine[2]),b=foley::coef(turbine[1]);
+ for(int j=0;j<n+seam;++j){double ph=foley::TAU*j/foley::RATE;x+=a*(noise.next()-x);y+=b*(x-y);double v=1.85*(x-y)*turbine[4]*(.82+.18*std::sin(ph*turbine[5]))*(.8+.12*std::sin(ph*1.5)+.08*std::cos(ph*2)),k=ph*turbine[0];v+=turbine[3]*(.49*std::sin(k)+.26*std::sin(2*k)+.17*std::sin(3*k)+.08*std::sin(5*k))*(.91+.09*std::sin(ph*3.5));if(j<n)out[j]=float(v);else{int i=j-n;double u=double(i)/seam;out[i]=float(out[i]*u+v*(1-u));}}return out;
+}
+struct Bank {std::array<std::vector<float>,COUNT>cue;std::vector<float>motor;Bank():motor(turbinePCM()){for(int i=0;i<COUNT;++i)cue[i]=foley::synth(specs[i]);}};
+inline const Bank&bank(){static const Bank value;return value;}
+// Fixed memory, no synthesis/allocation/file access in sample/callback.
+struct Mixer {
+ struct Voice {int cue=-1;double pos=0,rate=1,gain=0,left=0,right=0;};
+ std::array<Voice,16>voices{};std::array<double,COUNT>last{};std::array<uint64_t,COUNT>started{};
+ std::array<double,9>levels{{1,.25,1,1,1,1,1,1,1}};
+ double clock=0,lease=0,master=1,motorLeft=0,motorRight=0,targetLeft=0,targetRight=0,rateLeft=1,rateRight=1,posLeft=0,posRight=.439*foley::RATE;
+ bool focused=true,world=false,muted=false;uint64_t frames=0,dropped=0;
+ Mixer(){last.fill(-5);}
+ void clear(){for(auto&v:voices)v.cue=-1;targetLeft=targetRight=motorLeft=motorRight=lease=0;last.fill(-5);}
+ bool play(Cue cue,double gain=1,double pan=0,double speed=1,bool ui=false){
+  if(cue<0||cue>=COUNT||!focused||muted||(!world&&!ui)||master<=0||levels[0]<=0||levels[specs[cue].family]<=0)return false;
+  if(!std::isfinite(gain)||!std::isfinite(pan)||!std::isfinite(speed)||gain<=0||speed<.45||speed>1.9)return false;
+  double gap=cue==Ignition?.024:cue==Deny?.21:.028;if(clock-last[cue]<gap)return false;
+  auto it=std::find_if(voices.begin(),voices.end(),[](const Voice&v){return v.cue<0;});if(it==voices.end()){++dropped;return false;}
+  double angle=(std::clamp(pan,-1.,1.)+1)*foley::TAU/8;
+  *it={int(cue),0,speed,std::clamp(gain,0.,1.),std::cos(angle),std::sin(angle)};last[cue]=clock;++started[cue];return true;
+ }
+ void drive(double left,double right,bool orbit){
+  if(!world||!focused||muted){targetLeft=targetRight=lease=0;return;}
+  left=std::clamp(left,0.,1.);right=std::clamp(right,0.,1.);double cabin=orbit?.79:1;
+  targetLeft=left*.67*cabin;targetRight=right*.65*cabin;rateLeft=.64+left*.7;rateRight=.67+right*.72;lease=.18;
+ }
+ void sample(float*out,size_t count){const auto&b=bank();
+  for(size_t i=0;i<count;++i){constexpr double dt=1./foley::RATE;double l=0,r=0;
+   lease=std::max(0.,lease-dt);if(lease<=0)targetLeft=targetRight=0;
+   motorLeft+=(targetLeft-motorLeft)*std::min(1.,dt/.065);motorRight+=(targetRight-motorRight)*std::min(1.,dt/.065);
+   if(motorLeft<1e-7)motorLeft=0;if(motorRight<1e-7)motorRight=0;
+   auto value=[](const std::vector<float>&pcm,double p){size_t a=size_t(p);double f=p-a;return pcm[a]*(1-f)+pcm[(a+1)%pcm.size()]*f;};
+   if(focused&&!muted){
+    if(motorLeft){double v=value(b.motor,posLeft)*motorLeft*levels[3];l+=v*std::sqrt(.76);r+=v*std::sqrt(.24);}
+    if(motorRight){double v=value(b.motor,posRight)*motorRight*levels[3];l+=v*std::sqrt(.24);r+=v*std::sqrt(.76);}
+    for(auto&v:voices)if(v.cue>=0){auto&pcm=b.cue[v.cue];if(v.pos>=pcm.size()){v.cue=-1;continue;}double sample=value(pcm,v.pos)*v.gain*levels[specs[v.cue].family];l+=sample*v.left;r+=sample*v.right;v.pos+=v.rate;}
+   }
+   posLeft=std::fmod(posLeft+rateLeft,double(b.motor.size()));posRight=std::fmod(posRight+rateRight,double(b.motor.size()));
+   double volume=focused&&!muted?master*levels[0]*.18:0;out[i*2]=float(std::clamp(l*volume,-1.,1.));out[i*2+1]=float(std::clamp(r*volume,-1.,1.));clock+=dt;++frames;
+  }
+ }
+};
+// Observes only successful model ticks. Generation discontinuities re-prime without
+// replaying historical ignition, gear, footsteps or resource-service effects.
+struct Observer {
+ struct State {Journey::Phase phase=Journey::Phase::Flight;std::string mode,node;double ramp=0,hatch=0,left=0,right=0,gear=1,sale=0;int64_t step=0;bool emergency=false,reserve=false;};
+ State old;bool valid=false;uint64_t generation=0;
+ void reset(){valid=false;}
+ State state(const Journey&j)const{State s;s.phase=j.phase();
+  if(s.phase==Journey::Phase::Flight||s.phase==Journey::Phase::Return){auto&f=s.phase==Journey::Phase::Flight?j.flight():j.returning().trajectory();auto&h=f.ship();s.mode=h.phase;s.ramp=h.ramp;s.hatch=h.hatch;s.left=h.leftPower;s.right=h.rightPower;s.gear=h.gear;s.step=int64_t(std::floor((j.phase()==Journey::Phase::Return?j.returning().surface().passenger():f.passenger()).phase/3.141592653589793));s.emergency=h.emergency;s.reserve=h.aboard()&&(h.fuel<25||(h.fuel<28&&old.reserve));}
+  else if(s.phase==Journey::Phase::Station){auto&v=j.station().session().yard().visit();s.mode=v.stage;s.node=v.node;s.sale=v.saleTime;s.step=int64_t(std::floor(v.eva.phase/3.141592653589793));}
+  return s;
+ }
+ template<class Bus>void update(const Journey&j,uint64_t gen,Bus&bus){auto now=state(j);
+  if(valid&&generation==gen&&now.phase==old.phase){
+   if(now.phase==Journey::Phase::Flight||now.phase==Journey::Phase::Return){
+    if(now.mode!=old.mode){if(now.mode=="closing")bus.play(Ramp);if(now.mode=="opening")bus.play(Open);if(now.mode=="touchdown")bus.play(Skids);}
+    if(now.mode=="opening"&&old.ramp<.07&&now.ramp>=.07)bus.play(Ramp,.76,0,1.08);
+    if(now.mode=="closing"&&old.hatch>.02&&now.hatch<=.02)bus.play(Seal);
+    if(now.mode=="ignition"){if(old.left<.055&&now.left>=.055)bus.play(Ignition,.88,-.61,.91);if(old.right<.055&&now.right>=.055)bus.play(Ignition,.84,.61,1.08);}
+    if(old.gear>=.92&&now.gear<.92)bus.play(GearUp,.84);if(old.gear<=.08&&now.gear>.08)bus.play(GearDown,.88);
+    if(now.mode==old.mode&&now.step!=old.step&&(now.mode=="boarding"||now.mode=="disembark"))bus.play(Boot,.71,now.step&1?.085:-.085);
+    if(now.emergency&&!old.emergency)bus.play(Dry);else if(!now.emergency&&now.reserve&&!old.reserve)bus.play(Reserve,.91);
+   }else if(now.phase==Journey::Phase::Station){
+    if(now.mode!=old.mode){if(now.mode=="capture")bus.play(GearDown,.75);if(now.mode=="release")bus.play(GearUp,.75);if(now.mode=="berth")bus.play(old.mode=="capture"?Dock:Seal);if(now.mode=="exit")bus.play(Open);}
+    if(now.mode==old.mode&&now.node==old.node&&now.step!=old.step&&(now.mode=="walk"||now.mode=="exit"||now.mode=="board"))bus.play(Boot,.58,now.step&1?.08:-.08);
+    if(now.mode=="walk"&&old.node==now.node){if(old.sale>1.34&&now.sale<=1.34)bus.play(KitDrop,.82);if(old.sale>.37&&now.sale<=.37)bus.play(KitLatch,.86);}
+   }
+  }
+  old=std::move(now);generation=gen;valid=true;
+ }
+};
+} // namespace audio84
+class JourneyAudio {
+ uint64_t pages_=0,logs_=0;
+ SDL_AudioDeviceID device_=0;audio84::Mixer mixer_;audio84::Observer observer_;
+ bool previousWorld_=false;uint64_t generation_=0;foley::Mixer ground_;
+ void lock(){if(device_)SDL_LockAudioDevice(device_);}void unlock(){if(device_)SDL_UnlockAudioDevice(device_);}
+ static void callback(void*user,Uint8*data,int length){std::memset(data,0,size_t(std::max(0,length)));if(length>0){auto*self=static_cast<JourneyAudio*>(user);auto*out=reinterpret_cast<float*>(data);size_t n=size_t(length)/(2*sizeof(float));self->mixer_.sample(out,n);for(size_t k=0;k<n;++k){double l=0,r=0;self->ground_.sample(l,r,foley::RATE);out[k*2]=float(clamp(out[k*2]+l,-1.,1.));out[k*2+1]=float(clamp(out[k*2+1]+r,-1.,1.));}}}
+public:
+ static std::array<int,9> settingsLevels(){
+  const char*x=std::getenv("XDG_CONFIG_HOME"),*home=std::getenv("HOME");
+  if((!x||!*x)&&(!home||!*home))return mixDefaults;
+  auto root=x&&*x?std::filesystem::path(x):std::filesystem::path(home)/".config";
+  return loadConfig(root/"voyager-native-prototype/settings.txt").levels; // read only, never mkdir
+ }
+ struct Options {bool enabled=true,muted=false;int volume=100;};
+ struct Stats {bool available,muted,world;int volume;uint64_t frames,dropped;std::array<uint64_t,audio84::COUNT>started;double left,right,lease;uint64_t groundStarts=0,pageTurns=0,logEntries=0;};
+ JourneyAudio()=default;JourneyAudio(const JourneyAudio&)=delete;JourneyAudio&operator=(const JourneyAudio&)=delete;
+ ~JourneyAudio(){if(device_)SDL_CloseAudioDevice(device_);}
+ void init(Options options,const std::array<int,9>&levels){
+  if(device_)throw std::runtime_error("Audio already initialized");
+  mixer_.muted=options.muted;mixer_.master=std::clamp(options.volume,0,100)/100.;for(size_t i=0;i<levels.size();++i)mixer_.levels[i]=std::clamp(levels[i],0,100)/100.;
+  if(!options.enabled)return;
+  try{(void)audio84::bank();(void)foley::bank();}catch(...){return;}
+  if(SDL_InitSubSystem(SDL_INIT_AUDIO))return;SDL_AudioSpec want{},got{};want.freq=foley::RATE;want.format=AUDIO_F32SYS;want.channels=2;want.samples=512;want.callback=callback;want.userdata=this;device_=SDL_OpenAudioDevice(nullptr,0,&want,&got,0);
+  if(device_)SDL_PauseAudioDevice(device_,0); // device failure is non-fatal, never a failed save
+ }
+ Stats stats(){lock();Stats out{device_!=0,mixer_.muted,mixer_.world,int(mixer_.master*100+.5),mixer_.frames,mixer_.dropped,mixer_.started,mixer_.motorLeft,mixer_.motorRight,mixer_.lease,ground_.starts,pages_,logs_};unlock();return out;}
+ void toggleMute(){lock();mixer_.muted=!mixer_.muted;mixer_.clear();ground_=foley::Mixer{};unlock();observer_.reset();}
+ void silence(){lock();mixer_.clear();ground_=foley::Mixer{};unlock();observer_.reset();previousWorld_=false;}
+ void sync(const JourneyScene&scene,bool closing=false,const JourneyScene::Outcome*outcome=nullptr){
+  auto p=scene.panel();auto v=p.state;
+  bool audible=v.focused,active=audible&&!v.paused&&!v.blocked&&!closing&&!p.confirming&&!p.panelFocus&&!p.library.open&&!p.releaseRequired;
+  // Observer allocates strings on main thread, before audio lock. A tiny command
+  // array avoids any main-thread allocation while holding the device mutex.
+  struct Commands {struct C{audio84::Cue cue;double gain,pan,speed;};std::array<C,16>items{};size_t n=0;void play(audio84::Cue cue,double g=1,double p=0,double s=1){if(n<items.size())items[n++]={cue,g,p,s};}} commands;
+  if(active)observer_.update(scene.controller().journey(),v.generation,commands);else observer_.reset();
+  lock();
+  if(!audible||!active&&previousWorld_||generation_&&generation_!=v.generation){mixer_.clear();ground_=foley::Mixer{};}
+  ground_.visible=audible;ground_.open=active&&device_!=0;ground_.muted=mixer_.muted;
+  ground_.target=mixer_.levels;ground_.target[0]*=mixer_.master;
+  mixer_.focused=audible;mixer_.world=active;generation_=v.generation;previousWorld_=active;
+  if(active){auto&j=scene.controller().journey();if(j.phase()==Journey::Phase::Flight||(j.phase()==Journey::Phase::Return&&j.returning().arrived())){auto&s=(j.phase()==Journey::Phase::Flight?j.flight():j.returning().trajectory()).ship();mixer_.drive(s.leftPower,s.rightPower,s.inOrbit);}else mixer_.drive(0,0,false);for(size_t i=0;i<commands.n;++i){auto&c=commands.items[i];mixer_.play(c.cue,c.gain,c.pan,c.speed);}}
+  if(outcome&&active&&device_&&outcome->result.ground.tick){
+   const auto&f=outcome->result.ground;
+   if(f.boot)ground_.play(f.bootTile==6||f.bootTile==7?"bootSnow":f.bootTile==3?"bootSand":f.bootTile==1?"bootSoil":"bootRock",.7);
+   if(f.jump)ground_.play("jump",.7);if(f.land)ground_.play("land",.7);
+   if(f.excavated)ground_.play(sound::mineralCue(f.tile,Inventory::item(minedItem(f.tile))?items::catalog[minedItem(f.tile)].id:""),.8);
+  }
+  if(outcome&&audible&&device_&&!v.paused&&!v.blocked){
+   if(outcome->result.pageRead){bool open=ground_.open;ground_.open=true;auto count=ground_.starts;ground_.play("pageTurn",.64);pages_+=ground_.starts-count;ground_.open=open;}
+   if(active&&outcome->result.discoveries){auto count=ground_.starts;ground_.play("logEntry",.68);logs_+=ground_.starts-count;}
+  }
+  if(outcome){using Code=JourneyController::Code;auto code=outcome->result.code;
+   if(outcome->result.recovered){
+    // Accepted one-shot UI event, not continuous world ambience. The panel
+    // normally closes the ground mixer; admit ONLY this cue then restore it.
+    bool open=ground_.open;ground_.open=audible&&device_!=0&&!v.paused&&!v.blocked;
+    ground_.play("returnLatch",.66);ground_.open=open;
+   }
+   else if(code==Code::Saved)mixer_.play(audio84::Send,.65,0,1,true);
+   else if(outcome->kind==JourneyScene::Kind::Failure||code==Code::Refused||code==Code::PublishedUncertain)mixer_.play(audio84::Deny,.65,0,1,true);
+   else if(code==Code::Reloaded)mixer_.play(audio84::Receive,.55,0,1,true);
+   else if(code==Code::Applied&&outcome->result.amount)mixer_.play(audio84::Receive,.65,0,1,true);
+   else if(code==Code::Applied&&outcome->result.mill.ore>=0)mixer_.play(audio84::Press,.65,0,1,true);
+  }
+  unlock();
+ }
+};
+} // namespace vy::expedition
