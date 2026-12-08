@@ -4,7 +4,7 @@
   "technical_notes": "reference/BASE-MIGRATION-126.md",
   "previous_version": "1.6.14",
   "previous_directory": "reference/original-1.6.14",
-  "port_source_version": "0.126.0",
+  "port_source_version": "0.127.0",
   "scope": "GUIDE_1_7_37_PARTIAL_MIGRATION_FROM_1_6_14_NAVIGATION_SCOPE_AND_ATMOSPHERE_SURVEY_ONLY_NOT_PARITY",
   "source_drive_id": "194p_B_wAqtF7dQTEObYfsitWVmfqKvAL",
   "source_archive": "VOYAGER_1.7.37_proyecto.zip",
@@ -72,7 +72,7 @@
   "journey_bank_import": "INTEGRATED086_NATIVE_RAW_EXCHANGE_PRIVATE_ENTRY_SELECTION_WHOLEFILE_TOKEN_NO_ORIGINAL_REWRITE",
   "journey_menu_banks_contract": "reference/JOURNEY-MENU-BANKS-086.md",
   "round086_validation": "SEE_QA86_CPU_AND_REAL_APP_MANAGER_APP_SDL_GL_I686_SANITIZERS_NO_HARDWARE_CLAIM",
-  "source_version": "0.126.0",
+  "source_version": "0.127.0",
   "journey_cargo": "SOURCE087_SAMEOWNER_STAGED_SEND_WITHDRAW_MATCH_FAVORITES_PANEL_READOUT_STORAGE_RECOVERY; see qa/final87.json",
   "journey_cargo_contract": "reference/JOURNEY-CARGO-087.md",
   "round087_delivery": "FOCUSED_SOURCE_ROUND_NO_NEW_APP_EXECUTABLE_OR_PLAYABLE_ZIP; last playable0.86.0 does NOT include087cargo",
@@ -91,7 +91,7 @@
   "round093_delivery": "Source integration, user builds; last playable086 excludes087to093; see qa/final93.json",
   "journey_repeat": "SOURCE094_ACTUAL_RETURN_ORBIT_SAME_ORDINARY_YARD_CURRENT_RESOURCES_PHYSICAL_FUEL_BOUNDED_HISTORY",
   "journey_repeat_contract": "reference/JOURNEY-REPEAT-094.md",
-  "build_identity": "src/build_identity.hpp port0.126.0/guide1.7.37(migracion parcial desde1.6.14)",
+  "build_identity": "src/build_identity.hpp port0.127.0/guide1.7.37(migracion parcial desde1.6.14)",
   "round094_delivery": "Source only, no new playable. Focused CPU64/i686/san64/reduced32san and actualSDL64/san64 plus affected regressions; old090/091 codecIO32san remain incomplete. See qa/final94.json",
   "journey_flight_art": "SOURCE095_ACTUAL_FLIGHT_AND_RETURN_ARTICULATED_ORIGINAL_MODEL_AND_D0_DOCK_SHIP_NO_MODEL_STATE_CHANGE",
   "journey_flight_art_contract": "reference/JOURNEY-FLIGHT-ART-095.md",
@@ -192,5 +192,6 @@
   "base_migration_contract": "reference/BASE-MIGRATION-126.md",
   "base_migration_inventory": "reference/BASE-137-DELTA-126.json",
   "fortress_scope": "DEFERRED_BY_USER_BUGS_PLANETS_WAVES_F0_ASSOCIATED_SYSTEMS; SELECT_SHOWS_NO_PORT_CONSTRUCTION_WITHOUT_TRAVEL_OR_CONSUMPTION; NORMAL_S0_NOT_EXCLUDED",
-  "round126_validation": "cierres/RONDA-126.md; oraculooriginal1.7.37 175sistemas/1575cuerpos, escenaCPU/SDL y regresion118literal; no migracioncompleta ni nuevojugable."
+  "round126_validation": "cierres/RONDA-126.md; oraculooriginal1.7.37 175sistemas/1575cuerpos, escenaCPU/SDL y regresion118literal; no migracioncompleta ni nuevojugable.",
+  "round127_validation": "cierres/RONDA-127.md; evita HUDcargas sobre ficha atmosferica; pruebas126 completas + no solapamiento y SDL/humo. Sin cambio de alcance."
 }

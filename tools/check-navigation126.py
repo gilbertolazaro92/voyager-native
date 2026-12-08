@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
-"""126: new reference oracle + private scene scope. Never builds a distribution."""
+"""126/127: original137 oracle + private scene/survey scope; no distribution."""
 from pathlib import Path
 import hashlib,json,os,subprocess,sys,time
 R=Path(__file__).resolve().parents[1];mode=sys.argv[1];scratch=Path(sys.argv[2]).resolve()
 if mode not in ('cpu','sdl','smoke') or scratch.is_relative_to(R):raise RuntimeError('Invalid scratch or mode')
-plan=json.loads((R/'rounds/000126-base137.json').read_text());allowed=set(plan['changes'])
-changed=subprocess.check_output(['git','diff','--name-only','ronda-125','--'],cwd=R,text=True).splitlines()
+round_id=sys.argv[3] if len(sys.argv)>3 else '126'
+if round_id not in ('126','127'):raise RuntimeError('Unknown navigation round')
+plan_name='000126-base137.json' if round_id=='126' else '000127-ficha.json'
+baseline='ronda-125' if round_id=='126' else 'ronda-126'
+plan=json.loads((R/'rounds'/plan_name).read_text());allowed=set(plan['changes'])
+changed=subprocess.check_output(['git','diff','--name-only',baseline,'--'],cwd=R,text=True).splitlines()
 if set(changed)-allowed-{plan['closure']}:raise RuntimeError('Undeclared125 baseline edits: '+str(changed))
 retained=allowed.copy()
-for n in ('000123-ambiente.json','000124-superficie.json','000125-traje.json'):retained.update(json.loads((R/'rounds'/n).read_text())['changes'])
+for n in ('000123-ambiente.json','000124-superficie.json','000125-traje.json',*(['000126-base137.json'] if round_id=='127' else [])):retained.update(json.loads((R/'rounds'/n).read_text())['changes'])
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 for n,want in json.loads((R/'qa/frozen122.json').read_text()).items():
  if n not in retained and sha(R/n)!=want:raise RuntimeError('Historical byte edit: '+n)
@@ -33,11 +37,11 @@ if mode=='cpu':
  dest=scratch/'oracle137';run(['node','--no-warnings','--experimental-vm-modules',R/'tools/oracle-navigation126.cjs',source,dest])
  for n in ('bodies.tsv','provenance.json'):
   if (dest/n).read_bytes()!=(R/'reference/navigation137-126'/n).read_bytes():raise RuntimeError('Original137 oracle not reproducible: '+n)
- run([build('navigation126_tests.cpp','navigation126-cpu'),scratch/'cpu126-profile'])
+ run([build('navigation'+round_id+'_tests.cpp','navigation'+round_id+'-cpu'),scratch/'cpu126-profile'])
 elif mode=='sdl':
  old=build('local118_sdl_tests.cpp','local118-sdl',True);run(['xvfb-run','-a',old,scratch/'local118-regression'])
- current=build('navigation126_sdl_tests.cpp','navigation126-sdl',True);run(['xvfb-run','-a',current,scratch/'sdl126-profile'])
+ current=build('navigation'+round_id+'_sdl_tests.cpp','navigation'+round_id+'-sdl',True);run(['xvfb-run','-a',current,scratch/'sdl126-profile'])
 else:
- out=scratch/'navigation126-sdl'
+ out=scratch/('navigation'+round_id+'-sdl')
  if not out.is_file():raise RuntimeError('Smoke requires build in same fresh scratch')
  run(['xvfb-run','-a',out,scratch/'smoke126-profile','--smoke'])

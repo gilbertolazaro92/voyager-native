@@ -1,3 +1,7 @@
+## Corrección127 — ficha orbital legible
+
+Fuentes0.127.0/guía1.7.37 parcial: resumenHUDcargas oculto sólo durante confirmación natural para no tapar ficha orbital. Cierreúnico `cierres/RONDA-127.md`; resto126 preservado. SinZIP/Drive/jugable.
+
 # Actualización126 — Inicio de migración a1.7.37, fortalezas aplazadas
 
 Fuentes **0.126.0 / guía1.7.37**, migración **parcial desde1.6.14**. Los planetas fortaleza ahora aparecen como destinos informativos: seleccionarlos muestra «No porteado / En construcción», sin iniciar viaje ni consumir recursos. Oleadas, estaciónfortalezaF0 y sistemas asociados quedan fuera por orden del autor; **la estación solarS0 y los destinos normales siguen habilitados**.

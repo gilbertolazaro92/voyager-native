@@ -1,0 +1,77 @@
+{
+  "protect_manifests": [
+    "qa/playable122-dual/protected-deliveries.json"
+  ],
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.122.0-linux-x86.zip": "f3fa28f1c1481c53a7648daada0323a9779e40bf6056d66f64bd56a58d57a456",
+    "/home/user/entregas/voyager-native-0.122.0-linux-x86.sha256": "eadd946f24c9f7ed13c226e94ea3d2f55818410fbe37a8d249905300cde27579",
+    "/home/user/entregas/voyager-native-0.122.0-linux-x86-verification.json": "c66ca7c178ab002e72e95b6778518b1430bc0ab1da6f5536bf0901e6a5fabdca",
+    "/home/user/entregas/JUGAR-122-DUAL.md": "7b6024bcc58f314e2fe10884a4e991e253cac25e4722f8f52aae9a35016f49d3"
+  },
+  "id": "127",
+  "tag": "ronda-127",
+  "closure": "cierres/RONDA-127.md",
+  "changes": [
+    "src/journey_panel.hpp",
+    "src/build_identity.hpp",
+    "tests/navigation126_tests.cpp",
+    "tests/navigation126_sdl_tests.cpp",
+    "tests/navigation127_tests.cpp",
+    "tests/navigation127_sdl_tests.cpp",
+    "tools/check-navigation126.py",
+    "reference/active-version.json",
+    "reference/NAVIGATION-SURVEY-127.md",
+    "package.json",
+    "package-lock.json",
+    "README.md",
+    "WORKSPACE.md",
+    "rounds/000127-ficha.json"
+  ],
+  "shared_owners": false,
+  "changed": "Ficha atmosferica137 legible: no dibujar HUDcargas encima del modalnatural; restaurarlo fuera. Sin cambios de viajes/estado/recursos/codec. Prueba de nooclusión y reutilizacion explicita de QA126; version0.127.0/guia1.7.37 parcial.",
+  "not_tested": "Migracion completa1.7.37, fortalezas/oleadas/F0 aplazados, partidasWeb1.7.37, App/titulo completo, i686/sanitizadores y hardware/FPS/audio/mando fisicos; sin paridad global.",
+  "risks": "Correccion visual puntual posterior al cierre126; resto1.7.37 sigue parcial. Mesa/Xvfb/mando virtual no equivalen al hardware. Cierre126 no reescrito.",
+  "next": "Siguiente bloque nofortaleza de1.7.37: vuelo/perfiles de luz o FXrotura desde eventos reales; no desbloquear F0/oleadas ni cambiar partidas por etiqueta. Conservar122dual.",
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "ficha127-nooclusion-y-regresion126",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-navigation126.py",
+          "cpu",
+          "{scratch}",
+          "127"
+        ],
+        "expect": "NAVIGATION127_CPU_PASS",
+        "timeout": 900
+      },
+      {
+        "name": "host127-ficha-y-regresion118",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-navigation126.py",
+          "sdl",
+          "{scratch}",
+          "127"
+        ],
+        "expect": "NAVIGATION127_SDL_PASS",
+        "timeout": 1500
+      }
+    ],
+    "humo": [
+      {
+        "name": "host127-carga-F5-reanudacion",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-navigation126.py",
+          "smoke",
+          "{scratch}",
+          "127"
+        ],
+        "expect": "NAVIGATION127_SMOKE_PASS",
+        "timeout": 300
+      }
+    ]
+  }
+}

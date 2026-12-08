@@ -102,7 +102,7 @@ struct JourneyPanel {
    if(reactorReserve)for(size_t i=0;i<5;++i){fill({20+double(i)*124,258,112,22},0x294b65ff);fill({20+double(i)*124,258,112*reactorReserve->segments[i]/20.,22},0x64d8b5ff);}
   }
   if(!library.open&&!bookSummary.empty())text({18,424,630,18},bookSummary,0xf4cf82ff);
-  if(!library.open&&!cargoOpen&&!recoverySummary.empty()){
+  if(!library.open&&!cargoOpen&&modal!="natural-confirm"&&!recoverySummary.empty()){
    fill({10,190,650,44},0x14283ddd);text({18,193,634,18},recoverySummary,0xf4cf82ff);text({18,214,634,17},recoveryDetail,0x99e3dbff);
   }
   if(cargoOpen){
