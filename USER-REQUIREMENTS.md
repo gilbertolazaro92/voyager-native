@@ -1,3 +1,13 @@
+# Petición vigente128 — continuar a ritmo alto y subir esta versión aDrive
+
+- Continuar la siguiente ronda hasta límite prudente; se elige bloque coherente de luz solar/baja luminosidad/linterna/focos1.7.37. Objetivo1.7.37 parcial, no volver a1.6.14 como objetivo ni afirmar migración completa.
+- **Esta vez sí subir la versión aDrive:** respaldo de fuentes cerrado y verificado con una consulta remota tamaño+MD5; excepción expresa a no subir por rutina. No equivale a petición de nuevo jugable ni de hito/matrizcompleta. No borrar respaldos ni cambiar permisos.
+- Mantener exclusión de planetasfortaleza/oleadas/F0/asociados y mensaje sin viaje/consumo. Destinosnormales yS0 siguen en alcance.
+- Fuentes necesarias modificables sin otra consulta; proteger originales/corpus/partidas/entrega122dual y cierres previos. Cierreúnico≤15líneas con No probado, commit+tag vía herramienta.
+- QA proporcional por riesgo: enfocadasCPU, SDLreal por render/input y humo cargar–F5–reanudar. Matrizcompleta sólo por hito o dueños compartidos, no por empaquetar fuentes para el respaldo pedido. Linuxi686/SDL2/GL1.4/AtomN270/2GB/GMA950 siguen; sin JSruntime/navegador/shaders/FBO/multijugador/táctil.
+
+---
+
 # Petición vigente126 — Nueva base1.7.37 con exclusión de fortalezas
 
 - Orden explícita posterior: subir la base objetivo a **1.7.37**. Sustituye la antigua exigencia de mantener1.6.14. Migración por bloques verificables; no declarar paridad por cambiar una etiqueta.

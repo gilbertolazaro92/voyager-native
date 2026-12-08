@@ -1,0 +1,118 @@
+{
+  "protect_manifests": [
+    "qa/playable122-dual/protected-deliveries.json"
+  ],
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.122.0-linux-x86.zip": "f3fa28f1c1481c53a7648daada0323a9779e40bf6056d66f64bd56a58d57a456",
+    "/home/user/entregas/voyager-native-0.122.0-linux-x86.sha256": "eadd946f24c9f7ed13c226e94ea3d2f55818410fbe37a8d249905300cde27579",
+    "/home/user/entregas/voyager-native-0.122.0-linux-x86-verification.json": "c66ca7c178ab002e72e95b6778518b1430bc0ab1da6f5536bf0901e6a5fabdca",
+    "/home/user/entregas/JUGAR-122-DUAL.md": "7b6024bcc58f314e2fe10884a4e991e253cac25e4722f8f52aae9a35016f49d3"
+  },
+  "id": "128",
+  "tag": "ronda-128",
+  "closure": "cierres/RONDA-128.md",
+  "changes": [
+    "src/journey_solar_light.hpp",
+    "src/journey_lighting_gl.hpp",
+    "src/journey_host.hpp",
+    "src/build_identity.hpp",
+    "tests/environment123_sdl_tests.cpp",
+    "tests/solar128_tests.cpp",
+    "tests/solar128_sdl_tests.cpp",
+    "tests/pack_source_snapshot_tests.py",
+    "tools/oracle-solar128.cjs",
+    "tools/check-solar128.py",
+    "tools/pack_source_snapshot.py",
+    "reference/SOLAR-LOW-LIGHT-128.md",
+    "reference/active-version.json",
+    "package.json",
+    "package-lock.json",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.37.md",
+    "rounds/000128-solar.json",
+    "reference/solar137-128/areas.tsv",
+    "reference/solar137-128/catalogue.tsv",
+    "reference/solar137-128/exposures.tsv",
+    "reference/solar137-128/provenance.json",
+    "reference/solar137-128/rules.tsv",
+    "reference/solar137-source128/package.json",
+    "reference/solar137-source128/src/game/actor_terrain.js",
+    "reference/solar137-source128/src/game/assets.js",
+    "reference/solar137-source128/src/game/celestial.js",
+    "reference/solar137-source128/src/game/equipment_ink.js",
+    "reference/solar137-source128/src/game/eva_model.js",
+    "reference/solar137-source128/src/game/expedition_log.js",
+    "reference/solar137-source128/src/game/field_combat.js",
+    "reference/solar137-source128/src/game/foot_aim.js",
+    "reference/solar137-source128/src/game/fort_ground.js",
+    "reference/solar137-source128/src/game/fortress.js",
+    "reference/solar137-source128/src/game/headlamp.js",
+    "reference/solar137-source128/src/game/land_caves.js",
+    "reference/solar137-source128/src/game/land_horizon.js",
+    "reference/solar137-source128/src/game/land_ink.js",
+    "reference/solar137-source128/src/game/land_strata.js",
+    "reference/solar137-source128/src/game/metal_loot.js",
+    "reference/solar137-source128/src/game/night_watch.js",
+    "reference/solar137-source128/src/game/orbital_climate.js",
+    "reference/solar137-source128/src/game/pack_icons.js",
+    "reference/solar137-source128/src/game/patrol.js",
+    "reference/solar137-source128/src/game/pilot_livery.js",
+    "reference/solar137-source128/src/game/probe_art.js",
+    "reference/solar137-source128/src/game/render.js",
+    "reference/solar137-source128/src/game/robot_response.js",
+    "reference/solar137-source128/src/game/salvage.js",
+    "reference/solar137-source128/src/game/sound_events.js",
+    "reference/solar137-source128/src/game/starsystem.js",
+    "reference/solar137-source128/src/game/tool.js",
+    "reference/solar137-source128/src/game/util.js",
+    "reference/solar137-source128/src/game/wheel_art.js",
+    "reference/solar137-source128/src/game/world.js",
+    "reference/solar137-source128/src/game/yard_plan.js"
+  ],
+  "shared_owners": false,
+  "changed": "Luz solar137 segun distancia/padre, screen/multiply sin tinteHUD; casco/focosde baja luz de dia y maniobrasnocturnas. Dueño/recursos/formatos intactos. Oraculooriginal nuevo y packfuentes pedido paraDrive; version0.128.0/guia1.7.37 parcial.",
+  "not_tested": "Migracionglobal1.7.37, servo/audio/interiores/perfilesestelares completos, fortalezas/oleadas/F0 aplazados, partidasWeb137, Appcompleto, i686/sanitizadores/hardware/FPS/audio/mando fisicos.",
+  "risks": "Render privadoOpenGL1.4/Mesa no acredita Atom/GMA950. Implementacionno migrada hereda1.6.14. ZIPfuentes/Drive se realiza despues de commit/tag, no jugable ni matrizcompleta por respaldo.",
+  "next": "Siguiente bloque nofortaleza137: FXde rotura desde eventos reales o cambios devuelo/Rig; conservar exclusiones y122dual. Completar respaldoexplicito de fuentes128 y cotejo remoto tamaño/MD5.",
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "solar128-original137-cpu-y-navegacion126",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-solar128.py",
+          "cpu",
+          "{scratch}"
+        ],
+        "expect": "SOLAR128_CPU_PASS",
+        "timeout": 1200
+      },
+      {
+        "name": "solar128-gl14-host-y-viaje118",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-solar128.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "LOCAL118_SDL_PASS",
+        "timeout": 1500
+      }
+    ],
+    "humo": [
+      {
+        "name": "solar128-host-carga-F5-reanudacion",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-solar128.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "SOLAR128_SMOKE_PASS",
+        "timeout": 300
+      }
+    ]
+  }
+}

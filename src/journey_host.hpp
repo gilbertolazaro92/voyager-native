@@ -25,7 +25,7 @@ class JourneyHost {
  SDL_Window*window_;
  pc::Devices devices_;
  JourneyVisual visual_;JourneyVisual::Sprite bookSprite_,suitSprite_;uint64_t suitFlames_=0;
- JourneyBackground background_;JourneyTerrainGL terrain_;JourneyLightingGL lighting_;JourneySurfaceFXGL surfaceFX_;JourneyLamp lamp_;bool lampGesture_=false;int visualQuality_=1;
+ JourneySolarLight solar_;JourneyBackground background_;JourneyTerrainGL terrain_;JourneyLightingGL lighting_;JourneySurfaceFXGL surfaceFX_;JourneyLamp lamp_;bool lampGesture_=false;int visualQuality_=1;
  JourneyAudio audio_;
  JourneyAutosave autosave_;
  bool autosaveSuspend_=false;
@@ -108,6 +108,8 @@ public:
  SuitStats suitStats()const{return {suitSprite_.revisions,suitFlames_};}
  bool lampOn()const{return lamp_.on;}
  JourneySurfaceFXGL::Stats surfaceFXStats()const{return surfaceFX_.stats();}
+ double solarDaylight()const{return solar_.value;}
+ uint64_t solarBuilds()const{return solar_.builds;}
  JourneyLightingGL::Stats lightingStats()const{return lighting_.stats();}
  JourneyAudio::Stats audioStats(){return audio_.stats();}
  void toggleAudioMute(){audio_.toggleMute();}
@@ -212,6 +214,7 @@ public:
   const auto&j=scene_->controller().journey();
   if(j.phase()==Journey::Phase::Flight||(j.phase()==Journey::Phase::Return&&j.returning().arrived())){
    const auto&f=j.phase()==Journey::Phase::Flight?j.flight():j.returning().trajectory();const auto&s=f.ship();const auto&w=j.surfaceActive()?j.surface().world():f.world();auto camera=j.surfaceActive()&&ship::accessPhase(s.phase)?JourneyVisual::camera(j.surface()):JourneyVisual::camera(f);auto at=camera.point(s.x,s.y);
+   const auto&origin=f.retainedMeta().origin;const double daylight=origin?solar_.resolve(origin->systemSeed,origin->body):1;
    //121 Same live/retained environment and clock; presentation never advances RNG/model.
    const auto&biomes=(j.surfaceActive()||j.phase()==Journey::Phase::Return)?j.surface().vegetation().nativeBiomes:f.habitat().biomes;
    double backgroundClock=j.phase()==Journey::Phase::Return?j.returning().surface().clock():j.surfaceActive()?j.surface().clock():f.retainedMeta().clock;
@@ -229,7 +232,7 @@ public:
    glEnd();surfaceFX_.draw(fluidLava,cx,cy,backgroundClock,s.spaceBlend,false,layout,width_,height_,dw,dh);glBegin(GL_QUADS);
    JourneySurfaceFX::frost(fluidWater,cx,cy,rect);
    if(j.surfaceActive()&&s.spaceBlend<1){auto v=j.surface();JourneyEnvironment::climate(w,biomes,v.weather(),s.free()?v.passenger().x:s.x,cx,cy,visualQuality_,[&](double x,double y,double ww,double hh,uint32_t c){rect(x,y,ww,hh,(c&0xffffff00u)|uint32_t(jr((c&255)*(1-s.spaceBlend))));});}
-   JourneyLightingGL::fixtures(s,backgroundClock,camera,rect);
+   JourneyLightingGL::fixtures(s,backgroundClock,camera,rect,daylight);
    if(j.phase()==Journey::Phase::Return)visual_.articulatedImage(ship::flight_art::pose(w,s));else visual_.flightImage(f);
    visual_.vessel.draw(rect,at.first-140*MODEL_SCALE,at.second-128*MODEL_SCALE,MODEL_SCALE);
    const auto&e=j.surfaceActive()?j.surface().passenger():f.passenger();
@@ -270,9 +273,10 @@ public:
      combat::rgba(hand.data.data(),hand.w,hand.h,jr(grip[0])-24*e.facing,jr(grip[1])-26,e.facing,toolRect);
     }
    }
-   JourneyEnvironment::tint(backgroundClock,s.spaceBlend,rect);
-   glEnd();surfaceFX_.draw(fluidLava,cx,cy,backgroundClock,s.spaceBlend,true,layout,width_,height_,dw,dh);
-   lighting_.draw(w,crust,e,lightPose,s,backgroundClock,lamp_.on,camera,layout,width_,height_,dw,dh);glBegin(GL_QUADS);
+   glEnd();if(!s.inOrbit)JourneyLightingGL::solar(daylight,backgroundClock,s.spaceBlend,layout,width_,height_,dw,dh);
+   glBegin(GL_QUADS);JourneyEnvironment::tint(backgroundClock,s.spaceBlend,rect);glEnd();
+   surfaceFX_.draw(fluidLava,cx,cy,backgroundClock,s.spaceBlend,true,layout,width_,height_,dw,dh);
+   lighting_.draw(w,crust,e,lightPose,s,backgroundClock,lamp_.on,camera,layout,width_,height_,dw,dh,daylight);glBegin(GL_QUADS);
    if(j.surfaceActive()){
     rect(430,100,234,28,0x14283ddd);text(lamp_.on?"LUZ AUTO ON / L / LB":"LUZ OFF / L / LB",438,109,0x99e3dbff);
     auto v=j.surface();rect(10,145,410,38,0x14283ddd);text("HP "+JourneyVisual::integer(v.vital().health)+"  JET "+JourneyVisual::integer(e.fuel)+"  "+(v.tool().fire?"ARMA":"TALADRO"),18,151,0xe7e1c7ff);

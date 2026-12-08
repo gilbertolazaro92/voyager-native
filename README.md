@@ -1,3 +1,11 @@
+# Ronda128 — luz solar y linterna de baja luz1.7.37
+
+Fuentes **0.128.0 / guía1.7.37, migración parcial**. Exposición solar según distancia real (lunas usan padre), con mundo exterior más oscuro al mediodía y linterna/focos activos en baja luz; HUD fuera del tinte. Todo desde el dueño actual, sin cambiar recursos, terreno, guardados ni permisos de viaje. Fortalezas/oleadas/F0 siguen aplazados, S0 normal intacta. No animaciónservo/audio/perfilesestelares completos en este bloque.
+
+Contrato `reference/SOLAR-LOW-LIGHT-128.md`; cierre único `cierres/RONDA-128.md`. Se ejecutan diferencialoriginal137, enfocadasCPU/SDL y humo; no matrizcompleta/hardware. **Respaldo de fuentes aDrive solicitado expresamente esta ronda**, ZIPverificado con referencias/QA/bundleGit, no jugable nuevo. Última distribución ejecutable122dual intacta. Secciones siguientes históricas.
+
+---
+
 ## Corrección127 — ficha orbital legible
 
 Fuentes **0.127.0 / guía1.7.37, migración parcial**. Se evita que el HUDde cargas se superponga a la ficha atmosférica al confirmar un destino natural; reaparece al cerrar el modal. Sin cambios de viajes, recursos ni guardados. Cierre: `cierres/RONDA-127.md`.
