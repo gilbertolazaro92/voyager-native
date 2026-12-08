@@ -1,0 +1,53 @@
+{
+  "id": "herramienta-cierre-ligero",
+  "tag": "infra-cierre-ligero-1",
+  "closure": "cierres/CIERRE-HERRAMIENTA-LIGERA.md",
+  "bootstrap_git": true,
+  "changes": [
+    "tools/round_close.py",
+    "tests/round_close_tests.py",
+    "reference/CIERRE-LIGERO.md",
+    "reference/CIERRE-PLANTILLA.md",
+    "rounds/000000-cierre-ligero.json"
+  ],
+  "changed": "Script único, plantilla14líneas y planes por nivel; commit/etiqueta y hashes sin cierre pesado. Juego122 intacto.",
+  "not_tested": "Fuentes123/iluminación/clima, matriz completa del juego, kernel32bits/hardware físico, subida/cotejoDrive real.",
+  "risks": "Git local no es copia externa; baseline excluye históricos/corpus respaldados122. Humo usa el jugable122, no código123.",
+  "next": "Aplicar este cierre a123; antes de editar fuentes existentes, respetar autorización del usuario y clasificar dueños compartidos.",
+  "protect_manifests": [
+    "qa/frozen122.json",
+    "qa/playable122-dual/protected-deliveries.json"
+  ],
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.122.0-linux-x86.zip": "f3fa28f1c1481c53a7648daada0323a9779e40bf6056d66f64bd56a58d57a456",
+    "/home/user/entregas/voyager-native-0.122.0-linux-x86.sha256": "eadd946f24c9f7ed13c226e94ea3d2f55818410fbe37a8d249905300cde27579",
+    "/home/user/entregas/voyager-native-0.122.0-linux-x86-verification.json": "c66ca7c178ab002e72e95b6778518b1430bc0ab1da6f5536bf0901e6a5fabdca",
+    "/home/user/entregas/JUGAR-122-DUAL.md": "7b6024bcc58f314e2fe10884a4e991e253cac25e4722f8f52aae9a35016f49d3"
+  },
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "seguridad-cierre-repos-falsos",
+        "argv": [
+          "{python}",
+          "{root}/tests/round_close_tests.py"
+        ],
+        "expect": "ROUND_CLOSE_TOOL_TESTS_PASS tests=19",
+        "timeout": 120
+      }
+    ],
+    "humo": [
+      {
+        "name": "arranque-guardar-continuar-cargar122-X11",
+        "argv": [
+          "{python}",
+          "{root}/tests/round_close_tests.py",
+          "--game-smoke",
+          "{scratch}"
+        ],
+        "expect": "ROUND_CLOSE_GAME_SMOKE122_PASS",
+        "timeout": 240
+      }
+    ]
+  }
+}
