@@ -1,3 +1,11 @@
+# Ronda132 — nubes originales y clima real1.7.37
+
+Fuentes **0.132.0 / guía1.7.37, migración parcial**. Sprite original de nubes, tres capas/parallax, tintes por bioma y cobertura/velocidad/opacidad por el parte meteorológico actual. Lunas/sinatmósfera y calidad0 sin nubes ni texturas; fadealtitud y cache12POTGL1.4. Sin alterar clima simulado, recursos, RNGmecánico ni guardados.
+
+Contrato `reference/CLOUD-WEATHER-132.md`; cierreúnico `cierres/RONDA-132.md`. Oráculo de comandos originales y PNG independiente, CPU/SDLGL/humo con carga/F5/reload. No paridadCanvasglobal/hardware/FPS; vuelo retenido sinWeather usa calma explícita, skyAlt137/perfilesglobales pendientes. No ZIP/Drive/jugable nuevo;122dual e índices remotos protegidos. Fortalezas/oleadas/F0 aplazados, normales/S0 intactos.
+
+---
+
 # Ronda131 — sol y cuerpos celestes reales1.7.37
 
 Fuentes **0.131.0 / guía1.7.37, migración parcial**. Sol por distancia y planeta padre en lunas, satélites reales en planetas catalogados, arteprocedural con anillos/cráteres y cache24. Sin luna nocturna inventada en cuerpos catalogados; sin cambios de órbitas/recursos/guardados. ContextoG Journey actual; perfilesgalácticos/skyAlt137 completos pendientes.

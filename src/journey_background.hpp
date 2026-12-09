@@ -78,7 +78,7 @@ class JourneyBackground {
   for(auto b:biomes){if(int(b)<0||int(b)>=10)throw std::runtime_error("Invalid background biome ID");view.biomes.push_back(ids[int(b)]);}
   return view.mixAt(focus); // exact existing native blending, no art fields or world materialization
  }
- template<class Rect>void draw(const World&w,const std::vector<generation::Biome>&biomes,double clock,double focus,double cx,double cy,double space,int quality,Rect rect,JourneySky*celestial=nullptr,double altitude=0,double solarLight=1){
+ template<class Rect,class Clouds=std::nullptr_t>void draw(const World&w,const std::vector<generation::Biome>&biomes,double clock,double focus,double cx,double cy,double space,int quality,Rect rect,JourneySky*celestial=nullptr,double altitude=0,double solarLight=1,Clouds cloudDraw=nullptr){
   for(double v:{clock,focus,cx,cy,space})if(!std::isfinite(v)||std::abs(v)>1e12)throw std::runtime_error("Invalid background coordinates");
   if(clock<0||space<0||space>1||quality<0||quality>5||w.rows<1||w.surface.size()!=size_t(w.cols))throw std::runtime_error("Invalid background state");
   auto m=mix(w,biomes,focus);const auto&q=qualities[quality];double hour=wrap(12+clock/60,24.);auto day=cycle(hour);
@@ -92,7 +92,9 @@ class JourneyBackground {
   if(space>=1)return;
   auto fade=[&](double x,double y,double width,double height,RGB c,double a){emit(x,y,width,height,c,a*(1-space));};
   if(celestial){auto skyRect=[&](double x,double y,double ww,double hh,uint32_t c){rect(x,y,ww,hh,(c&0xffffff00u)|uint32_t(jr((c&255)*(1-space))));};celestial->draw(w,cx,altitude,hour,clock,solarLight,q.sunHalo,skyRect);}
-  else background::sun(674,445,fade,cx,m,hour,q);background::clouds(674,atmosphere_,fade,cx,clock,m,q);
+  else background::sun(674,445,fade,cx,m,hour,q);
+  if constexpr(std::is_same_v<Clouds,std::nullptr_t>)background::clouds(674,atmosphere_,fade,cx,clock,m,q);
+  else cloudDraw(m); //132 between celestial bodies and ridges/terrain; Host may use a GL texture batch.
   if(q.ridges>0){
    panorama(w,cx,m,q);double total=0;int count=0;
    for(int x=0;x<=674;x+=32){total+=w.surface[wrapi(int(std::floor(wrap(cx+x,w.width())/TILE)),w.cols)];++count;}

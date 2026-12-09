@@ -35,7 +35,7 @@ struct JourneySky {
    if(color){size_t k=(size_t(70+yy)*141+70+xx)*4;out.data[k]=color->r;out.data[k+1]=color->g;out.data[k+2]=color->b;out.data[k+3]=255;}
   }return out;
  }
- bool ready=false,known=false;uint32_t seed=0;std::string id;catalog::Band band;std::optional<catalog::Celestial>solar,parent;std::vector<catalog::Celestial>moons;uint64_t resolves=0,builds=0,age=0,suns=0,parents=0,moonDraws=0;double lastRadius=7;
+ bool ready=false,known=false,bodyAtmosphere=true,bodyMoon=false;uint32_t seed=0;std::string id;catalog::Band band;std::optional<catalog::Celestial>solar,parent;std::vector<catalog::Celestial>moons;uint64_t resolves=0,builds=0,age=0,suns=0,parents=0,moonDraws=0;double lastRadius=7;
  // Default G is the actual Journey makeSystem(seed) context, NOT an inferred
  // galactic spectrum. Interstellar profiles are not migrated by this renderer.
  RGB tint{255,219,143};std::string type="G";
@@ -45,7 +45,7 @@ struct JourneySky {
   if(ready&&seed==sysSeed&&id==body)return;
   auto system=catalog::makeSystem(sysSeed);auto*b=system.find(body);std::optional<catalog::Celestial>nextSolar,nextParent;std::vector<catalog::Celestial>nextMoons;
   if(b){nextSolar=*b;if(b->kind=="luna"&&b->parent){if(auto*p=system.find(*b->parent)){nextSolar=*p;nextParent=*p;}}else if(b->kind=="planeta")for(const auto&m:b->moons)if(auto*p=system.find(m))nextMoons.push_back(*p);}
-  seed=sysSeed;id=body;known=bool(b);band=system.band;solar=std::move(nextSolar);parent=std::move(nextParent);moons.swap(nextMoons);ready=true;++resolves;
+  seed=sysSeed;id=body;known=bool(b);bodyMoon=b&&b->kind=="luna";bodyAtmosphere=!bodyMoon;band=system.band;solar=std::move(nextSolar);parent=std::move(nextParent);moons.swap(nextMoons);ready=true;++resolves;
  }
  template<class Rect>void body(const catalog::Celestial&b,double x,double y,double r,double alpha,Rect rect){
   if(r<1)return;int size=std::max(3,jr(r*141/33));if(size>512)throw std::runtime_error("Celestial visual bounds");Key key{b.kind,b.seed,b.tint,b.rings.value_or(false),b.ringTilt,size};auto it=images.find(key);

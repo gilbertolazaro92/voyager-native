@@ -11,6 +11,7 @@
 #include "journey_lighting_gl.hpp"
 #include "journey_surface_fx_gl.hpp"
 #include "journey_suit_art.hpp"
+#include "journey_clouds_gl.hpp"
 #include "journey_harvest_gl.hpp"
 #include "journey_material_fx.hpp"
 #include "journey_audio.hpp"
@@ -28,7 +29,7 @@ class JourneyHost {
  pc::Devices devices_;
  JourneyVisual visual_;JourneyVisual::Sprite bookSprite_,suitSprite_;uint64_t suitFlames_=0;
  JourneyHarvestFX harvest_;JourneyHarvestGL harvestGL_;JourneyMaterialFX materials_;
- JourneySky sky_;JourneySolarLight solar_;JourneyBackground background_;JourneyTerrainGL terrain_;JourneyLightingGL lighting_;JourneySurfaceFXGL surfaceFX_;JourneyLamp lamp_;bool lampGesture_=false;int visualQuality_=1;
+ JourneyCloudsGL clouds_;JourneySky sky_;JourneySolarLight solar_;JourneyBackground background_;JourneyTerrainGL terrain_;JourneyLightingGL lighting_;JourneySurfaceFXGL surfaceFX_;JourneyLamp lamp_;bool lampGesture_=false;int visualQuality_=1;
  JourneyAudio audio_;
  JourneyAutosave autosave_;
  bool autosaveSuspend_=false;
@@ -106,6 +107,7 @@ public:
  }
  JourneyHost(const JourneyHost&)=delete;JourneyHost&operator=(const JourneyHost&)=delete;
  const JourneyScene&scene()const{return *scene_;}
+ JourneyCloudsGL::Stats cloudStats()const{return clouds_.stats();}
  JourneyBackground::Stats backgroundStats()const{return background_.stats();}
  JourneyTerrain::Stats terrainStats()const{return terrain_.cacheStats();}
  JourneyTerrainGL::Stats terrainGLStats()const{return terrain_.stats();}
@@ -230,7 +232,13 @@ public:
    const auto&biomes=(j.surfaceActive()||j.phase()==Journey::Phase::Return)?j.surface().vegetation().nativeBiomes:f.habitat().biomes;
    double backgroundClock=j.phase()==Journey::Phase::Return?j.returning().surface().clock():j.surfaceActive()?j.surface().clock():f.retainedMeta().clock;
    if(origin)sky_.resolve(origin->systemSeed,origin->body);
-   background_.draw(w,biomes,backgroundClock,s.free()?(j.surfaceActive()?j.surface().passenger().x:f.passenger().x):s.x,camera.x-337,camera.y,s.spaceBlend,visualQuality_,rect,origin?&sky_:nullptr,s.free()?0:s.altitude,daylight);
+   background_.draw(w,biomes,backgroundClock,s.free()?(j.surfaceActive()?j.surface().passenger().x:f.passenger().x):s.x,camera.x-337,camera.y,s.spaceBlend,visualQuality_,rect,origin?&sky_:nullptr,s.free()?0:s.altitude,daylight,[&](BiomeMix mix){
+    JourneyClouds::Weather cloudWeather;cloudWeather.atmosphere=!origin||sky_.bodyAtmosphere;cloudWeather.moon=origin&&sky_.bodyMoon;
+    // There is no retained meteorological owner in pre-ground historicalFlight.
+    // Read live/returned weather when present, otherwise explicit calm, no RNG.
+    if(j.surfaceActive()||j.phase()==Journey::Phase::Return){const auto&v=j.surface().weather();cloudWeather.kind=v.kind;cloudWeather.intensity=v.intensity;cloudWeather.wind=v.wind;}
+    glEnd();clouds_.draw(w.seed,mix,camera.x-337,backgroundClock,s.free()?0:s.altitude,s.spaceBlend,cloudWeather,visualQuality_,layout,width_,height_,dw,dh);glBegin(GL_QUADS);
+   });
    double cx=camera.x-337,cy=camera.y;
    //122 Native terrain consumes retained pristine crust and CURRENT edited tiles; never a new Planet.
    const auto&crust=j.surfaceActive()?j.surface().crust():f.habitat().crust;

@@ -1,3 +1,11 @@
+# Petición vigente132 — alto ritmo hasta límite prudente
+
+- Unidad elegida: atmósfera137 completa de nubes, spriteoriginal+tintebioma+climareal+calidad/lunas/vacío/fade/cacheGL. Presentación privada; sin abrir guardados/economía ni caza-fortaleza. Plan132 antes de producto.
+- QA enfocadaCPU/oráculo137, SDLGL por render y humo de cargar/F5/reanudar; un cierre≤15líneas con No probado, commit/tag mediante herramienta. Sin nueva distribución/ZIP/Drive.
+- Mantener capacidad128MB, conservar originales/corpus/partidas/122dual e índices remotos. Objetivo137 parcial, fortalezas/oleadas/F0 excluidos; S0/normales siguen en alcance. Fuentes autorizadas sin consultas reiteradas.
+
+---
+
 # Petición vigente131 — implementar y estimar lo que queda
 
 - Bloque coherente: cielo137 con sol por distancia y lunas/padre reales; render privado sin tocar dueños compartidos ni migrar catálogo a medias. Plan131 previo a producto.

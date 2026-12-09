@@ -1,5 +1,9 @@
 # Plan vigente — base objetivo1.7.37, migración parcial desde1.6.14
 
+## Bloque132 — nubes según atmósfera y parte real
+
+Integrado spriteoriginal137, distribución/cobertura estable, perfiles meteorológicos/tintebioma, tres capas/parallax/reflejo, calidad0/vacío/luna sin nubes, fadealtitud y cachePOTGL1.4. Sólo Host privado; sin cambios de simulación/economía/formatos. Contrato `reference/CLOUD-WEATHER-132.md`. Vuelo retenido sin dueñoWeather usa calma explícita; no reclamar clima simulado en vuelo, skyAlt suavizado o perfilesglobales137. Flight_rig/caza está asociado al bloque hostil aplazado: no confundirlo con Alondra normal (alondra_model.js y ship.js no tienen delta614→137). Siguiente unidad: servicios/terreno nofortaleza según revisión, conservando QA proporcional.
+
 ## Bloque131 — cielo de cuerpos reales
 
 Sol137 por distancia, planeta padre y lunas reales con arteprocedural exacto desde origen retenido; sin cambios catálogo/órbitas/formatos. Contrato `reference/SKY-CELESTIAL-131.md`; perfilesgalácticos K/A y skyAlt suavizado siguen pendientes. QA enfocada+SDLGL+humo y plan previo. Horquilla provisional restante15–25rondas: vuelo/Alondra/clima/perfiles4–7; terreno/socavar/canopy/audio3–5; servicios/libro/UI/S0 5–8; integración/validación3–5. No porcentaje auditado ni fecha; fortalezas/oleadas/F0 fuera del cálculo por orden. Base histórica no se repite.

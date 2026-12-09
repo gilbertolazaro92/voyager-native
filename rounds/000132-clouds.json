@@ -1,0 +1,110 @@
+{
+  "not_tested": "Appcompleto/i686/sanitizadores/hardware/FPS/audio/mando fisicos/global137/partidasWeb137; perfilesgalacticosK/A/skyAlt suavizado, clima simulado durante vuelo retenido (sin owner meteorologico activo); fortalezas/oleadas/F0 aplazados.",
+  "shared_owners": false,
+  "id": "132",
+  "tag": "ronda-132",
+  "closure": "cierres/RONDA-132.md",
+  "protect_files": {
+    "/home/user/entregas/ARCHIVADOS-EN-DRIVE.md": "94b3b847c523367bbb08ef498995440900a132b438b82e6d3bad07a5932c4c2d",
+    "/home/user/entregas/JUGAR-122-DUAL.md": "7b6024bcc58f314e2fe10884a4e991e253cac25e4722f8f52aae9a35016f49d3",
+    "/home/user/entregas/LEEME.md": "de08483e19cdb7f31cd0441dbff60d73b33327e0bcc1676f200acc95df516df4",
+    "/home/user/entregas/voyager-native-0.108.0-linux-i686-verification.json": "006b30a0ec28e63527783530847991b9188fc47306d3d6c09fd25df65305a52a",
+    "/home/user/entregas/voyager-native-0.108.0-linux-i686.sha256": "5b866cfd7d4eeef967ab75df51a109404be55e01991fa72a133eef51eedb7aec",
+    "/home/user/entregas/voyager-native-0.119.0-linux-x86_64-verification.json": "851aab069e1080a4fe33c030785a643e76cf138231d32e72997ea4a169fc9364",
+    "/home/user/entregas/voyager-native-0.119.0-linux-x86_64.md": "65c495e49c39716a1e3b04de88878c0329da961e786afcd1b465c0ec7b771576",
+    "/home/user/entregas/voyager-native-0.119.0-linux-x86_64.sha256": "c9517a58343849920cd32b3aaf45761ccb161527a88e852cc0f800763d86be6e",
+    "/home/user/entregas/voyager-native-0.120.0-source-verification.json": "85e3301e74f1f0f36e98a60ac2399cd2f780717d0958cd4f542b34af22b911a5",
+    "/home/user/entregas/voyager-native-0.120.0-source.md": "06c6a5e7fa5882a11c11d34ff37a8adfc006dfa3733b86a46e6d464cc032baef",
+    "/home/user/entregas/voyager-native-0.120.0-source.sha256": "533b879ecf3f5ac7dfcb55f8e403959cadacdb9d289e85de2fdbbeefdcffa6a0",
+    "/home/user/entregas/voyager-native-0.121.0-source-verification.json": "0576b9316b9d39240679eef9fcbe56f0fde2883918bf6224ef19c2ed4192ca9a",
+    "/home/user/entregas/voyager-native-0.121.0-source.md": "8ee8ac3157ec51140c84e94cb37d4050e012ab626c4dbf2986e09414908c1dd8",
+    "/home/user/entregas/voyager-native-0.121.0-source.sha256": "7e9a952d4023e2f381e10cc22700e8661703673910df7a9a2aa8876901d950b3",
+    "/home/user/entregas/voyager-native-0.122.0-linux-x86-verification.json": "c66ca7c178ab002e72e95b6778518b1430bc0ab1da6f5536bf0901e6a5fabdca",
+    "/home/user/entregas/voyager-native-0.122.0-linux-x86.sha256": "eadd946f24c9f7ed13c226e94ea3d2f55818410fbe37a8d249905300cde27579",
+    "/home/user/entregas/voyager-native-0.122.0-linux-x86.zip": "f3fa28f1c1481c53a7648daada0323a9779e40bf6056d66f64bd56a58d57a456",
+    "/home/user/entregas/voyager-native-0.122.0-source-verification.json": "faa418fa0d1d05a8cfb4e766e3da1d86ade346b0b9ad19c8aafed64e09d0a8ba",
+    "/home/user/entregas/voyager-native-0.122.0-source.md": "032c8cfdb7febfe07a217cf4a61115a593da31fb7046b71f3ea9ab7ede38fdb6",
+    "/home/user/entregas/voyager-native-0.122.0-source.sha256": "01222224a04b1fb86cef845eb3846fdadbf4e55759f6a52a439d42ab10122940",
+    "/home/user/mantenimiento/limpieza-post129/segunda-pasada.json": "0ed9dc83950f1c4854284fe7c4ca4b595ce4b6dd316f471e06181cd0fec190b1",
+    "/home/user/mantenimiento/limpieza-post129/proteccion-local-vigente.json": "e57c38035b585a82b689d033864eaff89ec4a5e2f6e487735f23146a982d670f"
+  },
+  "planning_note": "Plan132 previo a producto: nubes137 render privado con spriteoriginal y clima leido del owner; sin mutacion de simulacion/recursos/formatos. Mayor unidad coherente atmosfera sin abrir flight_rig de caza/fortaleza.",
+  "changed": "Nubes137 spriteoriginal con tintebioma, tres capas/parallax, escala/cobertura/opacidad/viento segun clima real, fadealtitud y ausencia lunar/sinatmosfera. CachePOTGL1.4 acotada y procedencia original verificable. Sin cambios mecanicos/guardados; fuentes0.132.0/guia137 parcial.",
+  "risks": "GL1.4/Mesa no acredita GMA950. Tinte source-atop traducido a RGBA CPU; muestreo nearest nativo sin emular todos los redondeos Canvas. Vuelo retenido sin Weather usa calma explicita, no reconstruye tormentas ni RNG. Sin paridadglobal137.",
+  "next": "Continuar mayor bloque137 nofortaleza verificable, revisar servicios/terreno/vuelo sin conectar caza-fortaleza. QA proporcional y matrices al tocar owners compartidos; mantener128MB/protecciones122dual/indicesremotos. SinZIP/Drive/jugable rutinario.",
+  "changes": [
+    "rounds/000132-clouds.json",
+    "src/journey_clouds.hpp",
+    "src/journey_clouds_gl.hpp",
+    "src/journey_cloud_data.hpp",
+    "src/journey_background.hpp",
+    "src/journey_host.hpp",
+    "src/journey_sky.hpp",
+    "src/build_identity.hpp",
+    "tests/cloud132_tests.cpp",
+    "tests/cloud132_sdl_tests.cpp",
+    "tests/sky131_sdl_tests.cpp",
+    "tools/oracle-cloud132.cjs",
+    "tools/embed-cloud132.py",
+    "tools/check-solar128.py",
+    "reference/CLOUD-WEATHER-132.md",
+    "reference/cloud132-source/cloud.png",
+    "reference/active-version.json",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.37.md",
+    "package.json",
+    "package-lock.json",
+    "reference/cloud137-132/cases.tsv",
+    "reference/cloud137-132/clouds.tsv",
+    "reference/cloud137-132/commands.tsv",
+    "reference/cloud137-132/original.rgba",
+    "reference/cloud137-132/palettes.tsv",
+    "reference/cloud137-132/provenance.json",
+    "reference/cloud137-132/states.tsv",
+    "reference/cloud137-132/tint-ops.tsv"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "cloud132-original137-cpu-y-regresiones",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-solar128.py",
+          "cpu",
+          "{scratch}",
+          "132"
+        ],
+        "expect": "CLOUD132_CPU_PASS",
+        "timeout": 1200
+      },
+      {
+        "name": "cloud132-gl14-host-y-viaje118",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-solar128.py",
+          "sdl",
+          "{scratch}",
+          "132"
+        ],
+        "expect": "LOCAL118_SDL_PASS",
+        "timeout": 1500
+      }
+    ],
+    "humo": [
+      {
+        "name": "cloud132-carga-F5-reanudacion",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-solar128.py",
+          "smoke",
+          "{scratch}",
+          "132"
+        ],
+        "expect": "CLOUD132_SMOKE_PASS",
+        "timeout": 300
+      }
+    ]
+  }
+}

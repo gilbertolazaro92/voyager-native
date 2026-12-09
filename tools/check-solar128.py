@@ -1,26 +1,29 @@
 #!/usr/bin/env python3
-"""128/129/130/131 proportional render QA: original137 + native GL14 + actual Host."""
+"""128/129/130/131/132 proportional render QA: original137 + native GL14 + actual Host."""
 from pathlib import Path
 import hashlib,json,os,subprocess,sys,time
 R=Path(__file__).resolve().parents[1];mode=sys.argv[1];scratch=Path(sys.argv[2]).resolve()
 if mode not in ('cpu','sdl','smoke') or scratch.is_relative_to(R):raise RuntimeError('Invalid QA mode/scratch')
 round_id=sys.argv[3] if len(sys.argv)>3 else '128'
-if round_id not in ('128','129','130','131'):raise RuntimeError('Unknown rendering round')
-config={'128':('000128-solar.json','ronda-127','solar128','solar137-source128','solar137-128','oracle-solar128.cjs'),'129':('000129-harvest.json','ronda-128','harvest129','harvest137-source129','harvest137-129','oracle-harvest129.cjs'),'130':('000130-flyers.json','ronda-129','material130','material137-source130','material137-130','oracle-material130.cjs'),'131':('000131-sky.json','ronda-130','sky131','solar137-source128','sky137-131','oracle-sky131.cjs')}[round_id]
+if round_id not in ('128','129','130','131','132'):raise RuntimeError('Unknown rendering round')
+config={'128':('000128-solar.json','ronda-127','solar128','solar137-source128','solar137-128','oracle-solar128.cjs'),'129':('000129-harvest.json','ronda-128','harvest129','harvest137-source129','harvest137-129','oracle-harvest129.cjs'),'130':('000130-flyers.json','ronda-129','material130','material137-source130','material137-130','oracle-material130.cjs'),'131':('000131-sky.json','ronda-130','sky131','solar137-source128','sky137-131','oracle-sky131.cjs'),'132':('000132-clouds.json','ronda-131','cloud132','solar137-source128','cloud137-132','oracle-cloud132.cjs')}[round_id]
 plan_file,baseline,suite,source_dir,oracle_dir,oracle_tool=config
 plan=json.loads((R/'rounds'/plan_file).read_text());allowed=set(plan['changes'])
 changed=set(subprocess.check_output(['git','diff','--name-only',baseline,'--'],cwd=R,text=True).splitlines())
 if changed-allowed-{plan['closure']}:raise RuntimeError('Undeclared baseline edits '+str(changed))
 retained=allowed.copy()
-for name in ('000123-ambiente.json','000124-superficie.json','000125-traje.json','000126-base137.json','000127-ficha.json',*(['000128-solar.json'] if round_id in ('129','130','131') else []),*(['000129-harvest.json'] if round_id in ('130','131') else []),*(['000130-flyers.json'] if round_id=='131' else [])):retained.update(json.loads((R/'rounds'/name).read_text())['changes'])
+for name in ('000123-ambiente.json','000124-superficie.json','000125-traje.json','000126-base137.json','000127-ficha.json',*(['000128-solar.json'] if round_id in ('129','130','131','132') else []),*(['000129-harvest.json'] if round_id in ('130','131','132') else []),*(['000130-flyers.json'] if round_id in ('131','132') else []),*(['000131-sky.json'] if round_id=='132' else [])):retained.update(json.loads((R/'rounds'/name).read_text())['changes'])
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 for n,want in json.loads((R/'qa/frozen122.json').read_text()).items():
  if n not in retained and sha(R/n)!=want:raise RuntimeError('Historical bytes changed '+n)
 source=R/'reference'/source_dir;provenance=json.loads((R/'reference'/oracle_dir/'provenance.json').read_text());delta=json.loads((R/'reference/BASE-137-DELTA-126.json').read_text());original={row['path']:row['new_sha256'] for row in delta['files']}
 for n,want in provenance['source_sha256'].items():
  if sha(source/n)!=want or original[n]!=want:raise RuntimeError('Original137 mismatch '+n)
+if round_id=='132':
+ for n,want in provenance['assets_sha256'].items():
+  if sha(R/'reference/cloud132-source/cloud.png')!=want or original[n]!=want:raise RuntimeError('Original asset137 mismatch '+n)
 if json.loads((source/'package.json').read_text())['version']!='1.7.37' or sha(source/'package.json')!=original['package.json']:raise RuntimeError('Wrong original version')
-print({'128':'BASELINE127','129':'BASELINE128','130':'BASELINE129','131':'BASELINE130'}[round_id]+'_FROZEN122_ORIGINAL137_SHA_PASS',flush=True)
+print({'128':'BASELINE127','129':'BASELINE128','130':'BASELINE129','131':'BASELINE130','132':'BASELINE131'}[round_id]+'_FROZEN122_ORIGINAL137_SHA_PASS',flush=True)
 env=os.environ.copy();env.update(SDL_VIDEODRIVER='x11',SDL_AUDIODRIVER='dummy',LIBGL_ALWAYS_SOFTWARE='1',MESA_GL_VERSION_OVERRIDE='1.4',MESA_SHADER_CACHE_DISABLE='true',SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS='1')
 runtime=scratch/('runtime'+round_id);runtime.mkdir(mode=0o700,exist_ok=True);env['XDG_RUNTIME_DIR']=str(runtime)
 def run(args):
@@ -33,12 +36,16 @@ def build(name,sdl=False):
  out=scratch/name;run(['g++',*flags,R/'tests'/(name+'.cpp'),'-o',out,*libs]);return out
 if mode=='cpu':
  if round_id=='128':run([sys.executable,R/'tests/pack_source_snapshot_tests.py'])
- dest=scratch/('oracle'+round_id);run(['node','--no-warnings','--experimental-vm-modules',R/'tools'/oracle_tool,source,dest])
+ dest=scratch/('oracle'+round_id);run(['node','--no-warnings','--experimental-vm-modules',R/'tools'/oracle_tool,source,dest,*([R/'reference/cloud132-source/cloud.png'] if round_id=='132' else [])])
  for p in (R/'reference'/oracle_dir).iterdir():
   if not p.is_file() or p.read_bytes()!=(dest/p.name).read_bytes():raise RuntimeError('Oracle not reproducible '+p.name)
- if round_id=='131':run([build('sky131_tests')])
- if round_id in ('130','131'):run([build('material130_tests'),scratch/'material130-cpu'])
- if round_id in ('129','130','131'):run([build('harvest129_tests'),scratch/'harvest129-cpu'])
+ if round_id=='132':
+  header=scratch/'cloud132-regenerated.hpp';run([sys.executable,R/'tools/embed-cloud132.py',R/'reference/cloud132-source/cloud.png',header])
+  if header.read_bytes()!=(R/'src/journey_cloud_data.hpp').read_bytes():raise RuntimeError('Embedded PNG not reproducible')
+  run([build('cloud132_tests')])
+ if round_id in ('131','132'):run([build('sky131_tests')])
+ if round_id in ('130','131','132'):run([build('material130_tests'),scratch/'material130-cpu'])
+ if round_id in ('129','130','131','132'):run([build('harvest129_tests'),scratch/'harvest129-cpu'])
  run([build('solar128_tests')]);run([build('navigation126_tests'),scratch/'navigation126-regression'])
 elif mode=='sdl':
  run(['xvfb-run','-a',build(suite+'_sdl_tests',True),scratch/(suite+'-profile')])
