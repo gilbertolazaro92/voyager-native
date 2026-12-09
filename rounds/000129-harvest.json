@@ -1,0 +1,103 @@
+{
+  "protect_manifests": [
+    "qa/playable122-dual/protected-deliveries.json"
+  ],
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.122.0-linux-x86.zip": "f3fa28f1c1481c53a7648daada0323a9779e40bf6056d66f64bd56a58d57a456",
+    "/home/user/entregas/voyager-native-0.122.0-linux-x86.sha256": "eadd946f24c9f7ed13c226e94ea3d2f55818410fbe37a8d249905300cde27579",
+    "/home/user/entregas/voyager-native-0.122.0-linux-x86-verification.json": "c66ca7c178ab002e72e95b6778518b1430bc0ab1da6f5536bf0901e6a5fabdca",
+    "/home/user/entregas/JUGAR-122-DUAL.md": "7b6024bcc58f314e2fe10884a4e991e253cac25e4722f8f52aae9a35016f49d3",
+    "/home/user/entregas/voyager-native-0.128.0-fuentes.zip": "1992eb4823783b0c3048c6de8feb3f5c59c185dcd70bdda5903f3850e6457acb"
+  },
+  "id": "129",
+  "tag": "ronda-129",
+  "closure": "cierres/RONDA-129.md",
+  "shared_owners": false,
+  "planning_note": "Plan formalizado despues de implementar y de pruebas de desarrollo, antes del QA/cierre automatizado; omision de orden de trabajo registrada, no plan previo ficticio.",
+  "changed": "FX137 de bloque roto y tala manual con arte nativo en dos secciones, colas acotadas y hechos confirmados; pausa/carga sin replay. Feedbackefimero sin cambiar kernel, premios, guardados ni fortalezas. Fuentes0.129.0/guia137 parcial.",
+  "not_tested": "Appcompleto/i686/sanitizadores, hardwareAtom/GMA950/FPS/audio/mando fisicos, migracionglobal137/guardadosWeb137, tala por socavar/FXhierbas/canopydinamico; fortalezas/oleadas/F0 aplazados.",
+  "risks": "MesaGL1.4 no acredita hardware objetivo. No paridadglobal137; tala limitada a herramienta manual y arte nativo. Plan escrito tras desarrollo inicial, antes de cierre; no se afirma orden previo. SinZIP/Drive/jugable129.",
+  "next": "Siguiente bloque coherente137 nofortaleza: vuelo/Rig o efectos restantes, con limiteprudente y QA proporcional; conservar S0/normales, fuentes128/Drive y ultimojugable122dual.",
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "harvest129-original137-cpu-y-regresiones",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-solar128.py",
+          "cpu",
+          "{scratch}",
+          "129"
+        ],
+        "expect": "HARVEST129_CPU_PASS",
+        "timeout": 1200
+      },
+      {
+        "name": "harvest129-gl14-controles-y-viaje118",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-solar128.py",
+          "sdl",
+          "{scratch}",
+          "129"
+        ],
+        "expect": "LOCAL118_SDL_PASS",
+        "timeout": 1500
+      }
+    ],
+    "humo": [
+      {
+        "name": "harvest129-host-carga-F5-reanudacion",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-solar128.py",
+          "smoke",
+          "{scratch}",
+          "129"
+        ],
+        "expect": "HARVEST129_SMOKE_PASS",
+        "timeout": 300
+      }
+    ]
+  },
+  "changes": [
+    "PLAN-1x1-1.7.37.md",
+    "README.md",
+    "USER-REQUIREMENTS.md",
+    "WORKSPACE.md",
+    "package-lock.json",
+    "package.json",
+    "reference/HARVEST-FX-129.md",
+    "reference/active-version.json",
+    "reference/harvest137-129/draws.tsv",
+    "reference/harvest137-129/life.tsv",
+    "reference/harvest137-129/palettes.tsv",
+    "reference/harvest137-129/parts.tsv",
+    "reference/harvest137-129/provenance.json",
+    "reference/harvest137-129/trees.tsv",
+    "reference/harvest137-source129/package.json",
+    "reference/harvest137-source129/src/game/eva_model.js",
+    "reference/harvest137-source129/src/game/expedition_log.js",
+    "reference/harvest137-source129/src/game/harvest_fx.js",
+    "reference/harvest137-source129/src/game/land_caves.js",
+    "reference/harvest137-source129/src/game/land_flora.js",
+    "reference/harvest137-source129/src/game/land_ink.js",
+    "reference/harvest137-source129/src/game/land_strata.js",
+    "reference/harvest137-source129/src/game/orbital_climate.js",
+    "reference/harvest137-source129/src/game/pilot_livery.js",
+    "reference/harvest137-source129/src/game/util.js",
+    "reference/harvest137-source129/src/game/vegetation.js",
+    "reference/harvest137-source129/src/game/world.js",
+    "rounds/000129-harvest.json",
+    "src/build_identity.hpp",
+    "src/journey_controller.hpp",
+    "src/journey_harvest_fx.hpp",
+    "src/journey_harvest_gl.hpp",
+    "src/journey_host.hpp",
+    "tests/harvest129_sdl_tests.cpp",
+    "tests/harvest129_tests.cpp",
+    "tests/solar128_sdl_tests.cpp",
+    "tools/check-solar128.py",
+    "tools/oracle-harvest129.cjs"
+  ]
+}

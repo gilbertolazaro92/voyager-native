@@ -1,3 +1,12 @@
+# Petición vigente129 — implementar a ritmo alto hasta límite prudente
+
+- Bloque coherente elegido: FX de minería/rotura y tala manual desde resultados reales1.7.37; no limitarse a etiqueta de versión. Sin cambios de guardado, economía, kernel ni fortalezas.
+- Mantener QA proporcional, SDLGL por render y humo cargar–F5–reanudar, un cierre≤15líneas con No probado y commit/tag mediante herramienta. Conservar partidas, corpus, originales, respaldo128 y entrega122dual.
+- No repetir subidaDrive128 ya completada ni extender esa petición a129. No ZIP/Drive/jugable nuevo en esta ronda ordinaria.
+- Siguen exclusiones de fortalezas/oleadas/F0/asociados, selección informativa sin consumo; normales/S0 intactos. Objetivo1.7.37 parcial; fuentes necesarias autorizadas sin preguntas reiteradas.
+
+---
+
 # Petición vigente128 — continuar a ritmo alto y subir esta versión aDrive
 
 - Continuar la siguiente ronda hasta límite prudente; se elige bloque coherente de luz solar/baja luminosidad/linterna/focos1.7.37. Objetivo1.7.37 parcial, no volver a1.6.14 como objetivo ni afirmar migración completa.

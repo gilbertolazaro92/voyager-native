@@ -1,3 +1,11 @@
+# Ronda129 — fragmentos y tala manual1.7.37
+
+Fuentes **0.129.0 / guía1.7.37, migración parcial**. Fragmentos del bloque realmente roto y árbol cortado en dos secciones con el raster nativo actual; hechos confirmados por la herramienta, sin editar botín/terreno/PRNGmecánico/formatos desde render. Colas efímeras acotadas, pausa y carga sin replay. Fortalezas/oleadas/F0 siguen aplazados; destinos normales/S0 intactos.
+
+Contrato `reference/HARVEST-FX-129.md`; cierre único `cierres/RONDA-129.md`. QA enfocadaCPU/diferencialoriginal137, SDLGL1.4 con teclado/ratón/pad mapeado y humo cargar–F5–reanudar. Tala por socavar, FXhierbas/canopydinámico y paridadglobal137 pendientes. No ZIP/Drive/jugable nuevo pedido129; respaldo128 y última entrega122dual se conservan. Históricos abajo.
+
+---
+
 # Ronda128 — luz solar y linterna de baja luz1.7.37
 
 Fuentes **0.128.0 / guía1.7.37, migración parcial**. Exposición solar según distancia real (lunas usan padre), con mundo exterior más oscuro al mediodía y linterna/focos activos en baja luz; HUD fuera del tinte. Todo desde el dueño actual, sin cambiar recursos, terreno, guardados ni permisos de viaje. Fortalezas/oleadas/F0 siguen aplazados, S0 normal intacta. No animaciónservo/audio/perfilesestelares completos en este bloque.

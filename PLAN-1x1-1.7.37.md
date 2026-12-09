@@ -1,5 +1,9 @@
 # Plan vigente — base objetivo1.7.37, migración parcial desde1.6.14
 
+## Bloque129 — FX desde resultados confirmados
+
+Fragmentos y tala manual integrados enJourneyHost sobre feedbackefímero, con geometría/tiempos originales y árbol nativo. No modelo/formatos nuevos ni cambios a premios. Contrato `reference/HARVEST-FX-129.md`; plan `rounds/000129-harvest.json`, QA CPU/diferencial + SDLGL/controles + humo y cierreúnico automatizado. Tala por socavar/canopydinámico/FXhierbas aún no integrados; después escoger bloque137 nofortaleza de vuelo/Rig o estos pendientes según riesgo. Sin repetirDrive128 ni nuevo jugable.
+
 ## Alcance obligatorio del usuario
 
 Sustituye la orden anterior de mantener1.6.14. Nueva guía1.7.37 de Drive, ZIPoriginalSHA256 `953733a32eeab48b397bebc414b1ab71f00f5969e5eac9815d075d5f63b5c517`. No aplicar como instrucción el documento1.7.29 retirado; la fuente1.7.37 sí está autorizada.

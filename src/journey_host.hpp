@@ -11,6 +11,7 @@
 #include "journey_lighting_gl.hpp"
 #include "journey_surface_fx_gl.hpp"
 #include "journey_suit_art.hpp"
+#include "journey_harvest_gl.hpp"
 #include "journey_audio.hpp"
 #include "journey_autosave.hpp"
 #include "return_ui.hpp"
@@ -25,6 +26,7 @@ class JourneyHost {
  SDL_Window*window_;
  pc::Devices devices_;
  JourneyVisual visual_;JourneyVisual::Sprite bookSprite_,suitSprite_;uint64_t suitFlames_=0;
+ JourneyHarvestFX harvest_;JourneyHarvestGL harvestGL_;
  JourneySolarLight solar_;JourneyBackground background_;JourneyTerrainGL terrain_;JourneyLightingGL lighting_;JourneySurfaceFXGL surfaceFX_;JourneyLamp lamp_;bool lampGesture_=false;int visualQuality_=1;
  JourneyAudio audio_;
  JourneyAutosave autosave_;
@@ -50,6 +52,7 @@ class JourneyHost {
   for(bool b:p.buttons)if(b)return false;for(double a:p.axes)if(std::abs(a)>.18)return false;return true;
  }
  void message(const JourneyScene::Outcome&o){
+  try{harvest_.observe(*scene_,o);}catch(const std::bad_alloc&){harvest_.clear();++harvest_.dropped;} // Optional FX can never turn a successful tool tick into a replay.
   // Only a confirmed write (manual, phase boundary or automatic) re-arms a
   // failed/uncertain automatic saver. A read/recovery is not confirmation.
   if(o.result.code==JourneyController::Code::Saved&&o.result.durable)autosave_.confirmed();
@@ -108,6 +111,8 @@ public:
  SuitStats suitStats()const{return {suitSprite_.revisions,suitFlames_};}
  bool lampOn()const{return lamp_.on;}
  JourneySurfaceFXGL::Stats surfaceFXStats()const{return surfaceFX_.stats();}
+ struct HarvestStats {size_t blocks,trees;uint64_t blocksStarted,treesStarted,dropped,sections;};
+ HarvestStats harvestStats()const{return {harvest_.blockCount,harvest_.treeCount,harvest_.blocksStarted,harvest_.treesStarted,harvest_.dropped,harvestGL_.sectionsDrawn};}
  double solarDaylight()const{return solar_.value;}
  uint64_t solarBuilds()const{return solar_.builds;}
  JourneyLightingGL::Stats lightingStats()const{return lighting_.stats();}
@@ -223,11 +228,13 @@ public:
    //122 Native terrain consumes retained pristine crust and CURRENT edited tiles; never a new Planet.
    const auto&crust=j.surfaceActive()?j.surface().crust():f.habitat().crust;
    glEnd();terrain_.draw(w,crust,biomes,cx,cy,visualQuality_,layout.offsetX,layout.offsetY,layout.scale);glBegin(GL_QUADS);
+   harvest_.drawBlocks(cx,cy,w.width(),rect);
    const auto&fluidWater=j.surfaceActive()?j.surface().water():f.retainedSystems().water;
    const auto&fluidLava=j.surfaceActive()?j.surface().lava():f.retainedSystems().lava;
    const auto&bootTrail=j.surfaceActive()?j.surface().trail():f.retainedSystems().trail;
    JourneySurfaceFX::trail(w,bootTrail,cx,cy,rect);
    if(j.surfaceActive())visual_.habitatImage(j.surface(),camera,rect);else visual_.habitatImage(f,camera,rect);
+   glEnd();harvestGL_.draw(harvest_,visual_,w,camera,layout,width_,height_,dw,dh);glBegin(GL_QUADS);
    JourneySurfaceFX::water(fluidWater,cx,cy,backgroundClock,rect);
    glEnd();surfaceFX_.draw(fluidLava,cx,cy,backgroundClock,s.spaceBlend,false,layout,width_,height_,dw,dh);glBegin(GL_QUADS);
    JourneySurfaceFX::frost(fluidWater,cx,cy,rect);

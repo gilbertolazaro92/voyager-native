@@ -12,7 +12,7 @@ class JourneyController {
  std::unique_ptr<Journey>live_;
  std::string token_;
  JourneyInput input_;
- bool dirty_=false,blocked_=false;
+ bool dirty_=false,blocked_=false;uint64_t feedbackStep_=0; //129 local presentation delivery token, never archived/command authority.
 public:
  enum class Durability {Unknown,Confirmed,Uncertain};
  enum class Code {NoEffect,InputFenced,Applied,Refused,NeedsCheckpoint,AwaitingArrival,Saved,PublishedUncertain,Reloaded};
@@ -26,7 +26,7 @@ public:
   std::string id,batch="all";int soil=4;int cargoIndex=0,cargoQty=1;uint64_t recoveryId=0;int bookId=-1;
  };
  struct Result {
-  struct GroundFeedback {bool tick=false,boot=false,jump=false,land=false,excavated=false,firing=false;int tile=0,bootTile=0;};
+  struct GroundFeedback {bool tick=false,boot=false,jump=false,land=false,excavated=false,firing=false;int tile=0,bootTile=0;double elapsed=0;uint64_t generation=0,sequence=0;std::optional<drill::Target>brokenTile;std::optional<size_t>cutTree;};
   GroundFeedback ground;
   Code code=Code::NoEffect;bool published=false,durable=false,recovered=false,pageRead=false;int discoveries=0;
   std::string message;int amount=0;supply::MillResult mill;
@@ -146,7 +146,8 @@ public:
     i.width=674;i.height=445;i.followY=300;i.aim.view={c.x-337,c.y,674,445};i.aim.pad=!frame.pointer;
     i.aim.x=frame.aimX;i.aim.y=frame.aimY;i.toolX=wrap(c.x-337+frame.aimX,c.width);i.toolY=c.y+frame.aimY;
     auto known=v.book().data.known.size();auto out=live_->stepSurface(i);Result result;result.code=Code::Applied;
-    result.discoveries=int(live_->surface().book().data.known.size()-known);result.ground={true,out.motion.events.boot,out.motion.events.jump,out.motion.events.land&&out.landAudible,bool(out.tool.excavated),out.tool.firing,out.tool.tile,out.bootTile};return result;
+    result.discoveries=int(live_->surface().book().data.known.size()-known);result.ground={true,out.motion.events.boot,out.motion.events.jump,out.motion.events.land&&out.landAudible,bool(out.tool.excavated),out.tool.firing,out.tool.tile,out.bootTile};result.ground.elapsed=sample.dt;result.ground.generation=input_.generation();result.ground.sequence=++feedbackStep_;result.ground.brokenTile=out.tool.excavated;
+    if(out.tool.loot.changed&&out.tool.harvest&&out.tool.harvest->tree)result.ground.cutTree=out.tool.harvest->index;return result;
    }else live_->stepFlight(sample.dt,sample.x,sample.y);
   }else if(phase==Journey::Phase::Flight){
    if(sample.b)live_->context();else if(sample.a)live_->primary();
