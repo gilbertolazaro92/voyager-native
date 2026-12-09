@@ -2,7 +2,7 @@
 
 ## Base y estado
 
-- Fuentes0.149.0, guía1.7.50 **parcial**. Base anterior137 e implementación heredada614 preservadas. Histórico de bloques hasta144: `PLAN-1x1-1.7.37.md`, cierres y contratos individuales; no reescribirlos como si usaran1750.
+- Fuentes0.150.0, guía1.7.50 **parcial**. Base anterior137 e implementación heredada614 preservadas. Histórico de bloques hasta144: `PLAN-1x1-1.7.37.md`, cierres y contratos individuales; no reescribirlos como si usaran1750.
 - Procedencia, inventario755archivos/delta137 y reconstrucción exacta: `reference/BASE-MIGRATION-1750-145.md` y `reference/BASE-1750-DELTA-145.json`. Adopción145 no equivale a integrar los cambios funcionales1750.
 - Orden expresa mantenida: **fortalezas, oleadas y F0 aplazadas**. No portar combate, cofres, guarnición, silueta orbital, reentrada, bancos de pruebas o bootstrap de esas ramas aunque estén corregidos en1750. S0 ordinaria sí permanece incluida.
 
@@ -17,7 +17,7 @@
 
 Ritmo alto con bloques coherentes y verificables. Plan nuevo ANTES de producto. QA enfocadaCPU/SDL+humo en presentación/referencia; completa si toca dueños compartidos/guardado/economía o si el usuario pide hito. Un cierre≤15líneas por ronda mediante tools/round_close.py, commit/tag nuevos. Sin amendar/reetiquetar ni restaurar históricos para aparentar archivos presentes. Sin informes/recibos/manifiestos/TARQA auxiliares de cierre; conservar sólo logs de diagnóstico locales.
 
-No jugable/ZIP/subidaDrive por rutina. Última distribución solicitada142; fuentes143–149 no implican nueva entrega. LimpiezaPOST142 completada, no repetirla al implementar. Original137, delta1750, Git, partidas, QA y entregas necesarias preservados; operativos externos fueraZIP/Drive.
+No jugable/ZIP/subidaDrive por rutina. Última distribución solicitada142; fuentes143–150 no implican nueva entrega. LimpiezaPOST142 completada, no repetirla al implementar. Original137, delta1750, Git, partidas, QA y entregas necesarias preservados; operativos externos fueraZIP/Drive.
 
 ObjetivoLinuxi686/SDL2/OpenGL1.4/AtomN270/2GB/GMA950, sin afirmar rendimiento por Mesa/Xvfb; ni navegador/JSruntime/shadersFBO/multijugador/táctil. No equivalencia de partidasWeb ni paridad global por actualizar el número de referencia. Última estimación orientativa del alcance previo~70%(65–75%)/14–22rondas: revisar por familias contra1750 sólo autorizado, sin cuenta atrás por rondas o archivos.
 
@@ -26,3 +26,6 @@ RC-08: mezclas exactas libres/capacidad después de débito sin tirar RNG; astil
 
 ##149 — navegación orbital local (interfaz privada)
 Carta de órbita física Flight/Returnllegado: snapshotinmutable/época0/órbitas+planetas+lunas+S0, selección PC y ofertas previas BodyPlan/BeginTransit/Deferred, sin autoridad nueva ni recetas/perfiles alterados. Natural conserva confirmación cancelar-default; S0 acción previa; fortalezas no viajan. QA original1750 geometría+Scene/SDL/humo carga/guarda y regresiones. Navegación interestelar y migración global de perfiles aún pendientes, no recontar149 como campaña.
+
+##150 — ambiente acústico (consumidor privado)
+Viento/seis precipitaciones desde clima real+abrigo/cabina/altitud/luna, fauna observada y chorro EVA aplicado, pasos por material original1750; reusa módulos/bancos nativos existentes enJourneyAudio. Comandos acotados, RNG sonoro no autoritativo, recibos/clock sin duplicar; puertas pausa/servicios/mapas/cargo/foco/mute/no-device y recarga sin reproducción atrasada. Sin otro dueño/simulación climática/guardado/economía. QAoriginal1750+CPU+SDLdummy/humo y regresión musical134literal; ver cierre150. No paridad acústica global: interiores/riesgo/goteos completos pendientes. Perfiles/campaña normal mantienen prioridad pendiente, no recontar150 como su avance.

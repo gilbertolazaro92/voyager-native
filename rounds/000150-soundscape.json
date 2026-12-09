@@ -1,0 +1,77 @@
+{
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.zip": "15cc87fe903d9e24060a2650f247f2572958b9f74d087d759cdac98a5188ddee",
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.md": "e0f69b1da03a4e603ba16c183f49ab480fd10c9e0961cee1a80c341fb28c1298",
+    "/home/user/mantenimiento/limpieza-post142/drive.json": "6a065ce22aa901088188be84f9d41f9cf23043f3b9fd0cb5a2a0fc4c44adff05",
+    "/home/user/mantenimiento/limpieza-post142/resultado.json": "a6a8be65682c0c239a375b206340a3cf47b5b24ed8171dad84de9121463c7c58"
+  },
+  "id": "150",
+  "tag": "ronda-150",
+  "closure": "cierres/RONDA-150.md",
+  "shared_owners": false,
+  "planning_note": "ANTESproducto150: integrarSoundscapeprivadoJourneyAudio/Host. ConsumiractualtickaceptadoFlight/Returnfullground+readonlyweather/crust/kind/life/sails/powerreal;no mutacionmodelo/RNGclima/loot/stock/archivo. Reusarsound::Field/sound::Wildlife/foleyMixerjets/bootCueSINeditarcompartidos;comandosacotadosanteslock,sincallbackallocation. Viento/6precipkits/conchasregolitosinlluvia,atenuacionabordo,cuevasporprofundidad,fauna pasos/aleteos,jetaplicado. Dedupclock/tokenyregeneration/reloadreset,pausa/mapas/cargo/modales/foco/mute/nochannels/nodevicebarrerasinreplay;nootromusicowner/roomloop/riskgrotto. QAoriginal1750traceswind/precip/wildlife/bootPCMoriginalbank,CPUobservercallbacklease+SDLdummyreal/mixfamilies/focus/teclado-raton-pad/F5reloadNewHost+regaudio134yUI149;humoarrancarcargarguardar. Privadoaudio sólo,noApp/foley/Field/modelo/dueños/economia/formatos;QAenfocada+humo(sannoesmatrizrutina). Sinfortalezas/oleadas/F0/interestellar. Uncierre<=15commit/tag,sinTARQA/informesauxiliares/ZIP/Drive/jugable. QA:guardoptinVY134_SDL_NO_MAINantesdeeditartest134;conservarmain/comparacionesliteralpara invocarprofile134desde150sinrelajarningunaasercionhistorica. TrasprimerintentooficialCPU150PASS1129414,legacyaction1.6.7falloPORCORPUSAUSENTEantescierre.Seconservatestliteralysinrecrearreferencias:declararNOprobadoestalegacy;runneractualejecutaoraculo1750yaindependiente4245rows29PCMexactos+wildlife600+ownerparity+SDL134literal.SegundointentorepitelaQAactualcompleta,noreusarresultadosniquitarcomparacionesdeloraculo.",
+  "changed": "SonidoambientalJourneyintegrado: viento y seis precipitaciones segun clima/abrigo/luna, fauna observada y jetEVAaplicado;bootCueoriginal.Gates/dedup/reload/mute/foco sinreplay;callbackacotado.Sinmodelo/economia/formatos.Fuentes0.150.0/base1750parcial.",
+  "not_tested": "Matriznormal/i686/sanitizadores(cambioprivadoaudio;no dueños/economia/formatos),Appmain/jugabledistribuido/AtomGMA950FPS/audio-mandofisicos/Websaves/paridadglobal1750/perfiles-campañainterestelar/interioresgrotto-riesgoacusticocompleto/fortalezas/oleadas/F0. Regresionhistoricaaction_sound1.6.7:pcm.gz ausente;intento oficialdetenidoantescierre,sinregenerarcorpushistorico;original1750actualoutdoor/29PCM/faunayCPUduenosi ejecutados.",
+  "risks": "Audioambientalefimero:resetalrecargar/cambiarcontexto,noguardasemillaacustica;sinacumulaciondereproducciones.OirSDLdummy/medirPCMnovalidalavolumetriaenaltavocesreales.Nocambiarclima/fauna/recursos.",
+  "next": "Continuar perfiles/campañanormal porfronterasautoridad/recetas/persistencia;no repetir150comoambienteglobalterminado ni149comointerestelar. FortalezasaplazadasyExpedicionesconservado.Cierreligero/QAriesgo,sindistribucionporrutina.",
+  "changes": [
+    "rounds/000150-soundscape.json",
+    "src/journey_soundscape.hpp",
+    "src/journey_audio.hpp",
+    "src/journey_host.hpp",
+    "src/build_identity.hpp",
+    "tests/soundscape150_tests.cpp",
+    "tests/soundscape150_sdl_tests.cpp",
+    "tools/check-soundscape150.py",
+    "tools/oracle-soundscape150.cjs",
+    "reference/soundscape1750-150/oracle.jsonl.gz",
+    "reference/soundscape1750-150/provenance.json",
+    "reference/active-version.json",
+    "PLAN-1x1-1.7.50.md",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "package.json",
+    "package-lock.json",
+    "tests/music134_sdl_tests.cpp"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "soundscape150-cpu",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-soundscape150.py",
+          "cpu",
+          "{scratch}"
+        ],
+        "expect": "SOUNDSCAPE150_CPU_PASS",
+        "timeout": 1500
+      },
+      {
+        "name": "soundscape150-sdl",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-soundscape150.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "SOUNDSCAPE150_SDL_PASS",
+        "timeout": 1500
+      }
+    ],
+    "humo": [
+      {
+        "name": "soundscape150-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-soundscape150.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "SOUNDSCAPE150_SMOKE_PASS",
+        "timeout": 1500
+      }
+    ]
+  }
+}

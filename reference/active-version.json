@@ -4,7 +4,7 @@
   "technical_notes": "reference/BASE-MIGRATION-1750-145.md",
   "previous_version": "1.7.37",
   "previous_directory": "reference/base137-source126",
-  "port_source_version": "0.149.0",
+  "port_source_version": "0.150.0",
   "scope": "GUIDE_1_7_50_REFERENCE_ADOPTED_145_NATIVE_IMPLEMENTATION_INHERITED_THROUGH_144_NO_NEW_GAMEPLAY_FORTRESSES_WAVES_F0_DEFERRED",
   "source_drive_id": "10x_WwacT3yig1SOJwcsZ9AFCG3xPQGon",
   "source_archive": "VOYAGER_1.7.50_proyecto.zip",
@@ -91,7 +91,7 @@
   "round093_delivery": "Source integration, user builds; last playable086 excludes087to093; see qa/final93.json",
   "journey_repeat": "SOURCE094_ACTUAL_RETURN_ORBIT_SAME_ORDINARY_YARD_CURRENT_RESOURCES_PHYSICAL_FUEL_BOUNDED_HISTORY",
   "journey_repeat_contract": "reference/JOURNEY-REPEAT-094.md",
-  "build_identity": "src/build_identity.hpp port0.149.0/guide1.7.50(migracion parcial; no paridad funcional completa)",
+  "build_identity": "src/build_identity.hpp port0.150.0/guide1.7.50(migracion parcial; no paridad funcional completa)",
   "round094_delivery": "Source only, no new playable. Focused CPU64/i686/san64/reduced32san and actualSDL64/san64 plus affected regressions; old090/091 codecIO32san remain incomplete. See qa/final94.json",
   "journey_flight_art": "SOURCE095_ACTUAL_FLIGHT_AND_RETURN_ARTICULATED_ORIGINAL_MODEL_AND_D0_DOCK_SHIP_NO_MODEL_STATE_CHANGE",
   "journey_flight_art_contract": "reference/JOURNEY-FLIGHT-ART-095.md",
@@ -241,5 +241,8 @@
   "engineering_panels1750": "INTEGRATED148_READ_ONLY_RC08_EXACT_MIXES_CANDIDATE_SPACE_NO_RNG_CORE_PRICE_LOCATION_SYSTEMS_CURRENT_QUOTES_WARNINGS_ES_EN",
   "round148_validation": "cierres/RONDA-148.md; focused CPU/original1750 + SDL/GL + real save/load smoke; no shared owner or economy/schema changes, no matrix/distribution.",
   "local_orbit_map1750": "INTEGRATED149_PHYSICAL_ORBIT_SOURCE_PRIVATE_FROZEN_EPOCH_GEOMETRY_POINT_SELECTION_REUSES_LIVE_BODYPLAN_S0_OFFERS_NO_OWNER_OR_SCHEMA_CHANGE",
-  "round149_validation": "cierres/RONDA-149.md; focused original1750 geometry/CPU/Scene + real SDL and save/load smoke, no new distributed binary or global campaign claim."
+  "round149_validation": "cierres/RONDA-149.md; focused original1750 geometry/CPU/Scene + real SDL and save/load smoke, no new distributed binary or global campaign claim.",
+  "journey_soundscape1750": "INTEGRATED150_REAL_OWNER_CLIMATE_WIND_SIX_PRECIP_COVER_CABIN_ALTITUDE_MOON_WILDLIFE_APPLIED_EVA_JET_MATERIAL_BOOTS_PRIVATE_AUDIO_ONLY",
+  "round150_validation": "cierres/RONDA-150.md; focused original1750 outdoor/PCM/fauna + accepted-owner CPU + SDLdummy/GL14 and save/load smoke; fixed commands before lock, no world/RNG/archive/economy changes; no physical audio or global soundscape parity claim.",
+  "round150_legacy_action_sound": "NOT_TESTED_HISTORICAL_1_6_7_PCM_CORPUS_ABSENT_NO_REGENERATION_OR_COMPARISON_RELAXATION; CURRENT1750_4245_ROWS_29_PCM_AND_WILDLIFE_CPU_ORACLE_AVAILABLE"
 }

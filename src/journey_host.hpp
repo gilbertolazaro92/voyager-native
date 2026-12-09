@@ -84,7 +84,7 @@ class JourneyHost {
   // failed/uncertain automatic saver. A read/recovery is not confirmation.
   if(o.result.code==JourneyController::Code::Saved&&o.result.durable)autosave_.confirmed();
   else if(o.kind==JourneyScene::Kind::Failure||o.result.code==JourneyController::Code::PublishedUncertain||o.result.code==JourneyController::Code::Reloaded)autosave_.inhibit();
-  audio_.sync(*scene_,closing_,&o);
+  audio_.sync(*scene_,closing_,&o,dt);
   audio_.materialArrivals(arrivals);
   using Code=JourneyController::Code;
   if(o.kind==JourneyScene::Kind::Failure){notice_="ERROR: "+o.result.message.substr(0,480);return;}

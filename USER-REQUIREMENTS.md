@@ -1,3 +1,10 @@
+# Petición vigente150 — continuar al mayor ritmo prudente
+
+- Integrar un bloque funcional coherente con consumidor real, con plan anterior al producto. Ambiente acústico normal en Expediciones: clima real, fauna observada y chorro EVA aplicado; sin dueños/guardado/economía nuevos ni fortalezas.
+- QA proporcionalCPU/oráculo+SDL/humo, un cierre≤15líneas/commit/tag. Sin informes auxiliares, ZIP/Drive/jugable rutinarios. Conservar originales/historia/partidas y Expediciones; perfiles/campaña normal continúan pendientes.
+
+---
+
 # Petición vigente149 — continuar al mayor ritmo prudente
 
 - Carta orbital local interactiva sobre órbita y permisos existentes; sin iniciar campaña interestelar ni fortalezas. Plan previo/QA proporcional y humo real, un cierre≤15líneas/commit/tag.

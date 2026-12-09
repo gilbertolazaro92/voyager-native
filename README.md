@@ -1,3 +1,13 @@
+# Ronda150 — ambiente acústico en Expediciones
+
+Fuentes **0.150.0 / base1.7.50 parcial**. Integración de `sound::Field`, `sound::Wildlife` y el chorro granular nativo en el consumidor real JourneyAudio: viento espaciado y seis precipitaciones a partir del clima del dueño actual, abrigo por profundidad, atenuación en cabina/altitud y silencio atmosférico en lunas; pasos de fauna y aleteos observados, chorro EVA sólo con empuje aplicado y pasos según el material original. No se añade una simulación paralela de clima ni se adopta presencia desde el catálogo.
+
+Observador acústico privado, RNG sólo sonoro y comandos de capacidad fija preparados antes del mutexSDL. Cada recibo/tick aceptado se consume una vez; callback sin acceso al mundo. Pausa, servicios, mapas, mochila, foco, silencio y recarga cortan el audio sin acumular eventos. El reloj acústico se reconstruye al reanudar: no se guarda. Los bancos ya existentes se cotejan contra el original1750, no se regeneran ni se amplían por rutina.
+
+QA enfocadaCPU/oráculo1750 y SDLdummy/GL14+humo real de carga–F5–recarga/nuevoHost; alcance y resultado oficial en el único `cierres/RONDA-150.md`, mediante `tools/round_close.py enfocada --plan rounds/000150-soundscape.json`. La regresión histórica adicional action_sound1.6.7 no está disponible por ausencia de su pcm.gz: no se reconstruye; se declara NOprobada. No equivale a escuchar altavoces reales ni a paridad acústica global (interiores, riesgo y goteos completos pendientes). Dueños, recursos, economía, formatos y App intactos. Sin ZIP/Drive/jugable nuevo. Perfiles/campaña interestelar siguen pendientes; fortalezas/oleadas/F0 aplazadas y Expediciones conservado.
+
+---
+
 # Ronda149 — carta orbital local interactiva
 
 Fuentes **0.149.0 / base1.7.50 parcial**. Carta orbital ligada a la **órbita física actual**, disponible en vuelo inicial y regreso ya llegado. No usa la semilla del terreno como identidad ni la referencia G00 de la carta estelar. Diagrama fijo en época0 con órbitas, planetas, lunas y astillero ordinario; selección por punto, flechas, rueda y mando, ficha del cuerpo actual/visitado y avisos.

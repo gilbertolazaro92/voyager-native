@@ -1,0 +1,37 @@
+{
+  "guide": "1.7.50",
+  "scope": "Real Soundscape.outdoor/windStep/precipitation, bootCue and synthFoley with flat geometric fixture and recording audio bus; 3600 steps, six real PRECIP kits, depth/cabin/altitude/moon/no-rain; no claim of whole-world or WebAudio parity. Unmodified modules; native integration separately tested with actual owners.",
+  "rows": 4245,
+  "kinds": [
+    "lluvia",
+    "arena",
+    "nieve",
+    "ceniza",
+    "cristal",
+    "polvo"
+  ],
+  "source_sha256": {
+    "src/core/foley_bank.js": "bb0a2435cb20d56a8247e557f8cf6f0bbc949eed3de6aab9568fbbcf693961bf",
+    "src/game/actor_terrain.js": "55b16f88be29a0c02239ad5b08b38a62c637dfb54a6066250293bd0fdca9dbeb",
+    "src/game/assets.js": "e7bf594ba6a772dc5edf03f6398f59a63af869a19a43ce2568124a652e6cfcc8",
+    "src/game/biome_music.js": "9bd18eb7e9fcc6702e25a98eb774a56b298446c73835ec450cd0f961f336d58e",
+    "src/game/celestial.js": "a247427a90674d7a2bec8b22bec00268276bb55770bc065e813ea3e1e89c7b1d",
+    "src/game/eva_model.js": "f5e25b2ce1e2323465c3a93436fd53eef7989ac91e04dcabeea1debe0cc812db",
+    "src/game/expedition_log.js": "bb3d7e9c686b4eb80e46e022b9d0de06670eea6b1522f67af8e5a39993dd3867",
+    "src/game/grotto_drip.js": "af689eaf1c8d6dba5d1d4f3a5f00b8e449fb551b81fb62a2edcf61d6552256f1",
+    "src/game/headlamp.js": "3c72116ee096f2cc250650dc513205c6507e235a28f42129cac7bcd81aaa3994",
+    "src/game/land_caves.js": "91cd376d0a57197fb4098f14b546fe0e04a1b64021f93c7af452481d1bcefde5",
+    "src/game/land_horizon.js": "fa6801e0254ee288b028991246efc49c480f8a916c9cc3df59fa22f011ddef8e",
+    "src/game/land_ink.js": "2b66d66bcc52f2cc0a48d2dfffb1fa151d22409f3a5ebc70779c9d2dfdc39c72",
+    "src/game/land_strata.js": "7474ac7c6e725a4e42b061f167e7b53a0f5f66e912168a1ac2ab73ff231a7786",
+    "src/game/night_watch.js": "a69617dbf223718b6e4d5530fa9c471b9f1e4567dd37d1a4ab36351b71c8f5e6",
+    "src/game/orbital_climate.js": "9989f583785b192ab55edb44aede39ea441b2a3ae6313c465f259403b22bce5c",
+    "src/game/pilot_livery.js": "fc3b7d104294b0cb27b87f54e74e3f5125561bd1c73b357ecacabae84688d5b1",
+    "src/game/render.js": "f3481f9dbe1640dee41c8d58db89ce914207ea1637544cbadbc364eefe185094",
+    "src/game/sound_events.js": "5952afff5da55397721a168d13b1100f4d4e64fbe23266f4bb97fae66b4ba147",
+    "src/game/soundscape.js": "7ffca22a84dec2e05de3f8c95d747175f3c527c86c5061d1a96f1f09b0e5b709",
+    "src/game/util.js": "9c5394c6c56571ada18e04623602a2a2bea1bac15c2c2545968222419758e818",
+    "src/game/world.js": "2ac458980da4388a8e764b10a1e6b5615fb2d03eb6061585d7c72e77ef90fa23",
+    "src/game/yard_plan.js": "caef53931fa0b36ebb77b3c2df39a2514dd211ec5f2afc291848ca1a7299cc5d"
+  }
+}
