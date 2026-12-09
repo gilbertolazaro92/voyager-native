@@ -1,3 +1,11 @@
+# Petición vigente139 — siguiente ronda a ritmo alto hasta límite prudente
+
+- Unidad139: arquitectura de cubiertas normales S0, cámara nave/EVA y puertas/luces/motas, integrada a Visit real. Plan139 antes de producto; no mezclar muebles especializados o mejoras137 con economía/persistencia. Los muebles se señalan explícitamente como arte pendiente.
+- QA original137 de comandos/cámara + CPU + SDLGL sobre recorrido/controles/foco/pausa/modal/resize/F5/recarga y humo; regresiones de exterior138/audio84/libro114/viajes118. Cierreúnico≤15líneas con No probado, commit/tag por herramienta. Sin ZIP/Drive/jugable por rutina.
+- Conservar originales/corpus/partidas/historia/122dual y capacidad128MB. Fortalezas/oleadas/F0 aplazados, S0 normal incluida. Fuentes autorizadas sin preguntas reiteradas; no inferir hardware/FPS de softwareGL.
+
+---
+
 # Petición vigente138 — siguiente ronda a ritmo alto hasta límite prudente
 
 - Bloque138 tras inspección: exterior de estación S0 normal integrado a Visit vigente: casco/cielo, maniobra visual, balizas y transición de cámara a cubierta técnica. Plan138 previo a producto, sin tocar dueños compartidos/economía/formatos. No presentar arte interior técnico como paridad original.

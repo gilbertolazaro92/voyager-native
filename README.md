@@ -1,3 +1,11 @@
+# Ronda139 — arquitectura y cámara de cubiertas S0
+
+Fuentes **0.139.0 / guía1.7.37, migración parcial**. Muelles, vestíbulo, alas y salas reciben estructura procedural, suelo, ventanales, rótulos y puertas137; cámara según nave/EVA, apertura visual por proximidad, luces y motas. Todo conectado a Visit real, con una lámina POT de caché por sala actual y sin cambios de economía ni guardados.
+
+Contrato `reference/DECK-139.md`; cierreúnico `cierres/RONDA-139.md`. Oráculo original137 de comandos/cámara, CPU/SDLGL/humo, recorridos reales, controles y F5/recarga. Los muebles especializados de servicio conservan marcador técnico explícito; no se afirma paridad de píxel Canvas global, NPC radio, perfilesK/A ni hardware/FPS. Sin ZIP/Drive/jugable; fortalezas/oleadas/F0 aplazados.
+
+---
+
 # Ronda138 — exterior y maniobras de estación S0 normal
 
 Fuentes **0.138.0 / guía1.7.37, migración parcial**. Casco y cielo procedurales S0, nave articulada en aproximación/captura/salida, balizas y transición a la cubierta técnica existente. Todo parte de la visita real, sin modificar economía, servicios, recursos ni formato de guardado. Caché privada de una estación con dos texturas POT OpenGL1.4.

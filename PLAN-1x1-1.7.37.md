@@ -1,5 +1,9 @@
 # Plan vigente — base objetivo1.7.37, migración parcial desde1.6.14
 
+## Bloque139 — arquitectura de cubiertas y cámara S0
+
+Integrada estructura de muelle/salas/vestíbulo/alas137, suelo/ventanas/rótulos/hatches y rayos, cámara desde nave/EVA real, apertura por proximidad sin atravesar automáticamente, luces/motas con reloj actual. Caché privada una láminaPOT de sala; economía/formatos/dueños intactos. Contrato `reference/DECK-139.md`; oráculo original de comandos/cámara y CPU/SDLGL/humo con recorrido real, F5/recarga y regresiones138/84/114/118. Muebles especializados mantienen marcador técnico explícito; NPC radio/F0 no habilitados. Próxima unidad: muebles/animaciones de servicios o perfiles según inspección; minería requiere economía/persistencia y matriz, no sólo presentación.
+
 ## Bloque138 — exterior S0 y cámaras de maniobra
 
 Casco procedural/cielo137, trayectoria doble-ease, actitud/nave articulada/balizas y crossfade a cubierta técnica nativa, ligados a Visit real en hold/capture/release. Caché privada de una estación, dos texturas POT, sin cambios a economía/dueños/formatos; F0 no habilitado. Contrato `reference/STATION-138.md`; oráculo independiente y QA CPU/SDLGL/humo, controles/fences/F5/recarga. Cubiertas originales completas y NPC radio siguen pendientes. Próxima unidad nofortaleza: cubiertas/servicios o perfiles según inspección; minería137 requiere frontera de economía/persistencia y matriz completa, no tratarla como presentación privada.

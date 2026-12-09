@@ -1,0 +1,16 @@
+{
+  "guide": "1.7.37",
+  "scope": "Verbatim ordinary sheet/hatch/glazing/rays/floor/cladding/dockMachinery/openSeal and deck camera. drawText uninstalled stub, supplied Spanish label dictionary. Commands including RGBA/gradient geometry+stops; no Canvas raster/global pixel parity or service furniture/NPCs/F0.",
+  "source_sha256": {
+    "src/game/util.js": "9c5394c6c56571ada18e04623602a2a2bea1bac15c2c2545968222419758e818",
+    "src/game/yard_hull.js": "d4e8695c790ac9d0e4df08b4c92d9d4130d793a5ae81606983789e748c8cf21d",
+    "src/game/yard_decks.js": "d1e92489c560a4c57abab2f0d82df81fe123ee1672d8e4df3bbef38797e19e2c",
+    "src/game/yard_plan.js": "caef53931fa0b36ebb77b3c2df39a2514dd211ec5f2afc291848ca1a7299cc5d"
+  },
+  "extracted_sha256": "a50239e817f893952b52a4523fa4c0a49e6bc584e4200f47663eacc725296b43",
+  "rows": {
+    "cases": 204,
+    "commands": 85780,
+    "camera": 1224
+  }
+}
