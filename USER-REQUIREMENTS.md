@@ -1,3 +1,11 @@
+# Petición vigente143 — continuar a ritmo alto hasta límite prudente
+
+- Usuario pide la siguiente ronda de implementaciones. Unidad anunciada: cuaderno de equipo EVA readonly de diez fichas, siete mejoras/tres protecciones, estado/efectos/costes/rutas y navegación PC/mando; pruebas de ausencia de mutación, guardado/recarga y regresión del libro de campo. No cambiar economía ni añadir nave/RI/AC, lectura climática inventada o sistemas excluidos.
+- Fuentes0.143.0/guía137PARCIAL, plan previo, cierreligero≤15líneas mediante herramienta+commit/tag. QA enfocadaCPU/SDLGL/humoHost; no nueva entrega/jugable/compilación32/subidaDrive por rutina. Petición de entrega142 ya cumplida y no renovada.
+- LimpiezaPOST142 completada por orden: última entrega142 y necesarios vigentes, fuentes/historia/originales/QA/partidas preservados; no repetir limpieza ni restaurar copias antiguas sólo por documentos históricos. Protocolos operativos fuera de ZIP/Drive. Fortalezas/oleadas/F0 aplazados, S0 ordinaria incluida. Estimación70%(65–75%)/14–22rondas retenida hasta revisión por bloques.
+
+---
+
 # Petición vigente142 — alto ritmo + SOLO64bits + proyecto y jugable enDrive
 
 - Usuario: continuar siguiente ronda al mayor ritmo prudente, además compilar64bits solamente y guardar proyecto y versión jugable enDrive. Autoriza estas dos entregas esta vez; no extender el permiso a otras subidas/borrados/permisos/32bits. Mantener fuentes/historia/partidas/originales/QA/122dual.

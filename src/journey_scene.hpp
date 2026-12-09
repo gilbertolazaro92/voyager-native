@@ -21,7 +21,7 @@ private:
  int64_t device_=-1;
  uint64_t revision_=1,observedGeneration_=0;
  size_t selected_=0;
- JourneyBook library_;
+ JourneyBook library_;JourneyGearBook gear_;
  std::string bodyTarget_; //118 ephemeral confirmation only, never travel authority
  bool cargoOpen_=false,cargoHold_=false;size_t cargoSlot_=0;int cargoQty_=1;
  int width_=960,height_=540;
@@ -32,6 +32,7 @@ private:
  void sync()noexcept{
   if(controller_->view().phase!=Journey::Phase::Flight&&controller_->view().phase!=Journey::Phase::Station&&controller_->view().phase!=Journey::Phase::Return)cargoOpen_=false;
   if(!controller_->journey().cargoPanelReady())cargoOpen_=false;
+  if(gear_.open&&!JourneyGearBook::available(controller_->journey())){gear_.close();panelFocus_=false;}
   auto generation=controller_->view().generation;
   if(generation!=observedGeneration_){observedGeneration_=generation;release();}
  }
@@ -59,6 +60,14 @@ private:
      result.code=Controller::Code::Refused;result.message=JourneyDestinationScope::message();break;
     case Panel::Kind::BodyPlan:bodyTarget_=button.id;panelFocus_=true;break;
     case Panel::Kind::BodyCancel:bodyTarget_.clear();break;
+    case Panel::Kind::GearOpen:
+     if(!JourneyGearBook::available(controller_->journey())||cargoOpen_||library_.open||confirming_||!bodyTarget_.empty()||controller_->view().paused||controller_->view().blocked)break;
+     gear_.show();panelFocus_=true;break;
+    case Panel::Kind::GearClose:gear_.close();panelFocus_=false;break;
+    case Panel::Kind::GearBack:gear_.back();panelFocus_=gear_.open;break;
+    case Panel::Kind::GearRow:gear_.choose(button.cargoIndex);break;
+    case Panel::Kind::GearPrevious:gear_.turn(JourneyGearBook::work(controller_->journey()),-1);break;
+    case Panel::Kind::GearNext:gear_.turn(JourneyGearBook::work(controller_->journey()),1);break;
     case Panel::Kind::BookOpen:
      if(!controller_->journey().bookReason().empty()||cargoOpen_||confirming_||controller_->view().paused||controller_->view().blocked)break;
      library_.show(controller_->journey().surface().book());panelFocus_=false;break;
@@ -91,7 +100,7 @@ private:
    // non-publishing interface/service paths may need an additional input fence.
    if(controller_->view().generation==generation&&!result.published)controller_->releaseInput();
    selected_=(button.kind==Panel::Kind::AskDiscard||button.kind==Panel::Kind::BodyPlan)?1:button.kind==Panel::Kind::CargoOpen?4:cargoOpen_?selected_:0; // safe default: cancel
-   if(result.code==Controller::Code::Reloaded)library_.close();
+   if(result.code==Controller::Code::Reloaded){library_.close();gear_.close();}
    sync();release();return {Kind::Interface,std::move(result)};
   }catch(const std::exception&e){
    if(controller_->view().generation==generation)controller_->releaseInput();
@@ -124,7 +133,7 @@ public:
  }
  static std::unique_ptr<JourneyScene>resume(const std::string&directory){return std::unique_ptr<JourneyScene>(new JourneyScene(Controller::resume(directory)));}
  const Controller&controller()const{return *controller_;}
- Panel panel()const{return Panel::project(*controller_,revision_,released_,panelFocus_,confirming_,selected_,width_,height_,cargoOpen_,cargoHold_,cargoSlot_,cargoQty_,library_,bodyTarget_);}
+ Panel panel()const{return Panel::project(*controller_,revision_,released_,panelFocus_,confirming_,selected_,width_,height_,cargoOpen_,cargoHold_,cargoSlot_,cargoQty_,library_,bodyTarget_,gear_);}
  // These are host events, not queued gameplay commands. No focus toggling hack
  // is used to handle a controller hotplug or a world/panel context switch.
  void focus(bool value){bump();if(controller_->view().focused==value)controller_->releaseInput();else controller_->focus(value);sync();release();}
@@ -187,6 +196,16 @@ public:
    if(nav){moveSelection(nav,view);return {Kind::Interface};}
    if(choose&&view.buttons[view.selected].enabled)return perform(view.buttons[view.selected],Controller::Fault::None);
    return {Kind::Interface}; // save/tool/book cannot fall through a pending choice
+  }
+  if(gear_.open){
+   // Pure modal. F5/tool/context/book/primary in world never reach the owner.
+   if(pauseEdge||backEdge||tabEdge)return perform({Panel::Kind::GearBack,"",true},Controller::Fault::None);
+   if(page&&gear_.sheet>=0){gear_.turn(JourneyGearBook::work(controller_->journey()),page);return {Kind::Interface};}
+   if(m.wheel){if(gear_.sheet>=0)gear_.turn(JourneyGearBook::work(controller_->journey()),-m.wheel);else moveSelection(-m.wheel,view);return {Kind::Interface};}
+   if(click){auto hit=view.layout.hit(m.x,m.y,view.buttons.size());if(hit&&view.buttons[*hit].enabled){selected_=*hit;return perform(view.buttons[*hit],Controller::Fault::None);}}
+   if(nav){moveSelection(nav,view);return {Kind::Interface};}
+   if(choose&&!click&&view.buttons[view.selected].enabled)return perform(view.buttons[view.selected],Controller::Fault::None);
+   return {Kind::Interface};
   }
   if(library_.open){
    // A true modal: F5/pause/tools/context/panel clicks cannot fall through.

@@ -1,0 +1,82 @@
+{
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.zip": "15cc87fe903d9e24060a2650f247f2572958b9f74d087d759cdac98a5188ddee",
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.md": "e0f69b1da03a4e603ba16c183f49ab480fd10c9e0961cee1a80c341fb28c1298",
+    "/home/user/mantenimiento/limpieza-post142/drive.json": "6a065ce22aa901088188be84f9d41f9cf23043f3b9fd0cb5a2a0fc4c44adff05",
+    "/home/user/mantenimiento/limpieza-post142/resultado.json": "a6a8be65682c0c239a375b206340a3cf47b5b24ed8171dad84de9121463c7c58"
+  },
+  "id": "143",
+  "tag": "ronda-143",
+  "closure": "cierres/RONDA-143.md",
+  "shared_owners": false,
+  "planning_note": "ANTESproducto. Frontera143cuadernoEVAreadonly10fichas:7ramas/3linersconsultablesinclusosincomprar. Precios/valoresactualesdesdeworkshopdelowneractualStation/Return,Flightbase;guia/rutaB01/ORBE,materialeslibres,MAX2mine/3otros,limitesproteccion. ModalefimeroPanelSceneHostsincompras/readBook/serial/formatosnuevos;paginastextoacotadas,keyboard/mouse/pad/fences/F5reload. No meterambientalactualinventado,NIAC/fortaleza/RIinterstellar/DEBUG. SOLOQAenfocadaCPUoraculo137+SDLreal+reg114/142+humoHostF5/resume. SinDrive/nuevoELFdistribuido. ProteccionesPOSTlimpieza142vigentes,sinrestaurar122dual.",
+  "changed": "Cuaderno de equipo EVA integrado en panel/escena/Host: diez fichas consultables con rango/estado/efecto/coste y ruta de instalacion; guias paginadas y controles PC/mando. Solo proyeccion de stock actual, sin compras, economia o formatos nuevos. Fuentes0.143.0 guia137parcial.",
+  "not_tested": "Matrizcompleta/i686/sanitizadores/Appmain/jugabledistribuido, AtomGMA950/FPS/audio-mandofisicos, paridadCanvas/global137/partidasWeb; naveRI/AC y lecturasambientalesvivas del cuaderno NOintegradas. Fortalezas/oleadas/F0aplazados.",
+  "risks": "Cuadernoinformativo: no compra ni instala y no mide dano ambiental; estado consultado del owner vigente. Workv4mineria conserva rechazo por lectores antiguos. Pagina/seleccion efimeras no persistidas. Estimacion orientativa sin cuenta atras.",
+  "next": "Comercio137 restante o perfiles/navegacion/campana normal segun inspeccion; ampliar equipo nave solo con estado/rutas reales y exclusiones. No repetir142UI/143cuaderno ni entregas/Drive por rutina; revisar estimacion por bloques.",
+  "changes": [
+    "rounds/000143-gear-book.json",
+    "src/journey_gear_book.hpp",
+    "src/journey_gear_text143.hpp",
+    "src/journey_panel.hpp",
+    "src/journey_scene.hpp",
+    "src/journey_host.hpp",
+    "src/journey_audio.hpp",
+    "src/build_identity.hpp",
+    "tests/gear143_tests.cpp",
+    "tests/gear143_sdl_tests.cpp",
+    "tools/check-gear143.py",
+    "tools/oracle-gear143.cjs",
+    "reference/gear137-143/oracle.jsonl.gz",
+    "reference/gear137-143/provenance.json",
+    "reference/GEAR-BOOK-143.md",
+    "reference/active-version.json",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.37.md",
+    "package.json",
+    "package-lock.json",
+    "reference/gear137-source143/src/game/gear_book.js",
+    "reference/gear137-source143/src/game/texts.js"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "gear143-cpu",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-gear143.py",
+          "cpu",
+          "{scratch}"
+        ],
+        "expect": "GEAR143_CPU_PASS",
+        "timeout": 1200
+      },
+      {
+        "name": "gear143-sdl",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-gear143.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "GEAR143_SDL_PASS",
+        "timeout": 1600
+      }
+    ],
+    "humo": [
+      {
+        "name": "gear143-host-save-resume",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-gear143.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "GEAR143_SMOKE_PASS",
+        "timeout": 600
+      }
+    ]
+  }
+}

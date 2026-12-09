@@ -3,6 +3,7 @@
 #include "journey_book.hpp"
 #include "journey_destination_scope.hpp"
 #include "journey_service_panel.hpp"
+#include "journey_gear_book.hpp"
 #include <optional>
 #include <vector>
 namespace vy::expedition {
@@ -10,7 +11,7 @@ namespace vy::expedition {
 // actual fixture remain authoritative. No resource owner or mutable world view.
 struct JourneyPanel {
  using Controller=JourneyController;
- enum class Kind {Checkpoint,Reload,AskDiscard,ConfirmDiscard,CancelDiscard,Pause,Resume,Game,CargoOpen,CargoClose,CargoContainer,CargoPrevious,CargoNext,CargoQuantity,BookOpen,BookClose,BodyPlan,BodyCancel,DeferredDestination};
+ enum class Kind {Checkpoint,Reload,AskDiscard,ConfirmDiscard,CancelDiscard,Pause,Resume,Game,CargoOpen,CargoClose,CargoContainer,CargoPrevious,CargoNext,CargoQuantity,BookOpen,BookClose,BodyPlan,BodyCancel,DeferredDestination,GearOpen,GearClose,GearRow,GearBack,GearPrevious,GearNext};
  struct Stamp {uint64_t generation=0,revision=0;};
  struct Rect {
   double x=0,y=0,w=0,h=0;
@@ -43,7 +44,7 @@ struct JourneyPanel {
    return {};
   }
  };
- JourneyBook library;std::string bookSummary;
+ JourneyBook library;JourneyGearBook gear;std::string bookSummary;
  Stamp stamp;Controller::View state;
  std::string title,location,modal,storage,reactorSummary,recoverySummary,recoveryDetail,destinationSummary;
  std::optional<reactor::Reading>reactorReserve;
@@ -102,8 +103,8 @@ struct JourneyPanel {
    text({20,210,630,24},"Instalacion desde la pila seleccionada en MOCHILA y en cabina.");
    if(reactorReserve)for(size_t i=0;i<5;++i){fill({20+double(i)*124,258,112,22},0x294b65ff);fill({20+double(i)*124,258,112*reactorReserve->segments[i]/20.,22},0x64d8b5ff);}
   }
-  if(!library.open&&!bookSummary.empty())text({18,424,630,18},bookSummary,0xf4cf82ff);
-  if(!library.open&&!cargoOpen&&modal!="natural-confirm"&&!recoverySummary.empty()){
+  if(!library.open&&!gear.open&&!bookSummary.empty())text({18,424,630,18},bookSummary,0xf4cf82ff);
+  if(!library.open&&!gear.open&&!cargoOpen&&modal!="natural-confirm"&&!recoverySummary.empty()){
    fill({10,190,650,44},0x14283ddd);text({18,193,634,18},recoverySummary,0xf4cf82ff);text({18,214,634,17},recoveryDetail,0x99e3dbff);
   }
   if(cargoOpen){
@@ -119,8 +120,8 @@ struct JourneyPanel {
   }
   return out;
  }
- static JourneyPanel project(const Controller&c,uint64_t revision,bool ready,bool panelFocus,bool confirming,size_t selected,int width,int height,bool cargoOpen=false,bool cargoHold=false,size_t cargoSlot=0,int cargoQty=1,JourneyBook library={},const std::string&bodyTarget=""){
-  JourneyPanel out;out.library=library;out.state=c.view();out.stamp={out.state.generation,revision};
+ static JourneyPanel project(const Controller&c,uint64_t revision,bool ready,bool panelFocus,bool confirming,size_t selected,int width,int height,bool cargoOpen=false,bool cargoHold=false,size_t cargoSlot=0,int cargoQty=1,JourneyBook library={},const std::string&bodyTarget="",JourneyGearBook gear={}){
+  JourneyPanel out;out.library=library;out.gear=gear;out.state=c.view();out.stamp={out.state.generation,revision};
   out.cargoOpen=cargoOpen&&!confirming&&(c.journey().cargoPanelReady());out.cargoHold=cargoHold;
   out.cargoQty=cargoQty==10||cargoQty==64?cargoQty:1;
   out.panelFocus=panelFocus;out.confirming=confirming;out.releaseRequired=!ready;
@@ -169,6 +170,10 @@ struct JourneyPanel {
    if(auto presence=journey.orbit()){auto system=catalog::makeSystem(presence->systemSeed);if(const auto*b=system.find(bodyTarget))out.destinationSummary=JourneyDestinationScope::survey(*b);}
    command("VIAJAR a "+bodyTarget+" / 1.7 s / stock actual",Controller::Action::BeginTransit,!out.state.dirty&&journey.bodyTravelReason(bodyTarget).empty(),bodyTarget);
    add(Kind::BodyCancel,"CANCELAR (predeterminado)",ui);
+  }else if(out.gear.open){
+   const auto work=JourneyGearBook::work(journey);out.title="Cuaderno de equipo EVA / consulta";
+   if(out.gear.sheet>=0){add(Kind::GearBack,"Volver al indice EVA",ui);add(Kind::GearPrevious,"Pagina anterior",ui&&out.gear.page>0);add(Kind::GearNext,"Pagina siguiente",ui&&out.gear.page+1<out.gear.pages(work));add(Kind::GearClose,"Cerrar cuaderno EVA",ui);}
+   else{add(Kind::GearClose,"Cerrar cuaderno EVA",ui);int i=0;for(auto&r:JourneyGearBook::rows(work)){add(Kind::GearRow,r.title+" / "+(r.kind=="level"?std::to_string(r.n)+"/"+std::to_string(r.max):r.state=="on"?"INSTALADO":"PENDIENTE"),ui);out.buttons.back().cargoIndex=i++;}}
   }else if(out.library.open){
    add(Kind::BookClose,"Cerrar libro de campo",ui);
   }else if(confirming){
@@ -282,7 +287,8 @@ struct JourneyPanel {
     }
    }
   }
-  if(!out.library.open&&!confirming&&!out.cargoOpen&&journey.surfaceActive())add(Kind::BookOpen,"Libro de campo / cabina",game&&journey.bookReason().empty()&&out.modal.empty());
+  if(!out.gear.open&&!out.library.open&&!confirming&&!out.cargoOpen&&journey.surfaceActive())add(Kind::BookOpen,"Libro de campo / cabina",game&&journey.bookReason().empty()&&out.modal.empty());
+  if(!out.gear.open&&!out.library.open&&!confirming&&!out.cargoOpen)add(Kind::GearOpen,"Cuaderno EVA / solo consulta",game&&JourneyGearBook::available(journey));
   out.selected=out.buttons.empty()?0:std::min(selected,out.buttons.size()-1);
   out.layout=Layout::fit(width,height,out.selected);return out;
  }

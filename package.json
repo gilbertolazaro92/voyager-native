@@ -1,6 +1,6 @@
 {
   "name": "voyager-native-asset-tools",
-  "version": "0.142.0",
+  "version": "0.143.0",
   "private": true,
   "description": "Build-time extraction of original Voyager 1.6.7 art; no JavaScript runtime in the native executable",
   "scripts": {

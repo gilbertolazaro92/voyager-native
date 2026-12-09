@@ -1,0 +1,13 @@
+{
+  "guide": "1.7.37",
+  "scope": "EVA only:10 rows and original guide blocks excluding live eqGauge. Native deliberately corrects charger shot units and mine MAX2 generic three-level text. No ship/AC/ambient damage simulation.",
+  "records": 128,
+  "rows": 1280,
+  "source_sha256": {
+    "reference/services137-source142/src/game/eva_upgrades.js": "e486e9a5918883dc9c7fba89419ea51b7718a69090d0b9191339c0ee8d6cc073",
+    "reference/services137-source142/src/game/env_gear.js": "a75aa3e10aa9961259e44c539a0f6faaf33ccc8c9d89d4b5913c4880aea7b0b2",
+    "reference/gear137-source143/src/game/gear_book.js": "8829a8815b5996ef86ed0d3a020e6e577505288020bff3747b756f5772222951",
+    "reference/gear137-source143/src/game/texts.js": "c9798686abc584e0c6d93be0fda0e5230308f3f309d56681bb63270f40362d42"
+  },
+  "executed_sha256": "1e30f1409476d871d82f86581daecc5b9043f2dbca069d6651fe03792a81d0a9"
+}

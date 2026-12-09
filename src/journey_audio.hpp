@@ -127,7 +127,7 @@ public:
  void silence(){lock();mixer_.clear();ground_=foley::Mixer{};music_.clear();unlock();observer_.reset();previousWorld_=false;}
  void sync(const JourneyScene&scene,bool closing=false,const JourneyScene::Outcome*outcome=nullptr){
   auto p=scene.panel();auto v=p.state;
-  bool audible=v.focused,active=audible&&!v.paused&&!v.blocked&&!closing&&!p.confirming&&!p.panelFocus&&!p.library.open&&!p.releaseRequired;
+  bool audible=v.focused,active=audible&&!v.paused&&!v.blocked&&!closing&&!p.confirming&&!p.panelFocus&&!p.library.open&&!p.gear.open&&!p.releaseRequired;
   // Observer allocates strings on main thread, before audio lock. A tiny command
   // array avoids any main-thread allocation while holding the device mutex.
   struct Commands {struct C{audio84::Cue cue;double gain,pan,speed;};std::array<C,16>items{};size_t n=0;void play(audio84::Cue cue,double g=1,double p=0,double s=1){if(n<items.size())items[n++]={cue,g,p,s};}} commands;

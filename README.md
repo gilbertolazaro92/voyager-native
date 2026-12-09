@@ -1,3 +1,13 @@
+# Ronda143 — cuaderno de equipo EVA de consulta
+
+Fuentes **0.143.0 / guía1.7.37, migración parcial**. Diez fichas: siete mejoras y tres protecciones, también pendientes; estado/rango, efectos, costes CR y Cu/Fe, rutas B-01 y ORBE, instalación y guías paginadas. Datos del dueño actual de estación/retorno, sin compras ni cambios de economía o formatos. K/L3 conserva el libro de campo.
+
+Contrato `reference/GEAR-BOOK-143.md`; cierreúnico `cierres/RONDA-143.md`. QA proporcional: oráculo137, CPU y HostSDL/GL1.4 con teclado/ratón/mando virtual, foco/resize/F5/recarga y regresión114/142. Protección nominal75%, **sin inventar lectura ambiental actual**. Nave/RI/AC y sistemas excluidos no incorporados. Sin nuevo jugable ni subidaDrive; la entrega142 permanece vigente. LimpiezaPOST142 archivó las versiones antiguas: no se vuelven a exigir copias locales122.
+
+Estimación orientativa retenida:~70%(65–75%)/14–22rondas; no avance certificado ni cuenta atrás por ronda. No hardware/FPS/partidasWeb/paridadglobal137; fortalezas/oleadas/F0 aplazados.
+
+---
+
 # Ronda142 — paneles de servicios y entrega64 solicitada
 
 Fuentes **0.142.0 / guía1.7.37, migración parcial**. Siete mejoras EVA con rango/efecto/precio/MAX; páginas de módulos/entorno separadas, filtros cotizados, kit20IO con stock libre/cooldown y seis canjes con lotes/resto/tasa. Todo lee los modelos actuales: sin nuevos precios, cobros, recursos ni formatos.
