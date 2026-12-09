@@ -1,3 +1,11 @@
+# Petición vigente145 — adoptar base1.7.50; fortalezas aún aplazadas
+
+- Usuario: «actualiza a versión base1.7.50, aunque no implementaremos aún las fortalezas como te había especificado». Adoptar referencia original verificada/identidad/plan; no inventar paridad funcional ni portar F0/oleadas/guarniciones/cofres/silueta/bancosfortaleza mezclados en archivos comunes. CanjeoroORBE1:1 normal detectado y pendiente de implementación económica con matriz.
+- Pregunta del usuario: si se eliminará el botónExpediciones al acabar. Respuesta/propuesta: unificar sus funciones enNueva/Continuar/Cargar y retirar la entrada experimental separada sólo tras validación y confirmación del diseño final. **La pregunta no autoriza retirarlo ahora; se conserva y no se elimina funcionalidad ni acceso a partidas.**
+- Mantener alto ritmo prudente/cierreligero≤15líneas/commit+tag/planprevio. QA proporcional para esta adopciónsin economía/dueños/formatos; no nueva distribución/subidaDrive por rutina.145noesjugable1750completo. Preservar historia/original137+delta1750/corpus/QA/partidas/última entrega142; no repetir limpiezaPOST142. Operativos externos fueraZIP/Drive.
+
+---
+
 # Petición vigente144 — continuar al mayor ritmo prudente
 
 - Siguiente ronda autorizada. Bloque144 anunciado: integrar carta estelar de consulta enJourney, mapa/rutas/puertos/códigos y catálogo remoto con teclado/ratón/mando. Referencia sin viajes ni consumo; no desbloquear fortalezas/F0 ni afirmar campaña/perfiles137 integrados. Plan antes de producto, no crear dueño/estado de navegación nuevo.

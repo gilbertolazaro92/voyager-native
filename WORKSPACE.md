@@ -1,3 +1,13 @@
+# Ronda145 — nueva base de referencia1.7.50
+
+Fuentes **0.145.0 / guía1.7.50, migración parcial**. Proyecto original verificado y comparado con137:706archivosiguales,33modificados,16nuevos,0retirados. Referencia completa reconstruible sin red desde137+delta exacto. Se actualizan identidad y plan, **no se declara implementada toda1.7.50** ni cambia el juego integrado hasta144.
+
+**Fortalezas, oleadas y F0 siguen aplazadas por orden expresa.** El canje normal de oro1:1 enORBE queda identificado para la siguiente implementación con matriz económica; no se activa en esta adopción. Contrato `reference/BASE-MIGRATION-1750-145.md`, planvigente `PLAN-1x1-1.7.50.md`, cierreúnico `cierres/RONDA-145.md`. Oráculos/historia137 conservados.
+
+El botónExpediciones **se conserva**. Propuesta de fasefinal: unificar sus funciones enNueva/Continuar/Cargar y, tras validar acceso a partidas, retirar sólo la entrada experimental separada. No es retirada inmediata ni eliminación de funcionalidad. Sin nuevo jugable/Drive; última entrega142. No hardware/FPS/paridadglobal/guardadosWeb1750 acreditados.
+
+---
+
 # Ronda144 — carta estelar de consulta en expedición
 
 Fuentes **0.144.0 / guía1.7.37, migración parcial**. Carta de32estrellas con rutas orientativas desdeSOL, puertos/códigos y consulta de sistemas/cuerpos, integrada con teclado/ratón/mando enJourney. Usa procedencia real; sin saltos, consumo, comandos de viaje, superficies nuevas o cambios de guardado. Fortaleza/F0 no se habilitan. Inspección de sistemas usa el catálogo nativo **parcial**, no acredita perfiles completos137 ni campaña interestelar.

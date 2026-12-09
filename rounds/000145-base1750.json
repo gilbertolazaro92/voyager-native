@@ -1,0 +1,117 @@
+{
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.zip": "15cc87fe903d9e24060a2650f247f2572958b9f74d087d759cdac98a5188ddee",
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.md": "e0f69b1da03a4e603ba16c183f49ab480fd10c9e0961cee1a80c341fb28c1298",
+    "/home/user/mantenimiento/limpieza-post142/drive.json": "6a065ce22aa901088188be84f9d41f9cf23043f3b9fd0cb5a2a0fc4c44adff05",
+    "/home/user/mantenimiento/limpieza-post142/resultado.json": "a6a8be65682c0c239a375b206340a3cf47b5b24ed8171dad84de9121463c7c58"
+  },
+  "id": "145",
+  "tag": "ronda-145",
+  "closure": "cierres/RONDA-145.md",
+  "shared_owners": false,
+  "planning_note": "ANTESproducto145. Orden usuario adoptar referencia1.7.50 manteniendo fortalezas/oleadas/F0aplazadas. ZIPDrive10x_WwacT3yig1SOJwcsZ9AFCG3xPQGon6717403B MD58aed1984d4fb8fcd851a71bd16f8f27f CRC779PASS. Delta33changed16new706samevs137. No portar cambiosmixtosfortress; canjeoro1:1 pendienteexplicito por tocar economia/matriz. Mantenerhistoria/corpus137, nueva identidad0.145.0/guia1750PARCIAL, restauracionoriginalcompletodesde137+deltaTARverificadoen.cache. Nocambiosmenu: unificacionNueva/Continuar/Cargar propuesta para fasefinal no autorizacionderetirarinmediato. QAfoco referencia/metadata/guardscope+CPUatlas144+SDLhost/humo/F5reload; noAppmain/jugableDrive/32/sanporrutina.",
+  "changed": "Adoptada guia1.7.50 parcial: origenZIP verificado, inventario755archivos/delta137, fuentes nuevas y reconstruccion exacta reproducible. Identidad0.145.0/base1750 y plan nuevo con fortalezas/oleadas/F0aplazados; canjeoro pendiente, sin economia/guardado/menu nuevos.",
+  "not_tested": "Migracionfuncionalcompleta1750,fortalezas/oleadas/F0/canjeoro,campanainterestelar/perfilescompletos,Appmain/jugabledistribuido/i686/sanitizadores/hardwareAtomGMA950FPS/mandoaudiofisicos/partidasWeb. BotonExpedicionesNOretirado;unificacionfinalsolo propuesta.",
+  "risks": "Baseactualizadaesreferenciadeport,noimplementacioncompleta. Cambiosfortalezaaislados,inclusolosmezcladosenmoduloscomunes. Canjeoro1:1aplazadohastaeconomia+matriz. Historial/oraculos137intactos. Original1750completoreconstruibledesde137+deltaTAR;sinDriveescrituras.",
+  "next": "Implementarcambiosnormales1750priorizandocanjeoroORBE1:1conmatrizeconomica,orestantesperfiles/campaña. No portarfortalezas/oleadas/F0sin nuevaorden. UnificaraccesosNueva/Continuar/CargarantesderetirarExpedicionesenfasefinal,pendientedeconfirmaciondelusuario.",
+  "changes": [
+    "rounds/000145-base1750.json",
+    "src/build_identity.hpp",
+    "reference/active-version.json",
+    "reference/BASE-1750-DELTA-145.json",
+    "reference/base1750-delta145.tar.xz",
+    "reference/BASE-MIGRATION-1750-145.md",
+    "PLAN-1x1-1.7.50.md",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "package.json",
+    "package-lock.json",
+    "tools/restore-base1750.py",
+    "tools/check-base1750-145.py",
+    "reference/base1750-source145/package.json",
+    "reference/base1750-source145/README.md",
+    "reference/base1750-source145/docs/PRUEBAS-1.7.43.md",
+    "reference/base1750-source145/docs/PRUEBAS-1.7.41.md",
+    "reference/base1750-source145/docs/PRUEBAS-1.7.48.md",
+    "reference/base1750-source145/docs/PRUEBAS-1.7.44.md",
+    "reference/base1750-source145/docs/PRUEBAS-1.7.38.md",
+    "reference/base1750-source145/docs/PRUEBAS-1.7.42.md",
+    "reference/base1750-source145/docs/PRUEBAS-1.7.50.md",
+    "reference/base1750-source145/docs/PORT-LINUX-1.7.md",
+    "reference/base1750-source145/docs/DISENO-1.7.md",
+    "reference/base1750-source145/docs/PRUEBAS-1.7.46.md",
+    "reference/base1750-source145/docs/PRUEBAS-1.7.40.md",
+    "reference/base1750-source145/docs/PRUEBAS-1.7.47.md",
+    "reference/base1750-source145/docs/PRUEBAS-1.7.39.md",
+    "reference/base1750-source145/docs/PRUEBAS-1.7.49.md",
+    "reference/base1750-source145/docs/PRUEBAS-1.7.45.md",
+    "reference/base1750-source145/docs/IMPLEMENTACION-1.7.37-1.7.50.md",
+    "reference/base1750-source145/test/canje.js",
+    "reference/base1750-source145/test/estacion_fortaleza_web.py",
+    "reference/base1750-source145/test/estacion_fortaleza.js",
+    "reference/base1750-source145/test/smoke.js",
+    "reference/base1750-source145/test/patrullas.js",
+    "reference/base1750-source145/test/mineria_continua.js",
+    "reference/base1750-source145/test/superficie_fortaleza.js",
+    "reference/base1750-source145/test/orbe_materiales.js",
+    "reference/base1750-source145/test/superficie_fortaleza_web.py",
+    "reference/base1750-source145/src/game/scene_game.js",
+    "reference/base1750-source145/src/game/field_combat.js",
+    "reference/base1750-source145/src/game/supply_logic.js",
+    "reference/base1750-source145/src/game/yard_visit.js",
+    "reference/base1750-source145/src/game/render.js",
+    "reference/base1750-source145/src/game/inventory.js",
+    "reference/base1750-source145/src/game/patrol.js",
+    "reference/base1750-source145/src/game/changelog.js",
+    "reference/base1750-source145/src/game/fort_watch.js",
+    "reference/base1750-source145/src/game/scene_title.js",
+    "reference/base1750-source145/src/game/fort_ground.js",
+    "reference/base1750-source145/src/game/vestige_chest.js",
+    "reference/base1750-source145/src/game/yard_decks.js",
+    "reference/base1750-source145/src/game/banco.js",
+    "reference/base1750-source145/src/game/vestige_panel.js",
+    "reference/base1750-source145/src/game/guardian_gate.js",
+    "reference/base1750-source145/src/game/fort_inside.js",
+    "reference/base1750-source145/src/main.js"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "base1750-reference-cpu",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-base1750-145.py",
+          "cpu",
+          "{scratch}"
+        ],
+        "expect": "BASE1750_145_CPU_PASS",
+        "timeout": 1200
+      },
+      {
+        "name": "base1750-host-sdl",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-base1750-145.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "BASE1750_145_SDL_PASS",
+        "timeout": 1000
+      }
+    ],
+    "humo": [
+      {
+        "name": "base1750-host-save-resume",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-base1750-145.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "BASE1750_145_SMOKE_PASS",
+        "timeout": 600
+      }
+    ]
+  }
+}
