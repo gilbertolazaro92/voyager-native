@@ -1,3 +1,11 @@
+# Petición vigente133 — continuar implementaciones
+
+- Unidad elegida: cerrar socavado137 de árboles/plantas con hechos confirmados del tick y consumidores reales de caída/flyers. No tocar premios, kernelcompartido ni formatos; snapshotprivado preparatorio del Controller y lotes acotados. Plan133 antes de producto.
+- QA enfocadaCPU/oráculo137, SDLGL por render y humo cargar/F5/reanudar; un cierre≤15líneas con No probado, commit/tag mediante herramienta. Casos capacidadllena, galería profunda, precortados y Returnpagado.
+- Mantener capacidad128MB, originales/corpus/partidas/122dual/índices remotos. Sin nuevo ZIP/Drive/jugable. Objetivo137 parcial; fortalezas/oleadas/F0 aplazados, normales/S0 incluidos. Fuentes autorizadas sin consultas reiteradas.
+
+---
+
 # Petición vigente132 — alto ritmo hasta límite prudente
 
 - Unidad elegida: atmósfera137 completa de nubes, spriteoriginal+tintebioma+climareal+calidad/lunas/vacío/fade/cacheGL. Presentación privada; sin abrir guardados/economía ni caza-fortaleza. Plan132 antes de producto.

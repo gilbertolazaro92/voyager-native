@@ -1,5 +1,9 @@
 # Plan vigente — base objetivo1.7.37, migración parcial desde1.6.14
 
+## Bloque133 — socavado de flora confirmado
+
+Integrados caída de árboles/flyers de madera/fibra/cristal al retirar su apoyo real. Snapshotcutprivado Controller antes de tick, transición0→cut y excavatedconfirmado; batch24FIFO, dedup y clearreload. No modificar kernel/economía/formatos; estado y recursos permanecen autoridad. Contrato `reference/UPROOT-FX-133.md`; fuenteSceneGame137VERBATIM y viaje real con mejoras pagadas para validar Return. Pausa/redraw/F5/UIreload/nuevoHost sin replay. Canopydinámico/audioflyer y demás delta137 siguen pendientes; próxima unidad nofortaleza servicios/terreno según riesgo.
+
 ## Bloque132 — nubes según atmósfera y parte real
 
 Integrado spriteoriginal137, distribución/cobertura estable, perfiles meteorológicos/tintebioma, tres capas/parallax/reflejo, calidad0/vacío/luna sin nubes, fadealtitud y cachePOTGL1.4. Sólo Host privado; sin cambios de simulación/economía/formatos. Contrato `reference/CLOUD-WEATHER-132.md`. Vuelo retenido sin dueñoWeather usa calma explícita; no reclamar clima simulado en vuelo, skyAlt suavizado o perfilesglobales137. Flight_rig/caza está asociado al bloque hostil aplazado: no confundirlo con Alondra normal (alondra_model.js y ship.js no tienen delta614→137). Siguiente unidad: servicios/terreno nofortaleza según revisión, conservando QA proporcional.
@@ -32,7 +36,7 @@ Inventario `reference/BASE-137-DELTA-126.json`:739archivos en1.7.37 frente a682 
 
 1. **126 integrada:** política visible de destinosfortaleza sin transacciones; ficha de atmósfera1.7.37 en confirmación de viaje natural. Comprobaciónoriginal175sistemas/1575cuerpos de clasificación/identidad/clima/ancho/padres/atmósfera/estaciónsolar. Confirmación a cancelar y recorrido normal preservados. Contrato `reference/BASE-MIGRATION-126.md`.
 2. **128 parcial integrada:** solarDaylight/distancia del padre, exposiciónsolar y reglas de baja luz para casco/focos, desde dueñoactual, sin tocar economía/formatos. Contrato `reference/SOLAR-LOW-LIGHT-128.md`; servo/audio/interiores/perfilescompletos quedan pendientes. **Todavía pendiente:** cambios nofortaleza de vuelo/control/Alondra, y su interacción con clima/perfil de estrella. Revisar flight_model/scene/art/route/rig, starsystem/galaxy, headlamp/night_watch/night_art/render; no conectar por accidente las ramasfortaleza mezcladas en estos módulos. El color/tipo/perfil nuevo de estrella NO se declara migrado por validar cuerpos naturales.
-3. **129–130 parcial integrada:** fragmentos/tala manual y flyers de minería/recolección. **Pendiente:** socavar, canopydinámico, resto de terreno/vegetación y biome_music. El nuevo harvest_fx requiere eventos reales del dueño, no inferir recursos ganados al dibujar. Conservar Native/Journey actuales y persistencia del terreno editado.
+3. **129–130 y133 parcial integrada:** fragmentos/tala manual, flyers de minería/recolección y socavado de árboles/plantas. **Pendiente:** canopydinámico, audioflyer, resto de terreno/vegetación y biome_music. El nuevo harvest_fx requiere eventos reales del dueño, no inferir recursos ganados al dibujar. Conservar Native/Journey actuales y persistencia del terreno editado.
 4. **Pendiente:** talleres/suministros/banco/libro/textos/interfaz y estaciónsolar. Separar diferenciasmixtas de yard_plan/decks/hull/scene/visit para preservar serviciosnormales sin portarF0. Catálogo/combat/supply mezclan usos: no quitar todo combate ni toda estación al excluir fortalezas.
 5. **Aplazado por orden:** fort_inside/fort_watch/fortress/fort_ground, oleadas y estaciónfortaleza, bloqueos/guardianes y ramas asociadas; reconsiderar sólo cuando el usuario entregue correcciones y autorice su integración.
 

@@ -29,6 +29,7 @@ struct JourneyMaterialFX {
   auto at=[&](int x,int y,int item){auto p=camera.point(x*TILE+TILE/2.,y*TILE+TILE/2.);emit(p.first,p.second,item);};
   if(g.brokenTile)at(g.brokenTile->x,g.brokenTile->y,minedItem(g.brokenTile->tile));
   if(g.plantRemoved)at(g.plantRemoved->x,g.plantRemoved->y,g.plantRemoved->item);
+  if(g.brokenTile)for(size_t k=0;k<std::min(g.uprooted.count,g.uprooted.removals.size());++k){const auto&r=g.uprooted.removals[k];at(r.x,r.y,r.item);}
   step(g.elapsed); // Original updateFlyers runs after removal, including the birth frame.
  }
  // Destination supplied each draw; the stored origin never follows camera.

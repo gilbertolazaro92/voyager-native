@@ -2,6 +2,7 @@
 #include "journey_repository.hpp"
 #include "journey_input.hpp"
 #include "journey_ground_view.hpp"
+#include "journey_uproot_feedback.hpp"
 
 namespace vy::expedition {
 //079 Headless consumer of078, NOT an enabled App scene or another resource owner.
@@ -12,6 +13,7 @@ class JourneyController {
  std::unique_ptr<Journey>live_;
  std::string token_;
  JourneyInput input_;
+ JourneyUprootFeedback uproot_; //133 reusable pre-tick cut bits only; never archive authority.
  bool dirty_=false,blocked_=false;uint64_t feedbackStep_=0; //129 local presentation delivery token, never archived/command authority.
 public:
  enum class Durability {Unknown,Confirmed,Uncertain};
@@ -27,7 +29,7 @@ public:
  };
  struct Result {
   struct MaterialRemoval {int x=0,y=0,item=-1;}; //130 confirmed plant-removal fact, not a reward claim.
-  struct GroundFeedback {bool tick=false,boot=false,jump=false,land=false,excavated=false,firing=false;int tile=0,bootTile=0;double elapsed=0;uint64_t generation=0,sequence=0;std::optional<drill::Target>brokenTile;std::optional<size_t>cutTree;std::optional<MaterialRemoval>plantRemoved;};
+  struct GroundFeedback {bool tick=false,boot=false,jump=false,land=false,excavated=false,firing=false;int tile=0,bootTile=0;double elapsed=0;uint64_t generation=0,sequence=0;std::optional<drill::Target>brokenTile;std::optional<size_t>cutTree;std::optional<MaterialRemoval>plantRemoved;JourneyUprootFeedback::Batch uprooted;};
   GroundFeedback ground;
   Code code=Code::NoEffect;bool published=false,durable=false,recovered=false,pageRead=false;int discoveries=0;
   std::string message;int amount=0;supply::MillResult mill;
@@ -146,8 +148,12 @@ public:
     i.toolHeld=i.fireHeld=sample.heldTool;i.pointer=frame.pointer;i.pad=frame.pad;
     i.width=674;i.height=445;i.followY=300;i.aim.view={c.x-337,c.y,674,445};i.aim.pad=!frame.pointer;
     i.aim.x=frame.aimX;i.aim.y=frame.aimY;i.toolX=wrap(c.x-337+frame.aimX,c.width);i.toolY=c.y+frame.aimY;
+    //133 Capture only tool-eligible ticks, BEFORE the authoritative in-place
+    // kernel. The fixed result batch below cannot allocate after mining.
+    if(i.toolHeld&&v.access().free()&&!(v.encounter().enabled&&v.tool().fire))uproot_.capture(v.vegetation());else uproot_.clear();
     auto known=v.book().data.known.size();auto out=live_->stepSurface(i);Result result;result.code=Code::Applied;
     result.discoveries=int(live_->surface().book().data.known.size()-known);result.ground={true,out.motion.events.boot,out.motion.events.jump,out.motion.events.land&&out.landAudible,bool(out.tool.excavated),out.tool.firing,out.tool.tile,out.bootTile};result.ground.elapsed=sample.dt;result.ground.generation=input_.generation();result.ground.sequence=++feedbackStep_;result.ground.brokenTile=out.tool.excavated;
+    result.ground.uprooted=uproot_.finish(live_->surface().world(),live_->surface().vegetation(),out.tool.excavated);
     if(out.tool.loot.changed&&out.tool.harvest){
      const auto&t=*out.tool.harvest;if(t.tree)result.ground.cutTree=t.index;
      else{const auto&p=live_->surface().vegetation().nativePlants.at(t.index);int item=p.drop=="fiber"?9:p.drop=="crystal"?10:-1;if(item>=0)result.ground.plantRemoved=Result::MaterialRemoval{t.x,t.y-1,item};}

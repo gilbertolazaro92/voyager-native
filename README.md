@@ -1,3 +1,11 @@
+# Ronda133 — socavado visible de árboles y plantas1.7.37
+
+Fuentes **0.133.0 / guía1.7.37, migración parcial**. Excavar el apoyo real de flora activa caída de árboles y flyers de madera/fibra/cristal desde transiciones confirmadas. Sin cambiar botín/kernel/guardados: si la mina agota espacio, la flora retirada puede animarse sin premio adicional. Galerías profundas/precortados/bolsa bloqueada no inventan efectos.
+
+Contrato `reference/UPROOT-FX-133.md`; cierreúnico `cierres/RONDA-133.md`. Oráculo SceneGame137VERBATIM, CPU/SDLGL y humo; superficie inicial y regreso con mejoras pagadas, pausa/F5/reload sin replay. No canopydinámico/audioflyer/global137/hardware. Sin nuevo ZIP/Drive/jugable;122dual/índices remotos protegidos. Fortalezas/oleadas/F0 siguen aplazados, normales/S0 intactos.
+
+---
+
 # Ronda132 — nubes originales y clima real1.7.37
 
 Fuentes **0.132.0 / guía1.7.37, migración parcial**. Sprite original de nubes, tres capas/parallax, tintes por bioma y cobertura/velocidad/opacidad por el parte meteorológico actual. Lunas/sinatmósfera y calidad0 sin nubes ni texturas; fadealtitud y cache12POTGL1.4. Sin alterar clima simulado, recursos, RNGmecánico ni guardados.

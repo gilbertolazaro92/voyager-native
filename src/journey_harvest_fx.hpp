@@ -50,6 +50,9 @@ struct JourneyHarvestFX {
   stepTrees(g.elapsed);
   if(g.brokenTile)block(*g.brokenTile);
   if(g.cutTree){auto v=j.surface();const auto&plants=v.vegetation();if(*g.cutTree<plants.nativeTrees.size()&&plants.nativeTrees[*g.cutTree].cut)tree(plants.nativeTrees[*g.cutTree],*g.cutTree<plants.forestTrees.size()&&plants.forestTrees[*g.cutTree],v.passenger().facing);}
+  //133 Only confirmed pre/post-cut removals from this excavation, never a
+  // scan of saved cut history or an inference from wood counters.
+  if(g.brokenTile)for(size_t k=0;k<std::min(g.uprooted.count,g.uprooted.removals.size());++k){const auto&r=g.uprooted.removals[k];if(!r.tree)continue;auto v=j.surface();const auto&plants=v.vegetation();if(r.index<plants.nativeTrees.size()&&plants.nativeTrees[r.index].cut)tree(plants.nativeTrees[r.index],r.index<plants.forestTrees.size()&&plants.forestTrees[r.index],v.passenger().facing);}
   stepBlocks(g.elapsed);
  }
  template<class Rect>void drawBlocks(double cx,double cy,double width,Rect rect)const{
