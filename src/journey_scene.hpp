@@ -21,7 +21,7 @@ private:
  int64_t device_=-1;
  uint64_t revision_=1,observedGeneration_=0;
  size_t selected_=0;
- JourneyBook library_;JourneyGearBook gear_;JourneyAtlas atlas_;
+ JourneyBook library_;JourneyGearBook gear_;JourneyAtlas atlas_;JourneyOrbitMap orbitMap_;
  bool exchangeOne_=false; //146 UI only; owner/archive never stores a batch or stale quote.
  std::string bodyTarget_; //118 ephemeral confirmation only, never travel authority
  bool cargoOpen_=false,cargoHold_=false;size_t cargoSlot_=0;int cargoQty_=1;
@@ -36,6 +36,7 @@ private:
   if(!controller_->journey().cargoPanelReady())cargoOpen_=false;
   if(gear_.open&&!JourneyGearBook::available(controller_->journey())){gear_.close();panelFocus_=false;}
   if(atlas_.open()&&!JourneyAtlas::available(controller_->journey())){atlas_.close();panelFocus_=false;}
+  if(orbitMap_.open()){auto at=controller_->journey().orbit();if(!JourneyOrbitMap::available(controller_->journey())||!at||at->systemSeed!=orbitMap_.data->system.seed||at->body!=orbitMap_.data->origin){orbitMap_.close();panelFocus_=false;}}
   auto generation=controller_->view().generation;
   if(generation!=observedGeneration_){observedGeneration_=generation;release();}
  }
@@ -61,15 +62,26 @@ private:
      //126 Pure feedback: never create a command/confirmation/transaction or
      // advance the serial. In particular, F0 must never fall back to S0.
      result.code=Controller::Code::Refused;result.message=JourneyDestinationScope::message();break;
+    case Panel::Kind::OrbitOpen:
+     if(gear_.open||library_.open||atlas_.open()||cargoOpen_||confirming_||!bodyTarget_.empty()||controller_->view().paused||controller_->view().blocked)break;
+     if(orbitMap_.show(controller_->journey()))panelFocus_=true;break;
+    case Panel::Kind::OrbitClose:orbitMap_.close();panelFocus_=false;break;
+    case Panel::Kind::OrbitPrevious:orbitMap_.move(-1);break;
+    case Panel::Kind::OrbitNext:orbitMap_.move(1);break;
+    case Panel::Kind::OrbitSelect:orbitMap_.select(size_t(button.cargoIndex));break;
+    case Panel::Kind::OrbitAccept:{
+     auto view=panel();if(!view.orbitOffer||!view.orbitOffer->enabled)break;
+     auto action=*view.orbitOffer;orbitMap_.close();return perform(action,fault);
+    }
     case Panel::Kind::BodyPlan:bodyTarget_=button.id;panelFocus_=true;break;
     case Panel::Kind::BodyCancel:bodyTarget_.clear();break;
     case Panel::Kind::AtlasOpen:
-     if(gear_.open||library_.open||cargoOpen_||confirming_||!bodyTarget_.empty()||controller_->view().paused||controller_->view().blocked)break;
+     if(orbitMap_.open()||gear_.open||library_.open||cargoOpen_||confirming_||!bodyTarget_.empty()||controller_->view().paused||controller_->view().blocked)break;
      if(atlas_.show(controller_->journey()))panelFocus_=true;break;
     case Panel::Kind::AtlasClose:atlas_.close();panelFocus_=false;break;
     case Panel::Kind::AtlasCommand:atlas_.command(button.cargoIndex);panelFocus_=atlas_.open();break;
     case Panel::Kind::GearOpen:
-     if(!JourneyGearBook::available(controller_->journey())||cargoOpen_||library_.open||confirming_||!bodyTarget_.empty()||controller_->view().paused||controller_->view().blocked)break;
+     if(orbitMap_.open()||!JourneyGearBook::available(controller_->journey())||cargoOpen_||library_.open||confirming_||!bodyTarget_.empty()||controller_->view().paused||controller_->view().blocked)break;
      gear_.show();panelFocus_=true;break;
     case Panel::Kind::GearClose:gear_.close();panelFocus_=false;break;
     case Panel::Kind::GearBack:gear_.back();panelFocus_=gear_.open;break;
@@ -77,7 +89,7 @@ private:
     case Panel::Kind::GearPrevious:gear_.turn(JourneyGearBook::work(controller_->journey()),-1);break;
     case Panel::Kind::GearNext:gear_.turn(JourneyGearBook::work(controller_->journey()),1);break;
     case Panel::Kind::BookOpen:
-     if(!controller_->journey().bookReason().empty()||cargoOpen_||confirming_||controller_->view().paused||controller_->view().blocked)break;
+     if(orbitMap_.open()||!controller_->journey().bookReason().empty()||cargoOpen_||confirming_||controller_->view().paused||controller_->view().blocked)break;
      library_.show(controller_->journey().surface().book());panelFocus_=false;break;
     case Panel::Kind::BookClose:library_.close();panelFocus_=false;break;
     case Panel::Kind::CargoOpen:cargoOpen_=true;cargoHold_=false;cargoSlot_=0;cargoQty_=1;panelFocus_=true;break;
@@ -109,7 +121,8 @@ private:
    // non-publishing interface/service paths may need an additional input fence.
    if(controller_->view().generation==generation&&!result.published)controller_->releaseInput();
    selected_=(button.kind==Panel::Kind::AskDiscard||button.kind==Panel::Kind::BodyPlan||button.kind==Panel::Kind::AtlasOpen||button.kind==Panel::Kind::AtlasCommand)?1:button.kind==Panel::Kind::CargoOpen?4:cargoOpen_?selected_:0; // safe default: cancel
-   if(result.code==Controller::Code::Reloaded){exchangeOne_=false;library_.close();gear_.close();atlas_.close();}
+   if(button.kind==Panel::Kind::OrbitPrevious||button.kind==Panel::Kind::OrbitNext||button.kind==Panel::Kind::OrbitSelect)selected_=3;
+   if(result.code==Controller::Code::Reloaded){exchangeOne_=false;library_.close();gear_.close();atlas_.close();orbitMap_.close();}
    sync();release();return {Kind::Interface,std::move(result)};
   }catch(const std::exception&e){
    if(controller_->view().generation==generation)controller_->releaseInput();
@@ -142,7 +155,7 @@ public:
  }
  static std::unique_ptr<JourneyScene>resume(const std::string&directory){return std::unique_ptr<JourneyScene>(new JourneyScene(Controller::resume(directory)));}
  const Controller&controller()const{return *controller_;}
- Panel panel()const{return Panel::project(*controller_,revision_,released_,panelFocus_,confirming_,selected_,width_,height_,cargoOpen_,cargoHold_,cargoSlot_,cargoQty_,library_,bodyTarget_,gear_,atlas_,exchangeOne_);}
+ Panel panel()const{return Panel::project(*controller_,revision_,released_,panelFocus_,confirming_,selected_,width_,height_,cargoOpen_,cargoHold_,cargoSlot_,cargoQty_,library_,bodyTarget_,gear_,atlas_,exchangeOne_,orbitMap_);}
  // These are host events, not queued gameplay commands. No focus toggling hack
  // is used to handle a controller hotplug or a world/panel context switch.
  void focus(bool value){bump();if(controller_->view().focused==value)controller_->releaseInput();else controller_->focus(value);sync();release();}
@@ -205,6 +218,14 @@ public:
    if(nav){moveSelection(nav,view);return {Kind::Interface};}
    if(choose&&view.buttons[view.selected].enabled)return perform(view.buttons[view.selected],Controller::Fault::None);
    return {Kind::Interface}; // save/tool/book cannot fall through a pending choice
+  }
+  if(orbitMap_.open()){
+   if(pauseEdge||backEdge||tabEdge)return perform({Panel::Kind::OrbitClose,"",true},Controller::Fault::None);
+   if(page||m.wheel)return perform({page>0||m.wheel<0?Panel::Kind::OrbitNext:Panel::Kind::OrbitPrevious,"",true},Controller::Fault::None);
+   if(click){auto point=view.layout.point(m.x,m.y);if(point){if(auto hit=orbitMap_.hit(point->first,point->second)){Panel::Button b{Panel::Kind::OrbitSelect,"",true};b.cargoIndex=int(*hit);return perform(b,Controller::Fault::None);}}auto hit=view.layout.hit(m.x,m.y,view.buttons.size());if(hit&&view.buttons[*hit].enabled)return perform(view.buttons[*hit],Controller::Fault::None);}
+   if(nav){moveSelection(nav,view);return {Kind::Interface};}
+   if(choose&&!click&&view.buttons[view.selected].enabled)return perform(view.buttons[view.selected],Controller::Fault::None);
+   return {Kind::Interface}; // F5/tools/book/pause cannot reach world or save.
   }
   if(atlas_.open()){
    if(pauseEdge||backEdge||tabEdge){Panel::Button b{Panel::Kind::AtlasCommand,"",true};b.cargoIndex=8;return perform(b,Controller::Fault::None);}

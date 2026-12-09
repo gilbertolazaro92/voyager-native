@@ -1,3 +1,13 @@
+# Ronda149 — carta orbital local interactiva
+
+Fuentes **0.149.0 / base1.7.50 parcial**. Carta orbital ligada a la **órbita física actual**, disponible en vuelo inicial y regreso ya llegado. No usa la semilla del terreno como identidad ni la referencia G00 de la carta estelar. Diagrama fijo en época0 con órbitas, planetas, lunas y astillero ordinario; selección por punto, flechas, rueda y mando, ficha del cuerpo actual/visitado y avisos.
+
+Seleccionar NO viaja. La acción de la carta reutiliza las ofertas vigentes del panel: los naturales abren su confirmación existente con **CANCELAR predeterminado**; S0 conserva la acción local ya existente y sus validaciones de combustible/guardado. Los destinos hostiles no habilitados siguen bloqueados y las fortalezas muestran «No porteado / En construcción», sin consumo. Cerrar/reanudar no persiste el mapa. Catálogo, terreno, recetas, pagos, dueños y formatos intactos; las listas previas siguen disponibles.
+
+QA enfocadaCPU/oráculo original1750+SDL y humo real de guardar/cargar; sin matriz rutinaria por tratarse de presentación/input privados. Único cierre `cierres/RONDA-149.md` vía `tools/round_close.py enfocada --plan rounds/000149-local-orbit-map.json`; no informes auxiliares, ZIP, Drive ni jugable nuevo. NO es campaña interestelar ni migración global de perfiles. Fortalezas/oleadas/F0 aplazadas, botónExpediciones conservado.
+
+---
+
 # Ronda148 — paneles de prensa y RI-01
 
 Fuentes **0.148.0 / base1.7.50 parcial**. Presentación integrada sobre los dueños existentes, sin cambiar pagos, RNG, inventarios ni formatos de guardado:

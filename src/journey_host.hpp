@@ -31,7 +31,7 @@ class JourneyHost {
  std::unique_ptr<JourneyScene>scene_;
  SDL_Window*window_;
  pc::Devices devices_;
- JourneyVisual visual_;JourneyVisual::Sprite bookSprite_,gearSprite_,atlasSprite_,suitSprite_;uint64_t suitFlames_=0;
+ JourneyVisual visual_;JourneyVisual::Sprite bookSprite_,gearSprite_,atlasSprite_,orbitSprite_,suitSprite_;uint64_t suitFlames_=0;
  JourneyHarvestFX harvest_;JourneyHarvestGL harvestGL_;JourneyMaterialFX materials_;
  JourneyCloudsGL clouds_;JourneySky sky_;JourneySolarLight solar_;JourneyBackground background_;JourneyTerrainGL terrain_;JourneyLightingGL lighting_;JourneySurfaceFXGL surfaceFX_;JourneyLamp lamp_;bool lampGesture_=false;int visualQuality_=1;
  JourneyStationGL stationGL_;JourneyDeckGL deckGL_;
@@ -65,7 +65,7 @@ class JourneyHost {
   const auto&e=j.surfaceActive()?j.surface().passenger():f.passenger();
   const auto&origin=f.retainedMeta().origin;double daylight=origin?solar_.resolve(origin->systemSeed,origin->body):1;
   double clock=j.phase()==Journey::Phase::Return?j.returning().surface().clock():j.surfaceActive()?j.surface().clock():f.retainedMeta().clock;
-  bool live=dt>0&&panel.state.focused&&!panel.state.paused&&!panel.state.blocked&&!closing_&&!panel.confirming&&!panel.panelFocus&&!panel.library.open&&!panel.gear.open&&!panel.atlas.open()&&!panel.releaseRequired&&panel.modal.empty()&&!panel.cargoOpen;
+  bool live=dt>0&&panel.state.focused&&!panel.state.paused&&!panel.state.blocked&&!closing_&&!panel.confirming&&!panel.panelFocus&&!panel.library.open&&!panel.gear.open&&!panel.atlas.open()&&!panel.orbitMap.open()&&!panel.releaseRequired&&panel.modal.empty()&&!panel.cargoOpen;
   workRig_.step(s,e,f.world().width(),clock,daylight,panel.state.generation,int(j.phase()),dt,live,audio_);
  }
  void syncSkyAltitude(const JourneyScene::Outcome*o=nullptr,double dt=0){
@@ -201,7 +201,7 @@ public:
   auto panel=scene_->panel();
   auto lampPoint=mouse.present?panel.layout.point(mouse.x,mouse.y):std::optional<std::pair<double,double>>{};
   bool lampClick=mouse.left&&lampPoint&&JourneyPanel::Rect{430,100,234,28}.contains(lampPoint->first,lampPoint->second);
-  bool lampEligible=panel.state.focused&&!panel.state.paused&&!panel.releaseRequired&&!closing_&&!panel.confirming&&!panel.panelFocus&&!panel.cargoOpen&&!panel.library.open&&!panel.gear.open&&!panel.atlas.open()&&panel.modal.empty()&&scene_->controller().journey().surfaceActive();
+  bool lampEligible=panel.state.focused&&!panel.state.paused&&!panel.releaseRequired&&!closing_&&!panel.confirming&&!panel.panelFocus&&!panel.cargoOpen&&!panel.library.open&&!panel.gear.open&&!panel.atlas.open()&&!panel.orbitMap.open()&&panel.modal.empty()&&scene_->controller().journey().surfaceActive();
   bool oldLamp=lamp_.on;lamp_.sample(keys_[SDL_SCANCODE_L]||pad.buttons[4]||lampClick,lampEligible,pad.device);
   if(oldLamp!=lamp_.on){audio_.sync(*scene_,closing_);audio_.lampTone(lamp_.on);}
   if(lampGesture_||(lampEligible&&lampClick)){
@@ -377,10 +377,13 @@ public:
   clip={10,6,650,84};rect(10,6,650,84,0x142435ee);text("EXPEDICION / VISTA EXPERIMENTAL",18,14,0x99e3dbff);auto audio=audio_.stats();rect(548,10,106,18,0x294b65ff);text(!audio.available?"AUDIO NO DISP.":audio.muted?"AUDIO OFF":"AUDIO ON",552,15,0xf4cf82ff);paragraph(JourneyVisual::guidance(j,panel),18,34,104,4,0xe7e1c7ff);
   clip={10,449,650,87};paragraph(notice_,16,452,106,3,0xf4cf82ff);text("WASD/ejes: mover / Espacio/A: primaria / E/X: contexto",16,496,0xd9e5efff);text("Tab/Back: panel / F5/Y: guardar / Esc/Start: pausa",16,511,0xd9e5efff);text("M / R3 / clic AUDIO: silencio - Cerrar: guardar / descartar",16,526,0xd9e5efff);
   for(const auto&paint:panel.paint()){clip=paint.rect;if(paint.kind==JourneyPanel::Paint::Kind::Fill)rect(clip.x,clip.y,clip.w,clip.h,paint.rgba);else text(paint.text,clip.x,clip.y,paint.rgba);}
-  if(j.surfaceActive()&&j.modal().empty()&&!panel.library.open&&!panel.gear.open&&!panel.atlas.open()&&!panel.cargoOpen&&!panel.confirming&&!closing_&&(j.phase()==Journey::Phase::Flight||j.phase()==Journey::Phase::Return)){
+  if(j.surfaceActive()&&j.modal().empty()&&!panel.library.open&&!panel.gear.open&&!panel.atlas.open()&&!panel.orbitMap.open()&&!panel.cargoOpen&&!panel.confirming&&!closing_&&(j.phase()==Journey::Phase::Flight||j.phase()==Journey::Phase::Return)){
    clip={0,0,674,445}; // Screen-space: above world exposure/HUD, never the side panel.
    text("SACO",362,151,0xf4cf82ff);rect(398,151,12,12,0x1d3548ff);rect(402,148,4,3,0xe7c995ff);rect(399,152,10,9,0xb5813fff);
    materials_.draw(404,156,rect);
+  }
+  if(panel.orbitMap.open()){
+   clip={0,0,674,445};rect(0,0,674,445,0x091722ff);orbitSprite_.set(panel.orbitMap.render(j,panel.orbitNotice).r);orbitSprite_.draw(rect,0,JourneyBook::top,JourneyBook::scale);
   }
   if(panel.atlas.open()){
    clip={0,0,674,445};rect(0,0,674,445,0x091722ff);atlasSprite_.set(panel.atlas.render().r);atlasSprite_.draw(rect,0,JourneyBook::top,JourneyBook::scale);

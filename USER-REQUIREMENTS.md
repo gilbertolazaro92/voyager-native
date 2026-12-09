@@ -1,3 +1,10 @@
+# Petición vigente149 — continuar al mayor ritmo prudente
+
+- Carta orbital local interactiva sobre órbita y permisos existentes; sin iniciar campaña interestelar ni fortalezas. Plan previo/QA proporcional y humo real, un cierre≤15líneas/commit/tag.
+- Mantener originales, historia, partidas y Expediciones; sin informes auxiliares, ZIP/Drive/jugable por rutina.
+
+---
+
 # Petición vigente148 — siguiente ronda, ritmo alto prudente
 
 - Bloque coherente de paneles RC-08/astillero/Sistemas RI-01, sin modificar economía/guardado ni habilitar campaña/fortalezas.

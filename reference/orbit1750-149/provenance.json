@@ -1,0 +1,32 @@
+{
+  "guide": "1.7.50",
+  "scope": "Original starsystem layout/mapRadii/posEnMapa including parent moons and ordinary S0, epoch0 actual UI and extra geometry times; no travel/physics or global profile claim.",
+  "rows": 252,
+  "source_sha256": {
+    "src/game/assets.js": "e7bf594ba6a772dc5edf03f6398f59a63af869a19a43ce2568124a652e6cfcc8",
+    "src/game/celestial.js": "a247427a90674d7a2bec8b22bec00268276bb55770bc065e813ea3e1e89c7b1d",
+    "src/game/equipment_ink.js": "09399cf415a98e3cf4705ab5eed9dd2dd028eae6dc0285934f35ac3809b308ee",
+    "src/game/eva_model.js": "f5e25b2ce1e2323465c3a93436fd53eef7989ac91e04dcabeea1debe0cc812db",
+    "src/game/expedition_log.js": "bb3d7e9c686b4eb80e46e022b9d0de06670eea6b1522f67af8e5a39993dd3867",
+    "src/game/field_combat.js": "564b4db16d94671e031d6de81ef3e9ccf35d394414cdf381d9318fe72cf24130",
+    "src/game/foot_aim.js": "1375ce6694e7557edbbc45ac24f82efc9e74d5bed70307e6902fba8f6a3528d6",
+    "src/game/fort_ground.js": "eed12622d51e2bf94f7a11cdb91d490c1475f9f8a2888262de9b810504655631",
+    "src/game/fortress.js": "502a93efeb3a4de1b4047be31b4f231997d89e77a961cdbb50681cb87de8f24d",
+    "src/game/land_ink.js": "2b66d66bcc52f2cc0a48d2dfffb1fa151d22409f3a5ebc70779c9d2dfdc39c72",
+    "src/game/metal_loot.js": "ad9b2901aa8d31f6d032ae824c6224716351fa8c5928bc893224a7f703a8ac57",
+    "src/game/orbital_climate.js": "9989f583785b192ab55edb44aede39ea441b2a3ae6313c465f259403b22bce5c",
+    "src/game/pack_icons.js": "f7ca5c50e354e533a300fd94a5871112cc5155949cf9a2c59765150e8959dabe",
+    "src/game/patrol.js": "dac9c94535d9b253d8fd843f96fc86dae1f75eb29b0b08cd64f1a8e5a413a135",
+    "src/game/pilot_livery.js": "fc3b7d104294b0cb27b87f54e74e3f5125561bd1c73b357ecacabae84688d5b1",
+    "src/game/probe_art.js": "03288ae7504245bb6a3be0d0b108a16cc3811ce9441cba50aad0147fd04271ae",
+    "src/game/robot_response.js": "5aa9e0bca64c085e9bab4abec2f4770ab8b4926d56ee2f93dd12d8ba26b8da8c",
+    "src/game/salvage.js": "1a8d868a1447fb78f3f017a1454da21134f1beb7bccf7bbc3204ce6cc1c41c0e",
+    "src/game/sound_events.js": "5952afff5da55397721a168d13b1100f4d4e64fbe23266f4bb97fae66b4ba147",
+    "src/game/starsystem.js": "ea7bea1942233b58fa94f658a039e8fdea3e16072c4630f20f9035b99cf739dc",
+    "src/game/tool.js": "9a05554e151f288b2fd0a2d858b165c7d97d54e85adc65be99def1ed5676a45c",
+    "src/game/util.js": "9c5394c6c56571ada18e04623602a2a2bea1bac15c2c2545968222419758e818",
+    "src/game/wheel_art.js": "0fd36e7298b764a9b8acdee8b491462d08cd9c59bde1256129623bc388bbc6a0",
+    "src/game/world.js": "2ac458980da4388a8e764b10a1e6b5615fb2d03eb6061585d7c72e77ef90fa23",
+    "src/game/yard_plan.js": "caef53931fa0b36ebb77b3c2df39a2514dd211ec5f2afc291848ca1a7299cc5d"
+  }
+}

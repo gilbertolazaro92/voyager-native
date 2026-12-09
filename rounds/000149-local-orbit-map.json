@@ -1,0 +1,77 @@
+{
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.zip": "15cc87fe903d9e24060a2650f247f2572958b9f74d087d759cdac98a5188ddee",
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.md": "e0f69b1da03a4e603ba16c183f49ab480fd10c9e0961cee1a80c341fb28c1298",
+    "/home/user/mantenimiento/limpieza-post142/drive.json": "6a065ce22aa901088188be84f9d41f9cf23043f3b9fd0cb5a2a0fc4c44adff05",
+    "/home/user/mantenimiento/limpieza-post142/resultado.json": "a6a8be65682c0c239a375b206340a3cf47b5b24ed8171dad84de9121463c7c58"
+  },
+  "id": "149",
+  "tag": "ronda-149",
+  "closure": "cierres/RONDA-149.md",
+  "shared_owners": false,
+  "planning_note": "ANTESproducto149: cartaORBITALLOCALinteractivaJourneyOrbitMap privada;fuentej.orbitrealFlight/Returnllegado,NOsemillaterreinferida/atlasG00.NuevomodalPCenScene/Panel/Host reutilizabotonesvigentesBodyPlan(naturalconfirmcanceldefault)/GameBeginTransit(S0comoyaexiste)/DeferredDestinationfortalezas.Nopermisosnuevo,noviajeenclickseleccion,snapshotinmutable,sincamposarchivo/dueños/economia/modelo. Geometrialayout/positionnativa yaexistente cotejo1750VERBATIMenoraculoindependiente;t0cartaFIJA,noclock/RNG. UIcuerpospadre/lunas/orbitas/estacion/etiquetasactualseleccion/visitados/rechazos;prevnextmousekeyboardpad/focus/resize/stalefences. QAenfocadaCPUoraculo/geometria/Sceneconfirmcancel/pagoreal120+SDLnaturalreal/S0existente/favconservacion/legacy126yhumoguardarcargar. NOcampañainterestelar,niperfilesnuevos,nifortalezas/oleadas/F0. Uncierre<=15commit/tag;noZIP/Drive/jugable/informesauxiliares.",
+  "changed": "Carta orbital LOCAL interactiva del dueño actual: orbitas/cuerpos/lunas/S0, seleccionPC y survey/avisos/visitados;prepara confirmacionnatural cancelarpordefecto o ejecuta rutaS0 existente.Sin modificarcatalogo/pagos/dueños/formatos.Fuentes0.149.0/base1750parcial.",
+  "not_tested": "Matriznormal/i686/sanitizadores(presentacion/inputprivados,sindueños/economia/formatos),Appmain/jugabledistribuido/hardwareAtomGMA950FPS/audio-mandofisicos/Websaves/paridadglobal1750/perfiles-campañainterestelar/fortalezas/oleadas/F0.",
+  "risks": "Carta fijaepoca0consultiva,no posicionesfisicas.Rutas/recursosrevalidadospordueño;naturalexigeconfirmacionpreexistente y S0mantieneaccionpreexistente;fortalezasnopermitenviaje.No habilitaestrellasalconsultar.",
+  "next": "Continuar perfiles/campañanormal porfronterasautoridad/persistencia;mapalocal149NOcampañainterestelar. Norecontar148/147/146. FortalezasaplazadasyExpedicionesconservado.CierreligeroQAriesgo,sindistribucionporrutina.",
+  "changes": [
+    "rounds/000149-local-orbit-map.json",
+    "src/journey_orbit_map.hpp",
+    "src/journey_scene.hpp",
+    "src/journey_panel.hpp",
+    "src/journey_host.hpp",
+    "src/build_identity.hpp",
+    "tests/orbit149_tests.cpp",
+    "tests/orbit149_sdl_tests.cpp",
+    "tools/check-orbit149.py",
+    "tools/oracle-orbit149.cjs",
+    "reference/orbit1750-149/oracle.jsonl.gz",
+    "reference/orbit1750-149/provenance.json",
+    "reference/active-version.json",
+    "PLAN-1x1-1.7.50.md",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "package.json",
+    "package-lock.json"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "orbit149-cpu",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-orbit149.py",
+          "cpu",
+          "{scratch}"
+        ],
+        "expect": "ORBIT149_CPU_PASS",
+        "timeout": 1200
+      },
+      {
+        "name": "orbit149-sdl",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-orbit149.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "ORBIT149_SDL_PASS",
+        "timeout": 1200
+      }
+    ],
+    "humo": [
+      {
+        "name": "orbit149-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-orbit149.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "ORBIT149_SMOKE_PASS",
+        "timeout": 1200
+      }
+    ]
+  }
+}

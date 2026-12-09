@@ -6,6 +6,7 @@
 #include "journey_engineering_panel.hpp"
 #include "journey_gear_book.hpp"
 #include "journey_atlas.hpp"
+#include "journey_orbit_map.hpp"
 #include <optional>
 #include <vector>
 namespace vy::expedition {
@@ -13,7 +14,7 @@ namespace vy::expedition {
 // actual fixture remain authoritative. No resource owner or mutable world view.
 struct JourneyPanel {
  using Controller=JourneyController;
- enum class Kind {Checkpoint,Reload,AskDiscard,ConfirmDiscard,CancelDiscard,Pause,Resume,Game,CargoOpen,CargoClose,CargoContainer,CargoPrevious,CargoNext,CargoQuantity,BookOpen,BookClose,BodyPlan,BodyCancel,DeferredDestination,GearOpen,GearClose,GearRow,GearBack,GearPrevious,GearNext,AtlasOpen,AtlasClose,AtlasCommand,ExchangeBatch};
+ enum class Kind {Checkpoint,Reload,AskDiscard,ConfirmDiscard,CancelDiscard,Pause,Resume,Game,CargoOpen,CargoClose,CargoContainer,CargoPrevious,CargoNext,CargoQuantity,BookOpen,BookClose,BodyPlan,BodyCancel,DeferredDestination,GearOpen,GearClose,GearRow,GearBack,GearPrevious,GearNext,AtlasOpen,AtlasClose,AtlasCommand,ExchangeBatch,OrbitOpen,OrbitClose,OrbitPrevious,OrbitNext,OrbitSelect,OrbitAccept};
  struct Stamp {uint64_t generation=0,revision=0;};
  struct Rect {
   double x=0,y=0,w=0,h=0;
@@ -46,6 +47,7 @@ struct JourneyPanel {
    return {};
   }
  };
+ JourneyOrbitMap orbitMap;std::optional<Button>orbitOffer;std::string orbitNotice;
  JourneyBook library;JourneyGearBook gear;JourneyAtlas atlas;std::string bookSummary;
  Stamp stamp;Controller::View state;
  std::string title,location,modal,storage,reactorSummary,recoverySummary,recoveryDetail,destinationSummary;
@@ -106,8 +108,8 @@ struct JourneyPanel {
    text({20,210,630,24},"Instalacion desde la pila seleccionada en MOCHILA y en cabina.");
    if(reactorReserve)for(size_t i=0;i<5;++i){fill({20+double(i)*124,258,112,22},0x294b65ff);fill({20+double(i)*124,258,112*reactorReserve->segments[i]/20.,22},0x64d8b5ff);}
   }
-  if(engineeringLines.empty()&&!library.open&&!gear.open&&!atlas.open()&&!bookSummary.empty())text({18,424,630,18},bookSummary,0xf4cf82ff);
-  if(engineeringLines.empty()&&!library.open&&!gear.open&&!atlas.open()&&!cargoOpen&&modal!="natural-confirm"&&!recoverySummary.empty()){
+  if(!orbitMap.open()&&engineeringLines.empty()&&!library.open&&!gear.open&&!atlas.open()&&!bookSummary.empty())text({18,424,630,18},bookSummary,0xf4cf82ff);
+  if(!orbitMap.open()&&engineeringLines.empty()&&!library.open&&!gear.open&&!atlas.open()&&!cargoOpen&&modal!="natural-confirm"&&!recoverySummary.empty()){
    fill({10,190,650,44},0x14283ddd);text({18,193,634,18},recoverySummary,0xf4cf82ff);text({18,214,634,17},recoveryDetail,0x99e3dbff);
   }
   // Draw service cards AFTER the recovery HUD: no covered status lines.
@@ -129,8 +131,8 @@ struct JourneyPanel {
   }
   return out;
  }
- static JourneyPanel project(const Controller&c,uint64_t revision,bool ready,bool panelFocus,bool confirming,size_t selected,int width,int height,bool cargoOpen=false,bool cargoHold=false,size_t cargoSlot=0,int cargoQty=1,JourneyBook library={},const std::string&bodyTarget="",JourneyGearBook gear={},JourneyAtlas atlas={},bool exchangeOne=false){
-  JourneyPanel out;out.library=library;out.gear=gear;out.atlas=atlas;out.state=c.view();out.stamp={out.state.generation,revision};
+ static JourneyPanel project(const Controller&c,uint64_t revision,bool ready,bool panelFocus,bool confirming,size_t selected,int width,int height,bool cargoOpen=false,bool cargoHold=false,size_t cargoSlot=0,int cargoQty=1,JourneyBook library={},const std::string&bodyTarget="",JourneyGearBook gear={},JourneyAtlas atlas={},bool exchangeOne=false,JourneyOrbitMap orbitMap={}){
+  JourneyPanel out;out.orbitMap=orbitMap;out.library=library;out.gear=gear;out.atlas=atlas;out.state=c.view();out.stamp={out.state.generation,revision};
   out.cargoOpen=cargoOpen&&!confirming&&(c.journey().cargoPanelReady());out.cargoHold=cargoHold;
   out.cargoQty=cargoQty==10||cargoQty==64?cargoQty:1;
   out.panelFocus=panelFocus;out.confirming=confirming;out.releaseRequired=!ready;
@@ -179,6 +181,17 @@ struct JourneyPanel {
    if(auto presence=journey.orbit()){auto system=catalog::makeSystem(presence->systemSeed);if(const auto*b=system.find(bodyTarget))out.destinationSummary=JourneyDestinationScope::survey(*b);}
    command("VIAJAR a "+bodyTarget+" / 1.7 s / stock actual",Controller::Action::BeginTransit,!out.state.dirty&&journey.bodyTravelReason(bodyTarget).empty(),bodyTarget);
    add(Kind::BodyCancel,"CANCELAR (predeterminado)",ui);
+  }else if(out.orbitMap.open()){
+   out.title="Carta orbital LOCAL";out.location="Origen real "+out.orbitMap.data->origin;
+   // Reuse the actual live offers, never reconstruct travel eligibility here.
+   auto base=project(c,revision,ready,panelFocus,false,0,width,height,false,false,0,1,{},"",{},{},exchangeOne);
+   auto target=out.orbitMap.target();
+   for(const auto&b:base.buttons)if(b.id==target&&(b.kind==Kind::BodyPlan||b.kind==Kind::DeferredDestination||b.kind==Kind::Game&&b.action==Controller::Action::BeginTransit)){out.orbitOffer=b;break;}
+   const auto*body=out.orbitMap.data->system.find(target);
+   out.orbitNotice=target==out.orbitMap.data->origin?"Cuerpo actual: cierra carta para maniobrar.":out.orbitOffer&&out.orbitOffer->kind==Kind::DeferredDestination?"Fortaleza: no porteado / En construccion.":out.state.dirty?"Guarda fuera de la carta antes de viajar.":out.orbitOffer&&out.orbitOffer->enabled?(out.orbitOffer->kind==Kind::BodyPlan?"Preparar viaje: confirmacion con cancelar predeterminado.":"Astillero S0: ruta local existente, requiere combustible."):body&&body->danger?"Orbita hostil no integrada. No se inicia viaje.":"Ruta no disponible en el estado actual.";
+   add(Kind::OrbitClose,"Cerrar carta orbital",ui);
+   add(Kind::OrbitPrevious,"Cuerpo anterior",ui);add(Kind::OrbitNext,"Cuerpo siguiente",ui);
+   add(Kind::OrbitAccept,out.orbitOffer&&out.orbitOffer->kind==Kind::DeferredDestination?"No porteado / En construccion":out.orbitOffer&&out.orbitOffer->kind==Kind::BodyPlan?"Preparar viaje a "+target:"Viajar a "+target,game&&out.orbitOffer&&out.orbitOffer->enabled);
   }else if(out.atlas.open()){
    out.title="Carta estelar / SOLO CONSULTA";out.location="Origen real "+out.atlas.origin+" / referencia G00";
    add(Kind::AtlasClose,"Cerrar carta estelar",ui);
@@ -311,9 +324,10 @@ struct JourneyPanel {
     }
    }
   }
-  if(!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen&&journey.surfaceActive())add(Kind::BookOpen,"Libro de campo / cabina",game&&journey.bookReason().empty()&&out.modal.empty());
-  if(!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen)add(Kind::GearOpen,"Cuaderno EVA / solo consulta",game&&JourneyGearBook::available(journey));
-  if(!out.atlas.open()&&!out.gear.open&&!out.library.open&&!confirming&&!out.cargoOpen)add(Kind::AtlasOpen,"Carta estelar / solo consulta",game&&JourneyAtlas::available(journey));
+  if(!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen&&bodyTarget.empty())add(Kind::OrbitOpen,"Carta orbital local / destinos",game&&JourneyOrbitMap::available(journey));
+  if(!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen&&journey.surfaceActive())add(Kind::BookOpen,"Libro de campo / cabina",game&&journey.bookReason().empty()&&out.modal.empty());
+  if(!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen)add(Kind::GearOpen,"Cuaderno EVA / solo consulta",game&&JourneyGearBook::available(journey));
+  if(!out.orbitMap.open()&&!out.atlas.open()&&!out.gear.open&&!out.library.open&&!confirming&&!out.cargoOpen)add(Kind::AtlasOpen,"Carta estelar / solo consulta",game&&JourneyAtlas::available(journey));
   out.selected=out.buttons.empty()?0:std::min(selected,out.buttons.size()-1);
   out.layout=Layout::fit(width,height,out.selected);return out;
  }
