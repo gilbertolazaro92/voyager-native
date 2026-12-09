@@ -1,3 +1,11 @@
+# Petición vigente135 — siguiente ronda a ritmo alto hasta límite prudente
+
+- Unidad135 tras inspección: copas dinámicas137 integradas en árboles vivos y caídas manuales/socavado; reloj/weather actuales, también Return. Plan135 previo a producto. Caché binaria acotada; máscaras, economía, formatos y simulación intactos.
+- QA original137+CPU, SDLGL por render privado y humo arranca/carga/F5; regresiones de consumidores. Matriz completa sólo por hito o cambios a dueños compartidos. Un cierre≤15líneas con No probado, commit/tag por herramienta.
+- Mantener originales/corpus/partidas/122dual/índicesremotos y capacidad128MB. Sin ZIP/Drive/jugable ordinario. Fuentes autorizadas sin consultas reiteradas; objetivo137 parcial, fortalezas/oleadas/F0 aplazados y normales/S0 incluidos.
+
+---
+
 # Petición vigente134 — alto ritmo hasta límite prudente
 
 - Usuario: continuar la siguiente ronda de implementaciones, con ritmo alto sin elevar errores. Unidad elegida tras inspección: biome_music137 completo integrado a JourneyAudio, no módulo preparatorio. Plan134 antes de producto.

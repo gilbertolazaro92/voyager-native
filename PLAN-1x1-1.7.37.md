@@ -1,5 +1,9 @@
 # Plan vigente — base objetivo1.7.37, migración parcial desde1.6.14
 
+## Bloque135 — copas dinámicas y caída actual
+
+Integrada brisa137 en consumidores vivos/caídas con mismo reloj/weather actuales, caché64LRU de dos estados normalizados y máscaras estáticas. Sin cambios en botany compartido/kernel/economía/formatos; vuelo histórico sinWeather en calma explícita. Contrato `reference/CANOPY-135.md`; comparación Canvas137 de selección/raster/máscaras y QA CPU+SDLGL+humo/Returnpagado. No paridadglobal ni FPS/hardware. Siguiente bloque nofortaleza servicios/vuelo/terreno según inspección, sin añadir módulos aislados ni mezclar fronteras críticas.
+
 ## Bloque134 — música ambiental por bioma/cueva
 
 Integrados perfiles/secuenciador137, selección de superficie/cuevas naturales desde geometría actual y crust original, síntesis nativa de siete timbres, fundidos3s/canal musical y fences del Host. Reloj/RNG sólo audio, memoria fija48voces/4lanes, sin cambios a economía/formatos. Contrato `reference/MUSIC-134.md`; oráculo original de notas/gains/selección/celdasnaturales y QA CPU/SDL/humo con Returnpagado/S0normal. Sin PCMWebAudio ni hardware/FPS/global137. Próximo bloque nofortaleza canopy/servicios/vuelo según riesgo; no mezclar economía con audio privado.
@@ -40,7 +44,7 @@ Inventario `reference/BASE-137-DELTA-126.json`:739archivos en1.7.37 frente a682 
 
 1. **126 integrada:** política visible de destinosfortaleza sin transacciones; ficha de atmósfera1.7.37 en confirmación de viaje natural. Comprobaciónoriginal175sistemas/1575cuerpos de clasificación/identidad/clima/ancho/padres/atmósfera/estaciónsolar. Confirmación a cancelar y recorrido normal preservados. Contrato `reference/BASE-MIGRATION-126.md`.
 2. **128 parcial integrada:** solarDaylight/distancia del padre, exposiciónsolar y reglas de baja luz para casco/focos, desde dueñoactual, sin tocar economía/formatos. Contrato `reference/SOLAR-LOW-LIGHT-128.md`; servo/audio/interiores/perfilescompletos quedan pendientes. **Todavía pendiente:** cambios nofortaleza de vuelo/control/Alondra, y su interacción con clima/perfil de estrella. Revisar flight_model/scene/art/route/rig, starsystem/galaxy, headlamp/night_watch/night_art/render; no conectar por accidente las ramasfortaleza mezcladas en estos módulos. El color/tipo/perfil nuevo de estrella NO se declara migrado por validar cuerpos naturales.
-3. **129–130,133–134 parcial integrada:** fragmentos/tala manual, flyers de minería/recolección y socavado de árboles/plantas y biome_music con síntesis nativa. **Pendiente:** canopydinámico, audioflyer y resto de terreno/vegetación. El nuevo harvest_fx requiere eventos reales del dueño, no inferir recursos ganados al dibujar. Conservar Native/Journey actuales y persistencia del terreno editado.
+3. **129–130,133–135 parcial integrada:** fragmentos/tala manual, flyers de minería/recolección y socavado de árboles/plantas biome_music con síntesis nativa y canopydinámico en vivos/caídas. **Pendiente:** audioflyer y resto de terreno/vegetación. El nuevo harvest_fx requiere eventos reales del dueño, no inferir recursos ganados al dibujar. Conservar Native/Journey actuales y persistencia del terreno editado.
 4. **Pendiente:** talleres/suministros/banco/libro/textos/interfaz y estaciónsolar. Separar diferenciasmixtas de yard_plan/decks/hull/scene/visit para preservar serviciosnormales sin portarF0. Catálogo/combat/supply mezclan usos: no quitar todo combate ni toda estación al excluir fortalezas.
 5. **Aplazado por orden:** fort_inside/fort_watch/fortress/fort_ground, oleadas y estaciónfortaleza, bloqueos/guardianes y ramas asociadas; reconsiderar sólo cuando el usuario entregue correcciones y autorice su integración.
 

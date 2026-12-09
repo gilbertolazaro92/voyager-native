@@ -115,6 +115,8 @@ public:
  SuitStats suitStats()const{return {suitSprite_.revisions,suitFlames_};}
  struct SkyStats{uint64_t resolves,builds,suns,parents,moons;size_t images;double radius;};
  SkyStats skyStats()const{return {sky_.resolves,sky_.builds,sky_.suns,sky_.parents,sky_.moonDraws,sky_.images.size(),sky_.lastRadius};}
+ struct CanopyStats{size_t images;uint64_t builds,windUses;double time,wind;uint64_t fallingWindSections;double fallingTime,fallingWind;};
+ CanopyStats canopyStats()const{return {visual_.foliage.size(),visual_.floraBuilds,visual_.floraWindUses,visual_.floraTime,visual_.floraWind,harvestGL_.windSectionsDrawn,harvestGL_.canopyTime,harvestGL_.canopyWind};}
  bool lampOn()const{return lamp_.on;}
  JourneySurfaceFXGL::Stats surfaceFXStats()const{return surfaceFX_.stats();}
  struct HarvestStats {size_t blocks,trees;uint64_t blocksStarted,treesStarted,dropped,sections;};
@@ -248,8 +250,11 @@ public:
    const auto&fluidLava=j.surfaceActive()?j.surface().lava():f.retainedSystems().lava;
    const auto&bootTrail=j.surfaceActive()?j.surface().trail():f.retainedSystems().trail;
    JourneySurfaceFX::trail(w,bootTrail,cx,cy,rect);
-   if(j.surfaceActive())visual_.habitatImage(j.surface(),camera,rect);else visual_.habitatImage(f,camera,rect);
-   glEnd();harvestGL_.draw(harvest_,visual_,w,camera,layout,width_,height_,dw,dh);glBegin(GL_QUADS);
+   //135 Same CURRENT weather and saved presentation clock for alive/falling
+   // trees. Historical pre-ground flight has no Weather owner: explicit calm.
+   const double canopyWind=(j.surfaceActive()||j.phase()==Journey::Phase::Return)?j.surface().weather().wind:0;
+   if(j.surfaceActive())visual_.habitatImage(j.surface(),camera,rect,backgroundClock,canopyWind);else visual_.habitatImage(f,camera,rect,backgroundClock,canopyWind);
+   glEnd();harvestGL_.draw(harvest_,visual_,w,camera,layout,width_,height_,dw,dh,backgroundClock,canopyWind);glBegin(GL_QUADS);
    JourneySurfaceFX::water(fluidWater,cx,cy,backgroundClock,rect);
    glEnd();surfaceFX_.draw(fluidLava,cx,cy,backgroundClock,s.spaceBlend,false,layout,width_,height_,dw,dh);glBegin(GL_QUADS);
    JourneySurfaceFX::frost(fluidWater,cx,cy,rect);

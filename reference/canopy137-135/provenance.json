@@ -1,0 +1,21 @@
+{
+  "guide": "1.7.37",
+  "canvas": "1.2.1",
+  "scope": "Original canopy selected image/geometry/nearest and breaking sections current time/wind; original scaled still/wind rasters and STATIC botanical selection mask. Only appended export of library for independent fixtures. NOT browser global parity.",
+  "source_sha256": {
+    "src/game/eva_model.js": "f5e25b2ce1e2323465c3a93436fd53eef7989ac91e04dcabeea1debe0cc812db",
+    "src/game/expedition_log.js": "bb3d7e9c686b4eb80e46e022b9d0de06670eea6b1522f67af8e5a39993dd3867",
+    "src/game/land_flora.js": "06852e84c415ad0b95c316e2de4c7dbedb4dac69f0ef033afdbda8f563f68b48",
+    "src/game/land_ink.js": "2b66d66bcc52f2cc0a48d2dfffb1fa151d22409f3a5ebc70779c9d2dfdc39c72",
+    "src/game/orbital_climate.js": "9989f583785b192ab55edb44aede39ea441b2a3ae6313c465f259403b22bce5c",
+    "src/game/pilot_livery.js": "fc3b7d104294b0cb27b87f54e74e3f5125561bd1c73b357ecacabae84688d5b1",
+    "src/game/util.js": "9c5394c6c56571ada18e04623602a2a2bea1bac15c2c2545968222419758e818",
+    "src/game/vegetation.js": "0d1b0c88b085a80ba321c15119f1f53f28e5db8ce5d1b1db7746d520444d8f25",
+    "src/game/world.js": "2ac458980da4388a8e764b10a1e6b5615fb2d03eb6061585d7c72e77ef90fa23"
+  },
+  "rows": {
+    "cases": 10080,
+    "breaking": 252,
+    "rasters": 324
+  }
+}

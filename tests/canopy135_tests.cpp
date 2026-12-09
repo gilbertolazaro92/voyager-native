@@ -1,0 +1,33 @@
+#include "../src/journey_visual.hpp"
+#include <iostream>
+#include <zlib.h>
+#include <cstdlib>
+#include <new>
+static bool watch135=false;static size_t allocations135=0;
+void*operator new(std::size_t n){if(watch135)++allocations135;if(void*p=std::malloc(n?n:1))return p;throw std::bad_alloc();}
+void operator delete(void*p)noexcept{std::free(p);}void operator delete(void*p,std::size_t)noexcept{std::free(p);}
+using namespace vy;using Visual135=expedition::JourneyVisual;
+static uint64_t checks135=0,pixels135=0;static void ck135(bool b,const char*m){++checks135;if(!b)throw std::runtime_error(m);}
+static std::vector<uint8_t>blob135(std::istream&in,size_t expected){size_t size=readU32(in),packed=readU32(in);ck135(size==expected&&packed>0&&packed<4194304,"135 bounded original compressed raster");std::vector<uint8_t>raw(size),zip(packed);in.read((char*)zip.data(),zip.size());uLongf n=size;ck135(bool(in)&&uncompress(raw.data(),&n,zip.data(),packed)==Z_OK&&n==size,"135 original raster decompresses fully");return raw;}
+static void oracle135(){
+ std::ifstream cases("reference/canopy137-135/cases.tsv");ck135(bool(cases),"135 original137 selected-image command corpus present");generation::Tree t;int forest,windy;double time,wind,x,y,w,h;size_t rows=0;botany::Library library;
+ while(cases>>t.kind>>t.phase>>t.variant>>forest>>time>>wind>>windy>>x>>y>>w>>h){t.height=64;t.width=40;auto shape=library.shape(t,forest);ck135(Visual135::breeze(t,time,wind)==bool(windy),"135 original canopy image selection exact incl absent wind texture/threshold/sign/negative/huge clock");ck135(x==200-shape.ax&&y==300-shape.ay&&w==shape.w&&h==shape.h,"135 original137 destination anchors/dimensions unchanged");++rows;}ck135(rows==10080&&cases.eof(),"135 all10080 original selection commands consumed");
+ std::ifstream file("reference/canopy137-135/rasters.bin",std::ios::binary);char magic[4];file.read(magic,4);ck135(!std::memcmp(magic,"VYC5",4),"135 independent original canvas raster header");auto count=readU32(file);ck135(count==324,"135 complete raster fixture count");
+ for(unsigned sample=0;sample<count;++sample){unsigned kind=readU32(file);t.kind=kind==0?"roble":kind==1?"abeto":"cactus";t.phase=readU32(file);t.variant=readDouble(file);t.height=readU32(file);t.width=40;bool forest=readU32(file);int w=readU32(file),h=readU32(file),ax=readU32(file),ay=readU32(file);bool hasWind=readU32(file);Visual135 visual;botany::Library lib;auto shape=lib.shape(t,forest);
+  ck135(shape.w==w&&shape.h==h&&shape.ax==ax&&shape.ay==ay&&bool(shape.spec->wind.w)==hasWind,"135 original raster shape/source wind capability");
+  for(bool windy:{false,true}){auto gold=blob135(file,size_t(w)*h*4);auto&cached=visual.treeImage(t,forest,windy);auto native=botany::canopy(lib,t,forest,windy);ck135(cached.ax==ax&&cached.ay==ay&&cached.sprite.pixels.data==native.image.data,"135 real private tree cache raster equals native canopy for both breeze states");size_t alphaDiff=0,rgbDiff=0;for(size_t k=0;k<gold.size();k+=4){++pixels135;alphaDiff+=gold[k+3]!=cached.sprite.pixels.data[k+3];if(!gold[k+3])continue;for(int c=0;c<3;++c)rgbDiff+=std::abs(int(gold[k+c])-cached.sprite.pixels.data[k+c])>(kind==2?2:0);}ck135(!alphaDiff&&!rgbDiff,"135 original Canvas scaled RGBA: exact alpha/opaqueRGB except historical cactus <=2RGB8, unchanged tolerance");}
+  auto mask=blob135(file,size_t(w)*h);for(int y=0;y<h;++y)for(int x=0;x<w;++x)ck135(bool(mask[size_t(y)*w+x])==botany::botanicalHit(shape,x-ax+.25,y-ay+.25),"135 botanical selection mask remains static and exact original while picture sways");
+  ck135(visual.foliage.size()==size_t(hasWind?2:1),"135 no duplicate breeze cache for cactus/seedlings without wind image");
+ }ck135(file.peek()==EOF,"135 all raster/mask bytes consumed exactly");
+}
+static void cache135(){
+ Visual135 visual;generation::Tree t;t.kind="roble";t.phase=2;t.variant=.5;t.height=64;t.width=40;
+ auto still=visual.treeImage(t,false,false).sprite.pixels.data;auto moving=visual.treeImage(t,false,true).sprite.pixels.data;ck135(still!=moving&&visual.foliage.size()==2,"135 breeze actually alters colored texels, not only statistics");auto builds=visual.floraBuilds;size_t allocations=allocations135;watch135=true;for(int i=0;i<2000;++i)visual.treeImage(t,false,Visual135::breeze(t,i*.1,i&1?8:-38));watch135=false;ck135(allocations135==allocations&&visual.floraBuilds==builds&&visual.foliage.size()==2,"135 alternating real phase/sign reuses binary cache with ZERO allocation after warmup");
+ for(const char*kind:{"cactus","muerto","cristal","seco"}){Visual135 single;t.kind=kind;single.treeImage(t,false,false);single.treeImage(t,false,true);ck135(single.foliage.size()==1&&!single.floraWindUses,"135 nonbreeze canopy/fallback normalized to one raster");}
+ t.kind="abeto";for(int height=32;height<=120;++height){t.height=height;for(bool windy:{false,true})visual.treeImage(t,false,windy);ck135(visual.foliage.size()<=Visual135::FLORA_LIMIT&&visual.floraLibrary.cache.size()<=48,"135 LRU64 and finite botanical source library stay bounded under resize/variant churn");}
+ generation::Plant p;p.kind="hierba";p.x=11;p.variant=.3;auto herb=visual.plantImage(p).sprite.pixels.data;ck135(herb==visual.plantImage(p).sprite.pixels.data,"135 plant keys remain separate from breeze tree keys");
+ World world;world.cols=64;world.rows=64;world.seed=41;world.tiles.assign(4096,0);world.original=world.tiles;world.surface.assign(64,320);t.kind="roble";t.height=64;t.x=200;t.y=300;t.phase=2;t.variant=.5;t.cut=0;std::vector<generation::Tree>trees{t};std::vector<generation::Plant>plants;std::vector<bool>forest{false};Visual135 v;Visual135::Camera camera{337,0,world.width()};using Cmd=std::array<double,5>;std::vector<Cmd>a,b,c;
+ auto draw=[&](std::vector<Cmd>&out,double time,double wind){v.habitatImage(world,trees,plants,forest,camera,[&](double x,double y,double w,double h,uint32_t color){out.push_back({x,y,w,h,double(color)});},time,wind);};
+ draw(a,0,8);draw(b,.25,8);draw(c,.25,7);ck135(a!=b&&a==c,"135 real habitat consumer switches whole canopy by saved time/live wind, threshold7 stays still");auto old=world.tiles;std::vector<Cmd>d;draw(d,.25,8);ck135(d==b&&world.tiles==old&&v.foliage.size()==2,"135 redraw pure/read-only and stable geometry/sprite cache");trees[0].cut=1;d.clear();draw(d,.25,8);ck135(d.empty(),"135 saved removed tree never reappears as a swaying canopy");
+}
+int main(){try{oracle135();cache135();std::cout<<"CANOPY135_CPU_PASS checks="<<checks135<<" pixels="<<pixels135<<" ORIGINAL137_CASES10080_RASTERS324_STATIC_MASK_ZERO_WARM_ALLOC=1\n";return 0;}catch(const std::exception&e){watch135=false;std::cerr<<"CANOPY135_CPU_FAIL checks="<<checks135<<" "<<e.what()<<'\n';return 1;}}

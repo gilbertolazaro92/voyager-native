@@ -62,20 +62,26 @@ struct JourneyVisual {
  struct Foliage {Sprite sprite;int ax=0,ay=0;uint64_t used=0;};
  std::map<FloraKey,Foliage>foliage;
  botany::Library floraLibrary;
- uint64_t floraAge=0;
+ uint64_t floraAge=0,floraBuilds=0,floraWindUses=0;
+ double floraTime=0,floraWind=0;
  static constexpr size_t FLORA_LIMIT=64;
- Foliage&treeImage(const generation::Tree&t,bool forest){
-  FloraKey key{0,t.kind,t.height,t.width,t.phase,t.variant,0,forest};
+ // Only oak/conifer stages with an actual wind raster need a second cache key.
+ // No time or wind amplitude in the key: at most still/breeze, never per frame.
+ static bool breeze(const generation::Tree&t,double time,double wind){return botany::canopyKind(t.kind)&&t.kind!="cactus"&&t.phase!=0&&botany::sway(t,time,wind);}
+ Foliage&treeImage(const generation::Tree&t,bool forest,bool windy=false){
+  windy=windy&&botany::canopyKind(t.kind)&&t.kind!="cactus"&&t.phase!=0;
+  if(windy)++floraWindUses;
+  FloraKey key{0,t.kind,t.height,t.width,t.phase,t.variant,int(windy),forest};
   auto it=foliage.find(key);if(it==foliage.end()){
    if(foliage.size()>=FLORA_LIMIT){auto old=foliage.begin();for(auto q=foliage.begin();q!=foliage.end();++q)if(q->second.used<old->second.used)old=q;foliage.erase(old);}
-   auto image=botany::canopyKind(t.kind)?botany::canopy(floraLibrary,t,forest):botany::fallback(t);
-   Foliage f;f.ax=image.ax;f.ay=image.ay;f.sprite.set(std::move(image.image));it=foliage.emplace(key,std::move(f)).first;
+   auto image=botany::canopyKind(t.kind)?botany::canopy(floraLibrary,t,forest,windy):botany::fallback(t);
+   Foliage f;f.ax=image.ax;f.ay=image.ay;f.sprite.set(std::move(image.image));it=foliage.emplace(key,std::move(f)).first;++floraBuilds;
   }it->second.used=++floraAge;return it->second;
  }
  Foliage&plantImage(const generation::Plant&p){
   FloraKey key{1,p.kind,0,0,0,p.variant,p.x,false};auto it=foliage.find(key);if(it==foliage.end()){
    if(foliage.size()>=FLORA_LIMIT){auto old=foliage.begin();for(auto q=foliage.begin();q!=foliage.end();++q)if(q->second.used<old->second.used)old=q;foliage.erase(old);}
-   Foliage f;f.ax=11;f.ay=15;f.sprite.set(landscape::plant(p));it=foliage.emplace(key,std::move(f)).first;
+   Foliage f;f.ax=11;f.ay=15;f.sprite.set(landscape::plant(p));it=foliage.emplace(key,std::move(f)).first;++floraBuilds;
   }it->second.used=++floraAge;return it->second;
  }
  template<class Draw>static void wrappedCopies(double cx,double width,double x,double margin,Draw draw){
@@ -83,14 +89,15 @@ struct JourneyVisual {
   double base=wrap(x,width),left=base+std::floor((cx-base-margin)/width)*width;
   for(double wx=left;wx<=cx+674+margin;wx+=width)if(wx>=cx-margin)draw(wx-cx);
  }
- template<class Rect>void habitatImage(const SurfaceFlight&f,const Camera&camera,Rect rect){
+ template<class Rect>void habitatImage(const SurfaceFlight&f,const Camera&camera,Rect rect,double time=0,double wind=0){
   const auto&h=f.habitat();
-  habitatImage(f.world(),h.trees,h.plants,h.forest,camera,rect);
+  habitatImage(f.world(),h.trees,h.plants,h.forest,camera,rect,time,wind);
  }
- template<class Rect>void habitatImage(ReturnFlight::SurfaceView f,const Camera&camera,Rect rect){
-  const auto&v=f.vegetation();habitatImage(f.world(),v.nativeTrees,v.nativePlants,v.forestTrees,camera,rect);
+ template<class Rect>void habitatImage(ReturnFlight::SurfaceView f,const Camera&camera,Rect rect,double time=0,double wind=0){
+  const auto&v=f.vegetation();habitatImage(f.world(),v.nativeTrees,v.nativePlants,v.forestTrees,camera,rect,time,wind);
  }
- template<class Rect>void habitatImage(const World&w,const std::vector<generation::Tree>&trees,const std::vector<generation::Plant>&plants,const std::vector<bool>&forest,const Camera&camera,Rect rect){
+ template<class Rect>void habitatImage(const World&w,const std::vector<generation::Tree>&trees,const std::vector<generation::Plant>&plants,const std::vector<bool>&forest,const Camera&camera,Rect rect,double time=0,double wind=0){
+  floraTime=time;floraWind=wind;
   double cx=camera.x-337,cy=camera.y;
   // Repeat wrapped copies on narrow worlds; shortest delta alone omits visible
   // neighbours when the viewport is wider than one circumference.
@@ -99,7 +106,7 @@ struct JourneyVisual {
    wrappedCopies(cx,w.width(),x,margin,[&](double sx){draw(sx,y-cy);});
   };
   for(size_t i=0;i<trees.size();++i){const auto&t=trees[i];if(t.cut)continue;
-   copies(t.x,t.y,520,[&](double x,double y){auto&image=treeImage(t,forest[i]);if(x-image.ax>674||x-image.ax+image.sprite.pixels.w<0||y-image.ay>445||y-image.ay+image.sprite.pixels.h<0)return;
+   copies(t.x,t.y,520,[&](double x,double y){auto&image=treeImage(t,forest[i],breeze(t,time,wind));if(x-image.ax>674||x-image.ax+image.sprite.pixels.w<0||y-image.ay>445||y-image.ay+image.sprite.pixels.h<0)return;
     if(botany::canopyKind(t.kind))botany::roots(w,t,[&](int u,int v,RGB c){rect(jr(x)+u,jr(y)+v,1,1,uint32_t(c.r)<<24|uint32_t(c.g)<<16|uint32_t(c.b)<<8|255);});
     image.sprite.draw(rect,jr(x)-image.ax,jr(y)-image.ay,1);
    });

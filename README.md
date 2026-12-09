@@ -1,3 +1,11 @@
+# Ronda135 — copas dinámicas de árboles1.7.37
+
+Fuentes **0.135.0 / guía1.7.37, migración parcial**. Árboles vivos y en caída usan la brisa con el mismo reloj y viento actuales del dueño, también tras el regreso. Caché64LRU con dos estados, sin crecimiento por fotograma; cactus/plántulas/fallback no duplican raster. Tronco, raíces y máscara de selección permanecen fijos.
+
+Contrato `reference/CANOPY-135.md`; cierreúnico `cierres/RONDA-135.md`. Oráculo137 de selección/raster/máscaras y pruebas CPU/SDLGL/humo, con pausa/foco/F5/recarga y Returnpagado. El clima transitorio se reinicia al cargar según contrato previo; no se guarda viento en las imágenes. No paridadCanvasglobal/hardware/FPS. Sin ZIP/Drive/jugable; fortalezas/oleadas/F0 aplazados, normales/S0 incluidos.
+
+---
+
 # Ronda134 — música por bioma y cuevas naturales1.7.37
 
 Fuentes **0.134.0 / guía1.7.37, migración parcial**. Música ambiental de diez biomas y cuevas naturales, siete timbres sintetizados, secuenciaRNG propia, fundidos3s y canal musical existente. Un pozo excavado no se confunde con cueva natural. Pausa/foco/mute/panel/recarga retiran voces sin modificar simulación, recursos ni formato de guardado.
