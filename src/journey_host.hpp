@@ -8,6 +8,7 @@
 #include "journey_visual.hpp"
 #include "journey_station_gl.hpp"
 #include "journey_deck_gl.hpp"
+#include "journey_service_art.hpp"
 #include "journey_background.hpp"
 #include "journey_terrain_gl.hpp"
 #include "journey_lighting_gl.hpp"
@@ -358,7 +359,7 @@ public:
    if(deckAlpha>0){
    if(exterior){glEnd();stationGL_.sky(layout,deckAlpha);glBegin(GL_QUADS);}presentationAlpha=deckAlpha;
    deckGL_.architecture(v,cam,rect);glEnd();deckGL_.ensure(v.def(),v.cell());deckGL_.draw(layout,cam,deckAlpha);glBegin(GL_QUADS);deckGL_.dynamic(v,cam,rect);
-   for(const auto&a:v.cell().anchors)if(a.kind=="fixture-01"){rect(cam.x(a.x)-10*scale,cam.y(-28),20*scale,28*scale,0xb78359ff);text("SERVICIO / ARTE PENDIENTE",cam.x(a.x)-64,cam.y(-48),0xf4cf82ff);}
+   services140::visit(v,cam,rect);
    if(v.node=="D0"){
     if(v.stage=="berth"||v.stage=="walk"||v.stage=="board"||v.stage=="exit"){
      visual_.dockImage(v);double vs=.7*scale;visual_.vessel.draw(rect,cam.x(v.def().shipX)-140*vs,cam.y(0)-128*vs,vs);

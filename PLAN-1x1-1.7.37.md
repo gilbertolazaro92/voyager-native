@@ -1,3 +1,13 @@
+# Actualización140 — servicios visibles y estimación
+
+Los cinco muebles S0 están integrados al Host real: ORBE/cajas/pinza, banco EVA, ingeniería/bobina, armería y recicladora. Usan cámara/anclaje/clock/saleTime/millTime vigentes; sin estado económico o formato nuevo. Contrato `reference/SERVICES-140.md`, oráculo independiente de comandos y QA CPU/SDLGL/humo con transacciones reales. No confundir completar el arte con migrar compras/mejoras137.
+
+**Estimación provisional del portPC autorizado completo:** ~70% (banda65–75%),14–22rondas restantes. No es porcentaje medido de paridad y no se deriva del número140 ni de contar tests/archivos. Familias ponderadas, límites y diferencia con la antigua horquilla del delta131 se documentan en SERVICES-140. Restante orientativo: economía/minería137 3–4; navegación/perfiles/campaña normal4–7; interfaz/libro/banco2–3; mundo/vegetación/luzrestante2–3; consolidación/arquitecturas/correcciones3–5. Fortalezas/oleadas/F0 y modos excluidos no cuentan. Hardware real no queda validado por Mesa y requiere acceso.
+
+Prioridad siguiente: rama de minería137 con costes minerales/favoritos/guardados y consumidores como una frontera completa, o bloque coherente de perfiles/navegación tras inspección. Si se toca economía/persistencia, matriz proporcional completa; no disfrazarlo de presentación para evitar controles. No repetir servicios140 ni respaldoDrive139.
+
+---
+
 # Plan vigente — base objetivo1.7.37, migración parcial desde1.6.14
 
 ## Bloque139 — arquitectura de cubiertas y cámara S0

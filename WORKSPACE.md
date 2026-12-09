@@ -1,3 +1,13 @@
+# Ronda140 — cinco muebles de servicios S0
+
+Fuentes **0.140.0 / guía1.7.37, migración parcial**. Dispensador ORBE con cajas/pinza/venta real, banco EVA con diagnóstico, taller de nave con bobina RI01, armería AC02 y recicladora RC08. Integrados al anclaje, cámara y reloj/temporizadores del Visit real; sin cambiar economía, recursos ni formatos. Desaparecen los marcadores de arte pendiente de estos cinco servicios, no los pendientes económicos1.7.37.
+
+Contrato `reference/SERVICES-140.md`; cierreúnico `cierres/RONDA-140.md`. Oráculo independiente de416casos/82.176comandos y QA CPU/SDLGL/humo, con compras/reciclaje pagados, cinco salas, controles, foco/pausa/resize y F5/recarga. Sin nuevo ZIP/Drive/jugable;122dual intacta. No paridadglobal/hardware ni fortalezas/oleadas/F0.
+
+**Planificación orientativa, no porcentaje certificado:** ~70% (65–75%) del alcancePC autorizado, **14–22rondas restantes**, excluyendo fortalezas. Método, pendientes y límites en el contrato140 y plan vigente; no se calcula contando pruebas o rondas.
+
+---
+
 # Ronda139 — arquitectura y cámara de cubiertas S0
 
 Fuentes **0.139.0 / guía1.7.37, migración parcial**. Muelles, vestíbulo, alas y salas reciben estructura procedural, suelo, ventanales, rótulos y puertas137; cámara según nave/EVA, apertura visual por proximidad, luces y motas. Todo conectado a Visit real, con una lámina POT de caché por sala actual y sin cambios de economía ni guardados.

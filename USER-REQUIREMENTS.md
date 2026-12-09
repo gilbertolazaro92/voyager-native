@@ -1,3 +1,11 @@
+# Petición vigente140 — ritmo alto y estimación de avance/restante
+
+- Usuario pide continuar implementaciones hasta límite prudente y comunicar porcentaje y rondas restantes. Unidad elegida tras inspección: los cinco muebles/animaciones de servicios S0 originales137 desde Visit real. Plan140 ANTESproducto; sin economía/formatos nuevos.
+- QA original137+CPU y SDLGL sobre cinco servicios, compra/reciclaje pagados, controles/foco/pausa/resize/F5reload/nuevoHost; regresión139/84/114/118 y humo. Cierreúnico≤15líneas mediante herramienta/commit/tag; no ZIP/Drive/jugable por rutina.
+- Estimación de ingeniería explícitamente provisional por familias/riesgo, no rondas/tests/archivos ni paridadcertificada: ~70% (65–75%) del portPC autorizado;14–22rondas. Incluye pendientes heredados, no sólo delta137. Fortalezas/oleadas/F0/multijugador/táctil fuera; conservar originales/corpus/QA/partidas/historia/122dual y capacidad128MB.
+
+---
+
 # Petición vigente139 — siguiente ronda a ritmo alto hasta límite prudente
 
 - Unidad139: arquitectura de cubiertas normales S0, cámara nave/EVA y puertas/luces/motas, integrada a Visit real. Plan139 antes de producto; no mezclar muebles especializados o mejoras137 con economía/persistencia. Los muebles se señalan explícitamente como arte pendiente.

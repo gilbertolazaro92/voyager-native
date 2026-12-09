@@ -1,0 +1,51 @@
+#define VY139_SDL_NO_MAIN
+#include "deck139_sdl_tests.cpp"
+#undef VY139_SDL_NO_MAIN
+namespace S140=expedition::services140;
+static std::string source140(){auto record=parsePrototype(doorstep(native(29)));auto p=planetForRecord(record);Player e;e.spawn(p.world);SaveMeta m;int bag[5]{};applyPrototype(record,p.world,e,bag,&m);m.inventory=Inventory{};m.cargoHold=Inventory{32};m.inventory->slots[0]={4,50,false};m.inventory->slots[1]={6,16,false};m.inventory->slots[2]={7,16,false};m.inventory->slots[3]={3,20,false};for(int i=0;i<5;++i)bag[i]=m.inventory->count(bagItemIds[i]);return serializePrototype(p.world,e,bag,&m);}
+// Compare the actual Host furniture pixels against geometry already checked with
+// the independent original. Restrict to opaque top detail away from EVA and HUD.
+static void hostPixels140(Host82&h){
+ auto&v=v138(h);auto cam=expedition::deck139::camera(v);auto before=bytes82(h);auto b=pixels138(h);ck(before==bytes82(h)&&b==pixels138(h),"140 furniture redraw pure exact owner and frame");
+ std::map<std::pair<int,int>,uint32_t>expected;int k=S140::visit(v,cam,[&](double x,double y,double w,double he,uint32_t col){int l=int(std::ceil(x-.5)),r=int(std::ceil(x+w-.5)),t=int(std::ceil(y-.5)),bo=int(std::ceil(y+he-.5));for(int yy=std::max(220,t);yy<std::min(445,bo);++yy)for(int xx=std::max(0,l);xx<std::min(674,r);++xx)if(yy<cam.y(-25)&&std::abs(xx-cam.x(v.eva.x))>33)expected[{xx,yy}]=col;});
+ // Original deck dust is intentionally painted AFTER furniture. Composite it
+ // over only known furniture pixels; do not mistake these specks for bad art.
+ std::set<std::pair<int,int>>dustPixels;auto sheet=expedition::deck139::sheet(v.def(),v.cell());
+ for(auto&win:sheet.windows)for(int j=0;j<3;++j){double dr=std::fmod(j*17+v.clock*3.1,161-win.y-win.h-9),xx=cam.x(jr(win.x+win.w*(.12+.29*j)+dr)),yy=cam.y(jr(win.y+win.h-161+dr));for(int y=int(std::ceil(yy-.5));y<int(std::ceil(yy+cam.scale-.5));++y)for(int x=int(std::ceil(xx-.5));x<int(std::ceil(xx+cam.scale-.5));++x){auto i=expected.find({x,y});if(i==expected.end())continue;dustPixels.insert({x,y});uint32_t dst=i->second,col=255;for(int shift:{24,16,8})col|=uint32_t(jr((((0xffdc9e8fu>>shift)&255)*143.+((dst>>shift)&255)*112.)/255))<<shift;i->second=col;}}
+ ck(k>=0&&expected.size()>40,"140 actual service has visible furniture detail away from actor/HUD");int width,height;SDL_GL_GetDrawableSize(win82,&width,&height);ck(width==960&&height==540,"140 canonical real Host framebuffer");
+ size_t matched=0;for(auto&[xy,col]:expected){auto[x,y]=xy;size_t i=(size_t(height-1-y)*width+x)*4;int tol=dustPixels.count(xy)?1:0;if(std::abs(int(b[i])-int(col>>24))>tol||std::abs(int(b[i+1])-int((col>>16)&255))>tol||std::abs(int(b[i+2])-int((col>>8)&255))>tol){std::cerr<<"Host140 eva="<<cam.x(v.eva.x)<<" cam="<<cam.cam<<" floor="<<cam.floor<<" scale="<<cam.scale<<" node="<<v.node<<" pixel="<<x<<","<<y<<" got="<<int(b[i])<<","<<int(b[i+1])<<","<<int(b[i+2])<<" expected="<<(col>>24)<<","<<((col>>16)&255)<<","<<((col>>8)&255)<<"\n";throw std::runtime_error("140 Host furniture pixel mismatch");}++matched;}
+ ck(matched==expected.size(),"140 actual Host emits full original-derived opaque furniture detail");ck(glGetError()==GL_NO_ERROR&&!glIsEnabled(GL_TEXTURE_2D),"140 furniture leaves no GL error or texturing state");
+}
+static void services140(Host82&h,Deck82&deck,const fs::path&root,bool smoke){
+ for(auto id:{"B-01","M-01","M-02","R-01","A-01"}){
+  // Catalogue supplies the mill's node; use service panel below instead of inventing IDs.
+  std::string room=id;if(room=="R-01"){auto&ns=v138(h).def().nodes;auto n=std::find_if(ns.begin(),ns.end(),[&](auto&q){return catalog::service(v138(h).def(),q.id)=="mineralMill";});ck(n!=ns.end(),"140 actual ordinary mill node");room=n->id;}
+  std::cout<<"SERVICE140 "<<room<<std::endl;enter(deck,room);ck(!deck.session().yard().modal().empty(),"140 actual service modal authority");auto v=v138(h);int kind=S140::kind(yard::service(v.def(),v.node).panel);ck(kind>=0,"140 five concrete services");deck.close();
+  auto a=std::find_if(v.cell().anchors.begin(),v.cell().anchors.end(),[](auto&q){return q.kind=="fixture-01";});goX(deck,std::max(15.,a->x-65.));hostPixels140(h);draw82(h,root/("service140-"+room+".bmp"));
+  if(!smoke)freeze138(h,root/"slot");
+  if(kind==0||kind==4){
+   enter(deck,room);auto oldStock=deck.session().yard().state().eva;int io=oldStock.count(4),soil=oldStock.count(6),stone=oldStock.count(7);auto oldCount=deck.session().yard().state().millCount;
+   if(kind==0){click82(h,PK82::Game,Action82::VendKit);ck(v138(h).saleTime>2&&deck.session().yard().state().eva.count(4)==io-20,"140 actual paid kit starts current sale timer");}
+   else {click82(h,PK82::Game,Action82::Mill);ck(v138(h).millTime>.85&&deck.session().yard().state().eva.count(6)==soil&&deck.session().yard().state().eva.count(7)==stone-8&&deck.session().yard().state().millCount==oldCount+1,"140 actual paid batch starts current mill timer");}
+   deck.close();goX(deck,std::max(15.,a->x-50.));hostPixels140(h);draw82(h,root/(kind==0?"sale140.bmp":"mill140.bmp"));
+   auto tx=state(deck.session());auto txStock=deck.session().yard().state().eva;auto progress=kind==0?v138(h).saleTime:v138(h).millTime;auto frame=world138(h);for(int i=0;i<4;++i)pixels138(h);ck(state(deck.session())==tx&&(kind==0?v138(h).saleTime:v138(h).millTime)==progress&&world138(h)==frame,"140 repaint cannot replay or advance transaction/animation");
+   // Pause, focus and panel freeze the actual live animation without earning twice.
+   tap82(h,SDL_SCANCODE_ESCAPE);neutral82(h);auto frozen=bytes82(h);progress=kind==0?v138(h).saleTime:v138(h).millTime;frame=world138(h);for(int i=0;i<4;++i){frame82(h,.05);ck(bytes82(h)==frozen&&world138(h)==frame,"140 paused furniture animation frozen");}focus82(h,false);frame82(h,.5);focus82(h,true);neutral82(h);ck(bytes82(h)==frozen,"140 focus loss cannot replay transaction");tap82(h,SDL_SCANCODE_ESCAPE);neutral82(h);
+   tap82(h,SDL_SCANCODE_TAB);neutral82(h);progress=kind==0?v138(h).saleTime:v138(h).millTime;for(int i=0;i<3;++i)frame82(h,.05);ck((kind==0?v138(h).saleTime:v138(h).millTime)==progress,"140 side panel freezes actual service animation clock");tap82(h,SDL_SCANCODE_TAB);neutral82(h);
+   if(kind==0){tap82(h,SDL_SCANCODE_ESCAPE);neutral82(h);auto paused=world138(h);tap82(h,SDL_SCANCODE_F5);neutral82(h);auto saved=bytes82(h);click82(h,PK82::Reload);neutral82(h);ck(bytes82(h)==saved&&world138(h)==paused&&v138(h).saleTime>0,"140 persisted mid-sale reconstructs same art without replay");tap82(h,SDL_SCANCODE_ESCAPE);neutral82(h);}
+   for(int i=0;i<60;++i)frame82(h,.05);ck(v138(h).saleTime==0&&v138(h).millTime==0,"140 actual owner ends service animations");ck(deck.session().yard().state().eva==txStock,"140 animation end never mutates earned stock");hostPixels140(h);
+  }
+ }
+}
+int main(int argc,char**argv){SDL_GLContext gl=nullptr;try{
+ ck(argc>=2,"140 exclusive scratch required");auto root=fs::absolute(argv[1]);bool smoke=argc>2;ck(fs::create_directory(root),"140 exclusive scratch");setenv("XDG_DATA_HOME",(root/"data").c_str(),1);setenv("XDG_CONFIG_HOME",(root/"config").c_str(),1);ck(std::string(build::version)=="0.140.0","140 current source");
+ SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS,"1");ck(SDL_Init(SDL_INIT_VIDEO|SDL_INIT_GAMECONTROLLER)==0,"140 SDL init");SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION,1);SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION,4);win82=SDL_CreateWindow("Voyager140 ordinary services",0,0,960,540,SDL_WINDOW_OPENGL|SDL_WINDOW_RESIZABLE);ck(win82,"140 actual window");gl=SDL_GL_CreateContext(win82);ck(gl,"140 actual GL14");std::cout<<"GL140 "<<glGetString(GL_VERSION)<<" / "<<glGetString(GL_RENDERER)<<'\n';
+ auto slot=root/"slot";ck(fs::create_directory(slot),"140 slot");expedition::JourneyAudio::Options sound;sound.enabled=false;std::string saved;
+ {Host82 h(win82,Scene82::create(slot.string(),source140()),sound);h.pump();focus82(h,true);neutral82(h);
+  tap82(h,SDL_SCANCODE_E);for(int i=0;i<800&&!h.scene().controller().journey().flight().ship().seated();++i)frame82(h);ck(h.scene().controller().journey().flight().ship().seated(),"140 physical boarding");tap82(h,SDL_SCANCODE_SPACE);neutral82(h);key82(h,SDL_SCANCODE_UP,true);for(int i=0;i<2500&&!h.scene().controller().journey().flight().ship().canNavigate();++i)frame82(h);key82(h,SDL_SCANCODE_UP,false);ck(bool(h.scene().controller().journey().flight().orbit()),"140 physical orbit");
+  tap82(h,SDL_SCANCODE_F5);auto sys=catalog::makeSystem(h.scene().controller().journey().flight().orbit()->systemSeed);click82(h,PK82::Game,Action82::BeginTransit,sys.yard->id);neutral82(h);for(int i=0;i<80&&h.scene().controller().view().phase==Phase82::Transit;++i)frame82(h);tap82(h,SDL_SCANCODE_F5);click82(h,PK82::Game,Action82::AcceptArrival);neutral82(h);ck(v138(h).stage=="hold"&&!v138(h).def().fortress,"140 ordinary actual arrival");
+  Deck82 deck{h};capture(deck);services140(h,deck,root,smoke);if(!smoke)interior139(h,deck,root);walkTo139(h,deck,"D0");goX(deck,v138(h).doorFoot());tap82(h,SDL_SCANCODE_E);neutral82(h);wait138(h,"board");ck(v138(h).stage=="berth","140 boarding before release");tap82(h,SDL_SCANCODE_SPACE);neutral82(h);wait138(h,"release");ck(v138(h).stage=="hold","140 physical release returns hold");tap82(h,SDL_SCANCODE_ESCAPE);neutral82(h);tap82(h,SDL_SCANCODE_F5);neutral82(h);saved=bytes82(h);ck(saved==disk138(slot/"journey.vyjourney"),"140 F5 exact owner file");
+ }
+ {Host82 h(win82,Scene82::resume(slot.string()),sound);ck(bytes82(h)==saved,"140 new Host restores complete current stock/state");pixels138(h);Deck82 deck{h};if(h.scene().controller().view().paused)tap82(h,SDL_SCANCODE_ESCAPE);neutral82(h);capture(deck);enter(deck,"A-01");deck.close();pixels138(h);ck(v138(h).saleTime==0,"140 no reconstructed sale replay");}
+ if(!smoke)direct139();SDL_GL_DeleteContext(gl);gl=nullptr;SDL_DestroyWindow(win82);win82=nullptr;SDL_Quit();std::cout<<(smoke?"SERVICES140_SMOKE_PASS":"SERVICES140_SDL_PASS")<<" checks="<<checks<<" GL_ERRORS=0 FIVE_SERVICES_PAID_SALE_MILL_CLOCK_PAUSE_FOCUS_F5_RELOAD_NEW_HOST=1\n";return 0;
+ }catch(const std::exception&e){std::cerr<<"SERVICES140_SDL_FAIL checks="<<checks<<" "<<e.what()<<'\n';if(gl)SDL_GL_DeleteContext(gl);if(win82)SDL_DestroyWindow(win82);SDL_Quit();return 1;}}

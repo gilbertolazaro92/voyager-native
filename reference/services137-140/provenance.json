@@ -1,0 +1,21 @@
+{
+  "guide": "1.7.37",
+  "scope": "Verbatim drumArt/caseArt/benchArt, engineeringBench/reactorCoil+original EVA poly/line, magazineArt, millInk and original block/cut/plate/METAL/beam/metalPoly/hazard. Canvas orthogonal transforms and local clip recorded after clipping; drawText stub: no original font or global Canvas raster parity. No economic changes, fortress, NPC or multiplayer.",
+  "source_sha256": {
+    "src/game/land_ink.js": "2b66d66bcc52f2cc0a48d2dfffb1fa151d22409f3a5ebc70779c9d2dfdc39c72",
+    "src/game/panel_ink.js": "e6d1463fcb069d847a4e08044d2d13e4a9148d99539c6a689c0550cd747474ee",
+    "src/game/yard_hull.js": "d4e8695c790ac9d0e4df08b4c92d9d4130d793a5ae81606983789e748c8cf21d",
+    "src/game/eva_model.js": "f5e25b2ce1e2323465c3a93436fd53eef7989ac91e04dcabeea1debe0cc812db",
+    "src/game/supply_art.js": "7813fb6380bd5fb0de63165db5a65607f438106ec080a0a24e7c39067034402c",
+    "src/game/upgrade_art.js": "8e5e5eabe763e31a763d36b52341103989f2aa8693f32cb6198925376c21d1ef",
+    "src/game/reactor_art.js": "23173e82ce6888ba50409926d431e466412004ff4a2e12110809f32bac9b8822",
+    "src/game/flight_supply.js": "9ce9d507d11ad06c2305d1a1b4e42825d36dfbf89d462bbd1cfc0aa9d11e1d53",
+    "src/game/mill_art.js": "1f03f24375ede212e63f8f3bfdaa3dc4a542aa27baa16e7f86174ec33ae772eb"
+  },
+  "extracted_sha256": "1003674dfd552f114b7ad6ea1e5d3a033fba0efc98dc937211bf0a7651ea5e85",
+  "rows": {
+    "cases": 416,
+    "commands": 82176,
+    "fields": 657408
+  }
+}
