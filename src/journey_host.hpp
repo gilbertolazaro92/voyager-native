@@ -30,7 +30,7 @@ class JourneyHost {
  JourneyVisual visual_;JourneyVisual::Sprite bookSprite_,suitSprite_;uint64_t suitFlames_=0;
  JourneyHarvestFX harvest_;JourneyHarvestGL harvestGL_;JourneyMaterialFX materials_;
  JourneyCloudsGL clouds_;JourneySky sky_;JourneySolarLight solar_;JourneyBackground background_;JourneyTerrainGL terrain_;JourneyLightingGL lighting_;JourneySurfaceFXGL surfaceFX_;JourneyLamp lamp_;bool lampGesture_=false;int visualQuality_=1;
- JourneyAudio audio_;
+ JourneyAudio audio_;JourneyWorkRig workRig_;
  JourneyAutosave autosave_;
  bool autosaveSuspend_=false;
  bool muteHeld_=false,audioGesture_=false;
@@ -52,6 +52,16 @@ class JourneyHost {
  static bool neutral(const JourneyScene::Keys&k,const JourneyScene::Pointer&m,const pc::Snapshot&p){
   if(k.left||k.right||k.up||k.down||k.primary||k.context||k.enter||k.tab||k.pause||k.save||k.tool||k.toggle||k.book||m.left||m.right||m.wheel)return false;
   for(bool b:p.buttons)if(b)return false;for(double a:p.axes)if(std::abs(a)>.18)return false;return true;
+ }
+ void stepWorkRig(double dt){
+  const auto&j=scene_->controller().journey();auto panel=scene_->panel();
+  if((j.phase()!=Journey::Phase::Flight&&j.phase()!=Journey::Phase::Return)||(j.phase()==Journey::Phase::Return&&!j.returning().arrived())){workRig_.clear();return;}
+  const auto&f=j.phase()==Journey::Phase::Return?j.returning().trajectory():j.flight();const auto&s=f.ship();
+  const auto&e=j.surfaceActive()?j.surface().passenger():f.passenger();
+  const auto&origin=f.retainedMeta().origin;double daylight=origin?solar_.resolve(origin->systemSeed,origin->body):1;
+  double clock=j.phase()==Journey::Phase::Return?j.returning().surface().clock():j.surfaceActive()?j.surface().clock():f.retainedMeta().clock;
+  bool live=dt>0&&panel.state.focused&&!panel.state.paused&&!panel.state.blocked&&!closing_&&!panel.confirming&&!panel.panelFocus&&!panel.library.open&&!panel.releaseRequired&&panel.modal.empty()&&!panel.cargoOpen;
+  workRig_.step(s,e,f.world().width(),clock,daylight,panel.state.generation,int(j.phase()),dt,live,audio_);
  }
  void message(const JourneyScene::Outcome&o){
   try{harvest_.observe(*scene_,o);}catch(const std::bad_alloc&){harvest_.clear();++harvest_.dropped;} // Optional FX can never turn a successful tool tick into a replay.
@@ -118,6 +128,7 @@ public:
  struct CanopyStats{size_t images;uint64_t builds,windUses;double time,wind;uint64_t fallingWindSections;double fallingTime,fallingWind;};
  CanopyStats canopyStats()const{return {visual_.foliage.size(),visual_.floraBuilds,visual_.floraWindUses,visual_.floraTime,visual_.floraWind,harvestGL_.windSectionsDrawn,harvestGL_.canopyTime,harvestGL_.canopyWind};}
  bool lampOn()const{return lamp_.on;}
+ lighting::Rig workRigStats()const{return workRig_.rig;}
  JourneySurfaceFXGL::Stats surfaceFXStats()const{return surfaceFX_.stats();}
  struct HarvestStats {size_t blocks,trees;uint64_t blocksStarted,treesStarted,dropped,sections;};
  HarvestStats harvestStats()const{return {harvest_.blockCount,harvest_.treeCount,harvest_.blocksStarted,harvest_.treesStarted,harvest_.dropped,harvestGL_.sectionsDrawn};}
@@ -135,14 +146,14 @@ public:
   if(quit_||closing_)return;
   if(scene_->panel().confirming){notice_="Resuelve primero el dialogo de recuperacion";return;}
   auto s=scene_->controller().view();if(!s.dirty&&!s.blocked&&s.durability==JourneyController::Durability::Confirmed){quit_=true;return;}
-  wasPaused_=s.paused;closing_=true;closeReady_=false;closeSelection_=1;dialogDevice_=-2;scene_->pause(true);audio_.sync(*scene_,true);
+  wasPaused_=s.paused;closing_=true;closeReady_=false;closeSelection_=1;dialogDevice_=-2;scene_->pause(true);workRig_.fence();audio_.sync(*scene_,true);
  }
  void event(const SDL_Event&e){
   devices_.event(e);
   if(e.type==SDL_QUIT){requestQuit();return;}
   const Uint32 id=SDL_GetWindowID(window_);
   if(e.type==SDL_WINDOWEVENT&&e.window.windowID==id){
-   lamp_.fence();
+   lamp_.fence();workRig_.fence();
    if(e.window.event==SDL_WINDOWEVENT_CLOSE)requestQuit();
    else if(e.window.event==SDL_WINDOWEVENT_FOCUS_LOST){autosaveSuspend_=autosaveSuspend_||scene_->controller().view().focused;scene_->focus(false);keys_.fill(false);pointer_.left=pointer_.right=false;closeReady_=false;}
    else if(e.window.event==SDL_WINDOWEVENT_FOCUS_GAINED){scene_->focus(true);closeReady_=false;}
@@ -172,15 +183,16 @@ public:
   auto lampPoint=mouse.present?panel.layout.point(mouse.x,mouse.y):std::optional<std::pair<double,double>>{};
   bool lampClick=mouse.left&&lampPoint&&JourneyPanel::Rect{430,100,234,28}.contains(lampPoint->first,lampPoint->second);
   bool lampEligible=panel.state.focused&&!panel.state.paused&&!panel.releaseRequired&&!closing_&&!panel.confirming&&!panel.panelFocus&&!panel.cargoOpen&&!panel.library.open&&panel.modal.empty()&&scene_->controller().journey().surfaceActive();
-  lamp_.sample(keys_[SDL_SCANCODE_L]||pad.buttons[4]||lampClick,lampEligible,pad.device);
+  bool oldLamp=lamp_.on;lamp_.sample(keys_[SDL_SCANCODE_L]||pad.buttons[4]||lampClick,lampEligible,pad.device);
+  if(oldLamp!=lamp_.on){audio_.sync(*scene_,closing_);audio_.lampTone(lamp_.on);}
   if(lampGesture_||(lampEligible&&lampClick)){
-   lampGesture_=mouse.left||mouse.right;scene_->focus(panel.state.focused);audio_.sync(*scene_,closing_);return;
+   lampGesture_=mouse.left||mouse.right;scene_->focus(panel.state.focused);audio_.sync(*scene_,closing_);stepWorkRig(0);return;
   }
   bool mute=keys_[SDL_SCANCODE_M]||pad.buttons[11];
   if(mute&&!muteHeld_&&panel.state.focused&&!panel.releaseRequired)audio_.toggleMute();muteHeld_=mute;
   if(!closing_&&panel.state.focused){auto pt=mouse.present?panel.layout.point(mouse.x,mouse.y):std::optional<std::pair<double,double>>{};
    if(!panel.cargoOpen&&panel.modal!="systems"&&!audioGesture_&&mouse.left&&pt&&JourneyPanel::Rect{548,10,106,18}.contains(pt->first,pt->second)){audioGesture_=true;audio_.toggleMute();scene_->focus(panel.state.focused);}
-   if(audioGesture_){if(!mouse.left&&!mouse.right)audioGesture_=false;audio_.sync(*scene_,closing_);return;}
+   if(audioGesture_){if(!mouse.left&&!mouse.right)audioGesture_=false;audio_.sync(*scene_,closing_);stepWorkRig(0);return;}
   }
   // Refresh an expiring motor lease only from the host tick, never from draw.
   audio_.sync(*scene_,closing_);
@@ -202,6 +214,7 @@ public:
   }
   const bool pausedBefore=scene_->controller().view().paused;
   JourneyScene::Frame f;f.stamp=scene_->panel().stamp;f.dt=dt;f.keys=k;f.mouse=mouse;f.pad=pad;message(scene_->tick(f));
+  stepWorkRig(dt);
   automaticSave(dt,neutral(k,mouse,pad),!pausedBefore&&scene_->controller().view().paused);
  }
  // Fixed-function GL1.4 view in logical960x540. Rectangles/bitmap spans are a
@@ -259,7 +272,8 @@ public:
    glEnd();surfaceFX_.draw(fluidLava,cx,cy,backgroundClock,s.spaceBlend,false,layout,width_,height_,dw,dh);glBegin(GL_QUADS);
    JourneySurfaceFX::frost(fluidWater,cx,cy,rect);
    if(j.surfaceActive()&&s.spaceBlend<1){auto v=j.surface();JourneyEnvironment::climate(w,biomes,v.weather(),s.free()?v.passenger().x:s.x,cx,cy,visualQuality_,[&](double x,double y,double ww,double hh,uint32_t c){rect(x,y,ww,hh,(c&0xffffff00u)|uint32_t(jr((c&255)*(1-s.spaceBlend))));});}
-   JourneyLightingGL::fixtures(s,backgroundClock,camera,rect,daylight);
+   double rigTravel=workRig_.position(s,backgroundClock,daylight,panel.state.generation,int(j.phase()));
+   JourneyLightingGL::fixtures(s,backgroundClock,camera,rect,daylight,rigTravel);
    if(j.phase()==Journey::Phase::Return)visual_.articulatedImage(ship::flight_art::pose(w,s));else visual_.flightImage(f);
    visual_.vessel.draw(rect,at.first-140*MODEL_SCALE,at.second-128*MODEL_SCALE,MODEL_SCALE);
    const auto&e=j.surfaceActive()?j.surface().passenger():f.passenger();
@@ -303,7 +317,7 @@ public:
    glEnd();if(!s.inOrbit)JourneyLightingGL::solar(daylight,backgroundClock,s.spaceBlend,layout,width_,height_,dw,dh);
    glBegin(GL_QUADS);JourneyEnvironment::tint(backgroundClock,s.spaceBlend,rect);glEnd();
    surfaceFX_.draw(fluidLava,cx,cy,backgroundClock,s.spaceBlend,true,layout,width_,height_,dw,dh);
-   lighting_.draw(w,crust,e,lightPose,s,backgroundClock,lamp_.on,camera,layout,width_,height_,dw,dh,daylight);glBegin(GL_QUADS);
+   lighting_.draw(w,crust,e,lightPose,s,backgroundClock,lamp_.on,camera,layout,width_,height_,dw,dh,daylight,rigTravel);glBegin(GL_QUADS);
    if(j.surfaceActive()){
     rect(430,100,234,28,0x14283ddd);text(lamp_.on?"LUZ AUTO ON / L / LB":"LUZ OFF / L / LB",438,109,0x99e3dbff);
     auto v=j.surface();rect(10,145,410,38,0x14283ddd);text("HP "+JourneyVisual::integer(v.vital().health)+"  JET "+JourneyVisual::integer(e.fuel)+"  "+(v.tool().fire?"ARMA":"TALADRO"),18,151,0xe7e1c7ff);

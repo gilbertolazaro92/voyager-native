@@ -1,3 +1,11 @@
+# Ronda136 — focos articulados y sonido de iluminación1.7.37
+
+Fuentes **0.136.0 / guía1.7.37, migración parcial**. Despliegue y repliegue de focos de la nave, soportes y haces que siguen su posición, servo espacial según la distancia del jugador y confirmación sonora del casco por teclado, ratón y mando. Integrados al Host actual y al regreso; pausa/foco/modal/recarga sin sonidos fantasma, sin modificar recursos ni guardados.
+
+Contrato `reference/RIG-136.md`; cierreúnico `cierres/RONDA-136.md`. Oráculo137 de animación/montajes/tonos y QA CPU/SDLdummy/OpenGL1.4/humo con F5/recarga. No audiofísico/FPS/paridadglobal137/interiores/sourceOnly. Sin ZIP/Drive/jugable; fortalezas/oleadas/F0 aplazados, normales/S0 incluidos.
+
+---
+
 # Ronda135 — copas dinámicas de árboles1.7.37
 
 Fuentes **0.135.0 / guía1.7.37, migración parcial**. Árboles vivos y en caída usan la brisa con el mismo reloj y viento actuales del dueño, también tras el regreso. Caché64LRU con dos estados, sin crecimiento por fotograma; cactus/plántulas/fallback no duplican raster. Tronco, raíces y máscara de selección permanecen fijos.

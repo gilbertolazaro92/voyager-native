@@ -1,3 +1,11 @@
+# Petición vigente136 — siguiente ronda a ritmo alto hasta límite prudente
+
+- Unidad136 tras inspección: iluminación de nave137 integrada (Rig preparado, soportes/haces articulados, servo espacial) y confirmación de casco. Plan136 ANTESproducto; dueños/formatos/economía intactos. Audioflyer/vuelo/perfiles/servicios se mantienen como pendientes, no se simula avance por renombrar.
+- QA original137+CPU, SDLdummy/GL real/controles/fences y humo arranca/carga/F5/recarga, con regresiones afectadas. Cierreúnico≤15líneas con No probado y commit/tag por herramienta. Sin ZIP/Drive/jugable ordinario.
+- Fuentes autorizadas sin preguntar reiteradamente; proteger originales/corpus/partidas/122dual/índicesremotos y capacidad128MB. Fortalezas/oleadas/F0 aplazados; normales/S0 incluidos. No audiofísico/hardware/FPS por SDLdummy/Mesa.
+
+---
+
 # Petición vigente135 — siguiente ronda a ritmo alto hasta límite prudente
 
 - Unidad135 tras inspección: copas dinámicas137 integradas en árboles vivos y caídas manuales/socavado; reloj/weather actuales, también Return. Plan135 previo a producto. Caché binaria acotada; máscaras, economía, formatos y simulación intactos.
