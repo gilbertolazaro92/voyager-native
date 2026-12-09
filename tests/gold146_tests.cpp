@@ -34,4 +34,6 @@ static void owner(){auto j=station();auto raw=Ar88::encode(*j);auto probe=Ar88::
  auto bag=j->evaStock();Adapter88 a{*j};a.close();release(a);ck(j->acceptDeparture()&&j->beginReturn(),"146 actual paid physical departure and Return");j->stepFlight(1);j->stepFlight(1);round120(j);ck(j->evaStock().slots==bag.slots&&j->holdStock().slots==cargo.slots&&j->returning().resources().state().work.credits==9,"146 returned owner keeps earned gold credits exactly once");auto dest=destination118(*j);j->beginTransit(dest);complete118(*j);round120(j);ck(j->evaStock().slots==bag.slots&&j->holdStock().slots==cargo.slots&&j->returning().resources().state().work.credits==9,"146 peaceful next world retains current earned credits/favorites/cargo");std::cout<<"GOLD146_OWNER OOM_sites="<<total<<" rejected="<<failures<<'\n';
 }
 }
+#ifndef VY146_NO_MAIN
 int main(){try{ck(std::getenv("VY146_SCRATCH"),"146 exclusive scratch env");gold146::oracle();gold146::boundaries();gold146::owner();local120(true);std::cout<<"GOLD146_CPU_PASS checks="<<checks<<" pointerBits="<<sizeof(void*)*8<<'\n';return 0;}catch(const std::exception&e){alloc103::track=false;alloc103::fail=-1;std::cerr<<"GOLD146_FAIL "<<e.what()<<'\n';return 1;}}
+#endif

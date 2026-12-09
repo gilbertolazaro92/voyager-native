@@ -58,6 +58,9 @@ public:
  }
  void reset(){active();epochAvailable();auto candidate=std::make_unique<Frame>(*origin_);live_.swap(candidate);++epoch_;}
  void close(){transact([](Frame&f){f.yard.close();return true;});}
+ bool counter(const std::string&id){return transact([&](Frame&f){return f.yard.counter(id);});}
+ std::string buyLot(){return transact([](Frame&f){return f.yard.buyLot();});}
+ int buyMetal(const std::string&id){return transact([&](Frame&f){return f.yard.buyMetal(id);});}
  bool exchange(bool open){return transact([&](Frame&f){return f.yard.exchange(open);});}
  bool environment(bool open){return transact([&](Frame&f){return f.yard.environment(open);});}
  std::string step(double dt,double move,bool a,bool b){

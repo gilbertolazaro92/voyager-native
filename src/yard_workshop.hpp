@@ -23,6 +23,10 @@ public:
  const Visit&visit()const{return visit_;}const supply::State&state()const{return state_;}const std::string&modal()const{return modal_;}const std::string&page()const{return page_;}
  void close(){modal_.clear();page_.clear();}
  bool exchange(bool open){if(open&&modal_=="shop"){modal_="recycle";return true;}if(!open&&modal_=="recycle"){modal_="shop";return true;}return false;}
+ // Closed transitions: a caller cannot fabricate an ORBE context/modal.
+ bool counter(const std::string&id){if(modal_=="shop"&&(id=="ore"||id=="metals")){modal_=id=="ore"?"orbeOre":"orbeMetals";page_.clear();return true;}if(id.empty()&&(modal_=="orbeOre"||modal_=="orbeMetals")){modal_="shop";page_.clear();return true;}return false;}
+ std::string buyLot(){auto s=staged();auto why=supply::buyLot(s);if(why.empty()){std::string receipt="receipt";publish(std::move(s));page_.swap(receipt);}return why;}
+ int buyMetal(const std::string&id){auto s=staged();int n=supply::buyMetal(s,id);if(n)publish(std::move(s));return n;}
  bool environment(bool open){if(modal_!="workbench")return false;page_=open?"env":"modules";return true;}
  std::string step(double dt,double move,bool a,bool b){if(!modal_.empty())return "";auto panel=visit_.step(dt,move,a,b);if(!panel.empty()){modal_=panel;page_=panel=="shipyard"?"reactor":"modules";}return panel;}
  //088 Derived from the real MooredShip/Visit, including cabin during capture/release.

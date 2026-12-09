@@ -14,6 +14,7 @@ static void close142(Host82&h){click142(h,Action82::ClosePanel);}
 static bool has142(const Host82&h,Action82 action){for(auto&b:h.scene().panel().buttons)if(b.kind==PK82::Game&&b.action==action)return true;return false;}
 static void select146(Host82&h,PK82 kind){if(!h.scene().panel().panelFocus){tap82(h,SDL_SCANCODE_TAB);neutral82(h);}show142(h,kind);auto target=button82(h,kind);for(int n=0;n<60&&h.scene().panel().selected!=target;++n){tap82(h,h.scene().panel().selected<target?SDL_SCANCODE_DOWN:SDL_SCANCODE_UP);frame82(h);}ck(h.scene().panel().selected==target,"146 keyboard selects actual batch toggle");}
 static auto batch146(const Host82&h){auto p=h.scene().panel();return p.buttons[button82(h,PK82::ExchangeBatch)];}
+#ifndef VY146_SDL_NO_MAIN
 int main(int argc,char**argv){SDL_GLContext gl=nullptr;try{
  ck(argc>=2,"146 exclusive scratch");auto root=fs::absolute(argv[1]);bool smoke=argc>2;ck(fs::create_directory(root),"146 exclusive profile");setenv("XDG_DATA_HOME",(root/"data").c_str(),1);setenv("XDG_CONFIG_HOME",(root/"config").c_str(),1);ck(std::string(build::version)=="0.146.0","146 current version");
  SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS,"1");ck(SDL_Init(SDL_INIT_VIDEO|SDL_INIT_GAMECONTROLLER)==0,"146 SDL init");SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION,1);SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION,4);win82=SDL_CreateWindow("Voyager146 ORBE gold",0,0,960,540,SDL_WINDOW_OPENGL|SDL_WINDOW_RESIZABLE);ck(win82,"146 real window");gl=SDL_GL_CreateContext(win82);ck(gl,"146 GL14");std::cout<<"GL146 "<<glGetString(GL_VERSION)<<" / "<<glGetString(GL_RENDERER)<<'\n';
@@ -37,3 +38,4 @@ int main(int argc,char**argv){SDL_GLContext gl=nullptr;try{
  {Host82 h(win82,Scene82::resume(slot.string()),sound);ck(bytes82(h)==saved&&work142(h).work.credits==9&&work142(h).eva.count(14)==7&&work142(h).cargo.slots[31].n==64,"146 new Host keeps once-earned credits/protected gold/cargo");pixels138(h);}
  SDL_GL_DeleteContext(gl);gl=nullptr;SDL_DestroyWindow(win82);win82=nullptr;SDL_Quit();std::cout<<(smoke?"GOLD146_SMOKE_HOST_PASS":"GOLD146_SDL_HOST_PASS")<<" checks="<<checks<<" GL_ERRORS=0 KEY_MOUSE_PAD_ONE_ALL_F5_RELOAD_NEW_HOST=1\n";return 0;
  }catch(const std::exception&e){std::cerr<<"GOLD146_HOST_FAIL "<<e.what()<<'\n';if(gl)SDL_GL_DeleteContext(gl);if(win82)SDL_DestroyWindow(win82);SDL_Quit();return 1;}}
+#endif

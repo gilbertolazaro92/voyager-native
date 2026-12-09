@@ -21,7 +21,7 @@ public:
  enum class Recovery {KeepLocal,DiscardLocal};
  enum class Action {BeginReturn,BeginTransit,CancelTransit,AcceptArrival,AcceptDeparture,DockAgain,
                     ClosePanel,ExchangeOpen,ExchangeClose,EnvironmentOpen,EnvironmentClose,
-                    VendKit,Recycle,Upgrade,Liner,Mill,BuyCore,CargoSend,CargoWithdraw,CargoMatch,CargoFavoriteEva,CargoFavoriteHold,SystemsOpen,SystemsClose,ReactorInstall,ReactorRecharge,RecoveryNext,RecoveryCollect,ActivateInitialSurface,BookRead};
+                    VendKit,Recycle,Upgrade,Liner,Mill,BuyCore,CargoSend,CargoWithdraw,CargoMatch,CargoFavoriteEva,CargoFavoriteHold,SystemsOpen,SystemsClose,ReactorInstall,ReactorRecharge,RecoveryNext,RecoveryCollect,ActivateInitialSurface,BookRead,CounterOpen,CounterClose,BuyLot,BuyMetal};
  using Fault=JourneyRepository::Fault;
  struct Command {
   Action action=Action::ClosePanel;uint64_t generation=0,serial=0;
@@ -179,7 +179,7 @@ public:
    case Action::CargoSend:case Action::CargoWithdraw:case Action::CargoMatch:case Action::CargoFavoriteEva:case Action::CargoFavoriteHold:
    case Action::BookRead:case Action::ActivateInitialSurface:case Action::RecoveryNext:case Action::RecoveryCollect:
    case Action::SystemsOpen:case Action::SystemsClose:case Action::ReactorInstall:case Action::ReactorRecharge:
-   case Action::VendKit:case Action::Recycle:case Action::Upgrade:case Action::Liner:case Action::Mill:case Action::BuyCore:break;
+   case Action::VendKit:case Action::Recycle:case Action::Upgrade:case Action::Liner:case Action::Mill:case Action::BuyCore:case Action::CounterOpen:case Action::CounterClose:case Action::BuyLot:case Action::BuyMetal:break;
    default:return status(Code::Refused,"Unknown journey action");
   }
   if(cargoAction(c.action)&&(c.cargoIndex<0||c.cargoIndex>=32||(c.cargoQty!=1&&c.cargoQty!=10&&c.cargoQty!=64)))return status(Code::Refused,"Invalid cargo command");
@@ -244,6 +244,9 @@ public:
     if(!live_->exchange(c.action==Action::ExchangeOpen))r.code=Code::Refused;break;
    case Action::EnvironmentOpen:case Action::EnvironmentClose:
     if(!live_->environment(c.action==Action::EnvironmentOpen))r.code=Code::Refused;break;
+   case Action::CounterOpen:case Action::CounterClose:if(!live_->counter(c.action==Action::CounterClose?"":c.id))r.code=Code::Refused;break;
+   case Action::BuyLot:r.message=live_->buyLot();if(r.message.empty())r.amount=supply::LOT_UNITS;break;
+   case Action::BuyMetal:r.amount=live_->buyMetal(c.id);if(!r.amount)r.code=Code::Refused;break;
    case Action::VendKit:r.message=live_->vendKit();break;
    case Action::Recycle:r.amount=live_->recycle(c.id.empty()?"scrap":c.id,c.batch);if(!r.amount)r.code=Code::Refused;break;
    case Action::Upgrade:r.message=live_->upgrade(c.id);break;

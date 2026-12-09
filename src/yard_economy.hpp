@@ -34,6 +34,28 @@ inline int recycle(State&s,const std::string&id="scrap",const std::string&batch=
  int item=-1;for(int i=0;i<int(std::size(items::catalog));++i)if(id==items::catalog[i].id)item=i;
  auto next=s.eva;int left=credits*q->cost;for(size_t i=0;i<next.slots.size()&&left;++i){auto&a=next.slots[i];if(!a||a.favorite||a.id!=item)continue;int n=std::min(left,a.n);if(!next.removeAt(i,item,n))return 0;left-=n;}if(left)return 0;s.eva=std::move(next);s.work.credits=balance+credits;return credits;
 }
+//147 Original1750 port_counter/orbe_metals. Quotes never mutate; publish only
+// a complete protected-slot-aware candidate. Receipt is UI, not a paid resource.
+inline constexpr int LOT_CR=10,LOT_UNITS=20;
+inline std::string lotReason(const State&s){
+ if(s.ctx.kind!="orbeOre"||!atOrbe(s)||s.ctx.saleTime>0||blocked(s))return "ioNoSale";
+ if(s.ctx.page=="receipt")return "lotReceipt";
+ if(s.work.credits<LOT_CR||s.work.credits>workshop::MAX_CREDITS)return "lotShort";
+ if(s.eva.room(2,true)<LOT_UNITS)return "lotFull";return "";
+}
+inline std::string buyLot(State&s){auto why=lotReason(s);if(!why.empty())return why;auto next=s.eva;if(next.add(2,LOT_UNITS,true)!=LOT_UNITS)return "lotFull";std::string receipt="receipt";s.eva=std::move(next);s.work.credits-=LOT_CR;s.ctx.page.swap(receipt);return "";}
+struct MetalQuote{int item=-1,price=0,free=0;std::string why;std::optional<int64_t>after;};
+inline std::optional<MetalQuote>metalQuote(const State&s,const std::string&id){
+ int item=id=="copper"?12:id=="iron"?13:-1;if(item<0)return {};
+ MetalQuote q;q.item=item;q.price=item==12?1:2;q.free=reactor::spendable(s.eva,item);
+ q.why=s.work.credits<0||s.work.credits>workshop::MAX_CREDITS?"orbeInvalid":s.work.credits<q.price?"orbeNoCash":s.eva.room(item,true)<1?"orbeNoRoom":"";
+ if(q.why.empty())q.after=s.work.credits-q.price;return q;
+}
+inline int buyMetal(State&s,const std::string&id){
+ if(s.ctx.kind!="orbeMetals"||!atOrbe(s)||s.ctx.saleTime>0||blocked(s))return 0;
+ auto q=metalQuote(s,id);if(!q||!q->why.empty())return 0;
+ auto next=s.eva;if(next.add(q->item,1,true)!=1)return 0;s.eva=std::move(next);s.work.credits=*q->after;return 1;
+}
 inline std::string fitUpgrade(State&s,const std::string&id){
  if(!atFixture(s,"B-01","bench")||s.ctx.kind!="workbench"||s.ctx.page=="env")return "ioNoSale";
  auto q=workshop::upgradeQuote(s.work,id,&s.eva);if(!q||!q->why.empty())return q?q->why:"ioNoSale";

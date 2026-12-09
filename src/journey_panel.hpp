@@ -272,11 +272,18 @@ struct JourneyPanel {
      if(!out.modal.empty()&&out.modal!="systems")command("Cerrar panel de servicio",Controller::Action::ClosePanel,true);
      if(out.modal=="shop"){
       command("Abrir intercambio (L = libres)",Controller::Action::ExchangeOpen,true);
+      command("Lotes de termoxita (20)",Controller::Action::CounterOpen,true,"ore");
+      command("Comprar cobre / hierro",Controller::Action::CounterOpen,true,"metals");
       auto q=JourneyServicePanel::kit(session.yard().state(),v.saleTime);command(q.label,Controller::Action::VendKit,q.enabled);
      }else if(out.modal=="recycle"){
       command("Volver a tienda / R = resto",Controller::Action::ExchangeClose,true);
       add(Kind::ExchangeBatch,exchangeOne?"Lotes: UNO (cambiar)":"Lotes: TODOS (cambiar)",game);
       for(const auto&offer:supply::EXCHANGE_ITEMS){auto q=JourneyServicePanel::exchange(session.yard().state(),offer.id,v.saleTime,exchangeOne?"one":"all");command(q.label,Controller::Action::Recycle,q.enabled,offer.id);out.buttons.back().batch=exchangeOne?"one":"all";}
+     }else if(out.modal=="orbeOre"||out.modal=="orbeMetals"){
+      command("Volver a tienda ORBE",Controller::Action::CounterClose,true);
+      auto stock=session.yard().state();stock.ctx.walk=v.walk();stock.ctx.node=v.node;auto near=v.near();stock.ctx.near=near?near->to:"";
+      if(out.modal=="orbeOre"){auto q=JourneyServicePanel::lot(stock,v.saleTime,session.yard().page()=="receipt");command(q.label,Controller::Action::BuyLot,q.enabled);}
+      else for(auto id:{"copper","iron"}){auto q=JourneyServicePanel::metal(stock,id,v.saleTime);command(q.label,Controller::Action::BuyMetal,q.enabled,id);}
      }else if(out.modal=="workbench"){
       const auto&stock=session.yard().state();
       if(session.yard().page()=="env"){

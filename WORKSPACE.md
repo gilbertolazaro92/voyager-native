@@ -1,3 +1,15 @@
+# Ronda147 — compras completas de ORBE
+
+Fuentes **0.147.0 / base1.7.50 parcial**. En A-01 se añaden dos mostradores normales: **20 termoxitas por10CR** (lote indivisible) y **cobre1por1CR / hierro1por2CR** (compra unitaria; no confundir con tarifas de venta). Se accede desde la tienda real; selección/cotización no compra, cada confirmación válida prepara y publica stock/saldo juntos. Si no cabe todo, no se cobra. No se rellenan pilas favoritas ni se entrega a bodega; tampoco se recarga reactor/combustible ni se cura al jugador.
+
+El lote muestra RECIBIDO y no puede repetirse en la misma apertura. Volver a tienda y abrir otra vez permite otra orden pagada. Recargar cierra el modal: el recibo es efímero, los materiales y CR sí persisten; no se añade formato de partida. Los metales se compran de uno en uno, sin espera económica nueva; los fences de entrada exigen soltar antes de repetir. El retardoWebde0.32s del panel de lotes no se reproduce como reloj nuevo: se usa la nueva confirmación neutral nativa y el recibo por apertura. El kernel nativo además rechaza lotes en pausa/cabina/inventario/viaje/mapa; el original delega esos bloqueos a su UI.
+
+Pruebas proporcionales al riesgo: **matriz completa porque cambia economía y dueños compartidos**, no por rutina. Oráculo1750 independiente926casos de Inventory/port_counter/orbe_metals, pago atómico y fallosOOM/IO, UI SDL real y guardado/retorno, regresiones de canje146/servicios142/economía69 y ruta120. Resultado final sólo en `cierres/RONDA-147.md` (≤15líneas), generado con `tools/round_close.py completa --plan rounds/000147-orbe-purchases.json`; logs en scratch local. Sin actas/recibos de cierre adicionales, TARQA/manifiestos auxiliares, ZIP, subidaDrive ni jugable nuevo.
+
+Fortalezas/oleadas/F0 aplazadas; botónExpediciones conservado. Perfiles/campaña interestelar, Appmain/hardwareAtomGMA950FPS/audio-mandofísicos/partidasWeb/paridadglobal1750 **no probados**.
+
+---
+
 # Ronda146 — oro en ORBE y lotes de canje
 
 Fuentes **0.146.0 / guía1.7.50, migración parcial**. ORBE A-01 canjea **1 oro libre por 1 CR**; siete materiales con tarifa/cotización autoritativas. Selector efímero **UNO/TODOS**: se conserva TODOS como predeterminado; UNO vende un lote, TODOS sólo si el saldo completo cabe. Favoritos y bodega nunca se gastan; orden ascendente, resto conservado, pago candidato atómico y saldo entero seguro. DescripcionesES/EN originales1750 y adenda nativa en las fichas del cuadernoEVA; traducciones/oráculos137 históricos intactos.

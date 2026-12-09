@@ -134,6 +134,9 @@ public:
  bool dockAgain(){atStation();return station_->dockAgain();}
  void close(){atStation();station_->close();}
  std::string stepStation(double dt,double move,bool a,bool b){atStation();return station_->step(dt,move,a,b);}
+ bool counter(const std::string&id){atStation();return station_->counter(id);}
+ std::string buyLot(){atStation();return station_->buyLot();}
+ int buyMetal(const std::string&id){atStation();return station_->buyMetal(id);}
  bool exchange(bool open){atStation();return station_->exchange(open);}
  bool environment(bool open){atStation();return station_->environment(open);}
  std::string vendKit(){atStation();return station_->vendKit();}

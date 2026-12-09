@@ -1,0 +1,15 @@
+{
+  "guide": "1.7.50",
+  "scope": "Verbatim Inventory/SHOP/atOrbe/spendable and port_counter lotReason/buyLot + orbe_metals metalQuote/buyOneMetal. Receipt and full-stack/partial/favorite capacity, budgets, invalid IDs, safe integer boundary, contextual guards. Extra native pause/modal guards for lot tested separately (original buyLot relies on UI). No full web/hardware/fortress parity.",
+  "source_sha256": {
+    "package.json": "6329155d02b0458a7084576ee9d622703212728b4b9aedf798bdcf5aad959d48",
+    "src/game/inventory.js": "8b2b1d7debbd40792ff988f52e858202d565b1cd57a04b7a02bcba656e14866f",
+    "src/game/supply_logic.js": "fd2c8cbf414df8748d5fa7102153befea6844db14a50f2290b40b1c32e83d0d3",
+    "src/game/yard_plan.js": "caef53931fa0b36ebb77b3c2df39a2514dd211ec5f2afc291848ca1a7299cc5d",
+    "src/game/port_counter.js": "91f678d1e5f1f0be762b5127ba0510cdfb08d10e4ee9bef001a5404461e0098f",
+    "src/game/orbe_metals.js": "3d92215fecdac3940e450bf990ab111a04d868185ed28d197d47e3a603d421f1",
+    "src/game/reactor_model.js": "39dbe84fbbfc588e962496b4489a57f895eaf91026307b6ea6bc49ca8a51dcc3"
+  },
+  "executed_sha256": "3927d4fbe27a7ab11562f42177af8d66c77ace01cd292c3d87dc6d8c608df15a",
+  "rows": 926
+}

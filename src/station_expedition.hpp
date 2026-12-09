@@ -105,6 +105,9 @@ public:
  reactor::Reading reserve()const{return reactor::reserve(session_->yard().state().core);}
  void close(){visiting();session_->close();}
  std::string step(double dt,double move,bool a,bool b){visiting();return session_->step(dt,move,a,b);}
+ bool counter(const std::string&id){visiting();return session_->counter(id);}
+ std::string buyLot(){visiting();return session_->buyLot();}
+ int buyMetal(const std::string&id){visiting();return session_->buyMetal(id);}
  bool exchange(bool open){visiting();return session_->exchange(open);}
  bool environment(bool open){visiting();return session_->environment(open);}
  std::string vendKit(){visiting();return session_->vendKit();}

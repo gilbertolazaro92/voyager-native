@@ -32,6 +32,18 @@ struct JourneyServicePanel {
   if(sale>0)label+=" ESPERA";else if(q.why=="ioShort")label+=" -IO";else if(q.why=="ioFull")label+=" SIN HUECO";
   return {label,q.why.empty()&&sale<=0};
  }
+ static Offer lot(const supply::State&s,double sale,bool paid){
+  auto quote=s;quote.ctx.kind="orbeOre";quote.ctx.saleTime=sale;quote.ctx.page=paid?"receipt":"";
+  auto why=supply::lotReason(quote);std::string label="20 Termoxitas / 10CR";
+  label+=why=="lotReceipt"?" RECIBIDO":why=="lotShort"?" -CR":why=="lotFull"?" SIN HUECO":why.empty()?"":" ESPERA";
+  return {label,why.empty()};
+ }
+ static Offer metal(const supply::State&s,const std::string&id,double sale){
+  auto q=supply::metalQuote(s,id);if(!q)return {"Metal desconocido",false};
+  std::string label=std::string(name(id))+" x1 / "+std::to_string(q->price)+"CR / "+std::to_string(q->free)+"L";
+  label+=sale>0?" ESPERA":q->why=="orbeNoRoom"?" SIN HUECO":q->why=="orbeNoCash"?" -CR":q->why.empty()?"":" INVALIDO";
+  return {label,q->why.empty()&&sale<=0};
+ }
  static Offer exchange(const supply::State&s,const std::string&id,double sale,const std::string&batch="all"){
   auto q=supply::exchangeQuote(s.eva,id);if(!q)return {"Canje desconocido",false};
   std::string label=std::string(name(id))+" "+std::to_string(q->free)+"L/"+std::to_string(q->lots)+"CR R"+std::to_string(q->remainder)+" ("+std::to_string(q->cost)+":1)";

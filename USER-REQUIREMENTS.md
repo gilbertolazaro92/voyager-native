@@ -1,3 +1,12 @@
+# Petición vigente147 — implementación y cierre realmente ligero
+
+- Reiteración explícita: pruebas enfocadas+humo para cambios acotados; matriz completa sólo hito o dueñoscompartidos/Strata/App/guardado/economía. No rebajar comparaciones ni afirmar pruebas no ejecutadas.
+- Un único cierre≤15líneas con cambió/probado/no probado/riesgos/siguiente; commit+tag. ZIP/Drive sólo hitos y una consulta tamañoMD5 tras subir. Ningún jugable salvo petición. Scriptúnico `tools/round_close.py` ya existente.
+- No crear informes/actas/verificaciones/recibos/archivosSHA/manifiestos o TAR de evidencias como cierre paralelo. Los logs del arnés son diagnóstico local; no empaquetarlos ni subirlos por rutina.
+- Implementación147: compras normalesORBE (TX20/10CR,Cu1/1CR,Fe1/2CR) con matriz justificada por economía. Mantener ritmo alto prudente, plan previo, fortalezas/oleadas/F0 aplazadas y Expediciones conservado.
+
+---
+
 # Petición vigente146 — continuar a ritmo alto prudente
 
 - Cerrar frontera normal1750: oro libreORBE1:1CR, tabla/cotización/UI/nombre/descripcionesES/EN/guía, UNO/TODOS/resto/favoritos/cargo excluido/tope seguro/pagoatómico/guardado/recarga/retorno. Pruebas independientes originales y matriz completa por economía, sin fingir validación con Mesa del hardware objetivo.

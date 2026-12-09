@@ -1,0 +1,135 @@
+{
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.zip": "15cc87fe903d9e24060a2650f247f2572958b9f74d087d759cdac98a5188ddee",
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.md": "e0f69b1da03a4e603ba16c183f49ab480fd10c9e0961cee1a80c341fb28c1298",
+    "/home/user/mantenimiento/limpieza-post142/drive.json": "6a065ce22aa901088188be84f9d41f9cf23043f3b9fd0cb5a2a0fc4c44adff05",
+    "/home/user/mantenimiento/limpieza-post142/resultado.json": "a6a8be65682c0c239a375b206340a3cf47b5b24ed8171dad84de9121463c7c58"
+  },
+  "id": "147",
+  "tag": "ronda-147",
+  "closure": "cierres/RONDA-147.md",
+  "shared_owners": true,
+  "planning_note": "ANTESproducto147: ORBE comprasnormales originales1750port_counter+orbe_metals. LoteTX20/10CR recibounaporapertura;metalesCu1/1CRFe1/2CR. Cotizacionesreales,espacios/favoritos/cargo,transaccionescandidatas,historicosintactos. NuevasordenesatraviesanWorkshopSessionStationJourneyController+UIconguards. SINformatosnuevos,nofortaleza,AC/F0/oleadas. QAoriginalindependienteregencorpus,CPUdirect/ownerOOM/IO/savereadyReturnySDLreal+regoro146,matrizcompletaporECONOMIA. Cierreunico14lineascommit/tag:sinTARQA,manifiestoexterno,acta,recibos,ZIP/Drive/jugable. Extensionpreviaaeditartests146:guardNO_MAINCPUySDLparareusaroraculos/helpers,sincambiarasercionesnimainsoriginales.",
+  "changed": "ComprasORBE integradas:20termoxitas/10CR con reciboporapertura;cobre1/1CR,hierro1/2CR porunidad.Mostradores/cotizaciones/espacio/favoritos/bodega y pagocandidatoatomico en dueñoactual;guardado/retorno sin nuevoformato.Fuentes0.147.0/base1750parcial.",
+  "not_tested": "Fortalezas/oleadas/F0,perfiles/campañainterestelar,Appmain/jugabledistribuido,hardwareAtomGMA950/FPS/audio-mandofisicos/partidasWeb/paridadglobal1750. No nuevaentrega/Drive;matrizdearneses,nohardware.",
+  "risks": "Reciboloteesefimero:bloquearepeticionhasta volveratienda;recargarcierraelmodal y permiteunaorden nueva,siemprepagada. StocksoloMOCHILA,expansionfavoritaexcluida,bodegaintacta. Invalidaciones/inputguardasysaldosevalidanenvivo.",
+  "next": "Revisarperfiles/campañanormalocontratosnormalespendientes1750porfronterascoherentes.No repetircompras147/oro146/cuaderno143/carta144. Fortalezasaplazadas;Expedicionesconservado.Cierreligero,ZIP/Drivesolohitos,jugablesolopedido.",
+  "changes": [
+    "rounds/000147-orbe-purchases.json",
+    "src/yard_economy.hpp",
+    "src/yard_workshop.hpp",
+    "src/yard_session.hpp",
+    "src/station_expedition.hpp",
+    "src/journey.hpp",
+    "src/journey_controller.hpp",
+    "src/journey_service_panel.hpp",
+    "src/journey_panel.hpp",
+    "src/build_identity.hpp",
+    "tests/purchases147_tests.cpp",
+    "tests/purchases147_sdl_tests.cpp",
+    "tools/check-purchases147.py",
+    "tools/oracle-purchases147.cjs",
+    "reference/purchases1750-147/oracle.jsonl.gz",
+    "reference/purchases1750-147/provenance.json",
+    "reference/active-version.json",
+    "PLAN-1x1-1.7.50.md",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "package.json",
+    "package-lock.json",
+    "tests/gold146_tests.cpp",
+    "tests/gold146_sdl_tests.cpp"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "purchases147-oracle",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-purchases147.py",
+          "oracle",
+          "{scratch}"
+        ],
+        "expect": "PURCHASES147_ORACLE_PASS",
+        "timeout": 300
+      }
+    ],
+    "normal": [
+      {
+        "name": "purchases147-native",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-purchases147.py",
+          "native",
+          "{scratch}"
+        ],
+        "expect": "PURCHASES147_NATIVE_PASS",
+        "timeout": 1800
+      }
+    ],
+    "i686": [
+      {
+        "name": "purchases147-i686",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-purchases147.py",
+          "i686",
+          "{scratch}"
+        ],
+        "expect": "PURCHASES147_I686_PASS",
+        "timeout": 1800
+      }
+    ],
+    "sanitizadores": [
+      {
+        "name": "purchases147-sanitizers",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-purchases147.py",
+          "sanitizers",
+          "{scratch}"
+        ],
+        "expect": "PURCHASES147_SANITIZERS_PASS",
+        "timeout": 1800
+      }
+    ],
+    "sdl_gl": [
+      {
+        "name": "purchases147-sdl",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-purchases147.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "PURCHASES147_SDL_PASS",
+        "timeout": 1800
+      },
+      {
+        "name": "purchases147-sdl-san",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-purchases147.py",
+          "sdl-san",
+          "{scratch}"
+        ],
+        "expect": "PURCHASES147_SDL_SAN_PASS",
+        "timeout": 1800
+      }
+    ],
+    "humo": [
+      {
+        "name": "purchases147-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-purchases147.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "PURCHASES147_SMOKE_PASS",
+        "timeout": 800
+      }
+    ]
+  }
+}
