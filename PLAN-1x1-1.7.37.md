@@ -1,5 +1,9 @@
 # Plan vigente — base objetivo1.7.37, migración parcial desde1.6.14
 
+## Bloque131 — cielo de cuerpos reales
+
+Sol137 por distancia, planeta padre y lunas reales con arteprocedural exacto desde origen retenido; sin cambios catálogo/órbitas/formatos. Contrato `reference/SKY-CELESTIAL-131.md`; perfilesgalácticos K/A y skyAlt suavizado siguen pendientes. QA enfocada+SDLGL+humo y plan previo. Horquilla provisional restante15–25rondas: vuelo/Alondra/clima/perfiles4–7; terreno/socavar/canopy/audio3–5; servicios/libro/UI/S0 5–8; integración/validación3–5. No porcentaje auditado ni fecha; fortalezas/oleadas/F0 fuera del cálculo por orden. Base histórica no se repite.
+
 ## Bloque130 — recolección visible hacia el saco
 
 Integrados flyers de minería y plantas desde retirada confirmada, curva/vida/comandos originales137 y HUDnativo. No premios/formatos/kernel nuevos ni flyers inventados para tala manual. Contrato `reference/MATERIAL-FLYERS-130.md`; plan130 previo a edición, oráculo de métodosVERBATIM, CPU+SDLGL+humoreal y cierreúnico. Persistentes bajo capacidad; ZIP128 y antiguos sóloDrive según limpieza,122dual local intacto. Próximo bloque nofortaleza: vuelo/Alondra oFXrestantes, según frontera y riesgo. Socavar/audioflyers/canopy y paridadglobal aún pendientes.

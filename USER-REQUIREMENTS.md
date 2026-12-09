@@ -1,3 +1,11 @@
+# Petición vigente131 — implementar y estimar lo que queda
+
+- Bloque coherente: cielo137 con sol por distancia y lunas/padre reales; render privado sin tocar dueños compartidos ni migrar catálogo a medias. Plan131 previo a producto.
+- Estimación provisional15–25rondas del delta137 autorizado, base histórica ya portada aparte y fortalezas excluidas. No convertir rondas ni inventario de archivos en porcentaje; revisar horquilla según hallazgos.
+- QA enfocadaCPU/SDLGL y humo, cierreúnico≤15líneas con No probado y commit/tag. Sin ZIP/Drive/jugable nuevo; mantener capacidad y originales/corpus/122dual/índices remotos. Fuentes necesarias autorizadas.
+
+---
+
 # Petición vigente130 — siguiente ronda de implementaciones
 
 - Continuar a ritmo alto hasta límite prudente. Unidad elegida: completar feedback de minería/recolección con flyers137 y destinoHUD nativo, sin abrir economía/guardados/fortalezas.

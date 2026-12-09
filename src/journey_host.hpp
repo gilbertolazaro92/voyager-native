@@ -28,7 +28,7 @@ class JourneyHost {
  pc::Devices devices_;
  JourneyVisual visual_;JourneyVisual::Sprite bookSprite_,suitSprite_;uint64_t suitFlames_=0;
  JourneyHarvestFX harvest_;JourneyHarvestGL harvestGL_;JourneyMaterialFX materials_;
- JourneySolarLight solar_;JourneyBackground background_;JourneyTerrainGL terrain_;JourneyLightingGL lighting_;JourneySurfaceFXGL surfaceFX_;JourneyLamp lamp_;bool lampGesture_=false;int visualQuality_=1;
+ JourneySky sky_;JourneySolarLight solar_;JourneyBackground background_;JourneyTerrainGL terrain_;JourneyLightingGL lighting_;JourneySurfaceFXGL surfaceFX_;JourneyLamp lamp_;bool lampGesture_=false;int visualQuality_=1;
  JourneyAudio audio_;
  JourneyAutosave autosave_;
  bool autosaveSuspend_=false;
@@ -111,6 +111,8 @@ public:
  JourneyTerrainGL::Stats terrainGLStats()const{return terrain_.stats();}
  struct SuitStats{uint64_t revisions,flames;};
  SuitStats suitStats()const{return {suitSprite_.revisions,suitFlames_};}
+ struct SkyStats{uint64_t resolves,builds,suns,parents,moons;size_t images;double radius;};
+ SkyStats skyStats()const{return {sky_.resolves,sky_.builds,sky_.suns,sky_.parents,sky_.moonDraws,sky_.images.size(),sky_.lastRadius};}
  bool lampOn()const{return lamp_.on;}
  JourneySurfaceFXGL::Stats surfaceFXStats()const{return surfaceFX_.stats();}
  struct HarvestStats {size_t blocks,trees;uint64_t blocksStarted,treesStarted,dropped,sections;};
@@ -227,7 +229,8 @@ public:
    //121 Same live/retained environment and clock; presentation never advances RNG/model.
    const auto&biomes=(j.surfaceActive()||j.phase()==Journey::Phase::Return)?j.surface().vegetation().nativeBiomes:f.habitat().biomes;
    double backgroundClock=j.phase()==Journey::Phase::Return?j.returning().surface().clock():j.surfaceActive()?j.surface().clock():f.retainedMeta().clock;
-   background_.draw(w,biomes,backgroundClock,s.free()?(j.surfaceActive()?j.surface().passenger().x:f.passenger().x):s.x,camera.x-337,camera.y,s.spaceBlend,visualQuality_,rect);
+   if(origin)sky_.resolve(origin->systemSeed,origin->body);
+   background_.draw(w,biomes,backgroundClock,s.free()?(j.surfaceActive()?j.surface().passenger().x:f.passenger().x):s.x,camera.x-337,camera.y,s.spaceBlend,visualQuality_,rect,origin?&sky_:nullptr,s.free()?0:s.altitude,daylight);
    double cx=camera.x-337,cy=camera.y;
    //122 Native terrain consumes retained pristine crust and CURRENT edited tiles; never a new Planet.
    const auto&crust=j.surfaceActive()?j.surface().crust():f.habitat().crust;

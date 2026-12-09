@@ -1,3 +1,11 @@
+# Ronda131 — sol y cuerpos celestes reales1.7.37
+
+Fuentes **0.131.0 / guía1.7.37, migración parcial**. Sol por distancia y planeta padre en lunas, satélites reales en planetas catalogados, arteprocedural con anillos/cráteres y cache24. Sin luna nocturna inventada en cuerpos catalogados; sin cambios de órbitas/recursos/guardados. ContextoG Journey actual; perfilesgalácticos/skyAlt137 completos pendientes.
+
+Contrato `reference/SKY-CELESTIAL-131.md`; cierreúnico `cierres/RONDA-131.md`. Oráculo original137 sin modificar, rasterRGBA exacto y QA CPU/SDLGL/humo. Sin nuevo ZIP/Drive/jugable. Fortalezas/oleadas/F0 aplazados, S0/normales intactos. Estimación provisional15–25rondas restantes del delta autorizado, no porcentaje ni fecha; desglose en contrato. Último122dual e índices remotos preservados.
+
+---
+
 # Ronda130 — materiales hacia el saco1.7.37
 
 Fuentes **0.130.0 / guía1.7.37, migración parcial**. Materiales con arco hacia el sacoHUD tras minería o retirada de plantas confirmadas; vida.42s, colas acotadas y PRNGvisuallocal. No altera premios/terreno/guardados; mochila llena conserva semántica original (planta retirada puede animarse sin botín). Tala manual129 preservada, sin inventar flyers nuevos para árboles.
