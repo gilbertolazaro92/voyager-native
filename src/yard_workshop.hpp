@@ -16,10 +16,11 @@ class WorkshopVisit {
 public:
  WorkshopVisit(uint32_t systemSeed,supply::State s,double fuel=100):visit_(systemSeed,crew(s,fuel),{},levels(s)),state_(std::move(s)){
   if(!state_.eva.valid()||state_.eva.slots.size()!=16||!state_.cargo.valid()||state_.cargo.slots.size()!=32||state_.work.credits<0||state_.work.credits>workshop::MAX_CREDITS)throw std::runtime_error("Invalid owned workshop state");
+  if(state_.work.mine<0||state_.work.mine>2)throw std::runtime_error("Invalid owned mining upgrade");
   for(auto n:state_.work.levels)if(n<0||n>3)throw std::runtime_error("Invalid owned workshop levels");
   state_.stats=workshop::suitStats(state_.work);state_.health=visit_.eva.health;state_.shield=visit_.eva.shield;state_.jetFuel=visit_.eva.jetFuel;state_.shieldRechargeDelay=visit_.eva.shieldRechargeDelay;
  }
- const Visit&visit()const{return visit_;}const supply::State&state()const{return state_;}const std::string&modal()const{return modal_;}
+ const Visit&visit()const{return visit_;}const supply::State&state()const{return state_;}const std::string&modal()const{return modal_;}const std::string&page()const{return page_;}
  void close(){modal_.clear();page_.clear();}
  bool exchange(bool open){if(open&&modal_=="shop"){modal_="recycle";return true;}if(!open&&modal_=="recycle"){modal_="shop";return true;}return false;}
  bool environment(bool open){if(modal_!="workbench")return false;page_=open?"env":"modules";return true;}

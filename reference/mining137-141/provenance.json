@@ -1,0 +1,16 @@
+{
+  "guide": "1.7.37",
+  "scope": "Original unmodified extracted functions; deterministic 3780 payment/quote cases plus36 block durations. No JS gameplay runtime, debug override, global save or fortress parity.",
+  "source_sha256": {
+    "src/game/eva_upgrades.js": "e486e9a5918883dc9c7fba89419ea51b7718a69090d0b9191339c0ee8d6cc073",
+    "src/game/inventory.js": "a0448a7dd95e4794139f4666693d5da72d9d0673f1ea7d6fbe0b4ef531b60484",
+    "src/game/supply_logic.js": "a8684b9d8665a67b9871484a23cec78aee9345081ef770a9e2ba941a50cd5a5b",
+    "src/game/reactor_model.js": "39dbe84fbbfc588e962496b4489a57f895eaf91026307b6ea6bc49ca8a51dcc3",
+    "src/game/mining.js": "1245e1d3ecd86a0c77ebd61d7d73d3156d0689e6361291d9f3e2978f6cfcde39",
+    "package.json": "31badcdf15b9050d747e532361dbf28ce4c82087c054d28f51cff083381e08ba",
+    "src/game/gear_book.js": "8829a8815b5996ef86ed0d3a020e6e577505288020bff3747b756f5772222951",
+    "src/game/scene_game.js": "87ab3f6ece011eeb1cee0a38c41ef84148823a3cc6176327a2b191563c759f3e"
+  },
+  "extracted_sha256": "8bb18f3c777463859f594fe7a9f648d450a0c7caa1184da7df0eced47e5ec0b1",
+  "rows": 3816
+}

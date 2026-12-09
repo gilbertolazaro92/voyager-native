@@ -1,3 +1,13 @@
+# Ronda141 — mejora minera comprable, persistente y aplicada al terreno
+
+Fuentes **0.141.0 / guía1.7.37, migración parcial**. B-01 ofrece dos niveles: ×1,25 por3CR+2Cu y ×1,50 por6CR+2Cu+1Fe. Sólo mochila no favorita, débito atómico y sin curar/rellenar. Factor desde equipo actual en excavación real, retorno y otros cuerpos naturales; no cambia botín, alcance o flora.
+
+Contrato `reference/MINING-UPGRADE-141.md`; cierreúnico `cierres/RONDA-141.md`. Taller nativo v4 discriminado sólo cuando hay mejora, legado v3 sin cambios; lectores antiguos rechazan v4 en vez de perder equipo. No compatibilidad con partidasWeb. Matriz por economía/persistencia: oráculo137, CPU/i686/ASanUBSan/SDLGL normal e instrumentado/humo; alcance y resultado definitivo en cierre/logs. Sin ZIP/Drive/jugable;122dual intacta, fortalezas/oleadas/F0 aplazados.
+
+Estimación orientativa140 **sin recalcular por contar una ronda:** ~70% (65–75%),14–22rondas. Se revisará por bloques; no certificación de paridad ni cuenta atrás mecánica.
+
+---
+
 # Ronda140 — cinco muebles de servicios S0
 
 Fuentes **0.140.0 / guía1.7.37, migración parcial**. Dispensador ORBE con cajas/pinza/venta real, banco EVA con diagnóstico, taller de nave con bobina RI01, armería AC02 y recicladora RC08. Integrados al anclaje, cámara y reloj/temporizadores del Visit real; sin cambiar economía, recursos ni formatos. Desaparecen los marcadores de arte pendiente de estos cinco servicios, no los pendientes económicos1.7.37.

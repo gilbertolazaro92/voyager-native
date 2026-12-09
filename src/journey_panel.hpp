@@ -264,6 +264,12 @@ struct JourneyPanel {
       command("Volver a tienda",Controller::Action::ExchangeClose,true);
       for(const auto&offer:supply::EXCHANGE_ITEMS)command(std::string("Reciclar libres: ")+offer.id,Controller::Action::Recycle,true,offer.id);
      }else if(out.modal=="workbench"){
+      if(session.yard().page()!="env"){const auto&stock=session.yard().state();auto q=*workshop::upgradeQuote(stock.work,"mine",&stock.eva);
+       auto factor=[](double v){return v==1?"1.00":v==1.25?"1.25":"1.50";};
+       std::string label="Mineria"+std::to_string(q.n)+"/2 x"+factor(q.from);
+       if(q.price)label+=">"+std::string(factor(q.to))+" "+std::to_string(*q.price)+"CR 2Cu"+(q.iron?" 1Fe":"");else label+=" / MAX";
+       if(q.why=="evaShort")label+=" -CR";if(q.why=="evaMaterialsShort")label+=" -Cu/Fe";
+       command(label,Controller::Action::Upgrade,q.why.empty(),"mine");}
       command("Pagina de modulos",Controller::Action::EnvironmentClose,true);
       command("Pagina de entorno",Controller::Action::EnvironmentOpen,true);
       for(auto id:workshop::BRANCHES)command(std::string("Mejora: ")+id,Controller::Action::Upgrade,true,id);

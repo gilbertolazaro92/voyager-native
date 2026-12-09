@@ -35,7 +35,7 @@ template<class ClimateAt>TickResult advance(State&s,const TickInput&i,ClimateAt 
  }
  service(b,i.dt);s.trail.step(s.world,i.dt);s.player.events={};
  if(!s.access.free()||(s.encounter.enabled&&s.encounter.unit.fire)){s.drillRun.reset();s.floraTool.reset();}
- else{out.toolUsed=true;out.tool=tool(s.toolView(),{i.dt,i.toolHeld,i.pointer,i.toolX,i.toolY,i.drive,i.pad,true},[&](int tile){return s.yield(tile);});}
+ else{out.toolUsed=true;out.tool=tool(s.toolView(),{i.dt,i.toolHeld,i.pointer,i.toolX,i.toolY,i.drive,i.pad,true},[&](int tile){return s.yield(tile);},caps.miningFactor());}
  move(b,i.dt,i.drive,i.jump,i.thrust,s.access.free()?i.swim:-i.thrust);
  out.motion=s.player;out.freeMotion=s.access.free();out.motionWet=water::sampleLiquids(s.world,s.surfaceWater,s.surfaceLava,s.player).fill!=0;
  out.landAudible=!s.vital.enabled||!recovery::Vital::damage(std::max(0.,s.player.y-(s.player.events.fallReset?s.player.events.fallY:s.vital.fall)));

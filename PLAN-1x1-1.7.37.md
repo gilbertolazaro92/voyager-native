@@ -1,3 +1,11 @@
+# Actualización141 — frontera minera137 integrada
+
+Compra de ambos rangos en B-01, costesCu/Fe yCR, favoritos, pago atómico, equipo actual/capacidad/tick de excavación, retorno/cambio de cuerpo y persistencia discriminada workv4. Sin modificar Native1–30, tabla de las seis ramas antiguas, botín/flora o permisos. Panel muestra factor/coste/límite y escasez. Contrato `reference/MINING-UPGRADE-141.md`; cierre141 y logs autoridad de ejecución.
+
+Por tocar economía/formatos se exige matrizCPUprincipal/i686/ASanUBSan/SDLGLnormal+instrumentado y humo, además de original137 independiente. No considerar esto sólo un cambio visual ni reabrir fortalezas. No ZIP/Drive/jugable por rutina. Restan otras diferencias de economía/compras137, perfiles/navegación/campaña normal, interfaz/libro/banco y consolidación; siguiente unidad tras inspección. Estimación140 ~70%(65–75%)/14–22rondas se conserva hasta revisión por varios bloques; no incremento/resta automática por terminar141.
+
+---
+
 # Actualización140 — servicios visibles y estimación
 
 Los cinco muebles S0 están integrados al Host real: ORBE/cajas/pinza, banco EVA, ingeniería/bobina, armería y recicladora. Usan cámara/anclaje/clock/saleTime/millTime vigentes; sin estado económico o formato nuevo. Contrato `reference/SERVICES-140.md`, oráculo independiente de comandos y QA CPU/SDLGL/humo con transacciones reales. No confundir completar el arte con migrar compras/mejoras137.

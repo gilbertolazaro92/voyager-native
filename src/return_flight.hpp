@@ -30,7 +30,7 @@ class ReturnFlight {
   combat::Shield shield;combat::Unit unit;book::Field fieldBook;
  };
  static Current project(const surface::State&s,const yard::Session::Departure&r,const SurfaceFlight&f){
-  const auto&v=r.state();auto caps=suit::Capabilities::fromLevels(v.work.levels);
+  const auto&v=r.state();auto caps=suit::Capabilities::fromLevels(v.work.levels,v.work.mine);
   Current p{v.eva,v.cargo,f.passenger(),s.vital,s.encounter.shield,{}, {}};
   p.player.fuel=v.jetFuel;p.vital.health=v.health;p.shield.value=v.shield;p.shield.delay=v.shieldRechargeDelay;
   auto&u=p.unit;
@@ -211,7 +211,7 @@ public:
  const yard::Session::Departure&resources()const{return departure_->resources();}
  const std::string&from()const{return departure_->body();}
  const std::string&to()const{return trajectory_->retainedMeta().origin->body;}
- suit::Capabilities capabilities()const{return suit::Capabilities::fromLevels(resources().state().work.levels);}
+ suit::Capabilities capabilities()const{return suit::Capabilities::fromLevels(resources().state().work.levels,resources().state().work.mine);}
  const Inventory&evaStock()const{return surface_->inventory;}
  const Inventory&holdStock()const{return surface_->cargoHold;}
  //093 Closed landed cabin only; the historical trajectory bags are NEVER a target.

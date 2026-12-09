@@ -1,3 +1,11 @@
+# Petición vigente141 — siguiente implementación a ritmo alto hasta límite prudente
+
+- Unidad coherente completa: mejora minera137 con dos rangos y costesCR/Cu/Fe, materiales libres/favoritos, transacción, equipo/dueño actual, excavación real, UI y guardado/retorno/cuerpos naturales. Plan141 previo a producto. No mezclar bancoDEBUG, libro de equipo o perfiles en la misma ampliación de economía/codec.
+- Matriz proporcional por riesgo compartido: oráculo137+CPUprincipal+i686+ASanUBSan+SDLGLnormal/instrumentado+humo; fallosOOM/IO/candidatos corruptos y regresiones69/98/120. Cierre≤15líneas exclusivamente mediante herramienta/commit/tag. Sin ZIP/Drive/jugable por rutina.
+- Conservar originales/corpus/QA/partidas/historia/122dual. Fuentes0.141.0/guía137PARCIAL, no guardadosWeb ni paridadglobal/hardware. Fortalezas/oleadas/F0 excluidos; S0 normales incluidas. Estimación70%(65–75%)/14–22rondas orientativa retenida hasta revisión por bloques, no cuenta atrás por cada ronda.
+
+---
+
 # Petición vigente140 — ritmo alto y estimación de avance/restante
 
 - Usuario pide continuar implementaciones hasta límite prudente y comunicar porcentaje y rondas restantes. Unidad elegida tras inspección: los cinco muebles/animaciones de servicios S0 originales137 desde Visit real. Plan140 ANTESproducto; sin economía/formatos nuevos.

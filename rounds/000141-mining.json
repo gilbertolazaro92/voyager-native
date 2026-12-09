@@ -1,0 +1,164 @@
+{
+  "protect_files": {
+    "/home/user/entregas/ARCHIVADOS-EN-DRIVE.md": "94b3b847c523367bbb08ef498995440900a132b438b82e6d3bad07a5932c4c2d",
+    "/home/user/entregas/JUGAR-122-DUAL.md": "7b6024bcc58f314e2fe10884a4e991e253cac25e4722f8f52aae9a35016f49d3",
+    "/home/user/entregas/LEEME.md": "de08483e19cdb7f31cd0441dbff60d73b33327e0bcc1676f200acc95df516df4",
+    "/home/user/entregas/voyager-native-0.108.0-linux-i686-verification.json": "006b30a0ec28e63527783530847991b9188fc47306d3d6c09fd25df65305a52a",
+    "/home/user/entregas/voyager-native-0.108.0-linux-i686.sha256": "5b866cfd7d4eeef967ab75df51a109404be55e01991fa72a133eef51eedb7aec",
+    "/home/user/entregas/voyager-native-0.119.0-linux-x86_64-verification.json": "851aab069e1080a4fe33c030785a643e76cf138231d32e72997ea4a169fc9364",
+    "/home/user/entregas/voyager-native-0.119.0-linux-x86_64.md": "65c495e49c39716a1e3b04de88878c0329da961e786afcd1b465c0ec7b771576",
+    "/home/user/entregas/voyager-native-0.119.0-linux-x86_64.sha256": "c9517a58343849920cd32b3aaf45761ccb161527a88e852cc0f800763d86be6e",
+    "/home/user/entregas/voyager-native-0.120.0-source-verification.json": "85e3301e74f1f0f36e98a60ac2399cd2f780717d0958cd4f542b34af22b911a5",
+    "/home/user/entregas/voyager-native-0.120.0-source.md": "06c6a5e7fa5882a11c11d34ff37a8adfc006dfa3733b86a46e6d464cc032baef",
+    "/home/user/entregas/voyager-native-0.120.0-source.sha256": "533b879ecf3f5ac7dfcb55f8e403959cadacdb9d289e85de2fdbbeefdcffa6a0",
+    "/home/user/entregas/voyager-native-0.121.0-source-verification.json": "0576b9316b9d39240679eef9fcbe56f0fde2883918bf6224ef19c2ed4192ca9a",
+    "/home/user/entregas/voyager-native-0.121.0-source.md": "8ee8ac3157ec51140c84e94cb37d4050e012ab626c4dbf2986e09414908c1dd8",
+    "/home/user/entregas/voyager-native-0.121.0-source.sha256": "7e9a952d4023e2f381e10cc22700e8661703673910df7a9a2aa8876901d950b3",
+    "/home/user/entregas/voyager-native-0.122.0-linux-x86-verification.json": "c66ca7c178ab002e72e95b6778518b1430bc0ab1da6f5536bf0901e6a5fabdca",
+    "/home/user/entregas/voyager-native-0.122.0-linux-x86.sha256": "eadd946f24c9f7ed13c226e94ea3d2f55818410fbe37a8d249905300cde27579",
+    "/home/user/entregas/voyager-native-0.122.0-linux-x86.zip": "f3fa28f1c1481c53a7648daada0323a9779e40bf6056d66f64bd56a58d57a456",
+    "/home/user/entregas/voyager-native-0.122.0-source-verification.json": "faa418fa0d1d05a8cfb4e766e3da1d86ade346b0b9ad19c8aafed64e09d0a8ba",
+    "/home/user/entregas/voyager-native-0.122.0-source.md": "032c8cfdb7febfe07a217cf4a61115a593da31fb7046b71f3ea9ab7ede38fdb6",
+    "/home/user/entregas/voyager-native-0.122.0-source.sha256": "01222224a04b1fb86cef845eb3846fdadbf4e55759f6a52a439d42ab10122940",
+    "/home/user/mantenimiento/limpieza-post129/segunda-pasada.json": "0ed9dc83950f1c4854284fe7c4ca4b595ce4b6dd316f471e06181cd0fec190b1",
+    "/home/user/mantenimiento/limpieza-post129/proteccion-local-vigente.json": "e57c38035b585a82b689d033864eaff89ec4a5e2f6e487735f23146a982d670f"
+  },
+  "id": "141",
+  "tag": "ronda-141",
+  "closure": "cierres/RONDA-141.md",
+  "shared_owners": true,
+  "planning_note": "ANTESproducto. Frontera completa mejora mine137: 2niveles/costesCuFe/favoritos/transaccionstage/stock; workv4 discriminado nozero y legado v3 byteexacto, Native completo sin cambio; capacidad derivada del dueño actual Return/cualquier destino; duración sólo bloques, no flora/loot. Panel con cotización coste/rango. Oraculo137/CPUownership+OOM+CRCvalid/IO+matrizprincipal/i686/ASanUBSan+SDLnormal/instrumentado+humo. No bancoDEBUG ni fortalezas.",
+  "changed": "Mejora minera137 comprable en B-01: niveles x1.25/x1.50 con CR y Cu/Fe no favoritos, cobro atomico y tiempos de bloques reales. Persistencia workv4 discriminada conserva v3 byteexacto; perfil actual viaja/retorna sin duplicar stock. Panel de costes y limites. Fuentes0.141.0/guia137 parcial.",
+  "not_tested": "HardwareAtomGMA950/FPS/audio/mando fisicos/paridadglobal137/partidasWeb137/bancoDEBUG137/libroequipoWeb/NPCradio/perfilesK-A/campanafortaleza. Fortalezas/oleadas/F0 aplazados. Sin nuevo jugable.",
+  "risks": "Nueva extension discriminada workv4 solo al comprar mine; lectores viejos rechazan en vez de perder la mejora. Native1-30 y workv3 sin mine conservados. Solo bloques acelerados: flora, botin, alcance y cantidades intactos. Sin multiplicadorDEBUG persistido.",
+  "next": "Seguir bloques137 nofortaleza de perfiles/navegacion o UI/libro/banco segun inspeccion. Revisar estimacion tras varios bloques, no por contar tests. No repetir mejora mine ni ZIP/Drive/jugable rutinarios.",
+  "changes": [
+    "rounds/000141-mining.json",
+    "src/workshop.hpp",
+    "src/yard_economy.hpp",
+    "src/yard_workshop.hpp",
+    "src/yard_archive.hpp",
+    "src/eva_capabilities.hpp",
+    "src/core.hpp",
+    "src/drill.hpp",
+    "src/surface_runtime.hpp",
+    "src/surface_tick.hpp",
+    "src/return_flight.hpp",
+    "src/journey.hpp",
+    "src/journey_panel.hpp",
+    "src/build_identity.hpp",
+    "tests/mining141_tests.cpp",
+    "tests/mining141_sdl_tests.cpp",
+    "tools/check-mining141.py",
+    "tools/oracle-mining141.cjs",
+    "reference/mining137-141/oracle.jsonl.gz",
+    "reference/mining137-141/provenance.json",
+    "reference/MINING-UPGRADE-141.md",
+    "reference/active-version.json",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.37.md",
+    "package.json",
+    "package-lock.json",
+    "reference/mining137-source141/package.json",
+    "reference/mining137-source141/src/game/eva_upgrades.js",
+    "reference/mining137-source141/src/game/mining.js",
+    "reference/mining137-source141/src/game/supply_logic.js",
+    "reference/mining137-source141/src/game/inventory.js",
+    "reference/mining137-source141/src/game/reactor_model.js",
+    "reference/mining137-source141/src/game/gear_book.js",
+    "reference/mining137-source141/src/game/scene_game.js"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "mining141-oracle",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-mining141.py",
+          "oracle",
+          "{scratch}"
+        ],
+        "expect": "MINING141_ORACLE_PASS",
+        "timeout": 1800
+      }
+    ],
+    "normal": [
+      {
+        "name": "mining141-native",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-mining141.py",
+          "native",
+          "{scratch}"
+        ],
+        "expect": "MINING141_NATIVE_PASS",
+        "timeout": 1800
+      }
+    ],
+    "i686": [
+      {
+        "name": "mining141-i686",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-mining141.py",
+          "i686",
+          "{scratch}"
+        ],
+        "expect": "MINING141_I686_PASS",
+        "timeout": 1800
+      }
+    ],
+    "sanitizadores": [
+      {
+        "name": "mining141-sanitizers",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-mining141.py",
+          "sanitizers",
+          "{scratch}"
+        ],
+        "expect": "MINING141_SANITIZERS_PASS",
+        "timeout": 1800
+      }
+    ],
+    "sdl_gl": [
+      {
+        "name": "mining141-sdl",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-mining141.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "MINING141_SDL_PASS",
+        "timeout": 1800
+      },
+      {
+        "name": "mining141-sdl-san",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-mining141.py",
+          "sdl-san",
+          "{scratch}"
+        ],
+        "expect": "MINING141_SDL-SAN_PASS",
+        "timeout": 1800
+      }
+    ],
+    "humo": [
+      {
+        "name": "mining141-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-mining141.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "MINING141_SMOKE_PASS",
+        "timeout": 1800
+      }
+    ]
+  }
+}

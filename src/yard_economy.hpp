@@ -34,7 +34,16 @@ inline int recycle(State&s,const std::string&id="scrap",const std::string&batch=
  int item=-1;for(int i=0;i<int(std::size(items::catalog));++i)if(id==items::catalog[i].id)item=i;
  auto next=s.eva;int left=credits*q->cost;for(size_t i=0;i<next.slots.size()&&left;++i){auto&a=next.slots[i];if(!a||a.favorite||a.id!=item)continue;int n=std::min(left,a.n);if(!next.removeAt(i,item,n))return 0;left-=n;}if(left)return 0;s.eva=std::move(next);s.work.credits=balance+credits;return credits;
 }
-inline std::string fitUpgrade(State&s,const std::string&id){if(!atFixture(s,"B-01","bench")||s.ctx.kind!="workbench"||s.ctx.page=="env")return "ioNoSale";auto q=workshop::upgradeQuote(s.work,id);if(!q||!q->why.empty())return q?q->why:"ioNoSale";auto work=s.work;work.credits-=*q->price;work.levels[workshop::branch(id)]=q->n+1;auto requests=s.fitRequests;if(id=="charger"&&s.toolAvailable)requests.push_back(workshop::shotLimit(work));s.work=work;s.stats=workshop::suitStats(work);s.fitRequests=std::move(requests);return "";}
+inline std::string fitUpgrade(State&s,const std::string&id){
+ if(!atFixture(s,"B-01","bench")||s.ctx.kind!="workbench"||s.ctx.page=="env")return "ioNoSale";
+ auto q=workshop::upgradeQuote(s.work,id,&s.eva);if(!q||!q->why.empty())return q?q->why:"ioNoSale";
+ auto work=s.work;work.credits-=*q->price;if(id=="mine")work.mine=q->n+1;else work.levels[workshop::branch(id)]=q->n+1;
+ auto requests=s.fitRequests;if(id=="charger"&&s.toolAvailable)requests.push_back(workshop::shotLimit(work));
+ // ALL allocation and mineral debits finish on a private candidate before any
+ // stock, balance, rank or fit request is published. Favorites/cargo stay intact.
+ std::optional<Inventory>trial;if(q->copper||q->iron){trial.emplace(s.eva);if(reactor::removeFree(*trial,12,q->copper)!=q->copper||reactor::removeFree(*trial,13,q->iron)!=q->iron)return "evaMaterialsShort";}
+ if(trial)s.eva=std::move(*trial);s.work=work;s.stats=workshop::suitStats(work);s.fitRequests=std::move(requests);return "";
+}
 inline std::string fitLiner(State&s,const std::string&id){if(!atFixture(s,"B-01","bench")||s.ctx.kind!="workbench"||s.ctx.page!="env"||blocked(s))return "ioNoSale";auto q=workshop::linerQuote(s.work,id);if(!q||!q->why.empty())return q?q->why:"ioNoSale";s.work.credits-=q->price;s.work.env[workshop::channel(id)]=true;return "";}
 inline uint32_t millSerial(double n){return safeInteger(n)&&n>=0&&n<4294967295.?uint32_t(n):0;}
 inline int millRoll(uint32_t seed,uint32_t serial){Rng rng(seed^((serial+1u)*0x85ebca6bu)^0x0e0a51d7u);return rng.next()<.5?2:4;}

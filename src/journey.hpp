@@ -72,7 +72,7 @@ public:
  bool context(){if(return_)return false;flying();return flight_->context();}
  suit::Capabilities capabilities()const{
   if(return_)return return_->capabilities();
-  if(station_)return suit::Capabilities::fromLevels(station_->session().yard().state().work.levels);
+  if(station_)return suit::Capabilities::fromLevels(station_->session().yard().state().work.levels,station_->session().yard().state().work.mine);
   return {}; // initial flight/transit are still Native base suits, not historical station stock
  }
  const Inventory&evaStock()const{if(return_)return return_->evaStock();if(flight_)return flight_->evaStock();atStation();return station_->evaStock();}

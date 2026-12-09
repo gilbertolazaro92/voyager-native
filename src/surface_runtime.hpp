@@ -66,7 +66,7 @@ struct ToolResult {
 // derived renderer invalidation follow the returned facts, never drive stock.
 // This in-place kernel does not promise rollback of allocation failures mid-frame.
 // The yield function is the owner's existing immutable recipe, not UI input.
-template<class Yield>ToolResult tool(ToolView v,const ToolInput&i,Yield yield){
+template<class Yield>ToolResult tool(ToolView v,const ToolInput&i,Yield yield,double miningFactor=1){
  tick(i.dt,true);axis(i.drive);
  if(!std::isfinite(i.x)||!std::isfinite(i.y)||std::abs(i.x)>1e9||std::abs(i.y)>1e9)throw std::runtime_error("Invalid surface tool aim");
  ToolResult out;auto&w=v.world;auto&p=v.player;auto&d=v.drill;auto&f=v.flora;
@@ -85,7 +85,7 @@ template<class Yield>ToolResult tool(ToolView v,const ToolInput&i,Yield yield){
    out.loot=t.tree?ecology::chop(v.trees.at(t.index),v.bag,p.onGround,v.random):ecology::collect(v.plants.at(t.index),v.bag);
   }
  }else{
-  auto result=d.step(w,p,i.dt,i.held,i.pointer,i.x,i.y,i.drive,[&](int,int,int tile){return v.bag.room(minedItem(tile))>=yield(tile);},i.pad,facet);
+  auto result=d.step(w,p,i.dt,i.held,i.pointer,i.x,i.y,i.drive,[&](int,int,int tile){return v.bag.room(minedItem(tile))>=yield(tile);},i.pad,facet,miningFactor);
   out.firing=d.firing;
   out.backpackFull=i.held&&d.stopped&&d.ray&&v.bag.room(minedItem(d.ray->tile))<yield(d.ray->tile);
   if(result){out.tile=mineToInventory(w,v.bag,*result,yield(result->tile));

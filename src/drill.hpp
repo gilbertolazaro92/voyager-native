@@ -97,7 +97,7 @@ struct Run {
   template <class Available>
   std::optional<Target> step(const World &w, Player &p, double dt, bool held, bool pointer,
                              double ax, double ay, double drive, Available available, bool assisted = false,
-                             std::optional<Target> facet = {}) {
+                             std::optional<Target> facet = {}, double multiplier = 1) {
     firing = false;
     if (!held)
       clear();
@@ -142,7 +142,7 @@ struct Run {
     double dx = wrapDelta(p.x, (goal->x + .5) * 16, w.width());
     if (std::abs(dx) > 4 && std::abs(drive) < .15)
       p.facing = dx > 0 ? 1 : -1;
-    progress += dt / miningTime(goal->tile, bool(last));
+    progress += dt / miningTime(goal->tile, bool(last), multiplier);
     swing = std::min(1., swing + dt * 5);
     if (progress < 1)
       return {};

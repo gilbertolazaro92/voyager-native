@@ -345,10 +345,10 @@ inline int dropGroup(int tile) {
     return 1;
   return 0;
 }
-inline double miningTime(int tile, bool chained = false) {
+inline double miningTime(int tile, bool chained = false, double multiplier = 1) {
   int g = dropGroup(tile);
   double base = g == 0 ? .22 : g == 1 ? .34 : g == 2 ? .5 : g == 3 ? .67 : g==5 ? .82 : .73;
-  return 2 * base + (chained ? .5 : 0);
+  return (2 * base + (chained ? .5 : 0)) / (std::isfinite(multiplier)?std::max(1.,multiplier):1.);
 }
 // Original1.6.11 shared reach: circular radius plus facing-aware head corridor.
 // facing0 intentionally accepts either side (original remote/unknown orientation default).
