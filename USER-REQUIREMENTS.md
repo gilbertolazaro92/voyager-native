@@ -1,3 +1,10 @@
+# Petición vigente148 — siguiente ronda, ritmo alto prudente
+
+- Bloque coherente de paneles RC-08/astillero/Sistemas RI-01, sin modificar economía/guardado ni habilitar campaña/fortalezas.
+- QA enfocada+humo real por presentación privada; cierre único≤15líneas, commit+tag vía script; no informes auxiliares/ZIP/Drive/jugables por rutina. Conservación de originales/historia/partidas y Expediciones.
+
+---
+
 # Petición vigente147 — implementación y cierre realmente ligero
 
 - Reiteración explícita: pruebas enfocadas+humo para cambios acotados; matriz completa sólo hito o dueñoscompartidos/Strata/App/guardado/economía. No rebajar comparaciones ni afirmar pruebas no ejecutadas.

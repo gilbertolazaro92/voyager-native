@@ -2,7 +2,7 @@
 
 ## Base y estado
 
-- Fuentes0.147.0, guía1.7.50 **parcial**. Base anterior137 e implementación heredada614 preservadas. Histórico de bloques hasta144: `PLAN-1x1-1.7.37.md`, cierres y contratos individuales; no reescribirlos como si usaran1750.
+- Fuentes0.148.0, guía1.7.50 **parcial**. Base anterior137 e implementación heredada614 preservadas. Histórico de bloques hasta144: `PLAN-1x1-1.7.37.md`, cierres y contratos individuales; no reescribirlos como si usaran1750.
 - Procedencia, inventario755archivos/delta137 y reconstrucción exacta: `reference/BASE-MIGRATION-1750-145.md` y `reference/BASE-1750-DELTA-145.json`. Adopción145 no equivale a integrar los cambios funcionales1750.
 - Orden expresa mantenida: **fortalezas, oleadas y F0 aplazadas**. No portar combate, cofres, guarnición, silueta orbital, reentrada, bancos de pruebas o bootstrap de esas ramas aunque estén corregidos en1750. S0 ordinaria sí permanece incluida.
 
@@ -17,6 +17,9 @@
 
 Ritmo alto con bloques coherentes y verificables. Plan nuevo ANTES de producto. QA enfocadaCPU/SDL+humo en presentación/referencia; completa si toca dueños compartidos/guardado/economía o si el usuario pide hito. Un cierre≤15líneas por ronda mediante tools/round_close.py, commit/tag nuevos. Sin amendar/reetiquetar ni restaurar históricos para aparentar archivos presentes. Sin informes/recibos/manifiestos/TARQA auxiliares de cierre; conservar sólo logs de diagnóstico locales.
 
-No jugable/ZIP/subidaDrive por rutina. Última distribución solicitada142; fuentes143–147 no implican nueva entrega. LimpiezaPOST142 completada, no repetirla al implementar. Original137, delta1750, Git, partidas, QA y entregas necesarias preservados; operativos externos fueraZIP/Drive.
+No jugable/ZIP/subidaDrive por rutina. Última distribución solicitada142; fuentes143–148 no implican nueva entrega. LimpiezaPOST142 completada, no repetirla al implementar. Original137, delta1750, Git, partidas, QA y entregas necesarias preservados; operativos externos fueraZIP/Drive.
 
 ObjetivoLinuxi686/SDL2/OpenGL1.4/AtomN270/2GB/GMA950, sin afirmar rendimiento por Mesa/Xvfb; ni navegador/JSruntime/shadersFBO/multijugador/táctil. No equivalencia de partidasWeb ni paridad global por actualizar el número de referencia. Última estimación orientativa del alcance previo~70%(65–75%)/14–22rondas: revisar por familias contra1750 sólo autorizado, sin cuenta atrás por rondas o archivos.
+
+##148 — paneles de ingeniería (presentación privada)
+RC-08: mezclas exactas libres/capacidad después de débito sin tirar RNG; astillero: coste/recursos/ubicación pieza; Sistemas: cotización actual/razones/avisos ESEN1750. Sin dueños/pagos/formato nuevos. QA enfocada CPU+SDL/humo, único cierre148. No recontar compras147, oro146, cuaderno143/carta144 ni paneles142. Campaña interestelar y perfiles completos siguen pendientes; fortalezas/oleadas/F0 aplazadas.

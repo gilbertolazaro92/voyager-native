@@ -1,0 +1,16 @@
+{
+  "guide": "1.7.50",
+  "scope": "Read-only mill/core/charge/reserve and selected ES/EN strings; not global parity or transaction replacement.",
+  "rows": 1131,
+  "source_sha256": {
+    "src/game/inventory.js": "8b2b1d7debbd40792ff988f52e858202d565b1cd57a04b7a02bcba656e14866f",
+    "src/game/gear_storage.js": "2d4ad8ffd7cd230a1ef70df5d0173786297a16e68a350983d77ae5318ead101a",
+    "src/game/reactor_model.js": "39dbe84fbbfc588e962496b4489a57f895eaf91026307b6ea6bc49ca8a51dcc3",
+    "src/game/mill.js": "4e2a8bf60ce372449c10a6910220894954f06112e6f5aa099e956b40d305726c",
+    "src/game/texts.js": "c9798686abc584e0c6d93be0fda0e5230308f3f309d56681bb63270f40362d42",
+    "src/game/mill_art.js": "1f03f24375ede212e63f8f3bfdaa3dc4a542aa27baa16e7f86174ec33ae772eb",
+    "src/game/reactor_art.js": "23173e82ce6888ba50409926d431e466412004ff4a2e12110809f32bac9b8822",
+    "package.json": "6329155d02b0458a7084576ee9d622703212728b4b9aedf798bdcf5aad959d48"
+  },
+  "extracted_sha256": "ea3563474095b26bcccc5559a840065590dfd975e598dcace63394b40a29fed7"
+}

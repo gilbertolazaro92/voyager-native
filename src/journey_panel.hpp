@@ -3,6 +3,7 @@
 #include "journey_book.hpp"
 #include "journey_destination_scope.hpp"
 #include "journey_service_panel.hpp"
+#include "journey_engineering_panel.hpp"
 #include "journey_gear_book.hpp"
 #include "journey_atlas.hpp"
 #include <optional>
@@ -49,6 +50,7 @@ struct JourneyPanel {
  Stamp stamp;Controller::View state;
  std::string title,location,modal,storage,reactorSummary,recoverySummary,recoveryDetail,destinationSummary;
  std::optional<reactor::Reading>reactorReserve;
+ std::vector<std::string>engineeringLines;
  double shipFuel=0,jetFuel=0,progress=0;
  suit::Capabilities capabilities;
  std::optional<double>health,shield;
@@ -104,9 +106,15 @@ struct JourneyPanel {
    text({20,210,630,24},"Instalacion desde la pila seleccionada en MOCHILA y en cabina.");
    if(reactorReserve)for(size_t i=0;i<5;++i){fill({20+double(i)*124,258,112,22},0x294b65ff);fill({20+double(i)*124,258,112*reactorReserve->segments[i]/20.,22},0x64d8b5ff);}
   }
-  if(!library.open&&!gear.open&&!atlas.open()&&!bookSummary.empty())text({18,424,630,18},bookSummary,0xf4cf82ff);
-  if(!library.open&&!gear.open&&!atlas.open()&&!cargoOpen&&modal!="natural-confirm"&&!recoverySummary.empty()){
+  if(engineeringLines.empty()&&!library.open&&!gear.open&&!atlas.open()&&!bookSummary.empty())text({18,424,630,18},bookSummary,0xf4cf82ff);
+  if(engineeringLines.empty()&&!library.open&&!gear.open&&!atlas.open()&&!cargoOpen&&modal!="natural-confirm"&&!recoverySummary.empty()){
    fill({10,190,650,44},0x14283ddd);text({18,193,634,18},recoverySummary,0xf4cf82ff);text({18,214,634,17},recoveryDetail,0x99e3dbff);
+  }
+  // Draw service cards AFTER the recovery HUD: no covered status lines.
+  if(!cargoOpen&&!library.open&&!gear.open&&!atlas.open()&&!engineeringLines.empty()){
+   bool sys=modal=="systems";double top=sys?296:0;
+   fill({0,top,674,444-top},0x101e28ff);
+   for(size_t i=0;i<engineeringLines.size();++i)text({20,top+12+double(i)*(sys?28:46),630,24},engineeringLines[i],i==0?0xf4cf82ff:0xd9e5efff);
   }
   if(cargoOpen){
    fill({0,0,674,444},0x101e28ff);
@@ -210,7 +218,7 @@ struct JourneyPanel {
     cargoCommand("Proteger / liberar pila",cargoHold?Controller::Action::CargoFavoriteHold:Controller::Action::CargoFavoriteEva,favoriteWhy);
     auto match=f.cargoReason(Op::Match,0);command("Enviar coincidentes libres"+(match.empty()?std::string{}:" / "+match),Controller::Action::CargoMatch,match.empty());
     if((out.state.phase==Journey::Phase::Station||out.state.phase==Journey::Phase::Return)&&!cargoHold&&v.slots[out.cargoSlot]&&v.slots[out.cargoSlot].id==reactor::CORE_ITEM){
-     auto why=journey.installReason(int(out.cargoSlot));cargoCommand("Instalar RI-01 (consume 1)",Controller::Action::ReactorInstall,why);
+     auto why=journey.installReason(int(out.cargoSlot));cargoCommand("Instalar RI-01 (consume 1)",Controller::Action::ReactorInstall,why.empty()?"":"ver aviso");if(!why.empty())out.cargoPermission=engineering148::text(why);
     }
 
    }else if(out.state.phase==Journey::Phase::Flight){
@@ -244,9 +252,9 @@ struct JourneyPanel {
     command("Recoger carga #"+std::to_string(ledger.selected)+(collectWhy.empty()?std::string{}:" / "+collectWhy),Controller::Action::RecoveryCollect,collectWhy.empty());out.buttons.back().recoveryId=ledger.selected;
     if(out.modal=="systems"){
      command("Cerrar sistemas",Controller::Action::SystemsClose,true);
-     auto quote=journey.chargeQuote();command("Recargar RI-01: "+std::to_string(quote.n)+" / libres "+std::to_string(quote.free)+(quote.why.empty()?"":" / "+quote.why),Controller::Action::ReactorRecharge,quote.why.empty());
+     auto quote=journey.chargeQuote();auto offer=JourneyEngineeringPanel::charge(quote);command(offer.label,Controller::Action::ReactorRecharge,offer.enabled);out.engineeringLines=JourneyEngineeringPanel::systemsLines(quote,*out.reactorReserve);
     }else{
-     auto why=journey.systemsReason(true);command("Sistemas RI-01"+(why.empty()?std::string{}:" / "+why),Controller::Action::SystemsOpen,why.empty());
+     auto why=journey.systemsReason(true);command("Sistemas RI-01"+(why.empty()?std::string{}:" / "+engineering148::text(why)),Controller::Action::SystemsOpen,why.empty());
     }
    }else if(out.state.phase==Journey::Phase::Transit){
     command("Cancelar transito",Controller::Action::CancelTransit,!out.state.dirty);
@@ -257,9 +265,9 @@ struct JourneyPanel {
     add(Kind::CargoOpen,"Mochila / bodega...",ui&&out.modal.empty());
     if(out.modal=="systems"){
      command("Cerrar sistemas",Controller::Action::SystemsClose,true);
-     auto quote=s.chargeQuote();command("Recargar RI-01: "+std::to_string(quote.n)+" / libres "+std::to_string(quote.free)+(quote.why.empty()?"":" / "+quote.why),Controller::Action::ReactorRecharge,quote.why.empty());
+     auto quote=s.chargeQuote();auto offer=JourneyEngineeringPanel::charge(quote);command(offer.label,Controller::Action::ReactorRecharge,offer.enabled);out.engineeringLines=JourneyEngineeringPanel::systemsLines(quote,*out.reactorReserve);
     }else {
-     auto why=s.systemsReason(true);command("Sistemas RI-01"+(why.empty()?std::string{}:" / "+why),Controller::Action::SystemsOpen,why.empty());
+     auto why=s.systemsReason(true);command("Sistemas RI-01"+(why.empty()?std::string{}:" / "+engineering148::text(why)),Controller::Action::SystemsOpen,why.empty());
     }
     if(s.holding()){
      command("Regresar al planeta de origen",Controller::Action::BeginReturn,!out.state.dirty&&out.modal.empty()&&s.resources().fuel()>0);
@@ -295,9 +303,10 @@ struct JourneyPanel {
        for(auto id:workshop::BRANCHES){auto q=JourneyServicePanel::upgrade(stock,id);command(q.label,Controller::Action::Upgrade,q.enabled,id);}
       }
      }else if(out.modal=="mineralMill"){
-      for(int soil=0;soil<=8;++soil)command("Prensa: tierra "+std::to_string(soil)+" / piedra "+std::to_string(8-soil),Controller::Action::Mill,true,"",soil);
+      out.engineeringLines=JourneyEngineeringPanel::millLines(session.yard().state(),v.millTime);
+      for(int soil=0;soil<=8;++soil){auto offer=JourneyEngineeringPanel::mix(session.yard().state(),soil,v.millTime);command(offer.offer.label,Controller::Action::Mill,offer.offer.enabled,"",soil);}
      }else if(out.modal=="shipyard"){
-      auto quote=s.coreQuote();command("RI-01: 30 IO + 20 CR"+(quote.why.empty()?std::string{}:" / "+quote.why),Controller::Action::BuyCore,quote.why.empty());
+      auto quote=s.coreQuote();auto state=session.yard().reactorState();auto offer=JourneyEngineeringPanel::core(state,quote);command(offer.label,Controller::Action::BuyCore,offer.enabled);out.engineeringLines=JourneyEngineeringPanel::coreLines(state,quote);
      }
     }
    }

@@ -1,3 +1,14 @@
+# Ronda148 — paneles de prensa y RI-01
+
+Fuentes **0.148.0 / base1.7.50 parcial**. Presentación integrada sobre los dueños existentes, sin cambiar pagos, RNG, inventarios ni formatos de guardado:
+- **RC-08:** nueve mezclas exactas; sólo se ofrecen las realizables con tierra/piedra libres. Comprueba el hueco después del débito en copia, para ambos minerales posibles, sin anticipar el sorteo. Si sólo cabe uno, avisa HUECO PARCIAL y conserva el rechazo atómico del modelo. La animación no añade un cooldown nuevo. Lote de8, salida1, TX/IO50%-50%.
+- **Astillero RI-01:** 30IO+20CR, recursos libres actuales, razón legible y ubicación de la pieza (mochila/bodega/almacén/instalado). Comprar no instala ni recarga; instalación en cabina desde mochila.
+- **Sistemas:** carga/cantidad libre/avisos actuales y razones ES/EN del original1750. Bandas de reserva no habilitan viajes interestelares. Sin tocar los controles ni dueños transaccionales.
+
+QA enfocada+humo real con oráculo1750 independiente1131casos, regresiones CPU142/147 y SDL120. No matriz i686/sanitizadores porque sólo cambia presentación privada. Resultado final sólo `cierres/RONDA-148.md` mediante `tools/round_close.py enfocada --plan rounds/000148-engineering-panels.json`. Sin informes de cierre auxiliares, TARQA/ZIP/Drive ni jugable nuevo. La última distribución solicitada sigue siendo142. Fortalezas/oleadas/F0 aplazadas, Expediciones conservado; no paridad global1750 ni validación de hardware/FPS/audio/mando físicos.
+
+---
+
 # Ronda147 — compras completas de ORBE
 
 Fuentes **0.147.0 / base1.7.50 parcial**. En A-01 se añaden dos mostradores normales: **20 termoxitas por10CR** (lote indivisible) y **cobre1por1CR / hierro1por2CR** (compra unitaria; no confundir con tarifas de venta). Se accede desde la tienda real; selección/cotización no compra, cada confirmación válida prepara y publica stock/saldo juntos. Si no cabe todo, no se cobra. No se rellenan pilas favoritas ni se entrega a bodega; tampoco se recarga reactor/combustible ni se cura al jugador.

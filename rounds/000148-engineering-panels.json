@@ -1,0 +1,76 @@
+{
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.zip": "15cc87fe903d9e24060a2650f247f2572958b9f74d087d759cdac98a5188ddee",
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.md": "e0f69b1da03a4e603ba16c183f49ab480fd10c9e0961cee1a80c341fb28c1298",
+    "/home/user/mantenimiento/limpieza-post142/drive.json": "6a065ce22aa901088188be84f9d41f9cf23043f3b9fd0cb5a2a0fc4c44adff05",
+    "/home/user/mantenimiento/limpieza-post142/resultado.json": "a6a8be65682c0c239a375b206340a3cf47b5b24ed8171dad84de9121463c7c58"
+  },
+  "id": "148",
+  "tag": "ronda-148",
+  "closure": "cierres/RONDA-148.md",
+  "shared_owners": false,
+  "planning_note": "ANTESproducto148: presentacionprivadareadonlyRC08/astilleroRI01/sistemas. NOsrcshared/economia/modelo/guardado/controlador/Scene. CotizacionesconsumenmillQuote/coreQuote/chargeQuote/reserveactuales. RC08ochoentradaslibresmezclaexacta/noduplicadosclamp/capacidadtrasdebitocandidatoSINmillRoll,probabilidad50/50sinrevelarresultado. RI01recursos/coste/ubicacionpieza/instalacionrecargayavisosESENoriginal1750. IntegrarPanel/cards;no nuevascompras,nocodec,nocampaña/fortalezas. QAenfocadaoriginal1750oraculosyregCPU142/147+SDL120/humocargaguarda. Uncierre14lineascommit/tag,sinpaquetesinformesauxiliares.",
+  "changed": "PanelesRC08/RI01 completados en presentacion:mezclaslibres y espacio real sin tirar mineral;astillero30IO20CR/ubicacionpieza;lecturaactualreserva/avisos/recargaESEN.Sin cambiarpagos,dueños ni formatos.Fuentes0.148.0/base1750parcial.",
+  "not_tested": "Matriznormal/i686/sanitizadores(no hay cambio de dueños/economia/guardado),Appmain/jugabledistribuido/hardwareAtomGMA950FPS/audio-mandofisicos/Websaves/paridadglobal1750,perfiles/campañainterestelar/fortalezas/oleadas/F0.",
+  "risks": "CotizacionRC08esconsultiva:noanticipaPRNG;si solocabeunodelosdosminerales advierteposiblefallodespacio,pagovivoconservalote. BandasRI01noautorizansaltos.No se cambia la mecanica de recibosni losbloqueosdelmodelo.",
+  "next": "Revisarperfiles/campañanormalocontratos1750restantesporfronterascoherentes.No recontarpaneles148/compras147/oro146. Fortalezasaplazadas;Expedicionesconservado.QAproporcionalycierreligero,sinZIP/Drive/jugablesporrutina.",
+  "changes": [
+    "rounds/000148-engineering-panels.json",
+    "src/journey_engineering_panel.hpp",
+    "src/journey_engineering_text148.hpp",
+    "src/journey_panel.hpp",
+    "src/build_identity.hpp",
+    "tests/engineering148_tests.cpp",
+    "tests/engineering148_sdl_tests.cpp",
+    "tools/check-engineering148.py",
+    "tools/oracle-engineering148.cjs",
+    "reference/engineering1750-148/oracle.jsonl.gz",
+    "reference/engineering1750-148/provenance.json",
+    "reference/active-version.json",
+    "PLAN-1x1-1.7.50.md",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "package.json",
+    "package-lock.json"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "engineering148-cpu",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-engineering148.py",
+          "cpu",
+          "{scratch}"
+        ],
+        "expect": "ENGINEERING148_CPU_PASS",
+        "timeout": 900
+      },
+      {
+        "name": "engineering148-sdl",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-engineering148.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "ENGINEERING148_SDL_PASS",
+        "timeout": 900
+      }
+    ],
+    "humo": [
+      {
+        "name": "engineering148-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-engineering148.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "ENGINEERING148_SMOKE_PASS",
+        "timeout": 900
+      }
+    ]
+  }
+}
