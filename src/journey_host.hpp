@@ -12,6 +12,7 @@
 #include "journey_surface_fx_gl.hpp"
 #include "journey_suit_art.hpp"
 #include "journey_harvest_gl.hpp"
+#include "journey_material_fx.hpp"
 #include "journey_audio.hpp"
 #include "journey_autosave.hpp"
 #include "return_ui.hpp"
@@ -26,7 +27,7 @@ class JourneyHost {
  SDL_Window*window_;
  pc::Devices devices_;
  JourneyVisual visual_;JourneyVisual::Sprite bookSprite_,suitSprite_;uint64_t suitFlames_=0;
- JourneyHarvestFX harvest_;JourneyHarvestGL harvestGL_;
+ JourneyHarvestFX harvest_;JourneyHarvestGL harvestGL_;JourneyMaterialFX materials_;
  JourneySolarLight solar_;JourneyBackground background_;JourneyTerrainGL terrain_;JourneyLightingGL lighting_;JourneySurfaceFXGL surfaceFX_;JourneyLamp lamp_;bool lampGesture_=false;int visualQuality_=1;
  JourneyAudio audio_;
  JourneyAutosave autosave_;
@@ -53,6 +54,7 @@ class JourneyHost {
  }
  void message(const JourneyScene::Outcome&o){
   try{harvest_.observe(*scene_,o);}catch(const std::bad_alloc&){harvest_.clear();++harvest_.dropped;} // Optional FX can never turn a successful tool tick into a replay.
+  materials_.observe(*scene_,o); //130 fixed storage; no model writes, allocations or IO.
   // Only a confirmed write (manual, phase boundary or automatic) re-arms a
   // failed/uncertain automatic saver. A read/recovery is not confirmation.
   if(o.result.code==JourneyController::Code::Saved&&o.result.durable)autosave_.confirmed();
@@ -113,6 +115,8 @@ public:
  JourneySurfaceFXGL::Stats surfaceFXStats()const{return surfaceFX_.stats();}
  struct HarvestStats {size_t blocks,trees;uint64_t blocksStarted,treesStarted,dropped,sections;};
  HarvestStats harvestStats()const{return {harvest_.blockCount,harvest_.treeCount,harvest_.blocksStarted,harvest_.treesStarted,harvest_.dropped,harvestGL_.sectionsDrawn};}
+ struct MaterialStats {size_t active;uint64_t started,dropped;double age;};
+ MaterialStats materialStats()const{return {materials_.count,materials_.started,materials_.dropped,materials_.count?materials_.flyers[0].age:0};}
  double solarDaylight()const{return solar_.value;}
  uint64_t solarBuilds()const{return solar_.builds;}
  JourneyLightingGL::Stats lightingStats()const{return lighting_.stats();}
@@ -310,6 +314,11 @@ public:
   clip={10,6,650,84};rect(10,6,650,84,0x142435ee);text("EXPEDICION / VISTA EXPERIMENTAL",18,14,0x99e3dbff);auto audio=audio_.stats();rect(548,10,106,18,0x294b65ff);text(!audio.available?"AUDIO NO DISP.":audio.muted?"AUDIO OFF":"AUDIO ON",552,15,0xf4cf82ff);paragraph(JourneyVisual::guidance(j,panel),18,34,104,4,0xe7e1c7ff);
   clip={10,449,650,87};paragraph(notice_,16,452,106,3,0xf4cf82ff);text("WASD/ejes: mover / Espacio/A: primaria / E/X: contexto",16,496,0xd9e5efff);text("Tab/Back: panel / F5/Y: guardar / Esc/Start: pausa",16,511,0xd9e5efff);text("M / R3 / clic AUDIO: silencio - Cerrar: guardar / descartar",16,526,0xd9e5efff);
   for(const auto&paint:panel.paint()){clip=paint.rect;if(paint.kind==JourneyPanel::Paint::Kind::Fill)rect(clip.x,clip.y,clip.w,clip.h,paint.rgba);else text(paint.text,clip.x,clip.y,paint.rgba);}
+  if(j.surfaceActive()&&j.modal().empty()&&!panel.library.open&&!panel.cargoOpen&&!panel.confirming&&!closing_&&(j.phase()==Journey::Phase::Flight||j.phase()==Journey::Phase::Return)){
+   clip={0,0,674,445}; // Screen-space: above world exposure/HUD, never the side panel.
+   text("SACO",362,151,0xf4cf82ff);rect(398,151,12,12,0x1d3548ff);rect(402,148,4,3,0xe7c995ff);rect(399,152,10,9,0xb5813fff);
+   materials_.draw(404,156,rect);
+  }
   if(panel.library.open&&j.surfaceActive()){
    clip={0,0,674,445};rect(0,0,674,445,0x0c1c27ff);
    bookSprite_.set(panel.library.render(j.surface().book(),devices_.preferred>=0).r);

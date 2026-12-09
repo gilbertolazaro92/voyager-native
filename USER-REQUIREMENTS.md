@@ -1,3 +1,12 @@
+# Petición vigente130 — siguiente ronda de implementaciones
+
+- Continuar a ritmo alto hasta límite prudente. Unidad elegida: completar feedback de minería/recolección con flyers137 y destinoHUD nativo, sin abrir economía/guardados/fortalezas.
+- Conservar QA enfocadaCPU/SDLGL por render y humo cargar–F5–reanudar, un cierre≤15líneas con No probado, commit/tag mediante herramienta. Plan130 previo a edición.
+- Mantener workspace por debajo de capacidad: compilados/capturas grandes en.cache excluida, logs/captura compactos persistentes. No restaurarZIPsarchivados por rutina; proteger índice remoto y122dual. No nuevo ZIP/Drive/jugable pedido.
+- Objetivo1.7.37 parcial; fortalezas/oleadas/F0/asociados siguen aplazados, normales/S0 intactos. Fuentes necesarias autorizadas sin preguntas reiteradas.
+
+---
+
 # Petición vigente129 — implementar a ritmo alto hasta límite prudente
 
 - Bloque coherente elegido: FX de minería/rotura y tala manual desde resultados reales1.7.37; no limitarse a etiqueta de versión. Sin cambios de guardado, economía, kernel ni fortalezas.

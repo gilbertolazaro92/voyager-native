@@ -1,0 +1,15 @@
+{
+  "guide": "1.7.37",
+  "scope": "Verbatim soltarFlyer/updateFlyers/renderFlyers with original util/harvest_fx; controlled Math.random and HUD target, no gameplay rewrite or entire SceneGame initialization",
+  "methods_sha256": "ef78b0d7d8dceec49c3468fbe17d7a4e0de5147cdf8e2d1b03121faf9d8bbf4d",
+  "source_sha256": {
+    "src/game/scene_game.js": "87ab3f6ece011eeb1cee0a38c41ef84148823a3cc6176327a2b191563c759f3e",
+    "src/game/util.js": "9c5394c6c56571ada18e04623602a2a2bea1bac15c2c2545968222419758e818",
+    "src/game/harvest_fx.js": "ed7f9e47a6c3b76494c999edc70f21b68c4444ec08b89e964c5e0be050983175"
+  },
+  "rows": {
+    "spawn": 12,
+    "draws": 720,
+    "life": 240
+  }
+}

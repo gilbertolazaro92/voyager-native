@@ -1,5 +1,9 @@
 # Plan vigente — base objetivo1.7.37, migración parcial desde1.6.14
 
+## Bloque130 — recolección visible hacia el saco
+
+Integrados flyers de minería y plantas desde retirada confirmada, curva/vida/comandos originales137 y HUDnativo. No premios/formatos/kernel nuevos ni flyers inventados para tala manual. Contrato `reference/MATERIAL-FLYERS-130.md`; plan130 previo a edición, oráculo de métodosVERBATIM, CPU+SDLGL+humoreal y cierreúnico. Persistentes bajo capacidad; ZIP128 y antiguos sóloDrive según limpieza,122dual local intacto. Próximo bloque nofortaleza: vuelo/Alondra oFXrestantes, según frontera y riesgo. Socavar/audioflyers/canopy y paridadglobal aún pendientes.
+
 ## Bloque129 — FX desde resultados confirmados
 
 Fragmentos y tala manual integrados enJourneyHost sobre feedbackefímero, con geometría/tiempos originales y árbol nativo. No modelo/formatos nuevos ni cambios a premios. Contrato `reference/HARVEST-FX-129.md`; plan `rounds/000129-harvest.json`, QA CPU/diferencial + SDLGL/controles + humo y cierreúnico automatizado. Tala por socavar/canopydinámico/FXhierbas aún no integrados; después escoger bloque137 nofortaleza de vuelo/Rig o estos pendientes según riesgo. Sin repetirDrive128 ni nuevo jugable.
@@ -20,7 +24,7 @@ Inventario `reference/BASE-137-DELTA-126.json`:739archivos en1.7.37 frente a682 
 
 1. **126 integrada:** política visible de destinosfortaleza sin transacciones; ficha de atmósfera1.7.37 en confirmación de viaje natural. Comprobaciónoriginal175sistemas/1575cuerpos de clasificación/identidad/clima/ancho/padres/atmósfera/estaciónsolar. Confirmación a cancelar y recorrido normal preservados. Contrato `reference/BASE-MIGRATION-126.md`.
 2. **128 parcial integrada:** solarDaylight/distancia del padre, exposiciónsolar y reglas de baja luz para casco/focos, desde dueñoactual, sin tocar economía/formatos. Contrato `reference/SOLAR-LOW-LIGHT-128.md`; servo/audio/interiores/perfilescompletos quedan pendientes. **Todavía pendiente:** cambios nofortaleza de vuelo/control/Alondra, y su interacción con clima/perfil de estrella. Revisar flight_model/scene/art/route/rig, starsystem/galaxy, headlamp/night_watch/night_art/render; no conectar por accidente las ramasfortaleza mezcladas en estos módulos. El color/tipo/perfil nuevo de estrella NO se declara migrado por validar cuerpos naturales.
-3. **Pendiente:** FX de minería/rotura de bloques y tala, terreno/vegetación y biome_music. El nuevo harvest_fx requiere eventos reales del dueño, no inferir recursos ganados al dibujar. Conservar Native/Journey actuales y persistencia del terreno editado.
+3. **129–130 parcial integrada:** fragmentos/tala manual y flyers de minería/recolección. **Pendiente:** socavar, canopydinámico, resto de terreno/vegetación y biome_music. El nuevo harvest_fx requiere eventos reales del dueño, no inferir recursos ganados al dibujar. Conservar Native/Journey actuales y persistencia del terreno editado.
 4. **Pendiente:** talleres/suministros/banco/libro/textos/interfaz y estaciónsolar. Separar diferenciasmixtas de yard_plan/decks/hull/scene/visit para preservar serviciosnormales sin portarF0. Catálogo/combat/supply mezclan usos: no quitar todo combate ni toda estación al excluir fortalezas.
 5. **Aplazado por orden:** fort_inside/fort_watch/fortress/fort_ground, oleadas y estaciónfortaleza, bloqueos/guardianes y ramas asociadas; reconsiderar sólo cuando el usuario entregue correcciones y autorice su integración.
 

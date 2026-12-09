@@ -1,3 +1,11 @@
+# Ronda130 — materiales hacia el saco1.7.37
+
+Fuentes **0.130.0 / guía1.7.37, migración parcial**. Materiales con arco hacia el sacoHUD tras minería o retirada de plantas confirmadas; vida.42s, colas acotadas y PRNGvisuallocal. No altera premios/terreno/guardados; mochila llena conserva semántica original (planta retirada puede animarse sin botín). Tala manual129 preservada, sin inventar flyers nuevos para árboles.
+
+Contrato `reference/MATERIAL-FLYERS-130.md`; cierreúnico `cierres/RONDA-130.md`. Diferencial de tres métodos originales137 ejecutadosverbatim, CPU/SDLGL1.4/controles y humo F5/carga. Sin ZIP/Drive/jugable nuevo; último122dual intacto. Fortalezas/oleadas/F0 aplazados, S0/normales intactos. Los ZIP128/108/119/original comprimido están sólo enDrive tras limpieza por capacidad; fuentes/original extraído/corpus/QA siguen locales. Históricos abajo.
+
+---
+
 # Ronda129 — fragmentos y tala manual1.7.37
 
 Fuentes **0.129.0 / guía1.7.37, migración parcial**. Fragmentos del bloque realmente roto y árbol cortado en dos secciones con el raster nativo actual; hechos confirmados por la herramienta, sin editar botín/terreno/PRNGmecánico/formatos desde render. Colas efímeras acotadas, pausa y carga sin replay. Fortalezas/oleadas/F0 siguen aplazados; destinos normales/S0 intactos.
