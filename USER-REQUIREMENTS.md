@@ -1,3 +1,12 @@
+# Petición vigente134 — alto ritmo hasta límite prudente
+
+- Usuario: continuar la siguiente ronda de implementaciones, con ritmo alto sin elevar errores. Unidad elegida tras inspección: biome_music137 completo integrado a JourneyAudio, no módulo preparatorio. Plan134 antes de producto.
+- Perfiles/secuenciador independiente, siete timbres nativos, cuevas naturales versus excavadas, fundidos y canal musical/fences existentes. No tocar dueños mecánicos, guardados ni economía; fortalezas/oleadas/F0 fuera, normales/S0 incluidos.
+- QA enfocada original137+CPU, SDLaudio/GL/Hostreal+regresiones84/114/118 y humo cargar/F5/reanudar; cierreúnico≤15líneas con No probado y commit/tag. Sin ZIP/Drive/jugable ordinario ni consultas reiteradas de edición.
+- Mantener originales/corpus/partidas/122dual/índicesremotos/capacidad128MB. No prometer PCMWebAudio/hardware por pruebasSDLdummy.
+
+---
+
 # Petición vigente133 — continuar implementaciones
 
 - Unidad elegida: cerrar socavado137 de árboles/plantas con hechos confirmados del tick y consumidores reales de caída/flyers. No tocar premios, kernelcompartido ni formatos; snapshotprivado preparatorio del Controller y lotes acotados. Plan133 antes de producto.

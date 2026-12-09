@@ -3,6 +3,8 @@
 #include "journey_audio_data.hpp"
 #include "foley_audio.hpp"
 #include "action_sound.hpp"
+#include "journey_music_synth.hpp"
+#include "journey_music_theme.hpp"
 #include <SDL2/SDL.h>
 namespace vy::expedition {
 namespace audio84 {
@@ -85,9 +87,9 @@ struct Observer {
 class JourneyAudio {
  uint64_t pages_=0,logs_=0;
  SDL_AudioDeviceID device_=0;audio84::Mixer mixer_;audio84::Observer observer_;
- bool previousWorld_=false;uint64_t generation_=0;foley::Mixer ground_;
+ bool previousWorld_=false;uint64_t generation_=0;foley::Mixer ground_;music134::Mixer music_;
  void lock(){if(device_)SDL_LockAudioDevice(device_);}void unlock(){if(device_)SDL_UnlockAudioDevice(device_);}
- static void callback(void*user,Uint8*data,int length){std::memset(data,0,size_t(std::max(0,length)));if(length>0){auto*self=static_cast<JourneyAudio*>(user);auto*out=reinterpret_cast<float*>(data);size_t n=size_t(length)/(2*sizeof(float));self->mixer_.sample(out,n);for(size_t k=0;k<n;++k){double l=0,r=0;self->ground_.sample(l,r,foley::RATE);out[k*2]=float(clamp(out[k*2]+l,-1.,1.));out[k*2+1]=float(clamp(out[k*2+1]+r,-1.,1.));}}}
+ static void callback(void*user,Uint8*data,int length){std::memset(data,0,size_t(std::max(0,length)));if(length>0){auto*self=static_cast<JourneyAudio*>(user);auto*out=reinterpret_cast<float*>(data);size_t n=size_t(length)/(2*sizeof(float));self->mixer_.sample(out,n);for(size_t k=0;k<n;++k){double l=0,r=0;self->ground_.sample(l,r,foley::RATE);double music=self->music_.sample()*self->mixer_.master*self->mixer_.levels[0]*self->mixer_.levels[1];if(!self->mixer_.focused||self->mixer_.muted)music=0;out[k*2]=float(clamp(out[k*2]+l+music,-1.,1.));out[k*2+1]=float(clamp(out[k*2+1]+r+music,-1.,1.));}}}
 public:
  static std::array<int,9> settingsLevels(){
   const char*x=std::getenv("XDG_CONFIG_HOME"),*home=std::getenv("HOME");
@@ -96,20 +98,20 @@ public:
   return loadConfig(root/"voyager-native-prototype/settings.txt").levels; // read only, never mkdir
  }
  struct Options {bool enabled=true,muted=false;int volume=100;};
- struct Stats {bool available,muted,world;int volume;uint64_t frames,dropped;std::array<uint64_t,audio84::COUNT>started;double left,right,lease;uint64_t groundStarts=0,pageTurns=0,logEntries=0;};
+ struct Stats {bool available,muted,world;int volume;uint64_t frames,dropped;std::array<uint64_t,audio84::COUNT>started;double left,right,lease;uint64_t groundStarts=0,pageTurns=0,logEntries=0;music134::Theme musicTheme=music134::None;uint64_t musicLanes=0,musicNotes=0,musicDropped=0;double musicGain=0,musicPeak=0;};
  JourneyAudio()=default;JourneyAudio(const JourneyAudio&)=delete;JourneyAudio&operator=(const JourneyAudio&)=delete;
  ~JourneyAudio(){if(device_)SDL_CloseAudioDevice(device_);}
  void init(Options options,const std::array<int,9>&levels){
   if(device_)throw std::runtime_error("Audio already initialized");
   mixer_.muted=options.muted;mixer_.master=std::clamp(options.volume,0,100)/100.;for(size_t i=0;i<levels.size();++i)mixer_.levels[i]=std::clamp(levels[i],0,100)/100.;
   if(!options.enabled)return;
-  try{(void)audio84::bank();(void)foley::bank();}catch(...){return;}
+  try{(void)audio84::bank();(void)foley::bank();(void)music134::tables();}catch(...){return;}
   if(SDL_InitSubSystem(SDL_INIT_AUDIO))return;SDL_AudioSpec want{},got{};want.freq=foley::RATE;want.format=AUDIO_F32SYS;want.channels=2;want.samples=512;want.callback=callback;want.userdata=this;device_=SDL_OpenAudioDevice(nullptr,0,&want,&got,0);
   if(device_)SDL_PauseAudioDevice(device_,0); // device failure is non-fatal, never a failed save
  }
- Stats stats(){lock();Stats out{device_!=0,mixer_.muted,mixer_.world,int(mixer_.master*100+.5),mixer_.frames,mixer_.dropped,mixer_.started,mixer_.motorLeft,mixer_.motorRight,mixer_.lease,ground_.starts,pages_,logs_};unlock();return out;}
- void toggleMute(){lock();mixer_.muted=!mixer_.muted;mixer_.clear();ground_=foley::Mixer{};unlock();observer_.reset();}
- void silence(){lock();mixer_.clear();ground_=foley::Mixer{};unlock();observer_.reset();previousWorld_=false;}
+ Stats stats(){lock();Stats out{device_!=0,mixer_.muted,mixer_.world,int(mixer_.master*100+.5),mixer_.frames,mixer_.dropped,mixer_.started,mixer_.motorLeft,mixer_.motorRight,mixer_.lease,ground_.starts,pages_,logs_};out.musicTheme=music_.sequencer.current<0?music134::None:music_.sequencer.lanes[music_.sequencer.current].theme;out.musicLanes=music_.sequencer.serial;out.musicNotes=music_.started;out.musicDropped=music_.dropped+music_.sequencer.droppedLanes;for(auto&lane:music_.sequencer.lanes)if(lane.used)out.musicGain+=lane.volume(music_.now);out.musicPeak=music_.peak;unlock();return out;}
+ void toggleMute(){lock();mixer_.muted=!mixer_.muted;mixer_.clear();ground_=foley::Mixer{};music_.clear();unlock();observer_.reset();}
+ void silence(){lock();mixer_.clear();ground_=foley::Mixer{};music_.clear();unlock();observer_.reset();previousWorld_=false;}
  void sync(const JourneyScene&scene,bool closing=false,const JourneyScene::Outcome*outcome=nullptr){
   auto p=scene.panel();auto v=p.state;
   bool audible=v.focused,active=audible&&!v.paused&&!v.blocked&&!closing&&!p.confirming&&!p.panelFocus&&!p.library.open&&!p.releaseRequired;
@@ -117,8 +119,10 @@ public:
   // array avoids any main-thread allocation while holding the device mutex.
   struct Commands {struct C{audio84::Cue cue;double gain,pan,speed;};std::array<C,16>items{};size_t n=0;void play(audio84::Cue cue,double g=1,double p=0,double s=1){if(n<items.size())items[n++]={cue,g,p,s};}} commands;
   if(active)observer_.update(scene.controller().journey(),v.generation,commands);else observer_.reset();
+  const auto selection=active?music134::observe(scene.controller().journey()):music134::Selection{};
   lock();
-  if(!audible||!active&&previousWorld_||generation_&&generation_!=v.generation){mixer_.clear();ground_=foley::Mixer{};}
+  if(!audible||!active&&previousWorld_||generation_&&generation_!=v.generation){mixer_.clear();ground_=foley::Mixer{};music_.clear();}
+  if(!active||!device_||mixer_.muted||mixer_.master<=0||mixer_.levels[0]<=0||mixer_.levels[1]<=0)music_.clear();else music_.select(selection.theme,selection.seed);
   ground_.visible=audible;ground_.open=active&&device_!=0;ground_.muted=mixer_.muted;
   ground_.target=mixer_.levels;ground_.target[0]*=mixer_.master;
   mixer_.focused=audible;mixer_.world=active;generation_=v.generation;previousWorld_=active;

@@ -4,8 +4,8 @@
   "technical_notes": "reference/BASE-MIGRATION-126.md",
   "previous_version": "1.6.14",
   "previous_directory": "reference/original-1.6.14",
-  "port_source_version": "0.133.0",
-  "scope": "GUIDE_1_7_37_PARTIAL_MIGRATION_FROM_1_6_14_NAVIGATION_SCOPE_ATMOSPHERE_SOLAR_EXPOSURE_AND_LOW_LIGHT_HARVEST_MANUAL_BREAK_FX_SCREEN_MATERIAL_FLYERS_REAL_SUN_PARENT_MOONS_ORIGINAL_SPRITE_REAL_WEATHER_CLOUDS_CONFIRMED_SUPPORT_REMOVAL_TREE_PLANT_FX",
+  "port_source_version": "0.134.0",
+  "scope": "GUIDE_1_7_37_PARTIAL_MIGRATION_FROM_1_6_14_NAVIGATION_SCOPE_ATMOSPHERE_SOLAR_EXPOSURE_AND_LOW_LIGHT_HARVEST_MANUAL_BREAK_FX_SCREEN_MATERIAL_FLYERS_REAL_SUN_PARENT_MOONS_ORIGINAL_SPRITE_REAL_WEATHER_CLOUDS_CONFIRMED_SUPPORT_REMOVAL_TREE_PLANT_FX_BIOME_AND_NATURAL_CAVE_MUSIC",
   "source_drive_id": "194p_B_wAqtF7dQTEObYfsitWVmfqKvAL",
   "source_archive": "VOYAGER_1.7.37_proyecto.zip",
   "source_sha256": "953733a32eeab48b397bebc414b1ab71f00f5969e5eac9815d075d5f63b5c517",
@@ -200,10 +200,12 @@
   "source128_backup": "Completed source backup128 in Drive; local ZIP retired after independent metadata check during explicit capacity cleanup. Recovery index /home/user/entregas/ARCHIVADOS-EN-DRIVE.md",
   "harvest_fx137": "INTEGRATED_129_CONFIRMED_MANUAL_TOOL_EVENTS_EPHEMERAL_ONLY",
   "harvest_fx137_contract": "reference/HARVEST-FX-129.md",
-  "harvest_fx137_not_implemented": "Undercut tree/flyer animations, original dynamic canopy, biome_music, arrival tone and complete vegetation137 parity",
+  "harvest_fx137_not_implemented": "Dynamic canopy, arrival/flyer tones and complete vegetation137 parity; manual/support removals integrated129/130/133, biome_music integrated134 with native synthesis (not browser PCM)",
   "material_flyers137": "INTEGRATED_130_CONFIRMED_BLOCK_AND_MANUAL_PLANT_REMOVALS_NATIVE_HUD_VISUAL_ONLY",
   "material_flyers137_contract": "reference/MATERIAL-FLYERS-130.md",
   "journey_celestial_contract": "reference/SKY-CELESTIAL-131.md",
   "journey_clouds_contract": "reference/CLOUD-WEATHER-132.md",
-  "journey_uproot_contract": "reference/UPROOT-FX-133.md"
+  "journey_uproot_contract": "reference/UPROOT-FX-133.md",
+  "journey_music_contract": "reference/MUSIC-134.md",
+  "journey_music137": "INTEGRATED_134_TEN_BIOMES_NATURAL_CAVE_SEQUENCE_NATIVE_SYNTH_CROSSFADE_PRIVATE_AUDIO_NO_SAVE_SCHEMA"
 }

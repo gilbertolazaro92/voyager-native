@@ -1,3 +1,11 @@
+# Ronda134 — música por bioma y cuevas naturales1.7.37
+
+Fuentes **0.134.0 / guía1.7.37, migración parcial**. Música ambiental de diez biomas y cuevas naturales, siete timbres sintetizados, secuenciaRNG propia, fundidos3s y canal musical existente. Un pozo excavado no se confunde con cueva natural. Pausa/foco/mute/panel/recarga retiran voces sin modificar simulación, recursos ni formato de guardado.
+
+Contrato `reference/MUSIC-134.md`; cierreúnico `cierres/RONDA-134.md`. Comparación original137 de secuencia/selección/fundidos, CPU/SDLdummy/GL/humo, superficie/cueva/Returnpagado/S0normal. No PCMidéntico aWebAudio/audiofísico/FPS/global137. Sin nuevo ZIP/Drive/jugable. Fortalezas/oleadas/F0 aplazados; normales/S0 incluidos.
+
+---
+
 # Ronda133 — socavado visible de árboles y plantas1.7.37
 
 Fuentes **0.133.0 / guía1.7.37, migración parcial**. Excavar el apoyo real de flora activa caída de árboles y flyers de madera/fibra/cristal desde transiciones confirmadas. Sin cambiar botín/kernel/guardados: si la mina agota espacio, la flora retirada puede animarse sin premio adicional. Galerías profundas/precortados/bolsa bloqueada no inventan efectos.

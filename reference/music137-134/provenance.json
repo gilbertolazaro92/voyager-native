@@ -1,0 +1,18 @@
+{
+  "guide": "1.7.37",
+  "scope": "Unmodified original module with WebAudio clock/gain spies; verbatim playBeat with tone sink, original Planet naturalCaveAt/biomeBlendAt, verbatim lampArea and soundscape theme expression. NOT browser PCM equivalence.",
+  "source_sha256": {
+    "src/game/biome_music.js": "9bd18eb7e9fcc6702e25a98eb774a56b298446c73835ec450cd0f961f336d58e",
+    "src/game/headlamp.js": "3c72116ee096f2cc250650dc513205c6507e235a28f42129cac7bcd81aaa3994",
+    "src/game/orbital_climate.js": "9989f583785b192ab55edb44aede39ea441b2a3ae6313c465f259403b22bce5c",
+    "src/game/soundscape.js": "7ffca22a84dec2e05de3f8c95d747175f3c527c86c5061d1a96f1f09b0e5b709",
+    "src/game/util.js": "9c5394c6c56571ada18e04623602a2a2bea1bac15c2c2545968222419758e818",
+    "src/game/world.js": "2ac458980da4388a8e764b10a1e6b5615fb2d03eb6061585d7c72e77ef90fa23"
+  },
+  "rows": {
+    "notes": 1792,
+    "gains": 9,
+    "natural": 2352,
+    "themes": 3840
+  }
+}
