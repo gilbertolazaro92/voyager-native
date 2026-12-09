@@ -1,3 +1,15 @@
+# Ronda151 — perfiles estelares en expediciones nuevas
+
+Fuentes **0.151.0 / base1.7.50 parcial**. En el gestor de Expediciones: **F8 → ELEGIR ESTRELLA / PERFIL REAL**. La semilla introducida es aquí la raíz galáctica; se elige explícitamente una de sus32estrellas y después un planeta o luna nofortaleza. Crear abre una rama independiente con recursos iniciales: **no es un salto, no traslada inventarios y no adopta la ubicación desde la carta**. El flujo histórico de elegir cuerpo directamente sigue disponible, con sus opciones y cancelación predeterminada.
+
+La partida guarda raíz galáctica e índice estelar; semilla del sistema, espectro K/G/A, nombre, bandas y puerto se regeneran y validan desde esa procedencia. Terreno y geología/ecología usan el perfil del cuerpo real. Viajes locales pacíficos, mundos visitados inertes, S0 ordinaria donde existe, regreso y mejoras pagadas conservan el mismo origen. Mapas, encuesta de destinos, luz solar y cielo lo consultan también; la carta estelar continúa siendo referencia G00 de la galaxia correcta, no GPS ni permiso de salto.
+
+Compatibilidad: los orígenes históricos no se convierten. `CATALOG25 1` y `CATALOG26 2` conservan sus bytes; los nuevos perfiles usan **`CATALOG26 3 sistema cuerpo galaxia indice`** dentro de los formatos Native26–30 existentes. Un lector anterior rechazará esta revisión desconocida: no abrir las ramas perfiladas con un binario antiguo. Se mantiene la receta nativa de anchura **cruda** del catálogo; no se declara migrada la ampliación de horizontes de `chartedSystem` ni la campaña interestelar.
+
+QA completa justificada por identidad/codec/dueños: oráculo original1750 (192sistemas/17superficies crudas), baselines Native literales del tag150, CPU64/i686/sanitizadores, SDLGL normal/instrumentado y humo real de creación–carga–F5–recarga/nuevoHost. Resultado oficial en el único `cierres/RONDA-151.md`, mediante `tools/round_close.py completa --plan rounds/000151-stellar-origin.json`. Sin App/jugable distribuido ni afirmación de rendimiento en hardware real. Fortalezas/oleadas/F0 aplazadas; Expediciones se conserva. Sin ZIP/Drive por rutina.
+
+---
+
 # Ronda150 — ambiente acústico en Expediciones
 
 Fuentes **0.150.0 / base1.7.50 parcial**. Integración de `sound::Field`, `sound::Wildlife` y el chorro granular nativo en el consumidor real JourneyAudio: viento espaciado y seis precipitaciones a partir del clima del dueño actual, abrigo por profundidad, atenuación en cabina/altitud y silencio atmosférico en lunas; pasos de fauna y aleteos observados, chorro EVA sólo con empuje aplicado y pasos según el material original. No se añade una simulación paralela de clima ni se adopta presencia desde el catálogo.

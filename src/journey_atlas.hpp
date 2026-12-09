@@ -11,17 +11,17 @@ struct JourneyAtlas {
  std::shared_ptr<const Snapshot> data;int body=0;std::string origin;
  bool open()const{return bool(data);}
  bool remote()const{return data&&bool(data->system);}
- struct Source {uint32_t systemSeed;std::string body;};
+ struct Source {uint32_t systemSeed;std::string body;std::optional<catalog::StellarOrigin>stellar;};
  static std::optional<Source> source(const Journey&j){
-  if(j.phase()==Journey::Phase::Station)return Source{j.station().systemSeed(),j.station().body()};
+  if(j.phase()==Journey::Phase::Station)return Source{j.station().systemSeed(),j.station().body(),j.station().retainedSurfaceHistory().retainedMeta().origin->stellar};
   std::optional<catalog::Origin> at;
   if(j.phase()==Journey::Phase::Flight)at=j.flight().retainedMeta().origin;
   if(j.phase()==Journey::Phase::Return&&j.returning().arrived())at=j.returning().trajectory().retainedMeta().origin;
-  return at?std::optional<Source>{{at->systemSeed,at->body}}:std::nullopt;
+  return at?std::optional<Source>{{at->systemSeed,at->body,at->stellar}}:std::nullopt;
  }
  static bool available(const Journey&j){return j.modal().empty()&&bool(source(j));}
  void close(){data.reset();body=0;origin.clear();}
- bool show(const Journey&j){auto at=source(j);if(!at||!available(j))return false;auto next=std::make_shared<Snapshot>();next->chart.bind(at->systemSeed);origin=at->body;data=std::move(next);body=0;return true;}
+ bool show(const Journey&j){auto at=source(j);if(!at||!available(j))return false;auto next=std::make_shared<Snapshot>();next->chart.bind(at->stellar?at->stellar->galaxySeed:at->systemSeed);origin=at->body;data=std::move(next);body=0;return true;}
  // Atomic prepare/publish for allocating interface changes. No mutation of the
  // owner's generation, serial, resources, terrain or discovery ledger.
  void command(int id){

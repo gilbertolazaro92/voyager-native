@@ -99,7 +99,7 @@ class StationArchive {
  static void bind(const StationExpedition&s){
   need(s.surfaceHistory_&&s.session_&&s.visitNumber_>0);
   auto presence=s.surfaceHistory_->orbit();need(bool(presence)&&presence->systemSeed==s.systemSeed_);
-  auto system=catalog::makeSystem(s.systemSeed_);
+  auto system=catalog::originSystem(*s.surfaceHistory_->retainedMeta().origin);
   need(system.yard&&system.yard->id==s.body_&&presence->body!=s.body_);
   const auto&visit=s.session_->yard().visit();const auto&stock=s.session_->yard().state();
   need(visit.def().seed==system.yard->seed&&stock.storage.body==s.body_);
@@ -162,7 +162,8 @@ class StationArchive {
  // service/refill or Native resource import. Caller is the private Journey leg.
  static std::unique_ptr<StationExpedition>stageNaturalHeld(const StationExpedition&source,const SurfaceFlight&physical){
   auto p=physical.orbit();need(bool(p)&&p->systemSeed==source.systemSeed_);
-  auto system=catalog::makeSystem(p->systemSeed);auto body=system.find(p->body);
+  need(p->stellar==source.surfaceHistory_->retainedMeta().origin->stellar);
+  auto system=catalog::originSystem(p->systemSeed,p->stellar);auto body=system.find(p->body);
   need(body&&!body->danger&&!body->fortress.value_or(false));
   auto out=stageHeld(source);out->surfaceHistory_=SurfaceFlight::stageHistory(physical);
   installFrozen(*out->surfaceHistory_,frozen(physical),out->resources().state().stats.maxJet);
@@ -173,7 +174,7 @@ class StationArchive {
  static std::unique_ptr<StationExpedition>stageRevisit(const StationExpedition&source,const SurfaceFlight&physical){
   if(!source.holding()||!source.session().yard().modal().empty())return {};
   auto p=physical.orbit();if(!p||p->systemSeed!=source.systemSeed_||p->body==source.body_||
-    p->body!=source.surfaceHistory_->orbit()->body||physical.world().seed!=source.surfaceHistory_->world().seed||
+    p->body!=source.surfaceHistory_->orbit()->body||p->stellar!=source.surfaceHistory_->retainedMeta().origin->stellar||physical.world().seed!=source.surfaceHistory_->world().seed||
     physical.world().cols!=source.surfaceHistory_->world().cols||physical.world().rows!=source.surfaceHistory_->world().rows||
     physical.world().original!=source.surfaceHistory_->world().original||physical.retainedMeta().surfaceShipX!=source.surfaceHistory_->retainedMeta().surfaceShipX)return {};
   if(source.visitNumber_==std::numeric_limits<uint64_t>::max())throw std::runtime_error("Station visit counter exhausted");

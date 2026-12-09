@@ -83,7 +83,7 @@ class SurfaceFlight {
 public:
  using CargoOp=cargo::Operation;
  using CargoResult=cargo::Change;
- struct Presence {uint32_t systemSeed;std::string body;double x,altitude;};
+ struct Presence {uint32_t systemSeed;std::string body;double x,altitude;std::optional<catalog::StellarOrigin>stellar;};
  class Checkpoint {
   friend class SurfaceFlight;
   std::shared_ptr<const int>lineage_;uint64_t epoch_;Frame frame_;
@@ -209,7 +209,7 @@ public:
  // must ask THIS owner live, not accept a cached view as station/travel authority.
  std::optional<Presence>orbit()const{
   if(!surface_->meta.origin||!live_->ship.canNavigate())return {};
-  const auto&o=*surface_->meta.origin;return Presence{o.systemSeed,o.body,live_->ship.x,live_->ship.altitude};
+  const auto&o=*surface_->meta.origin;return Presence{o.systemSeed,o.body,live_->ship.x,live_->ship.altitude,o.stellar};
  }
  Checkpoint checkpoint()const{return Checkpoint(lineage_,epoch_,*live_);}
  bool restore(const Checkpoint&p){if(ground_||p.lineage_!=lineage_||p.epoch_!=epoch_)return false;auto next=std::make_unique<Frame>(p.frame_);validate(*next);live_.swap(next);return true;}

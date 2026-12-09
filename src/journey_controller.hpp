@@ -191,7 +191,7 @@ public:
   if(c.action==Action::BeginTransit){
    auto presence=live_->orbit();
    if(!presence)return status(Code::Refused,"Physical linked orbit required");
-   auto system=catalog::makeSystem(presence->systemSeed);
+   auto system=catalog::originSystem(presence->systemSeed,presence->stellar);
    if((!system.yard||system.yard->id!=c.id)&&!live_->bodyTravelReason(c.id).empty())return status(Code::Refused,"Natural destination unavailable or not integrated");
   }
   if(c.action==Action::BookRead){

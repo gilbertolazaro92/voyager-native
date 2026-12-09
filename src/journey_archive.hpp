@@ -95,12 +95,12 @@ class JourneyArchive {
     }
    }
    auto worlds=st.get(u"worlds");need(worlds.type==J::Array&&worlds.values.size()<=Journey::MAX_PARKED);
-   uint32_t seed=0;std::string current;
-   if(out->flight_){need(bool(out->flight_->retainedMeta().origin));seed=out->flight_->retainedMeta().origin->systemSeed;current=out->flight_->retainedMeta().origin->body;}
-   else if(out->transit_){seed=out->transit_->systemSeed();current=out->transit_->from();}
-   else{auto&history=out->return_?out->return_->trajectory():out->station_->retainedSurfaceHistory();need(bool(history.retainedMeta().origin));seed=history.retainedMeta().origin->systemSeed;current=history.retainedMeta().origin->body;}
+   uint32_t seed=0;std::string current;std::optional<catalog::StellarOrigin>stellar;
+   if(out->flight_){need(bool(out->flight_->retainedMeta().origin));seed=out->flight_->retainedMeta().origin->systemSeed;current=out->flight_->retainedMeta().origin->body;stellar=out->flight_->retainedMeta().origin->stellar;}
+   else if(out->transit_){seed=out->transit_->systemSeed();current=out->transit_->from();stellar=out->transit_->retainedOrigin().retainedMeta().origin->stellar;}
+   else{auto&history=out->return_?out->return_->trajectory():out->station_->retainedSurfaceHistory();need(bool(history.retainedMeta().origin));seed=history.retainedMeta().origin->systemSeed;current=history.retainedMeta().origin->body;stellar=history.retainedMeta().origin->stellar;}
    std::string previous;
-   for(const auto&row:worlds.values){shape(row,{"body","native"});auto id=text(row.get(u"body"),64);need(!id.empty()&&id!=current&&(previous.empty()||id>previous));auto raw=text(row.get(u"native"),4*1024*1024);Journey::validateParked(raw,seed,id);out->parked_.emplace(id,std::move(raw));previous=id;}
+   for(const auto&row:worlds.values){shape(row,{"body","native"});auto id=text(row.get(u"body"),64);need(!id.empty()&&id!=current&&(previous.empty()||id>previous));auto raw=text(row.get(u"native"),4*1024*1024);Journey::validateParked(raw,seed,id,stellar);out->parked_.emplace(id,std::move(raw));previous=id;}
    const auto&leg=st.get(u"leg");need(!paidLeg||out->return_);need(paidLeg||leg.type==J::Null||out->flight_);if(leg.type!=J::Null){shape(leg,{"destination","elapsed"});auto destination=text(leg.get(u"destination"),64);out->bodyLeg_=out->prepareBody(destination);out->bodyLeg_->elapsed=number(leg.get(u"elapsed"),0,YardTransit::DURATION);}
    need(!out->parked_.empty()||out->bodyLeg_||paidLeg);need(!paidLeg||extendedEnvelope(*out));const char*phase=out->phase()==Journey::Phase::Flight?"flight":out->phase()==Journey::Phase::Transit?"transit":out->phase()==Journey::Phase::Arrival?"arrival":out->phase()==Journey::Phase::Return?"return":"station";need(j.get(u"phase").is(phase));return out;
   }

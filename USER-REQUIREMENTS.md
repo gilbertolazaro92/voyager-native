@@ -1,3 +1,10 @@
+# Petición vigente151 — continuar al mayor ritmo prudente
+
+- Bloque coherente con consumidor real: perfiles de estrella en expediciones NUEVAS con procedencia explícita y validación de identidad/persistencia. No presentar un selector consultivo como campaña ni adoptar la ubicación de partidas existentes.
+- Compatibilidad histórica, recursos actuales y funcionalidades preservados. Matriz completa por frontera de codec/dueños; un cierre≤15líneas/commit/tag. Sin fortalezas/oleadas/F0, sin retirar Expediciones y sin ZIP/Drive/jugable rutinarios.
+
+---
+
 # Petición vigente150 — continuar al mayor ritmo prudente
 
 - Integrar un bloque funcional coherente con consumidor real, con plan anterior al producto. Ambiente acústico normal en Expediciones: clima real, fauna observada y chorro EVA aplicado; sin dueños/guardado/economía nuevos ni fortalezas.

@@ -1,0 +1,143 @@
+{
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.zip": "15cc87fe903d9e24060a2650f247f2572958b9f74d087d759cdac98a5188ddee",
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.md": "e0f69b1da03a4e603ba16c183f49ab480fd10c9e0961cee1a80c341fb28c1298",
+    "/home/user/mantenimiento/limpieza-post142/drive.json": "6a065ce22aa901088188be84f9d41f9cf23043f3b9fd0cb5a2a0fc4c44adff05",
+    "/home/user/mantenimiento/limpieza-post142/resultado.json": "a6a8be65682c0c239a375b206340a3cf47b5b24ed8171dad84de9121463c7c58"
+  },
+  "id": "151",
+  "tag": "ronda-151",
+  "closure": "cierres/RONDA-151.md",
+  "shared_owners": true,
+  "planning_note": "ANTESproducto151: perfilesestelaresjugadosconprocedenciaEXPLICITAgalaxySeed/starindexbounded32,star(systemseed/spec/port)derivadodeloriginal1750. Origin.recipe1/2 intactos+optionalStellar;codecCATALOG26revision3 paraorigenperfilado explicitamente,Native26-30envelopesyschemaspreviosNOreescritos;lectoresanterioresrechazanrevisiondesconocida,noconvertirimplicitolegacy. NuevamodalidadFreshOrigin/ManagerNewStars(optinpreservaflujo117eindicescancel). Roster/IO/geodes/watch/probes usanoriginBodyperfiladoreal/recipesvigentes.NoUIatlascomopresencia. PropagarOrigin/presenciaalllocaltrip/parked/station/return/archivevalidators,compararprocedenciacompletaevitarcrossbranchstock. Sky/solar/mapsactualesusanmismoperfil. AtlascontinuaREFERENCIAG00desdelaraizcorrecta,no habilitasaltos. SinApp/configschema nuevos,niinterestelar/fortalezas/oleadas/F0. QAcompletaJUSTIFICADAidentity/codec/ownership:oraculo1750galaxy/system/rawsurfaceidentitiesycodeclegacyunchanged/fresh+actualground/flight/station/return/localparked/F5UI/repositoryreload/errorsOomIO;64/i686/SanCPU+SDLGLnormalinstrumentado+humo. SinjugableZIPDriveauxiliares,un cierre<=15commit/tag. Anteseditariolite_surface:suopcionesexactasdependendesystemband/port;reemplazar makeSystem(seed)por originSystem(origin),sinformulasnuevas. QA151extraANTEScierre:6Nativebaselinesliteral tag150 (4recomendados+explicit26/30),fallosSlots4+DirectorySync/collision.Todosantesproducto/dueñosyaknown;completarcadapruebaactualsinrelajarcomparaciones.",
+  "changed": "Perfilesestelaresjugables enexpedicionesNUEVASoptincon procedenciaGalaxia/estrella explícita ycodecversionado;regeneracion/carga/derivados/localtravel ymapasligadosalmismoorigen,legacy sinadopcion. Sin saltosinterestelares/fortalezas.Fuentes0.151.0/base1750parcial.",
+  "not_tested": "Appmain/jugabledistribuido/hardwareAtomGMA950FPS/audio-mandofisicos/Websaves/paridadglobal1750/campañaysaltosinterestelares/fortalezas/oleadas/F0. No regresioneshistoricasconcorpusausente,noregenerarevidencia. AmpliaciongalacticachartedSystem/horizontes (seconservarecetacrudanativa).",
+  "risks": "Origenperfiladonuevocodectoriginrevision3:binariosanterioresdebenrechazar,noescribeconversionenpartidasprevias.Creacionindependientenoviaje/transferenciastock.Elperfilregeneradoderivadesupropiaprocedencia,nosefíadeUI.",
+  "next": "Continuarcampañanormal por viajesinterestelares/dueños/guardadoautoritativos,conmatrizcuando cambien;151sóloperfiles/origenyviaslocales,sinretirarExpedicionesnofortalezas. CierreligerosinZIPDriveporrutina.",
+  "changes": [
+    "rounds/000151-stellar-origin.json",
+    "src/catalog_origin.hpp",
+    "src/surface_new_game.hpp",
+    "src/surface_flight_owner.hpp",
+    "src/journey.hpp",
+    "src/journey_archive.hpp",
+    "src/yard_transit.hpp",
+    "src/station_expedition.hpp",
+    "src/station_archive.hpp",
+    "src/return_flight.hpp",
+    "src/journey_controller.hpp",
+    "src/journey_panel.hpp",
+    "src/journey_orbit_map.hpp",
+    "src/journey_solar_light.hpp",
+    "src/journey_sky.hpp",
+    "src/journey_host.hpp",
+    "src/journey_atlas.hpp",
+    "src/journey_manager.hpp",
+    "src/build_identity.hpp",
+    "tests/stellar151_tests.cpp",
+    "tests/stellar151_sdl_tests.cpp",
+    "tools/check-stellar151.py",
+    "tools/oracle-stellar151.cjs",
+    "reference/stellar1750-151/oracle.jsonl.gz",
+    "reference/stellar1750-151/provenance.json",
+    "reference/active-version.json",
+    "PLAN-1x1-1.7.50.md",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "package.json",
+    "package-lock.json",
+    "src/iolite_surface.hpp"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "stellar151-oracle",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-stellar151.py",
+          "oracle",
+          "{scratch}"
+        ],
+        "expect": "STELLAR151_ORACLE_PASS",
+        "timeout": 1800
+      }
+    ],
+    "normal": [
+      {
+        "name": "stellar151-native",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-stellar151.py",
+          "native",
+          "{scratch}"
+        ],
+        "expect": "STELLAR151_NATIVE_PASS",
+        "timeout": 1800
+      }
+    ],
+    "i686": [
+      {
+        "name": "stellar151-i686",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-stellar151.py",
+          "i686",
+          "{scratch}"
+        ],
+        "expect": "STELLAR151_I686_PASS",
+        "timeout": 1800
+      }
+    ],
+    "sanitizadores": [
+      {
+        "name": "stellar151-sanitizers",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-stellar151.py",
+          "sanitizers",
+          "{scratch}"
+        ],
+        "expect": "STELLAR151_SANITIZERS_PASS",
+        "timeout": 1800
+      }
+    ],
+    "sdl_gl": [
+      {
+        "name": "stellar151-sdl",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-stellar151.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "STELLAR151_SDL_PASS",
+        "timeout": 1800
+      },
+      {
+        "name": "stellar151-sdl-san",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-stellar151.py",
+          "sdl-san",
+          "{scratch}"
+        ],
+        "expect": "STELLAR151_SDL_SAN_PASS",
+        "timeout": 1800
+      }
+    ],
+    "humo": [
+      {
+        "name": "stellar151-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-stellar151.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "STELLAR151_SMOKE_PASS",
+        "timeout": 1800
+      }
+    ]
+  }
+}

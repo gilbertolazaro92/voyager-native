@@ -23,7 +23,7 @@ public:
  static std::unique_ptr<YardTransit>depart(std::unique_ptr<SurfaceFlight>&source,const std::string&destination){
   if(!source)throw std::runtime_error("Missing physical flight owner");
   auto live=source->orbit();if(!live)throw std::runtime_error("Physical linked orbit required");
-  auto system=catalog::makeSystem(live->systemSeed);
+  auto system=catalog::originSystem(live->systemSeed,live->stellar);
   if(!system.yard||destination!=system.yard->id||destination==live->body)throw std::runtime_error("Ordinary station in this actual system required");
   auto frozen=source->surfaceActive()?source->freezeCurrent():nullptr;const auto&current=frozen?*frozen:*source;
   const auto&m=current.retainedMeta();if(!m.inventory||!m.cargoHold||!m.returns||!m.combat)throw std::runtime_error("Incomplete crew resources");

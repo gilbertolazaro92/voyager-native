@@ -12,7 +12,7 @@ struct JourneyOrbitMap {
  bool open()const{return bool(data);}
  static bool available(const Journey&j){return (j.phase()==Journey::Phase::Flight||j.phase()==Journey::Phase::Return)&&j.modal().empty()&&bool(j.orbit());}
  void close(){data.reset();selected=0;}
- bool show(const Journey&j){if(!available(j))return false;auto at=*j.orbit();auto next=std::make_shared<Snapshot>();next->system=catalog::makeSystem(at.systemSeed);next->ids=catalog::visitables(next->system);next->origin=at.body;auto i=std::find(next->ids.begin(),next->ids.end(),at.body);if(i==next->ids.end())return false;selected=size_t(i-next->ids.begin());data=std::move(next);return true;}
+ bool show(const Journey&j){if(!available(j))return false;auto at=*j.orbit();auto next=std::make_shared<Snapshot>();next->system=catalog::originSystem(at.systemSeed,at.stellar);next->ids=catalog::visitables(next->system);next->origin=at.body;auto i=std::find(next->ids.begin(),next->ids.end(),at.body);if(i==next->ids.end())return false;selected=size_t(i-next->ids.begin());data=std::move(next);return true;}
  void move(int delta){if(!open()||data->ids.empty())return;int n=int(data->ids.size());selected=size_t((int(selected)+delta%n+n)%n);}
  void select(size_t n){if(open()&&n<data->ids.size())selected=n;}
  std::string target()const{return open()&&selected<data->ids.size()?data->ids[selected]:"";}

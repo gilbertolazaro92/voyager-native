@@ -178,7 +178,7 @@ struct JourneyPanel {
   }
   if(!bodyTarget.empty()){
    out.modal="natural-confirm";out.title="CONFIRMAR VIAJE NATURAL";out.location="Destino "+bodyTarget+" / entornos completos: "+std::to_string(journey.parkedCount());
-   if(auto presence=journey.orbit()){auto system=catalog::makeSystem(presence->systemSeed);if(const auto*b=system.find(bodyTarget))out.destinationSummary=JourneyDestinationScope::survey(*b);}
+   if(auto presence=journey.orbit()){auto system=catalog::originSystem(presence->systemSeed,presence->stellar);if(const auto*b=system.find(bodyTarget))out.destinationSummary=JourneyDestinationScope::survey(*b);}
    command("VIAJAR a "+bodyTarget+" / 1.7 s / stock actual",Controller::Action::BeginTransit,!out.state.dirty&&journey.bodyTravelReason(bodyTarget).empty(),bodyTarget);
    add(Kind::BodyCancel,"CANCELAR (predeterminado)",ui);
   }else if(out.orbitMap.open()){
@@ -236,7 +236,7 @@ struct JourneyPanel {
 
    }else if(out.state.phase==Journey::Phase::Flight){
     auto presence=journey.flight().orbit();
-    if(presence){auto system=catalog::makeSystem(presence->systemSeed);if(system.yard){if(JourneyDestinationScope::fortress(*system.yard))out.buttons.push_back({Kind::DeferredDestination,system.yard->id+" / En construccion",ui,Controller::Action::ClosePanel,system.yard->id});else command("Viajar a "+system.yard->id,Controller::Action::BeginTransit,!out.state.dirty,system.yard->id);}
+    if(presence){auto system=catalog::originSystem(presence->systemSeed,presence->stellar);if(system.yard){if(JourneyDestinationScope::fortress(*system.yard))out.buttons.push_back({Kind::DeferredDestination,system.yard->id+" / En construccion",ui,Controller::Action::ClosePanel,system.yard->id});else command("Viajar a "+system.yard->id,Controller::Action::BeginTransit,!out.state.dirty,system.yard->id);}
      for(const auto&b:system.bodies)if(b.id!=presence->body&&!b.danger&&!b.fortress.value_or(false)){
       auto why=journey.bodyTravelReason(b.id);out.buttons.push_back({Kind::BodyPlan,"Viaje natural: "+b.id+" / "+b.name+(journey.visitedBody(b.id)?" / VISITADO":" / nuevo"),game&&!out.state.dirty&&why.empty(),Controller::Action::BeginTransit,b.id});
      }
@@ -251,7 +251,7 @@ struct JourneyPanel {
     }
    }else if(out.state.phase==Journey::Phase::Return){
     auto presence=journey.orbit();
-    if(presence){auto system=catalog::makeSystem(presence->systemSeed);if(system.yard){if(JourneyDestinationScope::fortress(*system.yard))out.buttons.push_back({Kind::DeferredDestination,system.yard->id+" / En construccion",ui,Controller::Action::ClosePanel,system.yard->id});else command("Volver a "+system.yard->id,Controller::Action::BeginTransit,!out.state.dirty,system.yard->id);}
+    if(presence){auto system=catalog::originSystem(presence->systemSeed,presence->stellar);if(system.yard){if(JourneyDestinationScope::fortress(*system.yard))out.buttons.push_back({Kind::DeferredDestination,system.yard->id+" / En construccion",ui,Controller::Action::ClosePanel,system.yard->id});else command("Volver a "+system.yard->id,Controller::Action::BeginTransit,!out.state.dirty,system.yard->id);}
      for(const auto&b:system.bodies)if(b.id!=presence->body&&!b.danger&&!b.fortress.value_or(false)){
       auto why=journey.bodyTravelReason(b.id);out.buttons.push_back({Kind::BodyPlan,"Viaje natural: "+b.id+" / "+b.name+(journey.visitedBody(b.id)?" / VISITADO":" / nuevo"),game&&!out.state.dirty&&why.empty(),Controller::Action::BeginTransit,b.id});
      }

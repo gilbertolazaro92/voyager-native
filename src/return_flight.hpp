@@ -99,7 +99,7 @@ class ReturnFlight {
   const auto&w=history.world();const auto&m=history.retainedMeta();const auto&old=history.retainedSystems();
   if(s.world.seed!=w.seed||s.world.cols!=w.cols||s.world.rows!=w.rows||s.world.original!=w.original||
      s.activeIdentity.terrain!=m.identity.terrain||!s.catalogueOrigin||!m.origin||
-     s.catalogueOrigin->body!=m.origin->body||s.catalogueOrigin->systemSeed!=m.origin->systemSeed||s.catalogueOrigin->recipe!=m.origin->recipe||
+     !(*s.catalogueOrigin==*m.origin)||
      s.surfaceShipX!=old.anchorX||bool(s.geodes)!=bool(old.geodes)||bool(s.ioliteVeins)!=bool(old.iolite)||bool(s.meadowWatch)!=bool(old.meadow)||bool(s.probeField)!=bool(old.probes)||
      s.rescue.enabled!=old.returns.first.enabled||s.encounter.enabled!=old.combat.enabled||s.encounter.patrolEnabled!=old.combat.patrolEnabled||
      s.surfaceWater.enabled!=old.water.enabled||s.surfaceLava.enabled!=old.lava.enabled)
@@ -163,7 +163,7 @@ class ReturnFlight {
   if(departure_->visitNumber()==std::numeric_limits<uint64_t>::max())throw std::runtime_error("Station visit counter exhausted");
   if(systemsOpen_||outbound_||!arrived())throw std::runtime_error("Return orbit is not ready");
   auto p=trajectory_->orbit();if(!p)throw std::runtime_error("Actual returned orbit required");
-  auto system=catalog::makeSystem(p->systemSeed);
+  auto system=catalog::originSystem(p->systemSeed,p->stellar);
   if(!system.yard||destination!=system.yard->id||destination!=from()||destination==p->body)
    throw std::runtime_error("Same ordinary station in actual system required");
   if(surfaceActive_){auto next=frozenEnvironment();trajectory_.swap(next);}

@@ -5,14 +5,14 @@
 // no loader, legacy activation, runtime tick or restored terrain enters here.
 namespace vy::surface {
 struct FreshGame {generation::Planet natural;World world;Player player;std::array<int,5>items{};SaveMeta meta;};
-inline FreshGame prepareFresh(const Config&config){
+inline FreshGame prepareFresh(const Config&config,const std::optional<catalog::Origin>&explicitOrigin={}){
   generation::Options options;
   options.seed = config.seed;
   if(!validPlanetType(config.planetType))throw std::runtime_error("Invalid planet recipe");
   options.type=config.planetType;
   if(config.planetExtra!=0&&config.planetExtra!=96&&config.planetExtra!=192&&config.planetExtra!=320)throw std::runtime_error("Invalid horizon");
   options.baseWidth=256;options.width=256+config.planetExtra;
-  auto origin=config.catalogStart?std::optional<catalog::Origin>{catalog::selectedOrigin(config.seed,config.catalogBody)}:std::nullopt;
+  auto origin=explicitOrigin?explicitOrigin:config.catalogStart?std::optional<catalog::Origin>{catalog::selectedOrigin(config.seed,config.catalogBody)}:std::nullopt;
   generation::Planet planet=origin?catalog::originPlanet(*origin):generation::Planet(options);
   options=planet.options;
   if (!origin && options.seed == 12345 && options.type=="normal" && !config.planetExtra)
@@ -67,16 +67,16 @@ inline FreshGame prepareFresh(const Config&config){
 }
 // All existing systems are materialized before capture, just as App installation.
 // A deterministic timestamp makes retries inspectable; not a stock/identity token.
-inline std::string freshNative(const Config&config){
- auto p=prepareFresh(config);auto h=Habitat::build(p.natural,p.world,p.meta);
+inline std::string freshNative(const Config&config,const std::optional<catalog::Origin>&origin={}){
+ auto p=prepareFresh(config,origin);auto h=Habitat::build(p.natural,p.world,p.meta);
  auto s=Systems(p.natural,p.world,p.player,p.items.data(),p.meta,h);
  auto state=State::stage(p.natural,std::move(p.world),p.meta,std::move(h),std::move(s));
  return state.save(true,1);
 }
 struct FreshOrigin {
- uint32_t seed=12345;std::string body;
- Config config()const{Config c;c.seed=seed;c.catalogStart=true;c.catalogBody=body;c.catalogIolite=c.catalogWatch=c.catalogProbe=true;(void)catalog::selectedOrigin(seed,body);return c;}
- std::string native()const{return freshNative(config());}
- std::string summary()const{auto o=catalog::selectedOrigin(seed,body);auto b=catalog::originBody(o);return "SISTEMA "+std::to_string(seed)+" / "+b.id+" / "+b.name+" / "+b.kind+" / "+b.type+" / RIESGO "+std::to_string(b.danger);}
+ uint32_t seed=12345;std::string body;std::optional<catalog::StellarOrigin>stellar;
+ Config config()const{Config c;c.seed=seed;c.catalogStart=true;c.catalogBody=body;c.catalogIolite=c.catalogWatch=c.catalogProbe=true;(void)catalog::selectedOrigin(seed,body,stellar);return c;}
+ std::string native()const{return freshNative(config(),catalog::selectedOrigin(seed,body,stellar));}
+ std::string summary()const{auto o=catalog::selectedOrigin(seed,body,stellar);auto b=catalog::originBody(o);return (stellar?"GAL "+std::to_string(stellar->galaxySeed)+" / G"+std::to_string(stellar->star)+" / ":std::string())+"SISTEMA "+std::to_string(seed)+" / "+b.id+" / "+b.name+" / "+b.kind+" / "+b.type+" / RIESGO "+std::to_string(b.danger);}
 };
 } // namespace vy::surface

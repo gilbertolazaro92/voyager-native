@@ -9,7 +9,7 @@ namespace vy::io {
 struct Record {std::vector<field::Vein> veins;};
 inline Record generate(const generation::Planet&base,const catalog::Origin&origin,double berth,const heat::Record&hot){
  catalog::validateOrigin(origin,identify(base));if(origin.recipe!=2)throw std::runtime_error("Iolite needs explicitly selected catalogue body");
- heat::validate(hot,base,berth);auto p=base;heat::install(p.world,hot);auto sys=catalog::makeSystem(origin.systemSeed);auto b=catalog::originBody(origin);
+ heat::validate(hot,base,berth);auto p=base;heat::install(p.world,hot);auto sys=catalog::originSystem(origin);auto b=catalog::originBody(origin);
  return {field::seedVeins(p,sys,horizons::Surface{b,b.width},berth,std::nullopt)};
 }
 inline void shape(const Record&r,const World&w){

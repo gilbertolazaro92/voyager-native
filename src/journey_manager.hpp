@@ -5,7 +5,7 @@
 namespace vy::expedition {
 class JourneyManager {
 public:
- enum class Page {Slots,Browse,Entries,Confirm,ExportBrowse,ExportConfirm,NewSetup,NewBodies,NewConfirm};
+ enum class Page {Slots,Browse,Entries,Confirm,ExportBrowse,ExportConfirm,NewSetup,NewBodies,NewConfirm,NewStars};
  struct Entry {std::filesystem::path path;bool directory;std::string label;};
  struct Input {bool up=false,down=false,accept=false,back=false,refresh=false,copy=false,click=false;double x=0,y=0;bool local=false,fresh=false,left=false,right=false;bool neutral()const{return !up&&!down&&!accept&&!back&&!refresh&&!copy&&!click&&!local&&!fresh&&!left&&!right;}};
 private:
@@ -26,7 +26,7 @@ private:
   if(target<0||target>=JourneySlots::COUNT||view_[target].status!=JourneySlots::Status::Empty){target=-1;for(int i=0;i<JourneySlots::COUNT;++i)if(view_[i].status==JourneySlots::Status::Empty){target=i;break;}}
   if(target<0)throw std::runtime_error("No hay ranuras vacias: crear nunca reemplaza partidas");
   auto seed=std::string("12345");
-  seedText_.swap(seed);target_=target;replaceSeed_=true;bodyChoices_.clear();newSummary_.clear();
+  seedText_.swap(seed);target_=target;replaceSeed_=true;bodyChoices_.clear();newSummary_.clear();fresh_=surface::FreshOrigin{};
   preview_.reset();bundle_.reset();export_.reset();page_=Page::NewSetup;selected_=2;
   notice_="Nueva rama independiente; no viaja ni transfiere stock de otra partida. Cancelar predeterminado";fence();
  }
@@ -42,7 +42,7 @@ private:
   }
   std::sort(children.begin(),children.end(),[](const Entry&a,const Entry&b){return a.directory!=b.directory?a.directory>b.directory:a.label<b.label;});next.insert(next.end(),children.begin(),children.end());entries_.swap(next);directory_=absolute;page_=exporting?Page::ExportBrowse:Page::Browse;selected_=exporting?int(entries_.size())+1:0;notice_=exporting?"Elige carpeta y GUARDAR AQUI. Cancelar es predeterminado; no se reemplazan archivos":truncated?"Listado limitado; usa una carpeta mas pequena":"Elige Native, banco o Journey completo. El original no se modifica";fence();
  }
- int count()const{return page_==Page::NewSetup?3:page_==Page::NewBodies?int(bodyChoices_.size())+1:page_==Page::NewConfirm?2:page_==Page::Slots?JourneySlots::COUNT+2:(page_==Page::Confirm||page_==Page::ExportConfirm)?2:page_==Page::ExportBrowse?int(entries_.size())+2:page_==Page::Entries?int(bundle_->rows.size())+1:int(entries_.size())+1;}
+ int count()const{return page_==Page::NewSetup?4:page_==Page::NewStars?33:page_==Page::NewBodies?int(bodyChoices_.size())+1:page_==Page::NewConfirm?2:page_==Page::Slots?JourneySlots::COUNT+2:(page_==Page::Confirm||page_==Page::ExportConfirm)?2:page_==Page::ExportBrowse?int(entries_.size())+2:page_==Page::Entries?int(bundle_->rows.size())+1:int(entries_.size())+1;}
  void confirm(JourneySlots::Preview p){preview_=std::move(p);page_=Page::Confirm;selected_=1;notice_="Cancelar es la opcion predeterminada. Se copia a una ranura VACIA";fence();}
  void prepare(const std::string&path){auto next=JourneySlots::inspect(path);if(!next.bank){confirm(JourneySlots::select(next,0));return;}bundle_=std::move(next);preview_.reset();page_=Page::Entries;selected_=int(bundle_->rows.size());notice_="Elige UNA entrada compatible. Volver es predeterminado; no se importa el banco completo";fence();}
  void prepareExport(){
@@ -64,15 +64,22 @@ private:
   browse(path);target_=target;preview_.reset();bundle_.reset();export_.reset();
  }
  void activate(){
+  if(page_==Page::NewStars){
+   if(selected_==32){page_=Page::NewSetup;selected_=2;fence();return;}
+   uint32_t seed;if(!parseNewSeed(seed))throw std::runtime_error("Invalid galaxy seed");auto a=galaxy::makeGalaxy(seed);const auto&star=a.stars.at(size_t(selected_));
+   surface::FreshOrigin next{star.seed,{},catalog::StellarOrigin{seed,selected_}};auto choices=catalog::originChoices(next.seed,next.stellar);
+   fresh_=std::move(next);bodyChoices_.swap(choices);page_=Page::NewBodies;selected_=int(bodyChoices_.size());notice_="Origen perfilado NUEVO / no es un salto ni transfiere recursos. Fortalezas excluidas";fence();return;
+  }
   if(page_==Page::NewSetup){
+   if(selected_==3){uint32_t seed;if(!parseNewSeed(seed))throw std::runtime_error("Invalid galaxy seed");page_=Page::NewStars;selected_=32;notice_="Elige estrella real de galaxia inicial32 / partida independiente / VOLVER predeterminado";fence();return;}
    if(selected_==2){page_=Page::Slots;selected_=target_;fence();return;}
    if(selected_==0){newSeedStep(1);fence();return;}
    uint32_t seed;if(!parseNewSeed(seed))throw std::runtime_error("Semilla: entero entre 0 y 4294967295");
    auto choices=catalog::originChoices(seed);fresh_={seed,{}};bodyChoices_.swap(choices);page_=Page::NewBodies;selected_=int(bodyChoices_.size());notice_="Elige origen real. Recomendado conserva su receta historica; otros: receta completa actual";fence();return;
   }
   if(page_==Page::NewBodies){
-   if(selected_==int(bodyChoices_.size())){page_=Page::NewSetup;selected_=2;fence();return;}
-   surface::FreshOrigin next{fresh_.seed,bodyChoices_.at(size_t(selected_))};auto summary=next.summary();fresh_=std::move(next);newSummary_.swap(summary);page_=Page::NewConfirm;selected_=1;notice_="Se generara SOLO al confirmar. Terreno completo y recursos base; sin stock de otras partidas";fence();return;
+   if(selected_==int(bodyChoices_.size())){page_=fresh_.stellar?Page::NewStars:Page::NewSetup;selected_=fresh_.stellar?32:2;fence();return;}
+   surface::FreshOrigin next{fresh_.seed,bodyChoices_.at(size_t(selected_)),fresh_.stellar};auto summary=next.summary();fresh_=std::move(next);newSummary_.swap(summary);page_=Page::NewConfirm;selected_=1;notice_="Se generara SOLO al confirmar. Terreno completo y recursos base; sin stock de otras partidas";fence();return;
   }
   if(page_==Page::NewConfirm){
    if(selected_==1){page_=Page::NewBodies;selected_=int(bodyChoices_.size());fence();return;}
@@ -148,10 +155,11 @@ public:
   if(host_){host_->draw();return;}int dw,dh;SDL_GL_GetDrawableSize(window_,&dw,&dh);glViewport(0,0,dw,dh);glMatrixMode(GL_PROJECTION);glLoadIdentity();glOrtho(0,width_,height_,0,-1,1);glMatrixMode(GL_MODELVIEW);glLoadIdentity();glDisable(GL_DEPTH_TEST);glDisable(GL_TEXTURE_2D);glDisable(GL_SCISSOR_TEST);glDisable(GL_BLEND);glClearColor(.025f,.04f,.065f,1);glClear(GL_COLOR_BUFFER_BIT);
   auto layout=JourneyPanel::Layout::fit(width_,height_,0);auto rect=[&](double x,double y,double w,double h,uint32_t c){glColor4ub(c>>24,c>>16,c>>8,c);x=layout.offsetX+x*layout.scale;y=layout.offsetY+y*layout.scale;w*=layout.scale;h*=layout.scale;glVertex2d(x,y);glVertex2d(x+w,y);glVertex2d(x+w,y+h);glVertex2d(x,y+h);};
   auto text=[&](const std::string&s,double x,double y,uint32_t color,size_t cols=146,size_t rows=1){auto lines=JourneyVisual::lines(s,cols,rows);for(size_t line=0;line<lines.size();++line){double xx=x;for(auto ch:lines[line]){auto*g=JourneyVisual::glyph(ch);if(g)for(int i=0;i<g->count;++i){auto span=startup::uiSpans[g->offset+i];rect(xx+span.x,y+line*12+span.y,span.w,1,color);}xx+=6;}}};
-  glBegin(GL_QUADS);rect(12,12,936,86,0x142c3fff);text("VOYAGER / GESTOR DE EXPEDICIONES EXPERIMENTALES",28,28,0x99e3dbff);text(page_==Page::NewConfirm?newSummary_:page_==Page::NewSetup?"NUEVA EXPEDICION / semilla reproducible / ranura "+std::to_string(target_+1):page_==Page::NewBodies?"ORIGENES DEL SISTEMA "+std::to_string(fresh_.seed):page_==Page::Slots?slots_.rootPath():(page_==Page::Browse||page_==Page::ExportBrowse)?directory_.string():page_==Page::ExportConfirm&&export_?export_->summary:page_==Page::Entries?bundle_->path:preview_?preview_->summary:"",28,48,0xe7e1c7ff,146,2);text(page_==Page::NewSetup?"SEMILLA: seleccionar fila, escribir digitos/borrar o izq/der; Enter: +1":page_==Page::NewBodies?"No es un viaje: el origen elegido crea otra partida independiente":page_==Page::NewConfirm?"CREAR EXPEDICION COMPLETA / cancelar predeterminado":page_==Page::Slots?"VACIA: importar / partida: reanudar / F6-X o clic COPIAR: respaldo":page_==Page::ExportBrowse?"Exportar: elige carpeta y GUARDAR AQUI / nunca reemplaza":page_==Page::ExportConfirm?"CONFIRMA COPIA COMPLETA / cancelar predeterminado":page_==Page::Browse?"Explorador de solo lectura / max256entradas / sin enlaces simbolicos":page_==Page::Entries?"BANCO NATIVO: seleccion explicita, originales intactos":"CONFIRMAR COPIA: el original no se modifica ni se mueve",28,80,0xf4cf82ff);
+  glBegin(GL_QUADS);rect(12,12,936,86,0x142c3fff);text("VOYAGER / GESTOR DE EXPEDICIONES EXPERIMENTALES",28,28,0x99e3dbff);text(page_==Page::NewConfirm?newSummary_:page_==Page::NewSetup?"NUEVA EXPEDICION / semilla reproducible / ranura "+std::to_string(target_+1):page_==Page::NewStars?"GALAXIA "+seedText_+" / CREAR RAMA PERFILADA / no viaje":page_==Page::NewBodies?"ORIGENES DEL SISTEMA "+std::to_string(fresh_.seed):page_==Page::Slots?slots_.rootPath():(page_==Page::Browse||page_==Page::ExportBrowse)?directory_.string():page_==Page::ExportConfirm&&export_?export_->summary:page_==Page::Entries?bundle_->path:preview_?preview_->summary:"",28,48,0xe7e1c7ff,146,2);text(page_==Page::NewSetup?"SEMILLA: seleccionar fila, escribir digitos/borrar o izq/der; Enter: +1":page_==Page::NewStars?"Elegir perfil crea partida independiente; no salta ni adopta una ubicacion desde la carta":page_==Page::NewBodies?"No es un viaje: el origen elegido crea otra partida independiente":page_==Page::NewConfirm?"CREAR EXPEDICION COMPLETA / cancelar predeterminado":page_==Page::Slots?"VACIA: importar / partida: reanudar / F6-X o clic COPIAR: respaldo":page_==Page::ExportBrowse?"Exportar: elige carpeta y GUARDAR AQUI / nunca reemplaza":page_==Page::ExportConfirm?"CONFIRMA COPIA COMPLETA / cancelar predeterminado":page_==Page::Browse?"Explorador de solo lectura / max256entradas / sin enlaces simbolicos":page_==Page::Entries?"BANCO NATIVO: seleccion explicita, originales intactos":"CONFIRMAR COPIA: el original no se modifica ni se mueve",28,80,0xf4cf82ff);
   int first=(selected_/8)*8;for(int i=first;i<std::min(first+8,count());++i){rect(28,126+(i-first)*36,904,30,i==selected_?0x365968ff:0x182c3fff);std::string label;uint32_t color=0xe7e1c7ff;
-   if(page_==Page::NewSetup)label=i==0?"SEMILLA "+seedText_+" / IZQ-DER: -1 / +1":i==1?"ELEGIR PLANETA O LUNA":"CANCELAR (predeterminado)";
-   else if(page_==Page::NewBodies){if(i==int(bodyChoices_.size()))label="VOLVER (predeterminado)";else{surface::FreshOrigin o{fresh_.seed,bodyChoices_[i]};label=(i==0?"RECOMENDADO / ":"")+o.summary();}}
+   if(page_==Page::NewSetup)label=i==0?"SEMILLA "+seedText_+" / IZQ-DER: -1 / +1":i==1?"ELEGIR PLANETA O LUNA (RECETA HISTORICA)":i==2?"CANCELAR (predeterminado)":"ELEGIR ESTRELLA / PERFIL REAL (NUEVA RAMA)";
+   else if(page_==Page::NewStars){if(i==32)label="VOLVER (predeterminado)";else{uint32_t seed=0;parseNewSeed(seed);auto star=galaxy::makeGalaxy(seed).stars.at(size_t(i));label=star.id+" / "+star.name+" / "+std::string(1,"KGA"[star.spec])+" / "+(star.port?"CON S0":"SIN S0")+" / semilla "+std::to_string(star.seed);}}
+   else if(page_==Page::NewBodies){if(i==int(bodyChoices_.size()))label="VOLVER (predeterminado)";else{surface::FreshOrigin o{fresh_.seed,bodyChoices_[i],fresh_.stellar};label=(i==0?"RECOMENDADO / ":"")+o.summary();}}
    else if(page_==Page::NewConfirm)label=i==0?"CREAR EN RANURA "+std::to_string(target_+1)+" (sin reemplazo)":"VOLVER (predeterminado)";
    else if(page_==Page::Slots){if(i<JourneySlots::COUNT){label="RANURA "+std::to_string(i+1)+" / "+view_[i].title;if(view_[i].status==JourneySlots::Status::Invalid)color=0xff9990ff;}else label=i==JourneySlots::COUNT?"ACTUALIZAR LISTADO":"SALIR DEL GESTOR";}
    else if(page_==Page::ExportBrowse)label=i==int(entries_.size())?"GUARDAR AQUI / "+directory_.string():i==int(entries_.size())+1?"CANCELAR (predeterminado)":entries_[i].label;

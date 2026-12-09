@@ -63,7 +63,7 @@ class JourneyHost {
   if((j.phase()!=Journey::Phase::Flight&&j.phase()!=Journey::Phase::Return)||(j.phase()==Journey::Phase::Return&&!j.returning().arrived())){workRig_.clear();return;}
   const auto&f=j.phase()==Journey::Phase::Return?j.returning().trajectory():j.flight();const auto&s=f.ship();
   const auto&e=j.surfaceActive()?j.surface().passenger():f.passenger();
-  const auto&origin=f.retainedMeta().origin;double daylight=origin?solar_.resolve(origin->systemSeed,origin->body):1;
+  const auto&origin=f.retainedMeta().origin;double daylight=origin?solar_.resolve(origin->systemSeed,origin->body,origin->stellar):1;
   double clock=j.phase()==Journey::Phase::Return?j.returning().surface().clock():j.surfaceActive()?j.surface().clock():f.retainedMeta().clock;
   bool live=dt>0&&panel.state.focused&&!panel.state.paused&&!panel.state.blocked&&!closing_&&!panel.confirming&&!panel.panelFocus&&!panel.library.open&&!panel.gear.open&&!panel.atlas.open()&&!panel.orbitMap.open()&&!panel.releaseRequired&&panel.modal.empty()&&!panel.cargoOpen;
   workRig_.step(s,e,f.world().width(),clock,daylight,panel.state.generation,int(j.phase()),dt,live,audio_);
@@ -263,11 +263,11 @@ public:
   const auto&j=scene_->controller().journey();
   if(j.phase()==Journey::Phase::Flight||(j.phase()==Journey::Phase::Return&&j.returning().arrived())){
    const auto&f=j.phase()==Journey::Phase::Flight?j.flight():j.returning().trajectory();const auto&s=f.ship();const auto&w=j.surfaceActive()?j.surface().world():f.world();auto camera=j.surfaceActive()&&ship::accessPhase(s.phase)?JourneyVisual::camera(j.surface()):JourneyVisual::camera(f);auto at=camera.point(s.x,s.y);
-   const auto&origin=f.retainedMeta().origin;const double daylight=origin?solar_.resolve(origin->systemSeed,origin->body):1;
+   const auto&origin=f.retainedMeta().origin;const double daylight=origin?solar_.resolve(origin->systemSeed,origin->body,origin->stellar):1;
    //121 Same live/retained environment and clock; presentation never advances RNG/model.
    const auto&biomes=(j.surfaceActive()||j.phase()==Journey::Phase::Return)?j.surface().vegetation().nativeBiomes:f.habitat().biomes;
    double backgroundClock=j.phase()==Journey::Phase::Return?j.returning().surface().clock():j.surfaceActive()?j.surface().clock():f.retainedMeta().clock;
-   if(origin)sky_.resolve(origin->systemSeed,origin->body);
+   if(origin)sky_.resolve(origin->systemSeed,origin->body,origin->stellar);
    double skyAltitude=skyAltitude_.current(s,w.seed,int(j.phase()));
    background_.draw(w,biomes,backgroundClock,s.free()?(j.surfaceActive()?j.surface().passenger().x:f.passenger().x):s.x,camera.x-337,camera.y,s.spaceBlend,visualQuality_,rect,origin?&sky_:nullptr,skyAltitude,daylight,[&](BiomeMix mix){
     JourneyClouds::Weather cloudWeather;cloudWeather.atmosphere=!origin||sky_.bodyAtmosphere;cloudWeather.moon=origin&&sky_.bodyMoon;

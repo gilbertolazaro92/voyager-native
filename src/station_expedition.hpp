@@ -47,7 +47,7 @@ public:
  static std::unique_ptr<StationExpedition>accept(std::unique_ptr<YardTransit>&source) {
   if(!source || !source->origin_ || !source->arrived_ || source->candidate_ ||
      source->arrived_->settled())return {};
-  auto system=catalog::makeSystem(source->systemSeed_);
+  auto system=catalog::originSystem(*source->origin_->retainedMeta().origin);
   if(!system.yard || system.yard->id!=source->to_ ||
      source->arrived_->yard().visit().def().seed!=system.yard->seed)
    throw std::runtime_error("Transit station identity mismatch");

@@ -41,12 +41,12 @@ struct JourneySolarLight {
   if(a<=.005)return {};out.alpha=a;return out;
  }
  // One lightweight cached value, no pointers to live World/State/catalogue.
- bool ready=false;uint32_t seed=0;std::string body;double value=1;uint64_t builds=0;
- double resolve(uint32_t systemSeed,const std::string&id){
-  if(ready&&seed==systemSeed&&body==id)return value;
-  auto system=catalog::makeSystem(systemSeed);const auto*b=system.find(id);
+ bool ready=false;uint32_t seed=0;std::string body;std::optional<catalog::StellarOrigin>stellar;double value=1;uint64_t builds=0;
+ double resolve(uint32_t systemSeed,const std::string&id,const std::optional<catalog::StellarOrigin>&profile={}){
+  if(ready&&seed==systemSeed&&body==id&&stellar==profile)return value;
+  auto system=catalog::originSystem(systemSeed,profile);const auto*b=system.find(id);
   if(b&&b->kind=="luna"&&b->parent)b=system.find(*b->parent);
-  value=daylight(b,&system.band);seed=systemSeed;body=id;ready=true;++builds;return value;
+  value=daylight(b,&system.band);seed=systemSeed;body=id;stellar=profile;ready=true;++builds;return value;
  }
  void reset(){ready=false;body.clear();value=1;}
 };

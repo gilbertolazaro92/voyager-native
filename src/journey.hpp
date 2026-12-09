@@ -19,7 +19,7 @@ class Journey {
  std::unique_ptr<BodyLeg>bodyLeg_;
  static constexpr size_t MAX_PARKED=24;
  static std::string parkedNative(const SurfaceFlight&source);
- static void validateParked(const std::string&raw,uint32_t seed,const std::string&id);
+ static void validateParked(const std::string&raw,uint32_t seed,const std::string&id,const std::optional<catalog::StellarOrigin>&stellar={});
  std::unique_ptr<BodyLeg>prepareBody(const std::string&destination)const;
 
  Journey()=default;
@@ -109,11 +109,11 @@ public:
  void resetFlight(){flying();flight_->reset();}
  void beginTransit(const std::string&destination){
   if(bodyLeg_)throw std::runtime_error("Natural leg already active");
-  if(return_){auto p=orbit();auto sys=p?catalog::makeSystem(p->systemSeed):catalog::System{};
+  if(return_){auto p=orbit();auto sys=p?catalog::originSystem(p->systemSeed,p->stellar):catalog::System{};
    if(sys.yard&&destination==sys.yard->id){return_->beginOutbound(destination);return;}
    auto next=prepareBody(destination);bodyLeg_.swap(next);return;
   }
-  flying();auto presence=flight_->orbit();auto system=presence?catalog::makeSystem(presence->systemSeed):catalog::System{};
+  flying();auto presence=flight_->orbit();auto system=presence?catalog::originSystem(presence->systemSeed,presence->stellar):catalog::System{};
   if(system.yard&&destination==system.yard->id){auto next=YardTransit::depart(flight_,destination);transit_.swap(next);return;}
   auto next=prepareBody(destination);bodyLeg_.swap(next);
  }
@@ -155,7 +155,7 @@ inline std::string Journey::bodyTravelReason(const std::string&destination)const
  const auto&f=return_?return_->trajectory().ship():flight_->ship();
  bool rescue=return_?return_->surface_->rescue.phase:flight_->ground_->rescue.phase;
  if(!f.aboard()||f.hatch>.001||f.ramp>.001||f.pilot<.999||rescue)return "sealed-cabin";
- auto system=catalog::makeSystem(live->systemSeed);auto body=system.find(destination);auto origin=system.find(live->body);
+ auto system=catalog::originSystem(live->systemSeed,live->stellar);auto body=system.find(destination);auto origin=system.find(live->body);
  if(!origin||origin->danger||origin->fortress.value_or(false))return "hostile-origin-not-integrated";
  if(!body||body->id==live->body)return "different-natural-body";
  // Orbital combat/blockades are not implemented by this peaceful leg.
@@ -169,18 +169,18 @@ inline std::string Journey::parkedNative(const SurfaceFlight&source){
  s.player.fuel=100;s.vital.health=100;s.encounter.shield={};s.encounter.unit={};
  return copy->currentNative();
 }
-inline void Journey::validateParked(const std::string&raw,uint32_t seed,const std::string&id){
- auto s=surface::State::open(raw);if(!s.catalogueOrigin||s.catalogueOrigin->systemSeed!=seed||s.catalogueOrigin->body!=id||
+inline void Journey::validateParked(const std::string&raw,uint32_t seed,const std::string&id,const std::optional<catalog::StellarOrigin>&stellar){
+ auto s=surface::State::open(raw);if(!s.catalogueOrigin||s.catalogueOrigin->systemSeed!=seed||s.catalogueOrigin->body!=id||s.catalogueOrigin->stellar!=stellar||
   s.inventory.used()||s.cargoHold.used()||s.inventory.stockEpoch||s.cargoHold.stockEpoch||!s.fieldBook.data.known.empty()||!s.fieldBook.data.unread.empty()||
   s.player.fuel!=100||s.vital.health!=100||s.rescue.phase||s.encounter.shield.value!=100||s.encounter.shield.delay||s.encounter.unit.fire||s.encounter.unit.heat||s.encounter.unit.lock||s.encounter.unit.delay)
   throw std::runtime_error("Invalid inert parked full environment");
- auto system=catalog::makeSystem(seed);if(!system.find(id))throw std::runtime_error("Invalid parked natural identity");
+ auto system=catalog::originSystem(seed,stellar);if(!system.find(id))throw std::runtime_error("Invalid parked natural identity");
 }
 inline std::unique_ptr<Journey::BodyLeg>Journey::prepareBody(const std::string&destination)const{
  auto why=bodyTravelReason(destination);if(!why.empty())throw std::runtime_error("Natural travel: "+why);
  auto presence=*orbit();auto found=parked_.find(destination);
- auto raw=found==parked_.end()?surface::FreshOrigin{presence.systemSeed,destination}.native():found->second;
- if(found!=parked_.end())validateParked(raw,presence.systemSeed,destination);
+ auto raw=found==parked_.end()?surface::FreshOrigin{presence.systemSeed,destination,presence.stellar}.native():found->second;
+ if(found!=parked_.end())validateParked(raw,presence.systemSeed,destination,presence.stellar);
  auto next=SurfaceFlight::open(raw);next->ground_=next->materialize();
  auto&to=*next->ground_;const auto&from=return_?*return_->surface_:*flight_->ground_;
  to.inventory=from.inventory;to.cargoHold=from.cargoHold;to.fieldBook=from.fieldBook;
@@ -208,7 +208,7 @@ inline std::unique_ptr<Journey::BodyLeg>Journey::prepareBody(const std::string&d
   paid->surface_=std::move(next->ground_);ReturnFlight::current(*paid->surface_,*paid->departure_,*paid->trajectory_);paid->syncPhysical();
   paid->surfaceActive_=true;paid->elapsed_=ReturnFlight::DURATION;leg->paid.swap(paid);
  }else{inert=parkedNative(*flight_);leg->next.swap(next);}
- validateParked(inert,presence.systemSeed,presence.body);
+ validateParked(inert,presence.systemSeed,presence.body,presence.stellar);
  leg->parked.erase(destination);leg->parked[presence.body]=std::move(inert);return leg;
 }
 } // namespace vy::expedition
