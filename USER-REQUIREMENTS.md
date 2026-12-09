@@ -1,3 +1,11 @@
+# Petición vigente138 — siguiente ronda a ritmo alto hasta límite prudente
+
+- Bloque138 tras inspección: exterior de estación S0 normal integrado a Visit vigente: casco/cielo, maniobra visual, balizas y transición de cámara a cubierta técnica. Plan138 previo a producto, sin tocar dueños compartidos/economía/formatos. No presentar arte interior técnico como paridad original.
+- QA original137+CPU y SDLGL real sobre escena/controles/pausa/foco/panel/resize/F5/recarga; humo y regresiones afectadas. Cierreúnico≤15líneas con No probado y commit/tag por herramienta. No matriz por costumbre ni ZIP/Drive/jugable ordinario.
+- Preservar originales/corpus/historia/partidas/122dual/índicesremotos. Fortalezas/oleadas/F0 aplazados y normales/S0 incluidos; no inferir hardware/FPS de Mesa. Fuentes autorizadas sin preguntas reiteradas.
+
+---
+
 # Petición vigente137 — siguiente ronda a ritmo alto hasta límite prudente
 
 - Bloque137 elegido tras inspección: completar transitorios privados de presentación al paso físico: tono de llegada de materiales al saco y skyAlt137 para sol/cuerpos/nubes. Plan137 ANTESproducto. No cambiar dueños compartidos, economía, formatos ni recursos.

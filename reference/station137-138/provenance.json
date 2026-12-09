@@ -1,0 +1,15 @@
+{
+  "guide": "1.7.37",
+  "scope": "Verbatim original ordinary hullPlate/helpers (S0 label excluded), sky complete RGBA hash plus sample, poseAt/portAttitude/deckApproach. No F0, browser, NPC radio, interior art or whole yardWorld.",
+  "source_sha256": {
+    "src/game/util.js": "9c5394c6c56571ada18e04623602a2a2bea1bac15c2c2545968222419758e818",
+    "src/game/yard_hull.js": "d4e8695c790ac9d0e4df08b4c92d9d4130d793a5ae81606983789e748c8cf21d",
+    "src/game/yard_scene.js": "5bfb2bafa02c1412883595c748e40c1e0c07fffc4f52e8edeee91da5811b203c",
+    "src/game/live_motion.js": "d8e7b2eb4b6ada76544219d1448b6c0cb11837e2539f1469c67a4a7b36f52cc9"
+  },
+  "extracted_sha256": "efa110525306998c3e620dbc69ab29e5e5f346fdd1f88645021702ef621d931d",
+  "rows": {
+    "hull": 20,
+    "poses": 108
+  }
+}

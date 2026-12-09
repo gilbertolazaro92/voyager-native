@@ -6,6 +6,7 @@
 #include "sdl_pad.hpp"
 #include "startup_canvas.hpp"
 #include "journey_visual.hpp"
+#include "journey_station_gl.hpp"
 #include "journey_background.hpp"
 #include "journey_terrain_gl.hpp"
 #include "journey_lighting_gl.hpp"
@@ -31,6 +32,7 @@ class JourneyHost {
  JourneyVisual visual_;JourneyVisual::Sprite bookSprite_,suitSprite_;uint64_t suitFlames_=0;
  JourneyHarvestFX harvest_;JourneyHarvestGL harvestGL_;JourneyMaterialFX materials_;
  JourneyCloudsGL clouds_;JourneySky sky_;JourneySolarLight solar_;JourneyBackground background_;JourneyTerrainGL terrain_;JourneyLightingGL lighting_;JourneySurfaceFXGL surfaceFX_;JourneyLamp lamp_;bool lampGesture_=false;int visualQuality_=1;
+ JourneyStationGL stationGL_;
  JourneyAudio audio_;JourneyWorkRig workRig_;JourneySkyAltitude skyAltitude_;
  JourneyAutosave autosave_;
  bool autosaveSuspend_=false;
@@ -150,6 +152,7 @@ public:
  struct SkyAltitudeStats{double value;uint64_t steps;};
  SkyAltitudeStats skyAltitudeStats()const{return {skyAltitude_.value,skyAltitude_.steps};}
  JourneyLightingGL::Stats lightingStats()const{return lighting_.stats();}
+ JourneyStationGL::Stats stationStats()const{return stationGL_.stats();}
  JourneyAudio::Stats audioStats(){return audio_.stats();}
  void toggleAudioMute(){audio_.toggleMute();}
  ~JourneyHost(){audio_.silence();}
@@ -239,7 +242,9 @@ public:
   glDisable(GL_DEPTH_TEST);glDisable(GL_TEXTURE_2D);glDisable(GL_SCISSOR_TEST);glDisable(GL_BLEND);glClearColor(.02f,.03f,.05f,1);glClear(GL_COLOR_BUFFER_BIT);
   auto panel=scene_->panel();auto layout=panel.layout;
   JourneyPanel::Rect clip{0,0,960,540};
+  double presentationAlpha=1;
   auto rect=[&](double x,double y,double w,double h,uint32_t c){
+   c=(c&0xffffff00u)|uint32_t(jr((c&255)*presentationAlpha));
    double l=std::max(x,clip.x),r=std::min(x+w,clip.x+clip.w),t=std::max(y,clip.y),b=std::min(y+h,clip.y+clip.h);if(l>=r||t>=b)return;
    glColor4ub(c>>24,(c>>16)&255,(c>>8)&255,c&255);
    l=layout.offsetX+l*layout.scale;r=layout.offsetX+r*layout.scale;t=layout.offsetY+t*layout.scale;b=layout.offsetY+b*layout.scale;
@@ -341,16 +346,27 @@ public:
    rect(18,124,100,4,0x365968ff);rect(18,124,s.fuel,4,s.fuel<15?0xff847aff:0x64d8b5ff);text("FUEL "+JourneyVisual::integer(s.fuel),128,121,0xe7e1c7ff);
   }else if(j.phase()==Journey::Phase::Station){
    const auto&v=j.station().session().yard().visit();double scale=std::min(1.,620./v.cell().width),left=28;
+   bool exterior=station138::air(v);double progress=station138::progress(v),deckAlpha=station138::overlay(v);auto at=station138::poseAt(674,445,progress);
+   glEnd();stationGL_.ensure(v.def());stationGL_.sky(layout);if(exterior)stationGL_.hull(layout,at);glBegin(GL_QUADS);
+   if(exterior){
+    for(int k=1;k<=6;++k){double q=k/7.;auto g=station138::poseAt(674,445,q);bool on=int(std::floor(v.clock*3))%7==k-1||std::abs(q-progress)<.11;for(int dy:{5,11}){rect(jr(g.px-1),jr(g.py+dy),3,1,0x704938ff);rect(jr(g.px),jr(g.py+dy-1),2,1,on?0xffdc91ff:0xc2804eff);}}
+    if(std::sin(v.clock*3)>.33)rect(jr(at.x+at.k*32),jr(at.top+(68-v.def().hull[1])*at.k),2,2,0xffe2a8ff);
+    auto p=station138::attitude(v,progress);visual_.articulatedImage(p);double vs=station138::mix(std::min(.4,674./1320),at.k*.215,station138::smooth(progress)),bob=v.stage=="hold"?std::sin(v.clock*1.12)*1.3:0;visual_.vessel.draw(rect,at.px-140*vs,at.py+bob-128*vs,vs);
+   }
+   if(deckAlpha>0){
+   if(exterior){glEnd();stationGL_.sky(layout,deckAlpha);glBegin(GL_QUADS);}presentationAlpha=deckAlpha;
    rect(left,310,scale*v.cell().width,5,0x819ba4ff);
    for(const auto&d:v.cell().doors){rect(left+d.x*scale-9,241,18,69,0x202c3aff);rect(left+d.x*scale-7,245,14,65,0x365968ff);text(d.to,left+d.x*scale-10,228,0x99e3dbff);}
    for(const auto&a:v.cell().anchors)if(a.kind=="fixture-01"){rect(left+a.x*scale-10,276,20,34,0xb78359ff);text(a.id,left+a.x*scale-16,260,0xf4cf82ff);}
    if(v.node=="D0"){
     if(v.stage=="berth"||v.stage=="walk"||v.stage=="board"||v.stage=="exit"){
      visual_.dockImage(v);double vs=.7*scale;visual_.vessel.draw(rect,left+v.def().shipX*scale-140*vs,310-128*vs,vs);
-    }else rect(left+v.def().shipX*scale-34,292,68,18,0xc7d8c3ff); // exterior remains technical
+    }else if(exterior){auto d=station138::deckApproach(v.def().shipX,progress);visual_.articulatedImage(station138::attitude(v,progress));double vs=d.scale*scale;visual_.vessel.draw(rect,left+d.x*scale-140*vs,310+d.y*scale-128*vs,vs);}
    }
    if(auto near=v.near()){rect(left+near->x*scale-13,316,26,3,0x99e3dbff);text("E / X",left+near->x*scale-14,330,0x99e3dbff);}
    if(!v.aboard()){eva::Pose pose;pose.time=v.clock;pose.walk=v.eva.walk;pose.phase=v.eva.phase;pose.direction=v.eva.facing;visual_.evaImage(pose);double es=.65*scale;visual_.actor.draw(rect,left+v.eva.x*scale-42*es,310+v.eva.y*scale-73*es,es);}
+   }presentationAlpha=1;
+   rect(10,100,230,28+v.actions().size()*18,0x142435ee);
    text("ESTACION / "+v.node+" / "+v.stage,16,105,0x99e3dbff);
    for(size_t i=0;i<v.actions().size();++i){auto action=v.actions()[i];text(action.key+": "+action.label+" "+action.to,16,129+i*18,0xf4cf82ff);}
    if(j.station().holding())text("Salida aceptada: reentrada desde panel",16,210,0xe7e1c7ff);

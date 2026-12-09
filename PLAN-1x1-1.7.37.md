@@ -1,5 +1,13 @@
 # Plan vigente — base objetivo1.7.37, migración parcial desde1.6.14
 
+## Bloque138 — exterior S0 y cámaras de maniobra
+
+Casco procedural/cielo137, trayectoria doble-ease, actitud/nave articulada/balizas y crossfade a cubierta técnica nativa, ligados a Visit real en hold/capture/release. Caché privada de una estación, dos texturas POT, sin cambios a economía/dueños/formatos; F0 no habilitado. Contrato `reference/STATION-138.md`; oráculo independiente y QA CPU/SDLGL/humo, controles/fences/F5/recarga. Cubiertas originales completas y NPC radio siguen pendientes. Próxima unidad nofortaleza: cubiertas/servicios o perfiles según inspección; minería137 requiere frontera de economía/persistencia y matriz completa, no tratarla como presentación privada.
+
+## Bloques136–137 — iluminación articulada, llegada de materiales y altura del cielo
+
+Completados Rig137/soportes/haces/servo espacial y confirmación de casco (`reference/RIG-136.md`), tono mundial880Hz por llegada legítima sin replay y skyAlt suave compartido por cielo y nubes (`reference/FEEDBACK-137.md`). QA CPU+SDLGL+humo con regreso pagado y fences. Sin economía/formatos nuevos ni audio físico/hardware/paridadglobal acreditados.
+
 ## Bloque135 — copas dinámicas y caída actual
 
 Integrada brisa137 en consumidores vivos/caídas con mismo reloj/weather actuales, caché64LRU de dos estados normalizados y máscaras estáticas. Sin cambios en botany compartido/kernel/economía/formatos; vuelo histórico sinWeather en calma explícita. Contrato `reference/CANOPY-135.md`; comparación Canvas137 de selección/raster/máscaras y QA CPU+SDLGL+humo/Returnpagado. No paridadglobal ni FPS/hardware. Siguiente bloque nofortaleza servicios/vuelo/terreno según inspección, sin añadir módulos aislados ni mezclar fronteras críticas.

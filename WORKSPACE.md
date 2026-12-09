@@ -1,3 +1,11 @@
+# Ronda138 — exterior y maniobras de estación S0 normal
+
+Fuentes **0.138.0 / guía1.7.37, migración parcial**. Casco y cielo procedurales S0, nave articulada en aproximación/captura/salida, balizas y transición a la cubierta técnica existente. Todo parte de la visita real, sin modificar economía, servicios, recursos ni formato de guardado. Caché privada de una estación con dos texturas POT OpenGL1.4.
+
+Contrato `reference/STATION-138.md`; cierreúnico `cierres/RONDA-138.md`. Oráculo original137 de geometría/cielo/poses y QA CPU/SDLGL/humo con carga/F5/recarga. Cubiertas completas/NPC radio/perfiles estelares/hardware/FPS/paridadglobal no acreditados. Sin ZIP/Drive/jugable; fortalezas/oleadas/F0 aplazados, normales/S0 incluidos.
+
+---
+
 # Ronda137 — llegada de materiales y altura suave del cielo1.7.37
 
 Fuentes **0.137.0 / guía1.7.37, migración parcial**. Los materiales confirman su llegada al saco con tono mundial880Hz, sin repetirse por dibujo o recarga. Sol, cuerpos y nubes reciben una altura suavizada al embarcar, ascender y desembarcar, desde pasos físicos reales. Ambos efectos son locales: no modifican recursos ni formatos de partidas.
