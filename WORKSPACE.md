@@ -1,3 +1,11 @@
+# Ronda137 — llegada de materiales y altura suave del cielo1.7.37
+
+Fuentes **0.137.0 / guía1.7.37, migración parcial**. Los materiales confirman su llegada al saco con tono mundial880Hz, sin repetirse por dibujo o recarga. Sol, cuerpos y nubes reciben una altura suavizada al embarcar, ascender y desembarcar, desde pasos físicos reales. Ambos efectos son locales: no modifican recursos ni formatos de partidas.
+
+Contrato `reference/FEEDBACK-137.md`; cierreúnico `cierres/RONDA-137.md`. Oráculo137, CPU/SDLdummy/OpenGL1.4 y humo cargar/F5/recarga, con vuelo/descenso y regreso pagado. Sin audiofísico/FPS/paridadglobal137 ni nuevo ZIP/Drive/jugable. Fortalezas/oleadas/F0 aplazados; normales/S0 incluidos.
+
+---
+
 # Ronda136 — focos articulados y sonido de iluminación1.7.37
 
 Fuentes **0.136.0 / guía1.7.37, migración parcial**. Despliegue y repliegue de focos de la nave, soportes y haces que siguen su posición, servo espacial según la distancia del jugador y confirmación sonora del casco por teclado, ratón y mando. Integrados al Host actual y al regreso; pausa/foco/modal/recarga sin sonidos fantasma, sin modificar recursos ni guardados.

@@ -85,7 +85,7 @@ struct Observer {
 };
 } // namespace audio84
 class JourneyAudio {
- uint64_t pages_=0,logs_=0,servos_=0,lampTones_=0;double servoGain_=0,servoPan_=0,lampHz_=0;bool servoDeploy_=false;
+ uint64_t pages_=0,logs_=0,servos_=0,lampTones_=0,materialTones_=0;double servoGain_=0,servoPan_=0,lampHz_=0;bool servoDeploy_=false;
  SDL_AudioDeviceID device_=0;audio84::Mixer mixer_;audio84::Observer observer_;
  bool previousWorld_=false;uint64_t generation_=0;foley::Mixer ground_;music134::Mixer music_;
  void lock(){if(device_)SDL_LockAudioDevice(device_);}void unlock(){if(device_)SDL_UnlockAudioDevice(device_);}
@@ -98,7 +98,7 @@ public:
   return loadConfig(root/"voyager-native-prototype/settings.txt").levels; // read only, never mkdir
  }
  struct Options {bool enabled=true,muted=false;int volume=100;};
- struct Stats {bool available,muted,world;int volume;uint64_t frames,dropped;std::array<uint64_t,audio84::COUNT>started;double left,right,lease;uint64_t groundStarts=0,pageTurns=0,logEntries=0;music134::Theme musicTheme=music134::None;uint64_t musicLanes=0,musicNotes=0,musicDropped=0;double musicGain=0,musicPeak=0;uint64_t servos=0,lampTones=0;double servoGain=0,servoPan=0,lampHz=0;bool servoDeploy=false;};
+ struct Stats {bool available,muted,world;int volume;uint64_t frames,dropped;std::array<uint64_t,audio84::COUNT>started;double left,right,lease;uint64_t groundStarts=0,pageTurns=0,logEntries=0;music134::Theme musicTheme=music134::None;uint64_t musicLanes=0,musicNotes=0,musicDropped=0;double musicGain=0,musicPeak=0;uint64_t servos=0,lampTones=0,materialTones=0;double servoGain=0,servoPan=0,lampHz=0;bool servoDeploy=false;};
  JourneyAudio()=default;JourneyAudio(const JourneyAudio&)=delete;JourneyAudio&operator=(const JourneyAudio&)=delete;
  ~JourneyAudio(){if(device_)SDL_CloseAudioDevice(device_);}
  void init(Options options,const std::array<int,9>&levels){
@@ -109,7 +109,7 @@ public:
   if(SDL_InitSubSystem(SDL_INIT_AUDIO))return;SDL_AudioSpec want{},got{};want.freq=foley::RATE;want.format=AUDIO_F32SYS;want.channels=2;want.samples=512;want.callback=callback;want.userdata=this;device_=SDL_OpenAudioDevice(nullptr,0,&want,&got,0);
   if(device_)SDL_PauseAudioDevice(device_,0); // device failure is non-fatal, never a failed save
  }
- Stats stats(){lock();Stats out{device_!=0,mixer_.muted,mixer_.world,int(mixer_.master*100+.5),mixer_.frames,mixer_.dropped,mixer_.started,mixer_.motorLeft,mixer_.motorRight,mixer_.lease,ground_.starts,pages_,logs_};out.musicTheme=music_.sequencer.current<0?music134::None:music_.sequencer.lanes[music_.sequencer.current].theme;out.musicLanes=music_.sequencer.serial;out.musicNotes=music_.started;out.musicDropped=music_.dropped+music_.sequencer.droppedLanes;for(auto&lane:music_.sequencer.lanes)if(lane.used)out.musicGain+=lane.volume(music_.now);out.musicPeak=music_.peak;out.servos=servos_;out.lampTones=lampTones_;out.servoGain=servoGain_;out.servoPan=servoPan_;out.servoDeploy=servoDeploy_;out.lampHz=lampHz_;unlock();return out;}
+ Stats stats(){lock();Stats out{device_!=0,mixer_.muted,mixer_.world,int(mixer_.master*100+.5),mixer_.frames,mixer_.dropped,mixer_.started,mixer_.motorLeft,mixer_.motorRight,mixer_.lease,ground_.starts,pages_,logs_};out.musicTheme=music_.sequencer.current<0?music134::None:music_.sequencer.lanes[music_.sequencer.current].theme;out.musicLanes=music_.sequencer.serial;out.musicNotes=music_.started;out.musicDropped=music_.dropped+music_.sequencer.droppedLanes;for(auto&lane:music_.sequencer.lanes)if(lane.used)out.musicGain+=lane.volume(music_.now);out.musicPeak=music_.peak;out.servos=servos_;out.lampTones=lampTones_;out.servoGain=servoGain_;out.servoPan=servoPan_;out.servoDeploy=servoDeploy_;out.lampHz=lampHz_;out.materialTones=materialTones_;unlock();return out;}
  // Main-thread commands only, admitted through the same synchronized world gate.
  void play(const char*cue,double gain,double pan){
   lock();if(device_&&mixer_.world){auto before=ground_.starts;ground_.play(cue,gain,pan);if(ground_.starts!=before){++servos_;servoGain_=gain;servoPan_=pan;servoDeploy_=std::strcmp(cue,"lampDeploy")==0;}}unlock();
@@ -118,6 +118,10 @@ public:
  static LampCue lampCue(bool on){return {on?650.:405.};}
  void lampTone(bool on){
   auto c=lampCue(on);lock();if(device_&&mixer_.world&&ground_.tone(c.hz,c.seconds,c.triangle,c.volume,c.ui)){++lampTones_;lampHz_=c.hz;}unlock();
+ }
+ static LampCue materialCue(){return {880,.04,.12,true,false};}
+ void materialArrivals(size_t count){
+  auto c=materialCue();lock();if(device_&&mixer_.world)for(size_t i=0;i<std::min(size_t(24),count);++i)if(ground_.tone(c.hz,c.seconds,c.triangle,c.volume,c.ui))++materialTones_;unlock();
  }
  void toggleMute(){lock();mixer_.muted=!mixer_.muted;mixer_.clear();ground_=foley::Mixer{};music_.clear();unlock();observer_.reset();}
  void silence(){lock();mixer_.clear();ground_=foley::Mixer{};music_.clear();unlock();observer_.reset();previousWorld_=false;}

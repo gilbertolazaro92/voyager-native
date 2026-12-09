@@ -1,3 +1,11 @@
+# Petición vigente137 — siguiente ronda a ritmo alto hasta límite prudente
+
+- Bloque137 elegido tras inspección: completar transitorios privados de presentación al paso físico: tono de llegada de materiales al saco y skyAlt137 para sol/cuerpos/nubes. Plan137 ANTESproducto. No cambiar dueños compartidos, economía, formatos ni recursos.
+- QA original137+CPU, SDLdummy/GL real, teclado/ratón/mando virtual, pausa/foco/panel/mute/resize/recarga y vuelo/regreso físicos. Regresiones afectadas y humo arranca/carga/F5/reload. Cierreúnico≤15líneas, No probado, commit/tag por herramienta.
+- Mantener originales/corpus/partidas/122dual/índicesremotos y capacidad128MB; fuentes autorizadas sin preguntas reiteradas. No ZIP/Drive/jugable ordinario. Fortalezas/oleadas/F0 aplazados y normales/S0 incluidos; no afirmar hardware/audiofísico/FPS con Mesa/SDLdummy.
+
+---
+
 # Petición vigente136 — siguiente ronda a ritmo alto hasta límite prudente
 
 - Unidad136 tras inspección: iluminación de nave137 integrada (Rig preparado, soportes/haces articulados, servo espacial) y confirmación de casco. Plan136 ANTESproducto; dueños/formatos/economía intactos. Audioflyer/vuelo/perfiles/servicios se mantienen como pendientes, no se simula avance por renombrar.

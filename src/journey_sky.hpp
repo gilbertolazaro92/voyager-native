@@ -35,7 +35,7 @@ struct JourneySky {
    if(color){size_t k=(size_t(70+yy)*141+70+xx)*4;out.data[k]=color->r;out.data[k+1]=color->g;out.data[k+2]=color->b;out.data[k+3]=255;}
   }return out;
  }
- bool ready=false,known=false,bodyAtmosphere=true,bodyMoon=false;uint32_t seed=0;std::string id;catalog::Band band;std::optional<catalog::Celestial>solar,parent;std::vector<catalog::Celestial>moons;uint64_t resolves=0,builds=0,age=0,suns=0,parents=0,moonDraws=0;double lastRadius=7;
+ bool ready=false,known=false,bodyAtmosphere=true,bodyMoon=false;uint32_t seed=0;std::string id;catalog::Band band;std::optional<catalog::Celestial>solar,parent;std::vector<catalog::Celestial>moons;uint64_t resolves=0,builds=0,age=0,suns=0,parents=0,moonDraws=0;double lastRadius=7,lastAltitude=0;
  // Default G is the actual Journey makeSystem(seed) context, NOT an inferred
  // galactic spectrum. Interstellar profiles are not migrated by this renderer.
  RGB tint{255,219,143};std::string type="G";
@@ -55,6 +55,7 @@ struct JourneySky {
  }
  static std::array<double,3>parentPose(const catalog::Celestial&p,uint32_t terrainSeed,double width,double cx,double altitude){double longitude=2*3.141592653589793*cx/width+(terrainSeed%421)*.1;return {674*(.60+.088*std::cos(longitude)),445*(.235+.042*std::sin(longitude))+clamp(altitude/1000,0.,1.)*8,clamp(445*.096,13.,32.)*(.85+p.r/46.)};}
  template<class Rect>void draw(const World&w,double cx,double altitude,double hour,double time,double light,bool halo,Rect rect){
+  lastAltitude=altitude;
   auto rgb=[&](double x,double y,double ww,double hh,RGB c,double a){rect(x,y,ww,hh,uint32_t(c.r)<<24|uint32_t(c.g)<<16|uint32_t(c.b)<<8|uint32_t(jr(a*255)));};
   lastRadius=radius(solar?&*solar:nullptr,&band,type);sun(lastRadius,tint,cx,altitude,hour,halo,rgb);++suns;
   if(parent){auto p=parentPose(*parent,w.seed,w.width(),cx,altitude);body(*parent,p[0],p[1],p[2],1,rect);++parents;}

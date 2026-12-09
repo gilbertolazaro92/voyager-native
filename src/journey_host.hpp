@@ -9,6 +9,7 @@
 #include "journey_background.hpp"
 #include "journey_terrain_gl.hpp"
 #include "journey_lighting_gl.hpp"
+#include "journey_sky_altitude.hpp"
 #include "journey_surface_fx_gl.hpp"
 #include "journey_suit_art.hpp"
 #include "journey_clouds_gl.hpp"
@@ -30,7 +31,7 @@ class JourneyHost {
  JourneyVisual visual_;JourneyVisual::Sprite bookSprite_,suitSprite_;uint64_t suitFlames_=0;
  JourneyHarvestFX harvest_;JourneyHarvestGL harvestGL_;JourneyMaterialFX materials_;
  JourneyCloudsGL clouds_;JourneySky sky_;JourneySolarLight solar_;JourneyBackground background_;JourneyTerrainGL terrain_;JourneyLightingGL lighting_;JourneySurfaceFXGL surfaceFX_;JourneyLamp lamp_;bool lampGesture_=false;int visualQuality_=1;
- JourneyAudio audio_;JourneyWorkRig workRig_;
+ JourneyAudio audio_;JourneyWorkRig workRig_;JourneySkyAltitude skyAltitude_;
  JourneyAutosave autosave_;
  bool autosaveSuspend_=false;
  bool muteHeld_=false,audioGesture_=false;
@@ -63,14 +64,24 @@ class JourneyHost {
   bool live=dt>0&&panel.state.focused&&!panel.state.paused&&!panel.state.blocked&&!closing_&&!panel.confirming&&!panel.panelFocus&&!panel.library.open&&!panel.releaseRequired&&panel.modal.empty()&&!panel.cargoOpen;
   workRig_.step(s,e,f.world().width(),clock,daylight,panel.state.generation,int(j.phase()),dt,live,audio_);
  }
- void message(const JourneyScene::Outcome&o){
+ void syncSkyAltitude(const JourneyScene::Outcome*o=nullptr,double dt=0){
+  if(o&&(o->result.code==JourneyController::Code::Reloaded||o->kind==JourneyScene::Kind::Failure))skyAltitude_.clear();
+  const auto&j=scene_->controller().journey();
+  if((j.phase()!=Journey::Phase::Flight&&j.phase()!=Journey::Phase::Return)||(j.phase()==Journey::Phase::Return&&!j.returning().arrived())){skyAltitude_.clear();return;}
+  const auto&f=j.phase()==Journey::Phase::Return?j.returning().trajectory():j.flight();
+  bool applied=o&&o->kind==JourneyScene::Kind::Model&&o->result.code==JourneyController::Code::Applied;
+  skyAltitude_.observe(f.ship(),f.world().seed,int(j.phase()),o&&o->result.ground.tick?o->result.ground.elapsed:dt,applied);
+ }
+ void message(const JourneyScene::Outcome&o,double dt=0){
+  syncSkyAltitude(&o,dt);
   try{harvest_.observe(*scene_,o);}catch(const std::bad_alloc&){harvest_.clear();++harvest_.dropped;} // Optional FX can never turn a successful tool tick into a replay.
-  materials_.observe(*scene_,o); //130 fixed storage; no model writes, allocations or IO.
+  size_t arrivals=materials_.observe(*scene_,o); //130 fixed storage; no model writes, allocations or IO.
   // Only a confirmed write (manual, phase boundary or automatic) re-arms a
   // failed/uncertain automatic saver. A read/recovery is not confirmation.
   if(o.result.code==JourneyController::Code::Saved&&o.result.durable)autosave_.confirmed();
   else if(o.kind==JourneyScene::Kind::Failure||o.result.code==JourneyController::Code::PublishedUncertain||o.result.code==JourneyController::Code::Reloaded)autosave_.inhibit();
   audio_.sync(*scene_,closing_,&o);
+  audio_.materialArrivals(arrivals);
   using Code=JourneyController::Code;
   if(o.kind==JourneyScene::Kind::Failure){notice_="ERROR: "+o.result.message.substr(0,480);return;}
   switch(o.result.code){
@@ -113,7 +124,7 @@ class JourneyHost {
 public:
  JourneyHost(SDL_Window*window,std::unique_ptr<JourneyScene>scene,JourneyAudio::Options options=JourneyAudio::Options{},const std::array<int,9>&levels=mixDefaults,int visualQuality=JourneyBackground::settingsQuality()):scene_(std::move(scene)),window_(window),visualQuality_(std::clamp(visualQuality,0,5)){
   if(!window_||!scene_)throw std::runtime_error("Journey host needs window and scene");
-  SDL_GetWindowSize(window_,&width_,&height_);scene_->resize(width_,height_);scene_->focus((SDL_GetWindowFlags(window_)&SDL_WINDOW_INPUT_FOCUS)!=0);devices_.init();audio_.init(options,levels);audio_.sync(*scene_);
+  SDL_GetWindowSize(window_,&width_,&height_);scene_->resize(width_,height_);scene_->focus((SDL_GetWindowFlags(window_)&SDL_WINDOW_INPUT_FOCUS)!=0);devices_.init();audio_.init(options,levels);audio_.sync(*scene_);syncSkyAltitude();
  }
  JourneyHost(const JourneyHost&)=delete;JourneyHost&operator=(const JourneyHost&)=delete;
  const JourneyScene&scene()const{return *scene_;}
@@ -123,8 +134,8 @@ public:
  JourneyTerrainGL::Stats terrainGLStats()const{return terrain_.stats();}
  struct SuitStats{uint64_t revisions,flames;};
  SuitStats suitStats()const{return {suitSprite_.revisions,suitFlames_};}
- struct SkyStats{uint64_t resolves,builds,suns,parents,moons;size_t images;double radius;};
- SkyStats skyStats()const{return {sky_.resolves,sky_.builds,sky_.suns,sky_.parents,sky_.moonDraws,sky_.images.size(),sky_.lastRadius};}
+ struct SkyStats{uint64_t resolves,builds,suns,parents,moons;size_t images;double radius,altitude;};
+ SkyStats skyStats()const{return {sky_.resolves,sky_.builds,sky_.suns,sky_.parents,sky_.moonDraws,sky_.images.size(),sky_.lastRadius,sky_.lastAltitude};}
  struct CanopyStats{size_t images;uint64_t builds,windUses;double time,wind;uint64_t fallingWindSections;double fallingTime,fallingWind;};
  CanopyStats canopyStats()const{return {visual_.foliage.size(),visual_.floraBuilds,visual_.floraWindUses,visual_.floraTime,visual_.floraWind,harvestGL_.windSectionsDrawn,harvestGL_.canopyTime,harvestGL_.canopyWind};}
  bool lampOn()const{return lamp_.on;}
@@ -132,10 +143,12 @@ public:
  JourneySurfaceFXGL::Stats surfaceFXStats()const{return surfaceFX_.stats();}
  struct HarvestStats {size_t blocks,trees;uint64_t blocksStarted,treesStarted,dropped,sections;};
  HarvestStats harvestStats()const{return {harvest_.blockCount,harvest_.treeCount,harvest_.blocksStarted,harvest_.treesStarted,harvest_.dropped,harvestGL_.sectionsDrawn};}
- struct MaterialStats {size_t active;uint64_t started,dropped;double age;};
- MaterialStats materialStats()const{return {materials_.count,materials_.started,materials_.dropped,materials_.count?materials_.flyers[0].age:0};}
+ struct MaterialStats {size_t active;uint64_t started,dropped;double age;uint64_t arrived;};
+ MaterialStats materialStats()const{return {materials_.count,materials_.started,materials_.dropped,materials_.count?materials_.flyers[0].age:0,materials_.arrived};}
  double solarDaylight()const{return solar_.value;}
  uint64_t solarBuilds()const{return solar_.builds;}
+ struct SkyAltitudeStats{double value;uint64_t steps;};
+ SkyAltitudeStats skyAltitudeStats()const{return {skyAltitude_.value,skyAltitude_.steps};}
  JourneyLightingGL::Stats lightingStats()const{return lighting_.stats();}
  JourneyAudio::Stats audioStats(){return audio_.stats();}
  void toggleAudioMute(){audio_.toggleMute();}
@@ -213,7 +226,7 @@ public:
    previousEnter_=enter;previousClick_=click;return;
   }
   const bool pausedBefore=scene_->controller().view().paused;
-  JourneyScene::Frame f;f.stamp=scene_->panel().stamp;f.dt=dt;f.keys=k;f.mouse=mouse;f.pad=pad;message(scene_->tick(f));
+  JourneyScene::Frame f;f.stamp=scene_->panel().stamp;f.dt=dt;f.keys=k;f.mouse=mouse;f.pad=pad;message(scene_->tick(f),dt);
   stepWorkRig(dt);
   automaticSave(dt,neutral(k,mouse,pad),!pausedBefore&&scene_->controller().view().paused);
  }
@@ -247,12 +260,13 @@ public:
    const auto&biomes=(j.surfaceActive()||j.phase()==Journey::Phase::Return)?j.surface().vegetation().nativeBiomes:f.habitat().biomes;
    double backgroundClock=j.phase()==Journey::Phase::Return?j.returning().surface().clock():j.surfaceActive()?j.surface().clock():f.retainedMeta().clock;
    if(origin)sky_.resolve(origin->systemSeed,origin->body);
-   background_.draw(w,biomes,backgroundClock,s.free()?(j.surfaceActive()?j.surface().passenger().x:f.passenger().x):s.x,camera.x-337,camera.y,s.spaceBlend,visualQuality_,rect,origin?&sky_:nullptr,s.free()?0:s.altitude,daylight,[&](BiomeMix mix){
+   double skyAltitude=skyAltitude_.current(s,w.seed,int(j.phase()));
+   background_.draw(w,biomes,backgroundClock,s.free()?(j.surfaceActive()?j.surface().passenger().x:f.passenger().x):s.x,camera.x-337,camera.y,s.spaceBlend,visualQuality_,rect,origin?&sky_:nullptr,skyAltitude,daylight,[&](BiomeMix mix){
     JourneyClouds::Weather cloudWeather;cloudWeather.atmosphere=!origin||sky_.bodyAtmosphere;cloudWeather.moon=origin&&sky_.bodyMoon;
     // There is no retained meteorological owner in pre-ground historicalFlight.
     // Read live/returned weather when present, otherwise explicit calm, no RNG.
     if(j.surfaceActive()||j.phase()==Journey::Phase::Return){const auto&v=j.surface().weather();cloudWeather.kind=v.kind;cloudWeather.intensity=v.intensity;cloudWeather.wind=v.wind;}
-    glEnd();clouds_.draw(w.seed,mix,camera.x-337,backgroundClock,s.free()?0:s.altitude,s.spaceBlend,cloudWeather,visualQuality_,layout,width_,height_,dw,dh);glBegin(GL_QUADS);
+    glEnd();clouds_.draw(w.seed,mix,camera.x-337,backgroundClock,skyAltitude,s.spaceBlend,cloudWeather,visualQuality_,layout,width_,height_,dw,dh);glBegin(GL_QUADS);
    });
    double cx=camera.x-337,cy=camera.y;
    //122 Native terrain consumes retained pristine crust and CURRENT edited tiles; never a new Planet.

@@ -1,0 +1,18 @@
+{
+  "guide": "1.7.37",
+  "scope": "Verbatim updateFlyers plus skyAlt initialization/smoothing expressions; controlled flyer ages and ship states, actual original stepBlockBursts import. No entire SceneGame initialization or WebAudio PCM.",
+  "source_sha256": {
+    "src/game/harvest_fx.js": "ed7f9e47a6c3b76494c999edc70f21b68c4444ec08b89e964c5e0be050983175",
+    "src/game/scene_game.js": "87ab3f6ece011eeb1cee0a38c41ef84148823a3cc6176327a2b191563c759f3e",
+    "src/game/util.js": "9c5394c6c56571ada18e04623602a2a2bea1bac15c2c2545968222419758e818"
+  },
+  "expressions_sha256": {
+    "update": "533c08bb3fef0dafaaa741e559302f87b349b0b60065581927aff8a7e02b6af4",
+    "step": "e7c25584d5549c8fdcd7a2415c92a0e6406ca257be7a3415b8d3c7ae20d59bad",
+    "initial": "5270d875012794bd2b30c6966dc00127488cf23aeddaac384215cf102a995cc5"
+  },
+  "rows": {
+    "arrivals": 120,
+    "altitude": 784
+  }
+}

@@ -6,7 +6,7 @@ namespace vy::expedition {
 // glBegin. Owns no simulation pointers and dies before its SDL GL context.
 class JourneyCloudsGL {
  struct Entry{JourneyClouds::Palette palette;GLuint id=0;};
- std::vector<Entry>cache_;JourneyClouds field_;uint64_t uploads_=0,quads_=0;JourneyClouds::Weather lastWeather_{};uint32_t lastSeed_=0;
+ std::vector<Entry>cache_;JourneyClouds field_;uint64_t uploads_=0,quads_=0;JourneyClouds::Weather lastWeather_{};uint32_t lastSeed_=0;double lastAltitude_=0;
  GLuint texture(JourneyClouds::Palette p){
   for(const auto&e:cache_)if(e.palette==p)return e.id;
   auto raw=JourneyClouds::tinted(p);Raster padded(256,128);for(int y=0;y<raw.h;++y)std::copy_n(raw.data.data()+size_t(y)*raw.w*4,size_t(raw.w)*4,padded.data.data()+size_t(y)*256*4);
@@ -18,12 +18,12 @@ class JourneyCloudsGL {
  public:
  JourneyCloudsGL()=default;JourneyCloudsGL(const JourneyCloudsGL&)=delete;JourneyCloudsGL&operator=(const JourneyCloudsGL&)=delete;
  ~JourneyCloudsGL(){for(const auto&e:cache_)glDeleteTextures(1,&e.id);}
- struct Stats{uint64_t builds,commands,uploads,quads;size_t textures;JourneyClouds::Weather weather;uint32_t seed;};
- Stats stats()const{return {field_.builds,field_.commands,uploads_,quads_,cache_.size(),lastWeather_,lastSeed_};}
+ struct Stats{uint64_t builds,commands,uploads,quads;size_t textures;JourneyClouds::Weather weather;uint32_t seed;double altitude;};
+ Stats stats()const{return {field_.builds,field_.commands,uploads_,quads_,cache_.size(),lastWeather_,lastSeed_,lastAltitude_};}
  std::vector<GLuint>textureIds()const{std::vector<GLuint>r;for(const auto&e:cache_)r.push_back(e.id);return r;}
  void draw(uint32_t seed,BiomeMix mix,double cx,double time,double altitude,double space,const JourneyClouds::Weather&weather,int quality,const JourneyPanel::Layout&layout,int width,int height,int dw,int dh){
   if(quality<0||quality>5||!std::isfinite(altitude)||!std::isfinite(space)||space<0||space>1)throw std::runtime_error("Invalid cloud GL view");
-  lastWeather_=weather;lastSeed_=seed;
+  lastWeather_=weather;lastSeed_=seed;lastAltitude_=altitude;
   double fade=clamp(1-altitude/1400,0.,1.);if(space>=1||fade<=.02||weather.moon||!weather.atmosphere||!qualities[quality].clouds)return;
   std::array<JourneyClouds::Command,18>commands{};size_t count=0;field_.draw(seed,cx,time,fade,weather,qualities[quality].clouds,qualities[quality].wind,[&](auto c){commands.at(count++)=c;});if(!count)return;
   glPushAttrib(GL_ENABLE_BIT|GL_COLOR_BUFFER_BIT|GL_TEXTURE_BIT|GL_CURRENT_BIT|GL_SCISSOR_BIT);glPushClientAttrib(GL_CLIENT_PIXEL_STORE_BIT);GLint mode=0;glGetIntegerv(GL_MATRIX_MODE,&mode);glMatrixMode(GL_MODELVIEW);glPushMatrix();
