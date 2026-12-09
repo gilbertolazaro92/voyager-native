@@ -1,0 +1,12 @@
+{
+  "guide": "1.7.50",
+  "scope": "Unmodified extracted original functions and real Inventory. Seven materials, invalid IDs, safe integer cap, one/all/default, context rejection, favorites, ascending slots and independent cargo. No full web runtime or fortress parity.",
+  "source_sha256": {
+    "package.json": "6329155d02b0458a7084576ee9d622703212728b4b9aedf798bdcf5aad959d48",
+    "src/game/inventory.js": "8b2b1d7debbd40792ff988f52e858202d565b1cd57a04b7a02bcba656e14866f",
+    "src/game/supply_logic.js": "fd2c8cbf414df8748d5fa7102153befea6844db14a50f2290b40b1c32e83d0d3",
+    "src/game/yard_plan.js": "caef53931fa0b36ebb77b3c2df39a2514dd211ec5f2afc291848ca1a7299cc5d"
+  },
+  "extracted_sha256": "2dfacd9244f94ab2b3273ff94fa4bb9b9060c12c4b52b07dbf2e6b5ba9498c4c",
+  "rows": 1821
+}

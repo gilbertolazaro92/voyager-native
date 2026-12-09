@@ -9,7 +9,7 @@ struct JourneyServicePanel {
   if(id=="health")return "Vida";if(id=="shield")return "Escudo";if(id=="walk")return "Paso";
   if(id=="flight")return "Vuelo";if(id=="tank")return "Jet";if(id=="charger")return "Cargador";
   if(id=="mine")return "Mineria";if(id=="scrap")return "Chatarra";if(id=="iron")return "Hierro";
-  if(id=="copper")return "Cobre";if(id=="iolite")return "Iolita";if(id=="termoxita")return "Termoxita";return "Vesperita";
+  if(id=="gold")return "Oro";if(id=="copper")return "Cobre";if(id=="iolite")return "Iolita";if(id=="termoxita")return "Termoxita";return "Vesperita";
  }
  static std::string factor(double x){return x==1?"1.00":x==1.25?"1.25":"1.50";}
  static Offer upgrade(const supply::State&s,const std::string&id){
@@ -32,12 +32,13 @@ struct JourneyServicePanel {
   if(sale>0)label+=" ESPERA";else if(q.why=="ioShort")label+=" -IO";else if(q.why=="ioFull")label+=" SIN HUECO";
   return {label,q.why.empty()&&sale<=0};
  }
- static Offer exchange(const supply::State&s,const std::string&id,double sale){
+ static Offer exchange(const supply::State&s,const std::string&id,double sale,const std::string&batch="all"){
   auto q=supply::exchangeQuote(s.eva,id);if(!q)return {"Canje desconocido",false};
   std::string label=std::string(name(id))+" "+std::to_string(q->free)+"L/"+std::to_string(q->lots)+"CR R"+std::to_string(q->remainder)+" ("+std::to_string(q->cost)+":1)";
-  bool cap=s.work.credits<0||s.work.credits>workshop::MAX_CREDITS-q->lots;
+  int gain=batch=="one"?1:q->lots;
+  bool cap=s.work.credits<0||s.work.credits>workshop::MAX_CREDITS-gain;
   if(sale>0)label+=" ESPERA";else if(cap)label+=" MAXCR";
-  return {label,q->lots>0&&!cap&&sale<=0};
+  return {label,q->lots>0&&!cap&&sale<=0&&(batch=="one"||batch=="all")};
  }
 };
 } // namespace vy::expedition

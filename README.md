@@ -1,3 +1,13 @@
+# Ronda146 — oro en ORBE y lotes de canje
+
+Fuentes **0.146.0 / guía1.7.50, migración parcial**. ORBE A-01 canjea **1 oro libre por 1 CR**; siete materiales con tarifa/cotización autoritativas. Selector efímero **UNO/TODOS**: se conserva TODOS como predeterminado; UNO vende un lote, TODOS sólo si el saldo completo cabe. Favoritos y bodega nunca se gastan; orden ascendente, resto conservado, pago candidato atómico y saldo entero seguro. DescripcionesES/EN originales1750 y adenda nativa en las fichas del cuadernoEVA; traducciones/oráculos137 históricos intactos.
+
+Contrato `reference/GOLD-146.md`, plan `PLAN-1x1-1.7.50.md`, cierre único `cierres/RONDA-146.md`. Validación económica completa prevista en el plan: original1750 independiente, CPU nativo/i686/ASanUBSan, SDLGL1.4 normal/sanitizado y humo con F5/recarga/nuevoHost, guardado/retorno y regresiones históricas. El cierre, no este índice, acredita el resultado final.
+
+**Fortalezas, oleadas y F0 siguen aplazadas**. Expediciones se conserva; unificación de funciones en Nueva/Continuar/Cargar es propuesta de fase final, no retirada actual. Sin nuevo jugable ni subidaDrive; última entrega142. No se acredita hardware/FPS/paridadglobal/guardadosWeb1750.
+
+---
+
 # Ronda145 — nueva base de referencia1.7.50
 
 Fuentes **0.145.0 / guía1.7.50, migración parcial**. Proyecto original verificado y comparado con137:706archivosiguales,33modificados,16nuevos,0retirados. Referencia completa reconstruible sin red desde137+delta exacto. Se actualizan identidad y plan, **no se declara implementada toda1.7.50** ni cambia el juego integrado hasta144.

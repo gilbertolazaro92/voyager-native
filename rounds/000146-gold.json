@@ -1,0 +1,132 @@
+{
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.zip": "15cc87fe903d9e24060a2650f247f2572958b9f74d087d759cdac98a5188ddee",
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.md": "e0f69b1da03a4e603ba16c183f49ab480fd10c9e0961cee1a80c341fb28c1298",
+    "/home/user/mantenimiento/limpieza-post142/drive.json": "6a065ce22aa901088188be84f9d41f9cf23043f3b9fd0cb5a2a0fc4c44adff05",
+    "/home/user/mantenimiento/limpieza-post142/resultado.json": "a6a8be65682c0c239a375b206340a3cf47b5b24ed8171dad84de9121463c7c58"
+  },
+  "id": "146",
+  "tag": "ronda-146",
+  "closure": "cierres/RONDA-146.md",
+  "shared_owners": true,
+  "planning_note": "ANTESproducto146. FronteraORBEoro1750gold14a1CR:tablaeconomicaautoritatIVa7items,mantenerpagocandidato/favoritos/ordenascendente/capJSsafeintegers/defaultscrap. Proyeccionnombre/precio/limite/oneallconmutadorefimeroScenePanelbatchCommandexistente;descripcionbilingueoriginal1750+adendaguiaEVA sinreescribirtextosoraculos137. CPUoriginal1750exchangeQuote/recycleInventarioreal,7materiales/rechazos/fav/saldo/stock/guardadoReturn/IOOOM/staleinput. Matriznative+i686+ASanUBSan,SDLnormalysan+humo;mantenersupply69/servicios142/local120yguia137conadendaexplicita. Nofortalezas/F0/debug/menufinal/nuevoformatonipreciosprevios. SinjugableZIPDrive. Plan/protecciones145vigentes.",
+  "changed": "ORBE acepta oro libre1:1CR; siete materiales con cotizacion/limites, lotes UNO/TODOS desde UI al comandoexistente, favoritos/bodega intactos, descripciones1750 y adenda del cuaderno. Pagoatomico/guardado/retorno sin nuevoformato; fuentes0.146.0/base1750parcial.",
+  "not_tested": "Fortalezas/oleadas/F0,Appmain/jugabledistribuido,hardwareAtomGMA950/FPS/audio-mandofisicos,paridadglobal1750/partidasWeb,perfiles/campanainterestelar y unificacionfinalmenu. Matriz completa es de arneses, no certificacionhardware.",
+  "risks": "CanjeALLrechazaenteroalrebasarsaldoJSsafe;UNOpermitidohastaMAX. SoloMOCHILA libre, no favoritos/bodega. Seleccionde lote es efimera y no cambia formatos. Referencias137historicasintactas; nueva adenda oro probada por separado. Fortalezasaplazadas.",
+  "next": "Priorizarperfiles/campañanormal y consolidacion1750 tras inspeccion,con matrizsi cambiaowner/guardado. No repetircanjeoro ni consulta143/144. MantenerExpedicioneshastaintegrarvalidarNueva/Continuar/Cargar;sinDrive/jugableporrutina.",
+  "changes": [
+    "rounds/000146-gold.json",
+    "src/yard_economy.hpp",
+    "src/inventory_data.hpp",
+    "src/journey_service_panel.hpp",
+    "src/journey_gear_book.hpp",
+    "src/journey_panel.hpp",
+    "src/journey_scene.hpp",
+    "src/build_identity.hpp",
+    "tests/gold146_tests.cpp",
+    "tests/gold146_sdl_tests.cpp",
+    "tools/check-gold146.py",
+    "tools/oracle-gold146.cjs",
+    "reference/gold1750-146/oracle.jsonl.gz",
+    "reference/gold1750-146/provenance.json",
+    "reference/GOLD-146.md",
+    "reference/active-version.json",
+    "PLAN-1x1-1.7.50.md",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "package.json",
+    "package-lock.json"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "gold146-oracle",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-gold146.py",
+          "oracle",
+          "{scratch}"
+        ],
+        "expect": "GOLD146_ORACLE_PASS",
+        "timeout": 300
+      }
+    ],
+    "normal": [
+      {
+        "name": "gold146-native",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-gold146.py",
+          "native",
+          "{scratch}"
+        ],
+        "expect": "GOLD146_NATIVE_PASS",
+        "timeout": 1800
+      }
+    ],
+    "i686": [
+      {
+        "name": "gold146-i686",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-gold146.py",
+          "i686",
+          "{scratch}"
+        ],
+        "expect": "GOLD146_I686_PASS",
+        "timeout": 1800
+      }
+    ],
+    "sanitizadores": [
+      {
+        "name": "gold146-sanitizers",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-gold146.py",
+          "sanitizers",
+          "{scratch}"
+        ],
+        "expect": "GOLD146_SANITIZERS_PASS",
+        "timeout": 1800
+      }
+    ],
+    "sdl_gl": [
+      {
+        "name": "gold146-sdl",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-gold146.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "GOLD146_SDL_PASS",
+        "timeout": 1800
+      },
+      {
+        "name": "gold146-sdl-san",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-gold146.py",
+          "sdl-san",
+          "{scratch}"
+        ],
+        "expect": "GOLD146_SDL_SAN_PASS",
+        "timeout": 1800
+      }
+    ],
+    "humo": [
+      {
+        "name": "gold146-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-gold146.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "GOLD146_SMOKE_PASS",
+        "timeout": 800
+      }
+    ]
+  }
+}

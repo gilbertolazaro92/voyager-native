@@ -12,7 +12,7 @@ namespace vy::expedition {
 // actual fixture remain authoritative. No resource owner or mutable world view.
 struct JourneyPanel {
  using Controller=JourneyController;
- enum class Kind {Checkpoint,Reload,AskDiscard,ConfirmDiscard,CancelDiscard,Pause,Resume,Game,CargoOpen,CargoClose,CargoContainer,CargoPrevious,CargoNext,CargoQuantity,BookOpen,BookClose,BodyPlan,BodyCancel,DeferredDestination,GearOpen,GearClose,GearRow,GearBack,GearPrevious,GearNext,AtlasOpen,AtlasClose,AtlasCommand};
+ enum class Kind {Checkpoint,Reload,AskDiscard,ConfirmDiscard,CancelDiscard,Pause,Resume,Game,CargoOpen,CargoClose,CargoContainer,CargoPrevious,CargoNext,CargoQuantity,BookOpen,BookClose,BodyPlan,BodyCancel,DeferredDestination,GearOpen,GearClose,GearRow,GearBack,GearPrevious,GearNext,AtlasOpen,AtlasClose,AtlasCommand,ExchangeBatch};
  struct Stamp {uint64_t generation=0,revision=0;};
  struct Rect {
   double x=0,y=0,w=0,h=0;
@@ -21,7 +21,7 @@ struct JourneyPanel {
  struct Button {
   Kind kind;std::string label;bool enabled;
   Controller::Action action=Controller::Action::ClosePanel;
-  std::string id;int soil=4;int cargoIndex=0,cargoQty=1;uint64_t recoveryId=0;
+  std::string id;int soil=4;int cargoIndex=0,cargoQty=1;uint64_t recoveryId=0;std::string batch="all";
  };
  struct Layout {
   double scale=1,offsetX=0,offsetY=0;size_t first=0;
@@ -121,7 +121,7 @@ struct JourneyPanel {
   }
   return out;
  }
- static JourneyPanel project(const Controller&c,uint64_t revision,bool ready,bool panelFocus,bool confirming,size_t selected,int width,int height,bool cargoOpen=false,bool cargoHold=false,size_t cargoSlot=0,int cargoQty=1,JourneyBook library={},const std::string&bodyTarget="",JourneyGearBook gear={},JourneyAtlas atlas={}){
+ static JourneyPanel project(const Controller&c,uint64_t revision,bool ready,bool panelFocus,bool confirming,size_t selected,int width,int height,bool cargoOpen=false,bool cargoHold=false,size_t cargoSlot=0,int cargoQty=1,JourneyBook library={},const std::string&bodyTarget="",JourneyGearBook gear={},JourneyAtlas atlas={},bool exchangeOne=false){
   JourneyPanel out;out.library=library;out.gear=gear;out.atlas=atlas;out.state=c.view();out.stamp={out.state.generation,revision};
   out.cargoOpen=cargoOpen&&!confirming&&(c.journey().cargoPanelReady());out.cargoHold=cargoHold;
   out.cargoQty=cargoQty==10||cargoQty==64?cargoQty:1;
@@ -275,7 +275,8 @@ struct JourneyPanel {
       auto q=JourneyServicePanel::kit(session.yard().state(),v.saleTime);command(q.label,Controller::Action::VendKit,q.enabled);
      }else if(out.modal=="recycle"){
       command("Volver a tienda / R = resto",Controller::Action::ExchangeClose,true);
-      for(const auto&offer:supply::EXCHANGE_ITEMS){auto q=JourneyServicePanel::exchange(session.yard().state(),offer.id,v.saleTime);command(q.label,Controller::Action::Recycle,q.enabled,offer.id);}
+      add(Kind::ExchangeBatch,exchangeOne?"Lotes: UNO (cambiar)":"Lotes: TODOS (cambiar)",game);
+      for(const auto&offer:supply::EXCHANGE_ITEMS){auto q=JourneyServicePanel::exchange(session.yard().state(),offer.id,v.saleTime,exchangeOne?"one":"all");command(q.label,Controller::Action::Recycle,q.enabled,offer.id);out.buttons.back().batch=exchangeOne?"one":"all";}
      }else if(out.modal=="workbench"){
       const auto&stock=session.yard().state();
       if(session.yard().page()=="env"){

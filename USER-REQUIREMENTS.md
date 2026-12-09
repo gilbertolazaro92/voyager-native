@@ -1,3 +1,11 @@
+# Petición vigente146 — continuar a ritmo alto prudente
+
+- Cerrar frontera normal1750: oro libreORBE1:1CR, tabla/cotización/UI/nombre/descripcionesES/EN/guía, UNO/TODOS/resto/favoritos/cargo excluido/tope seguro/pagoatómico/guardado/recarga/retorno. Pruebas independientes originales y matriz completa por economía, sin fingir validación con Mesa del hardware objetivo.
+- Fortalezas/oleadas/F0 siguen aplazadas. MantenerExpediciones hasta integrar y validar acceso a funciones/partidas en Nueva/Continuar/Cargar; no autorizado retirarlo ahora. Sin nuevo jugable/Drive por rutina, ni repetir limpiezaPOST142.
+- Plan antes de producto, bloque coherente máximo prudente y cierreúnico≤15líneas/commit/tag. Conservar historia/oráculos originales137; oro1750 documentado y probado como diferencia explícita, no parchear corpus antiguos.
+
+---
+
 # Petición vigente145 — adoptar base1.7.50; fortalezas aún aplazadas
 
 - Usuario: «actualiza a versión base1.7.50, aunque no implementaremos aún las fortalezas como te había especificado». Adoptar referencia original verificada/identidad/plan; no inventar paridad funcional ni portar F0/oleadas/guarniciones/cofres/silueta/bancosfortaleza mezclados en archivos comunes. CanjeoroORBE1:1 normal detectado y pendiente de implementación económica con matriz.

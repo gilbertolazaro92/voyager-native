@@ -18,7 +18,7 @@ inline constexpr Definition catalog[]={
 {"seeds","SEMILLAS","SEEDS",0,"#a8d878","Planta arboles en terreno fertil.","Plantable seeds for new trees."},
 {"copper","COBRE","COPPER",1,"#d97443","1 por enemigo. En ORBE: compra 1 por 1 CR; vende 2 por 1 CR. Para el AC-01 y el casco.","1 per enemy. At ORBE: buy 1 for 1 CR; sell 2 for 1 CR. Used for the AC-01 and hull."},
 {"iron","HIERRO","IRON",1,"#b8bcc7","1 por enemigo. En ORBE: compra 1 por 2 CR; vende 1 por 1 CR. Para el AC-01 y el casco.","1 per enemy. At ORBE: buy 1 for 2 CR; sell 1 for 1 CR. Used for the AC-01 and hull."},
-{"gold","ORO","GOLD",1,"#ffd54f","Metal superconductor valioso.","Valuable superconducting metal."},
+{"gold","ORO","GOLD",1,"#ffd54f","Metal superconductor valioso. En ORBE: vende 1 por 1 CR.","Valuable superconducting metal. At ORBE: sell 1 for 1 CR."},
 {"alloy","ALEACION","ALLOY",2,"#7ee7ef","Compuesto aeroespacial resistente.","Advanced aerospace composite."},
 {"fuel","COMBUSTIBLE","FUEL CELL",2,"#ff9f43","Celula de plasma para propulsion.","Plasma power cell for thrusters."},
 {"bio","BIOMASA","BIOMASS",0,"#78d669","Muestra organica del ecosistema.","Harvested alien bio-samples."},

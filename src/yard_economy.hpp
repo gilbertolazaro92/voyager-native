@@ -1,7 +1,7 @@
 #pragma once
 #include "workshop.hpp"
 #include "reactor.hpp"
-// Original1.6.14 exchange table; existing transactional economics/mill retained.
+// Original1.7.50 exchange table; existing transactional economics/mill retained.
 // Named items map to stable native IDs, never original JS object order.
 namespace vy::supply {
 using J=catalog::J;
@@ -20,7 +20,7 @@ inline KitQuote shopQuote(const Inventory&inv){int n=reactor::spendable(inv,4);i
 inline std::string vendKit(State&s){if(!atOrbe(s)||s.ctx.saleTime>0||s.ctx.kind!="shop")return "ioNoSale";auto q=shopQuote(s.eva);if(!q.why.empty())return q.why;s.eva=std::move(*q.stock);s.ctx.saleTime=2.1;return "";}
 struct Exchange {int cost=0,free=0,lots=0,remainder=0;};
 struct ExchangeItem {const char*id;int item,cost;};
-inline constexpr ExchangeItem EXCHANGE_ITEMS[]={{"scrap",3,1},{"iron",13,1},{"copper",12,2},{"iolite",4,3},{"termoxita",2,4},{"vesperita",items::VESPERITA,4}};
+inline constexpr ExchangeItem EXCHANGE_ITEMS[]={{"scrap",3,1},{"iron",13,1},{"gold",14,1},{"copper",12,2},{"iolite",4,3},{"termoxita",2,4},{"vesperita",items::VESPERITA,4}};
 inline std::optional<Exchange>exchangeQuote(const Inventory&inv,const std::string&id){
  for(const auto&q:EXCHANGE_ITEMS)if(id==q.id){int free=reactor::spendable(inv,q.item);return Exchange{q.cost,free,free/q.cost,free%q.cost};}
  return {};

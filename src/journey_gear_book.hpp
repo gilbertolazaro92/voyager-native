@@ -53,7 +53,10 @@ struct JourneyGearBook {
   return b;
  }
  struct Line {std::string text;bool heading=false;};
- static std::vector<Line>lines(const workshop::Record&w,int at){std::vector<Line>out;for(auto&b:guide(w,at)){out.push_back({b.first,true});for(auto&line:startup::BookUI::words(b.second,422))out.push_back({line,false});}return out;}
+ //146 Native addendum: original137/1750 eqTrade text remains verbatim in guide().
+ // Display alongside it, not as an edit to the archived translation oracle.
+ static const char* goldAddendum(){return "ORBE A-01: oro libre 1 unidad = 1 CR. Canje UNO/TODOS; favoritos y bodega no se gastan. TODOS se rechaza entero si supera el saldo maximo.";}
+ static std::vector<Line>lines(const workshop::Record&w,int at){std::vector<Line>out;for(auto&b:guide(w,at)){out.push_back({b.first,true});for(auto&line:startup::BookUI::words(b.second,422))out.push_back({line,false});}if(at>=0&&at<COUNT){out.push_back({"Canje / base 1.7.50",true});for(auto&line:startup::BookUI::words(goldAddendum(),422))out.push_back({line,false});}return out;}
  int pages(const workshop::Record&w)const{return std::max(1,int((lines(w,sheet).size()+LINES-1)/LINES));}
  void turn(const workshop::Record&w,int delta){page=std::clamp(page+delta,0,pages(w)-1);}
  startup::Canvas render(const workshop::Record&w)const{
