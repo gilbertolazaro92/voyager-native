@@ -2,6 +2,7 @@
 #include "journey_controller.hpp"
 #include "journey_book.hpp"
 #include "journey_destination_scope.hpp"
+#include "journey_service_panel.hpp"
 #include <optional>
 #include <vector>
 namespace vy::expedition {
@@ -258,22 +259,21 @@ struct JourneyPanel {
      command("Aceptar salida fisica",Controller::Action::AcceptDeparture,!out.state.dirty&&session.departureReady());
      if(!out.modal.empty()&&out.modal!="systems")command("Cerrar panel de servicio",Controller::Action::ClosePanel,true);
      if(out.modal=="shop"){
-      command("Abrir intercambio",Controller::Action::ExchangeOpen,true);
-      command("Comprar kit (permiso/precio del modelo)",Controller::Action::VendKit,true);
+      command("Abrir intercambio (L = libres)",Controller::Action::ExchangeOpen,true);
+      auto q=JourneyServicePanel::kit(session.yard().state(),v.saleTime);command(q.label,Controller::Action::VendKit,q.enabled);
      }else if(out.modal=="recycle"){
-      command("Volver a tienda",Controller::Action::ExchangeClose,true);
-      for(const auto&offer:supply::EXCHANGE_ITEMS)command(std::string("Reciclar libres: ")+offer.id,Controller::Action::Recycle,true,offer.id);
+      command("Volver a tienda / R = resto",Controller::Action::ExchangeClose,true);
+      for(const auto&offer:supply::EXCHANGE_ITEMS){auto q=JourneyServicePanel::exchange(session.yard().state(),offer.id,v.saleTime);command(q.label,Controller::Action::Recycle,q.enabled,offer.id);}
      }else if(out.modal=="workbench"){
-      if(session.yard().page()!="env"){const auto&stock=session.yard().state();auto q=*workshop::upgradeQuote(stock.work,"mine",&stock.eva);
-       auto factor=[](double v){return v==1?"1.00":v==1.25?"1.25":"1.50";};
-       std::string label="Mineria"+std::to_string(q.n)+"/2 x"+factor(q.from);
-       if(q.price)label+=">"+std::string(factor(q.to))+" "+std::to_string(*q.price)+"CR 2Cu"+(q.iron?" 1Fe":"");else label+=" / MAX";
-       if(q.why=="evaShort")label+=" -CR";if(q.why=="evaMaterialsShort")label+=" -Cu/Fe";
-       command(label,Controller::Action::Upgrade,q.why.empty(),"mine");}
-      command("Pagina de modulos",Controller::Action::EnvironmentClose,true);
-      command("Pagina de entorno",Controller::Action::EnvironmentOpen,true);
-      for(auto id:workshop::BRANCHES)command(std::string("Mejora: ")+id,Controller::Action::Upgrade,true,id);
-      for(auto id:workshop::CHANNELS)command(std::string("Liner: ")+id,Controller::Action::Liner,true,id);
+      const auto&stock=session.yard().state();
+      if(session.yard().page()=="env"){
+       command("Pagina de modulos EVA",Controller::Action::EnvironmentClose,true);
+       for(auto id:workshop::CHANNELS){auto q=JourneyServicePanel::liner(stock,id);command(q.label,Controller::Action::Liner,q.enabled,id);}
+      }else{
+       auto mine=JourneyServicePanel::upgrade(stock,"mine");command(mine.label,Controller::Action::Upgrade,mine.enabled,"mine");
+       command("Pagina de proteccion ambiental",Controller::Action::EnvironmentOpen,true);
+       for(auto id:workshop::BRANCHES){auto q=JourneyServicePanel::upgrade(stock,id);command(q.label,Controller::Action::Upgrade,q.enabled,id);}
+      }
      }else if(out.modal=="mineralMill"){
       for(int soil=0;soil<=8;++soil)command("Prensa: tierra "+std::to_string(soil)+" / piedra "+std::to_string(8-soil),Controller::Action::Mill,true,"",soil);
      }else if(out.modal=="shipyard"){

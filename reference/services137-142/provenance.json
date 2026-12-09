@@ -1,0 +1,11 @@
+{
+  "guide": "1.7.37",
+  "scope": "Read-only quotes of seven EVA branches and three liners; no purchase logic or whole GUI parity.",
+  "rows": 3200,
+  "source_sha256": {
+    "src/game/eva_upgrades.js": "e486e9a5918883dc9c7fba89419ea51b7718a69090d0b9191339c0ee8d6cc073",
+    "src/game/env_gear.js": "a75aa3e10aa9961259e44c539a0f6faaf33ccc8c9d89d4b5913c4880aea7b0b2",
+    "package.json": "31badcdf15b9050d747e532361dbf28ce4c82087c054d28f51cff083381e08ba"
+  },
+  "extracted_sha256": "07a48474265d5ed5cf71ced93283e9a4e9046ecd25fb22436ef0376f80a117e4"
+}

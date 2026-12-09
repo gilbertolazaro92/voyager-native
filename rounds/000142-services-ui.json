@@ -1,0 +1,99 @@
+{
+  "protect_files": {
+    "/home/user/entregas/ARCHIVADOS-EN-DRIVE.md": "94b3b847c523367bbb08ef498995440900a132b438b82e6d3bad07a5932c4c2d",
+    "/home/user/entregas/JUGAR-122-DUAL.md": "7b6024bcc58f314e2fe10884a4e991e253cac25e4722f8f52aae9a35016f49d3",
+    "/home/user/entregas/LEEME.md": "de08483e19cdb7f31cd0441dbff60d73b33327e0bcc1676f200acc95df516df4",
+    "/home/user/entregas/voyager-native-0.108.0-linux-i686-verification.json": "006b30a0ec28e63527783530847991b9188fc47306d3d6c09fd25df65305a52a",
+    "/home/user/entregas/voyager-native-0.108.0-linux-i686.sha256": "5b866cfd7d4eeef967ab75df51a109404be55e01991fa72a133eef51eedb7aec",
+    "/home/user/entregas/voyager-native-0.119.0-linux-x86_64-verification.json": "851aab069e1080a4fe33c030785a643e76cf138231d32e72997ea4a169fc9364",
+    "/home/user/entregas/voyager-native-0.119.0-linux-x86_64.md": "65c495e49c39716a1e3b04de88878c0329da961e786afcd1b465c0ec7b771576",
+    "/home/user/entregas/voyager-native-0.119.0-linux-x86_64.sha256": "c9517a58343849920cd32b3aaf45761ccb161527a88e852cc0f800763d86be6e",
+    "/home/user/entregas/voyager-native-0.120.0-source-verification.json": "85e3301e74f1f0f36e98a60ac2399cd2f780717d0958cd4f542b34af22b911a5",
+    "/home/user/entregas/voyager-native-0.120.0-source.md": "06c6a5e7fa5882a11c11d34ff37a8adfc006dfa3733b86a46e6d464cc032baef",
+    "/home/user/entregas/voyager-native-0.120.0-source.sha256": "533b879ecf3f5ac7dfcb55f8e403959cadacdb9d289e85de2fdbbeefdcffa6a0",
+    "/home/user/entregas/voyager-native-0.121.0-source-verification.json": "0576b9316b9d39240679eef9fcbe56f0fde2883918bf6224ef19c2ed4192ca9a",
+    "/home/user/entregas/voyager-native-0.121.0-source.md": "8ee8ac3157ec51140c84e94cb37d4050e012ab626c4dbf2986e09414908c1dd8",
+    "/home/user/entregas/voyager-native-0.121.0-source.sha256": "7e9a952d4023e2f381e10cc22700e8661703673910df7a9a2aa8876901d950b3",
+    "/home/user/entregas/voyager-native-0.122.0-linux-x86-verification.json": "c66ca7c178ab002e72e95b6778518b1430bc0ab1da6f5536bf0901e6a5fabdca",
+    "/home/user/entregas/voyager-native-0.122.0-linux-x86.sha256": "eadd946f24c9f7ed13c226e94ea3d2f55818410fbe37a8d249905300cde27579",
+    "/home/user/entregas/voyager-native-0.122.0-linux-x86.zip": "f3fa28f1c1481c53a7648daada0323a9779e40bf6056d66f64bd56a58d57a456",
+    "/home/user/entregas/voyager-native-0.122.0-source-verification.json": "faa418fa0d1d05a8cfb4e766e3da1d86ade346b0b9ad19c8aafed64e09d0a8ba",
+    "/home/user/entregas/voyager-native-0.122.0-source.md": "032c8cfdb7febfe07a217cf4a61115a593da31fb7046b71f3ea9ab7ede38fdb6",
+    "/home/user/entregas/voyager-native-0.122.0-source.sha256": "01222224a04b1fb86cef845eb3846fdadbf4e55759f6a52a439d42ab10122940",
+    "/home/user/mantenimiento/limpieza-post129/segunda-pasada.json": "0ed9dc83950f1c4854284fe7c4ca4b595ce4b6dd316f471e06181cd0fec190b1",
+    "/home/user/mantenimiento/limpieza-post129/proteccion-local-vigente.json": "e57c38035b585a82b689d033864eaff89ec4a5e2f6e487735f23146a982d670f"
+  },
+  "id": "142",
+  "tag": "ronda-142",
+  "closure": "cierres/RONDA-142.md",
+  "shared_owners": false,
+  "planning_note": "ANTESproducto. UnidadUIserviciosreadonly:7rangosEVA/costes/efectos/caps;paginasmodulos-envexcluyentes;3linerscotizados;kit20IOyfavs,cooldown;6intercambiosconlibres/lotes/resto/capCR. Modeloscobro/guardados/ownersintactos. Oraculo137+CPU+SDLconcomprasreales/foco/paginado/F5reload+humo del EJECUTABLE64 nuevo. Peticionexpresa:SOLO64sincompilaciones32,fuentes+jugableaDrivepostcierreunaGETporupload.",
+  "changed": "Paneles de servicios con cotizaciones reales: siete mejoras EVA, paginas modulos/entorno, tres protecciones, kit y seis intercambios; costes/efectos/stock/MAX/favoritos, sin economia ni formatos nuevos. Fuentes0.142.0 guia137parcial. Compilacion jugable Linux x86_64 y pruebas de entrega; archivo fuente y jugable a Drive por peticion expresa tras cerrar.",
+  "not_tested": "32bits NO compilado por orden; AtomGMA950/FPS/audio y mando fisicos, paridadglobal137/partidasWeb, comprasminerales137restantes/libroequipo/DEBUG/perfilesK-A/campanafortaleza. SDLXvfbMesa no hardware. No cambiar ni retirar122dual.",
+  "risks": "La UI cotiza; el dueño revalida al ejecutar. Sin RNG/stock/precios/formatos nuevos. Los talleres con mine v4 de141 siguen siendo rechazados por lectores viejos. Entrega64 no funciona en CPU/kernel exclusivamente32; ABI de compilacion documentada.",
+  "next": "Seguir bloques137 nofortaleza de compras/navegacion/perfiles/libro segun inspeccion. Comprobar entrega64 subida con una consulta size/MD5 por archivo. No repetir141/142 ni subir por rutina. Revisar estimacion por bloques, no contar tests.",
+  "changes": [
+    "rounds/000142-services-ui.json",
+    "src/journey_service_panel.hpp",
+    "src/journey_panel.hpp",
+    "src/build_identity.hpp",
+    "tests/services142_tests.cpp",
+    "tests/services142_sdl_tests.cpp",
+    "tools/check-services142.py",
+    "tools/oracle-services142.cjs",
+    "tools/deliver-playable142.py",
+    "tools/pack_source_snapshot.py",
+    "reference/services137-142/oracle.jsonl.gz",
+    "reference/services137-142/provenance.json",
+    "reference/SERVICE-PANELS-142.md",
+    "reference/active-version.json",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.37.md",
+    "package.json",
+    "package-lock.json",
+    "reference/services137-source142/package.json",
+    "reference/services137-source142/src/game/eva_upgrades.js",
+    "reference/services137-source142/src/game/env_gear.js"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "services142-cpu",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-services142.py",
+          "cpu",
+          "{scratch}"
+        ],
+        "expect": "SERVICES142_CPU_PASS",
+        "timeout": 1200
+      },
+      {
+        "name": "services142-sdl",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-services142.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "SERVICES142_SDL_PASS",
+        "timeout": 1200
+      }
+    ],
+    "humo": [
+      {
+        "name": "services142-release64",
+        "argv": [
+          "{python}",
+          "{root}/tools/deliver-playable142.py",
+          "prepare",
+          "{scratch}"
+        ],
+        "expect": "PLAYABLE142_PREPARE64_PASS",
+        "timeout": 1800
+      }
+    ]
+  }
+}

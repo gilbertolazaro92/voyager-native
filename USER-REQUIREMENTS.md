@@ -1,3 +1,11 @@
+# Petición vigente142 — alto ritmo + SOLO64bits + proyecto y jugable enDrive
+
+- Usuario: continuar siguiente ronda al mayor ritmo prudente, además compilar64bits solamente y guardar proyecto y versión jugable enDrive. Autoriza estas dos entregas esta vez; no extender el permiso a otras subidas/borrados/permisos/32bits. Mantener fuentes/historia/partidas/originales/QA/122dual.
+- Unidad142: proyecciónreadonly de servicios:7mejorasEVA/rangos/efectos/costes/MAX, páginasmódulos/entorno separadas, filtros cotizados, kit20IO y canjes conlibres/lotes/resto/cooldown. Sin modificar economía/formatos/dueños. Plan previo; QAoriginal137/CPU/SDLreal y humo del juego64nuevo/menú normal.
+- Cierreúnico≤15líneas porherramienta/commit/tag. Después ZIPfuentes conhistoria/referencias+ZIPjugable64conassets/lanzador/README, cotejar todosmiembros y probar extracción, una consulta remota tamañoMD5 porupload. Operativos externos fuera de ambos. No considerar paridadglobal137/partidasWeb/hardware; fortalezas/oleadas/F0 aplazados. Estimación70%(65–75)/14–22orientativa vigente, no cuenta atrás.
+
+---
+
 # Petición vigente141 — siguiente implementación a ritmo alto hasta límite prudente
 
 - Unidad coherente completa: mejora minera137 con dos rangos y costesCR/Cu/Fe, materiales libres/favoritos, transacción, equipo/dueño actual, excavación real, UI y guardado/retorno/cuerpos naturales. Plan141 previo a producto. No mezclar bancoDEBUG, libro de equipo o perfiles en la misma ampliación de economía/codec.

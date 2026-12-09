@@ -42,7 +42,7 @@ def pack(root,dest,original=None):
   manifest={n:sha(p.read_bytes()) for n,p in sorted(source.items())}
   info={'format':'VoyagerSourceSnapshot','version':version,'target_guide':'1.7.37','adoption':'PARTIAL_FROM_1.6.14','head':head,'tag':tag,'closure':closure,'playable_included':False,'reference137_complete':bool(original),'files_sha256':manifest}
   readme=('FUENTES Voyager Native '+version+' / guia1.7.37 PARCIAL desde1.6.14\n'
-    +'NO es un nuevo jugable. Entrega ejecutable vigente122dual no se modifica.\n'
+    +'NO incluye jugable: las entregas ejecutables son paquetes separados. Las entregas historicas no se modifican.\n'
     +'Fortalezas/oleadas/F0 aplazados. Ver '+closure+' y PLAN-1x1-1.7.37.md.\n'
     +'MANIFEST-SNAPSHOT.json verifica todos los archivos conservados. VERSION-GIT.bundle contiene historia/etiquetas Git.\n'
     +'Para reconstruir repositorio: git clone VERSION-GIT.bundle proyecto-git; luego recuperar referencias/QA no versionadas de este ZIP si se requieren.\n'

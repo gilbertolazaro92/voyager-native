@@ -1,3 +1,13 @@
+# Ronda142 — paneles de servicios y entrega64 solicitada
+
+Fuentes **0.142.0 / guía1.7.37, migración parcial**. Siete mejoras EVA con rango/efecto/precio/MAX; páginas de módulos/entorno separadas, filtros cotizados, kit20IO con stock libre/cooldown y seis canjes con lotes/resto/tasa. Todo lee los modelos actuales: sin nuevos precios, cobros, recursos ni formatos.
+
+Contrato `reference/SERVICE-PANELS-142.md`; cierreúnico `cierres/RONDA-142.md`. Oráculo137+CPU+SDLGL, compras/favoritos/paginación/F5/recarga y regresión120. **Petición expresa: compilar sóloLinux64bits y subir proyecto y jugable aDrive**. El humo usa el ejecutable real nuevo y menú Nueva/Continuar/Cargar; la herramienta de entrega verifica ZIP extraído y todos sus hashes tras cerrar. Resultados/enlaces de entrega fuera del proyecto congelado;122dual se conserva. No32bits esta ronda; no hardware/FPS/paridadglobal/Web ni fortalezas/oleadas/F0.
+
+Estimación orientativa vigente:~70%(65–75%)/14–22rondas, no porcentaje certificado ni cuenta atrás que reste una unidad por ronda. Restan comercio137/libro/banco/perfiles/navegación/campaña normal y consolidación.
+
+---
+
 # Ronda141 — mejora minera comprable, persistente y aplicada al terreno
 
 Fuentes **0.141.0 / guía1.7.37, migración parcial**. B-01 ofrece dos niveles: ×1,25 por3CR+2Cu y ×1,50 por6CR+2Cu+1Fe. Sólo mochila no favorita, débito atómico y sin curar/rellenar. Factor desde equipo actual en excavación real, retorno y otros cuerpos naturales; no cambia botín, alcance o flora.

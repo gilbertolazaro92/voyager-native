@@ -1,3 +1,11 @@
+# Actualización142 — servicios cotizados y entrega64 solicitada
+
+Siete mejoras EVA: rango/efecto/precio/MAX; módulos y filtros en páginas excluyentes, protección instalada/coste, kit20IO libre/cooldown y seis intercambios con lotes/resto/tasa y límites de saldo. Proyecciónreadonly desde los modelos que cobran, sin economía/dueños/codec nuevos. Contrato `reference/SERVICE-PANELS-142.md` y cierre142.
+
+Petición expresa adicional: compilar y entregar SOLOx86_64; no compilar32 ni regenerar122dual. QA enfocada oráculo137/CPU/SDLreal con compras/paginación/focos/F5reload; humo con ELF64 nuevo+menú real. Tras commit/tag, ZIPjugable verificado desde extracción y ZIPproyecto con bundleGit/original137/QA aDrive; unaGETtamañoMD5porarchivo, sin borrados o permisos nuevos. Estimación70%(65–75%)/14–22retenida hasta revisión por bloques, no resta mecánica. Siguiente: comercio137 o libro/perfiles/navegación según inspección, no repetir UI/141.
+
+---
+
 # Actualización141 — frontera minera137 integrada
 
 Compra de ambos rangos en B-01, costesCu/Fe yCR, favoritos, pago atómico, equipo actual/capacidad/tick de excavación, retorno/cambio de cuerpo y persistencia discriminada workv4. Sin modificar Native1–30, tabla de las seis ramas antiguas, botín/flora o permisos. Panel muestra factor/coste/límite y escasez. Contrato `reference/MINING-UPGRADE-141.md`; cierre141 y logs autoridad de ejecución.
