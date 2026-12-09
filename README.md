@@ -1,3 +1,11 @@
+# Ronda144 — carta estelar de consulta en expedición
+
+Fuentes **0.144.0 / guía1.7.37, migración parcial**. Carta de32estrellas con rutas orientativas desdeSOL, puertos/códigos y consulta de sistemas/cuerpos, integrada con teclado/ratón/mando enJourney. Usa procedencia real; sin saltos, consumo, comandos de viaje, superficies nuevas o cambios de guardado. Fortaleza/F0 no se habilitan. Inspección de sistemas usa el catálogo nativo **parcial**, no acredita perfiles completos137 ni campaña interestelar.
+
+Contrato `reference/ATLAS-144.md`; cierreúnico `cierres/RONDA-144.md`. Oráculo137 y QA enfocadaCPU/SDLHost/foco/resize/F5/recarga/nuevoHost, regresiones126/143/libro114 y humo. CuadernoEVA y libro de campo independientes. Sin portapapeles/red/nueva entrega/jugable/Drive; última distribución142. Estimación~70%(65–75%)/14–22rondas orientativa retenida, no cuenta atrás. No hardware/FPS/partidasWeb/paridadglobal137; fortalezas/oleadas/F0 aplazados.
+
+---
+
 # Ronda143 — cuaderno de equipo EVA de consulta
 
 Fuentes **0.143.0 / guía1.7.37, migración parcial**. Diez fichas: siete mejoras y tres protecciones, también pendientes; estado/rango, efectos, costes CR y Cu/Fe, rutas B-01 y ORBE, instalación y guías paginadas. Datos del dueño actual de estación/retorno, sin compras ni cambios de economía o formatos. K/L3 conserva el libro de campo.

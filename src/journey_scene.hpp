@@ -21,7 +21,7 @@ private:
  int64_t device_=-1;
  uint64_t revision_=1,observedGeneration_=0;
  size_t selected_=0;
- JourneyBook library_;JourneyGearBook gear_;
+ JourneyBook library_;JourneyGearBook gear_;JourneyAtlas atlas_;
  std::string bodyTarget_; //118 ephemeral confirmation only, never travel authority
  bool cargoOpen_=false,cargoHold_=false;size_t cargoSlot_=0;int cargoQty_=1;
  int width_=960,height_=540;
@@ -33,6 +33,7 @@ private:
   if(controller_->view().phase!=Journey::Phase::Flight&&controller_->view().phase!=Journey::Phase::Station&&controller_->view().phase!=Journey::Phase::Return)cargoOpen_=false;
   if(!controller_->journey().cargoPanelReady())cargoOpen_=false;
   if(gear_.open&&!JourneyGearBook::available(controller_->journey())){gear_.close();panelFocus_=false;}
+  if(atlas_.open()&&!JourneyAtlas::available(controller_->journey())){atlas_.close();panelFocus_=false;}
   auto generation=controller_->view().generation;
   if(generation!=observedGeneration_){observedGeneration_=generation;release();}
  }
@@ -60,6 +61,11 @@ private:
      result.code=Controller::Code::Refused;result.message=JourneyDestinationScope::message();break;
     case Panel::Kind::BodyPlan:bodyTarget_=button.id;panelFocus_=true;break;
     case Panel::Kind::BodyCancel:bodyTarget_.clear();break;
+    case Panel::Kind::AtlasOpen:
+     if(gear_.open||library_.open||cargoOpen_||confirming_||!bodyTarget_.empty()||controller_->view().paused||controller_->view().blocked)break;
+     if(atlas_.show(controller_->journey()))panelFocus_=true;break;
+    case Panel::Kind::AtlasClose:atlas_.close();panelFocus_=false;break;
+    case Panel::Kind::AtlasCommand:atlas_.command(button.cargoIndex);panelFocus_=atlas_.open();break;
     case Panel::Kind::GearOpen:
      if(!JourneyGearBook::available(controller_->journey())||cargoOpen_||library_.open||confirming_||!bodyTarget_.empty()||controller_->view().paused||controller_->view().blocked)break;
      gear_.show();panelFocus_=true;break;
@@ -99,8 +105,8 @@ private:
    // Writes/recovery/boundaries already fenced BEFORE publication in079. Only
    // non-publishing interface/service paths may need an additional input fence.
    if(controller_->view().generation==generation&&!result.published)controller_->releaseInput();
-   selected_=(button.kind==Panel::Kind::AskDiscard||button.kind==Panel::Kind::BodyPlan)?1:button.kind==Panel::Kind::CargoOpen?4:cargoOpen_?selected_:0; // safe default: cancel
-   if(result.code==Controller::Code::Reloaded){library_.close();gear_.close();}
+   selected_=(button.kind==Panel::Kind::AskDiscard||button.kind==Panel::Kind::BodyPlan||button.kind==Panel::Kind::AtlasOpen||button.kind==Panel::Kind::AtlasCommand)?1:button.kind==Panel::Kind::CargoOpen?4:cargoOpen_?selected_:0; // safe default: cancel
+   if(result.code==Controller::Code::Reloaded){library_.close();gear_.close();atlas_.close();}
    sync();release();return {Kind::Interface,std::move(result)};
   }catch(const std::exception&e){
    if(controller_->view().generation==generation)controller_->releaseInput();
@@ -133,7 +139,7 @@ public:
  }
  static std::unique_ptr<JourneyScene>resume(const std::string&directory){return std::unique_ptr<JourneyScene>(new JourneyScene(Controller::resume(directory)));}
  const Controller&controller()const{return *controller_;}
- Panel panel()const{return Panel::project(*controller_,revision_,released_,panelFocus_,confirming_,selected_,width_,height_,cargoOpen_,cargoHold_,cargoSlot_,cargoQty_,library_,bodyTarget_,gear_);}
+ Panel panel()const{return Panel::project(*controller_,revision_,released_,panelFocus_,confirming_,selected_,width_,height_,cargoOpen_,cargoHold_,cargoSlot_,cargoQty_,library_,bodyTarget_,gear_,atlas_);}
  // These are host events, not queued gameplay commands. No focus toggling hack
  // is used to handle a controller hotplug or a world/panel context switch.
  void focus(bool value){bump();if(controller_->view().focused==value)controller_->releaseInput();else controller_->focus(value);sync();release();}
@@ -196,6 +202,16 @@ public:
    if(nav){moveSelection(nav,view);return {Kind::Interface};}
    if(choose&&view.buttons[view.selected].enabled)return perform(view.buttons[view.selected],Controller::Fault::None);
    return {Kind::Interface}; // save/tool/book cannot fall through a pending choice
+  }
+  if(atlas_.open()){
+   if(pauseEdge||backEdge||tabEdge){Panel::Button b{Panel::Kind::AtlasCommand,"",true};b.cargoIndex=8;return perform(b,Controller::Fault::None);}
+   auto command=[&](int id){Panel::Button b{Panel::Kind::AtlasCommand,"",true};b.cargoIndex=id;return perform(b,Controller::Fault::None);};
+   if(page)return command(page>0?2:1);
+   if(m.wheel)return command(m.wheel>0?1:2);
+   if(click){auto point=view.layout.point(m.x,m.y);if(point){if(auto hit=atlas_.hit(point->first,point->second))return command(*hit);}auto hit=view.layout.hit(m.x,m.y,view.buttons.size());if(hit&&view.buttons[*hit].enabled)return perform(view.buttons[*hit],Controller::Fault::None);}
+   if(nav){moveSelection(nav,view);return {Kind::Interface};}
+   if(choose&&!click&&view.buttons[view.selected].enabled)return perform(view.buttons[view.selected],Controller::Fault::None);
+   return {Kind::Interface}; // F5/book/tool/world input cannot reach a game command
   }
   if(gear_.open){
    // Pure modal. F5/tool/context/book/primary in world never reach the owner.

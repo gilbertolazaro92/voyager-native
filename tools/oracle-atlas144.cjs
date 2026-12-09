@@ -1,0 +1,9 @@
+//144 original137 build-time atlas/advice functions, no native-generated expectations.
+const fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('crypto'),zlib=require('zlib');
+const R=path.resolve(process.argv[2]),D=path.resolve(process.argv[3]);if(fs.existsSync(D))throw Error('Refuse overwrite');const sources={};
+function read(n){const b=fs.readFileSync(path.join(R,n));sources[n]=crypto.createHash('sha256').update(b).digest('hex');return b.toString()}
+const strip=s=>s.replace(/^import[\s\S]*?from\s+"[^"]+";\s*/gm,'').replaceAll('export ','');
+const code=[read('reference/base137-source126/src/game/util.js'),read('reference/atlas137-source144/src/game/galaxy.js'),read('reference/atlas137-source144/src/game/bearings.js')].map(strip).join('\n');
+const ctx=vm.createContext({});vm.runInContext(code+'\nconst BAND_CHARGE=20;',ctx);const seeds=[0,1,41,12345,2147483648,4294967295,...Array.from({length:10},(_,i)=>Math.imul(i+3,2654435761)>>>0)];let rows=[];
+for(const seed of seeds){ctx.root=seed;rows.push(vm.runInContext(`(()=>{const a=makeGalaxy(root);return {seed:root,stars:a.stars,fares:a.stars.map(s=>a.stars.map(t=>fare(s,t))),first:a.stars.map(t=>firstLeg(a,a.stars[0],t)?.i??-1),ports:a.stars.map(t=>nextPort(a,a.stars[0],t).i),codes:a.stars.map(s=>bearing(a,s))}})()`,ctx));}
+fs.mkdirSync(D,{recursive:true});fs.writeFileSync(path.join(D,'oracle.jsonl.gz'),zlib.gzipSync(rows.map(r=>JSON.stringify(r)).join('\n')+'\n',{level:9}));fs.writeFileSync(path.join(D,'provenance.json'),JSON.stringify({guide:'1.7.37',scope:'32-star reference chart: makeGalaxy/fare/firstLeg/nextPort/bearing, no jump or save, no remote-system137 profile parity claim',galaxies:rows.length,stars:rows.length*32,pairs:rows.length*1024,source_sha256:sources,executed_sha256:crypto.createHash('sha256').update(code).digest('hex')},null,2)+'\n');console.log('ATLAS144_ORACLE_PASS stars='+rows.length*32+' pairs='+rows.length*1024);

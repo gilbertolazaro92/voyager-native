@@ -1,0 +1,68 @@
+#pragma once
+#include "journey.hpp"
+#include "journey_book.hpp"
+#include "journey_destination_scope.hpp"
+#include "stellar_chart.hpp"
+namespace vy::expedition {
+//144 Immutable presentation snapshot; never retains Journey/resource pointers.
+// This is a chart from reference G00, NOT a navigation owner or jump permission.
+struct JourneyAtlas {
+ struct Snapshot {stellar::Chart chart;std::optional<catalog::System> system;};
+ std::shared_ptr<const Snapshot> data;int body=0;std::string origin;
+ bool open()const{return bool(data);}
+ bool remote()const{return data&&bool(data->system);}
+ struct Source {uint32_t systemSeed;std::string body;};
+ static std::optional<Source> source(const Journey&j){
+  if(j.phase()==Journey::Phase::Station)return Source{j.station().systemSeed(),j.station().body()};
+  std::optional<catalog::Origin> at;
+  if(j.phase()==Journey::Phase::Flight)at=j.flight().retainedMeta().origin;
+  if(j.phase()==Journey::Phase::Return&&j.returning().arrived())at=j.returning().trajectory().retainedMeta().origin;
+  return at?std::optional<Source>{{at->systemSeed,at->body}}:std::nullopt;
+ }
+ static bool available(const Journey&j){return j.modal().empty()&&bool(source(j));}
+ void close(){data.reset();body=0;origin.clear();}
+ bool show(const Journey&j){auto at=source(j);if(!at||!available(j))return false;auto next=std::make_shared<Snapshot>();next->chart.bind(at->systemSeed);origin=at->body;data=std::move(next);body=0;return true;}
+ // Atomic prepare/publish for allocating interface changes. No mutation of the
+ // owner's generation, serial, resources, terrain or discovery ledger.
+ void command(int id){
+  if(!data)return;if(id==0||id==8&&!remote()){close();return;}
+  if(remote()){
+   if(id==8){auto next=std::make_shared<Snapshot>(*data);next->system.reset();data=std::move(next);body=0;}
+   else if(id==1||id==2){auto n=int(data->system->bodies.size());if(n)body=(body+(id==1?-1:1)+n)%n;}
+   return;
+  }
+  auto next=std::make_shared<Snapshot>(*data);auto&c=next->chart;
+  if(id>=2000&&id<2032)c.select(size_t(id-2000));
+  else if(id==1||id==2)c.move(id==1?-1:1);
+  else if(id==4)c.port();else if(id==5)c.showRoute=!c.showRoute;
+  else if(id==10)c.select(0);
+  else if(id==3){next->system=galaxy::systemFor(*c.star());body=0;}
+  else if(id==9)c.notice="Solo coordenadas / sin partida";
+  else return;
+  data=std::move(next);
+ }
+ std::optional<int>hit(double x,double y)const{
+  if(!data)return {};x/=JourneyBook::scale;y=(y-JourneyBook::top)/JourneyBook::scale;
+  if(remote())return {};
+  auto hit=data->chart.hit(x,y);return hit&&(*hit==0||*hit==8)?std::optional<int>{}:hit;
+ }
+ std::string code()const{return data?data->chart.code():std::string{};}
+ startup::Canvas render()const{
+  startup::Canvas c(480,270);if(!data)return c;
+  auto text=[&](const std::string&s,int x,int y,const char*color){startup::uiText(c,s,x,y,color);};
+  if(!remote()){
+   data->chart.draw(true,[&](double x,double y,double w,double h,const char*color){c.R(x,y,w,h,color);},[&](const std::string&s,int x,int y,const char*color){
+    if(y==211)text("Referencia / no es GPS",x,y,color);else if(y==224)text("Sistema: Enter / A",x,y,color);else text(s,x,y,color);
+   });
+   c.R(0,0,480,23,"#192f3c");text("CARTA ESTELAR / SOLO CONSULTA",8,8,"#8be1ce");
+   c.R(0,242,480,28,"#091722");for(auto b:stellar::Chart::controls()){if(b.command==0||b.command==8)continue;const char*label=b.command==1?"<":b.command==2?">":b.command==4?"PUERTO":b.command==5?"RUTA":b.command==3?"SISTEMA":b.command==9?"CODIGO":"SOL";c.R(b.box.x,b.box.y,b.box.w,b.box.h,"#24404d");text(label,b.box.x+5,b.box.y+6,"#e2eee8");}
+  }else{
+   auto&s=*data->system;auto&star=*data->chart.star();c.R(0,0,480,270,"#091722");text("CATALOGO NATIVO PARCIAL / "+star.id+" "+star.name,12,10,"#8be1ce");
+   text("Solo consulta / NO VIAJA ni genera terreno",12,24,"#ffd78b");int page=body/8;for(int n=page*8;n<std::min(int(s.bodies.size()),page*8+8);++n){auto&b=s.bodies[n];int y=45+(n%8)*12;if(n==body)c.R(9,y-2,460,11,"#24404d");text(b.id+" / "+b.name+" / "+b.kind+(JourneyDestinationScope::fortress(b)?" / APLAZADA":""),12,y,JourneyDestinationScope::fortress(b)?"#ffd78b":"#e2eee8");}
+   if(body>=0&&body<int(s.bodies.size())){auto&b=s.bodies[body];text(b.type+" / "+b.zone+" / "+std::to_string(b.temperature)+" C / ancho "+std::to_string(b.width),12,151,"#8be1ce");text(JourneyDestinationScope::hasAtmosphere(b)?"Con atmosfera (clasificacion)":"Sin atmosfera (clasificacion)",12,164,"#9db6bc");text("Cuerpo "+std::to_string(body+1)+" / "+std::to_string(s.bodies.size())+" - flechas",12,179,"#e2eee8");}
+   text(s.yard?"S0: estacion ordinaria de referencia":"Sin estacion ordinaria en el catalogo",12,196,"#9db6bc");text("Fortalezas / F0: aplazadas, sin acceso",12,210,"#ffd78b");text("No acredita perfiles completos137 ni partidaWeb",12,224,"#9db6bc");text(code(),12,241,"#e2eee8");
+  }
+  return c;
+ }
+};
+} // namespace vy::expedition

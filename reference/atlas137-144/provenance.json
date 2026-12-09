@@ -1,0 +1,13 @@
+{
+  "guide": "1.7.37",
+  "scope": "32-star reference chart: makeGalaxy/fare/firstLeg/nextPort/bearing, no jump or save, no remote-system137 profile parity claim",
+  "galaxies": 16,
+  "stars": 512,
+  "pairs": 16384,
+  "source_sha256": {
+    "reference/base137-source126/src/game/util.js": "9c5394c6c56571ada18e04623602a2a2bea1bac15c2c2545968222419758e818",
+    "reference/atlas137-source144/src/game/galaxy.js": "4bba411b7ca1cf3d1b323bcaac02c5029ab810bcb02014abbaa3cf7245d1cdc6",
+    "reference/atlas137-source144/src/game/bearings.js": "7efb561296de083ac012fa95b29a6d42b95c46d8e0146d11c672e8d55debb31f"
+  },
+  "executed_sha256": "4db1cb18cff5b21829ec42457e82f1b2bb140f0a1362b10607582ff6115c2d4e"
+}

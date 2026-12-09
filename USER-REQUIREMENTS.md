@@ -1,3 +1,11 @@
+# Petición vigente144 — continuar al mayor ritmo prudente
+
+- Siguiente ronda autorizada. Bloque144 anunciado: integrar carta estelar de consulta enJourney, mapa/rutas/puertos/códigos y catálogo remoto con teclado/ratón/mando. Referencia sin viajes ni consumo; no desbloquear fortalezas/F0 ni afirmar campaña/perfiles137 integrados. Plan antes de producto, no crear dueño/estado de navegación nuevo.
+- Fuentes0.144.0/guía137PARCIAL, cierreligero≤15líneas mediante herramienta/commit/tag. QA enfocadaoriginal137/CPU/SDLreal/regresiones/humo. No petición de jugable,32bits,ZIP o subidaDrive.142última entrega,143 cerrada, limpiezaPOST142 completada y no se repite por rutina.
+- Preservar fuentes/historia/originales/corpus/partidas/QA/entregas necesarias; operativos externos fueraDrive/ZIP. S0 ordinaria incluida, fortalezas/oleadas/F0 aplazados. Estimación~70%(65–75%)/14–22rondas retenida para revisión por bloques, no restar1porronda.
+
+---
+
 # Petición vigente143 — continuar a ritmo alto hasta límite prudente
 
 - Usuario pide la siguiente ronda de implementaciones. Unidad anunciada: cuaderno de equipo EVA readonly de diez fichas, siete mejoras/tres protecciones, estado/efectos/costes/rutas y navegación PC/mando; pruebas de ausencia de mutación, guardado/recarga y regresión del libro de campo. No cambiar economía ni añadir nave/RI/AC, lectura climática inventada o sistemas excluidos.

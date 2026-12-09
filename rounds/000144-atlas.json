@@ -1,0 +1,81 @@
+{
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.zip": "15cc87fe903d9e24060a2650f247f2572958b9f74d087d759cdac98a5188ddee",
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.md": "e0f69b1da03a4e603ba16c183f49ab480fd10c9e0961cee1a80c341fb28c1298",
+    "/home/user/mantenimiento/limpieza-post142/drive.json": "6a065ce22aa901088188be84f9d41f9cf23043f3b9fd0cb5a2a0fc4c44adff05",
+    "/home/user/mantenimiento/limpieza-post142/resultado.json": "a6a8be65682c0c239a375b206340a3cf47b5b24ed8171dad84de9121463c7c58"
+  },
+  "id": "144",
+  "tag": "ronda-144",
+  "closure": "cierres/RONDA-144.md",
+  "shared_owners": false,
+  "planning_note": "ANTESproducto144. Integrar carta de consulta32estrellas/rutas/puertos/codigos e inspeccionde sistemas enJourneyPanelSceneHost. Reutilizar galaxy/stellar_chart sin modificargeneradores/dueños/economia/formatos, origenautoritatIVOsin inferirplanetaseed; cacheinmutableprivada porUI. Sinviajes,copyclipboard,adoptarsuperficies,fortalezas/F0/nimultiplayer. Oraculo137 nuevo makeGalaxy/fare/firstLeg/nextPort/bearing; regresion143/book114 ypruebasmodalPCpad/stockserial/F5reload/Hostsmoke. NojugableDrive. Catalogosremotosnativosparcialesexplicitados,noafirmarmigracionperfilesglobal137.",
+  "changed": "Carta estelar readonly integrada en expedicion:32estrellas, rutas de referencia desdeSOL, puertos/codigos e inspeccion de cuerpos/sistemas del catalogo nativo. ModalPC/mando/cacheprivada,sinviajes/consumo/comandos/guardadosnuevos. Fuentes0.144.0 guia137PARCIAL.",
+  "not_tested": "Appmain/jugabledistribuido,i686/sanitizadores,AtomGMA950/FPS/audio-mandofisicos,paridadglobal137/perfilescompletos/partidasWeb,campanainterestelar,clipboard. Fortalezas/oleadas/F0aplazados; mostrarcatalogonoautorizaentrar.",
+  "risks": "CartareferenciaG00 desdeorigenautoritativo,noGPSnipermisodesalto. Sistemasremotosusan catalogonativoparcial,sin crear superficies/adoptar estado. Cache/seleccionefimeras,nopersistidas. No nueva entrega; ultima142. Estimacionorientativanocuentaatras.",
+  "next": "Continuarperfiles/campanainterestelarocomercio137seguninspeccionconfronteraautoritatIVAyQAproporcional;no repetircuaderno143/cartareadonly144. Revisar estimacion por familias tras varios bloques. NoDrive/jugablesporrutina.",
+  "changes": [
+    "rounds/000144-atlas.json",
+    "src/journey_atlas.hpp",
+    "src/journey_panel.hpp",
+    "src/journey_scene.hpp",
+    "src/journey_host.hpp",
+    "src/journey_audio.hpp",
+    "src/build_identity.hpp",
+    "tests/atlas144_tests.cpp",
+    "tests/atlas144_sdl_tests.cpp",
+    "tools/check-atlas144.py",
+    "tools/oracle-atlas144.cjs",
+    "reference/atlas137-144/oracle.jsonl.gz",
+    "reference/atlas137-144/provenance.json",
+    "reference/ATLAS-144.md",
+    "reference/active-version.json",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.37.md",
+    "package.json",
+    "package-lock.json",
+    "reference/atlas137-source144/src/game/galaxy.js",
+    "reference/atlas137-source144/src/game/bearings.js"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "atlas144-cpu",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-atlas144.py",
+          "cpu",
+          "{scratch}"
+        ],
+        "expect": "ATLAS144_CPU_PASS",
+        "timeout": 1200
+      },
+      {
+        "name": "atlas144-sdl",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-atlas144.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "ATLAS144_SDL_PASS",
+        "timeout": 1600
+      }
+    ],
+    "humo": [
+      {
+        "name": "atlas144-host-save-resume",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-atlas144.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "ATLAS144_SMOKE_PASS",
+        "timeout": 600
+      }
+    ]
+  }
+}

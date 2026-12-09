@@ -1,3 +1,9 @@
+## Actualización144 — carta de referencia en expedición
+
+Fuentes0.144.0: carta32estrellas/rutasorientativas/puertos/códigos y consulta de sistemas/cuerpos integrada conJourney, procedencia autoritativa, snapshotUI efímero. Contrato `reference/ATLAS-144.md`. Original137 para geometría/rutas/tarifas/códigos; inspección remota **catálogo nativo parcial**, no perfiles137 completos ni viaje interestelar. Sin consumo/seriales/dueños/recetas/formatos ni nueva entrega/Drive. Fortalezas/F0 siguen etiquetas, no destinos autorizados.
+
+Pendiente: campaña interestelar real y perfiles completos (sin usar esta consulta como otro dueño), otras diferenciascomercio137 y consolidación. Cuaderno143/carta144 no se repiten como funcionalidades nuevas. Estimación~70%(65–75%)/14–22rondas retenida hasta revisiónporfamilias, no cuenta atrás.
+
 ## Actualización143 — equipo EVA consultable
 
 Fuentes0.143.0. `reference/GEAR-BOOK-143.md`: diez fichasreadonly de siete mejoras/tres liners, guías/rangos/efectos/costes/rutas desde stock actual Station/Return. Paginación PC/mando y modal sin emitir lectura/compra/serial ni cambiar archivos. Conserva K/L3 de campo. Sin equipo nave ni medidorambiental ficticio, sin nuevas entregas/Drive. LimpiezaPOST142 cerrada: las referencias históricas a copias físicas122 corresponden ahora a los archivos remotos conservados, no exigen restauración.
