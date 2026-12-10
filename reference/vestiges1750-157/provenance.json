@@ -1,0 +1,16 @@
+{
+  "base": "1.7.50",
+  "method": "Untouched vestige_sites placeVestiges/fixedFoot/ruinNear on explicit flat/cavern reservations (not full fieldLayout, Sol, interior or campaign parity). Native integration separately validates immutable current recipe reservations.",
+  "rows": 96,
+  "sites": 116,
+  "cuts": 26,
+  "source_sha256": {
+    "src/game/fort_ground.js": "eed12622d51e2bf94f7a11cdb91d490c1475f9f8a2888262de9b810504655631",
+    "src/game/ice_beacon.js": "8ec4dc7a69c2f7ac13d6d801b7452f04923f949e87f8d98a7449ab01f268320c",
+    "src/game/orbital_climate.js": "9989f583785b192ab55edb44aede39ea441b2a3ae6313c465f259403b22bce5c",
+    "src/game/surface_extent.js": "447f91ffef556c599aa4b99bee7cc6ea6abd69d6da10bb8d3519dd04967e2952",
+    "src/game/util.js": "9c5394c6c56571ada18e04623602a2a2bea1bac15c2c2545968222419758e818",
+    "src/game/vestige_sites.js": "ac46940916b305ff389d4810f966529be83f80ca200643cc457dfc366cc5a41a",
+    "src/game/world.js": "2ac458980da4388a8e764b10a1e6b5615fb2d03eb6061585d7c72e77ef90fa23"
+  }
+}

@@ -5,7 +5,7 @@
 // no loader, legacy activation, runtime tick or restored terrain enters here.
 namespace vy::surface {
 struct FreshGame {generation::Planet natural;World world;Player player;std::array<int,5>items{};SaveMeta meta;};
-inline FreshGame prepareFresh(const Config&config,const std::optional<catalog::Origin>&explicitOrigin={}){
+inline FreshGame prepareFresh(const Config&config,const std::optional<catalog::Origin>&explicitOrigin={},bool exteriors=false){
   generation::Options options;
   options.seed = config.seed;
   if(!validPlanetType(config.planetType))throw std::runtime_error("Invalid planet recipe");
@@ -63,21 +63,22 @@ inline FreshGame prepareFresh(const Config&config,const std::optional<catalog::O
   meta.combat=combat::Field{};meta.combat->enabled=true;meta.combat->post=origin?std::optional<combat::Post>{}:combat::place(planet,ship::foot(next,landing));meta.combat->patrolEnabled=true;meta.combat->robots=origin?catalog::surfaceRoster(planet,landing,*origin):combat::createRoster(next,(planet.options.type=="scorched"||planet.options.type=="frozen")?2:0,ship::foot(next,landing),meta.combat->post);
   if(origin&&meta.iolite&&config.catalogWatch&&meadow::available(*origin)){meta.meadow=meadow::generate(planet,*origin,landing,*meta.heat,*meta.iolite);meadow::append(meta.combat->robots,*meta.meadow);}
   if(origin&&meta.iolite&&config.catalogProbe&&probes::available(*origin)){meta.probes=probes::generate(planet,*origin,landing,*meta.heat,*meta.iolite);meta.combat->post=probes::place(planet,*origin,landing);meta.combat->robots=probes::roster(planet,*origin,landing);}
+  if(exteriors){if(!origin||!meta.geodes||!meta.iolite)throw std::runtime_error("Missing exterior origin/geology");meta.ruins=ruins::generate(planet,*origin,landing,*meta.heat,*meta.iolite,*meta.geodes);ruins::install(next,*meta.ruins);}
   return {std::move(planet),std::move(next),eva,{},std::move(meta)};
 }
 // All existing systems are materialized before capture, just as App installation.
 // A deterministic timestamp makes retries inspectable; not a stock/identity token.
-inline std::string freshNative(const Config&config,const std::optional<catalog::Origin>&origin={}){
- auto p=prepareFresh(config,origin);auto h=Habitat::build(p.natural,p.world,p.meta);
+inline std::string freshNative(const Config&config,const std::optional<catalog::Origin>&origin={},bool exteriors=false){
+ auto p=prepareFresh(config,origin,exteriors);auto h=Habitat::build(p.natural,p.world,p.meta);
  auto s=Systems(p.natural,p.world,p.player,p.items.data(),p.meta,h);
  auto state=State::stage(p.natural,std::move(p.world),p.meta,std::move(h),std::move(s));
  return state.save(true,1);
 }
 struct FreshOrigin {
- uint32_t seed=12345;std::string body;std::optional<catalog::StellarOrigin>stellar;bool horizons=false;
+ uint32_t seed=12345;std::string body;std::optional<catalog::StellarOrigin>stellar;bool horizons=false,exteriors=false;
  catalog::Origin origin()const{auto o=catalog::selectedOrigin(seed,body,stellar);return horizons?catalog::firstVisit(o):o;}
  Config config()const{Config c;c.seed=seed;c.catalogStart=true;c.catalogBody=body;c.catalogIolite=c.catalogWatch=c.catalogProbe=true;(void)catalog::selectedOrigin(seed,body,stellar);return c;}
- std::string native()const{return freshNative(config(),origin());}
+ std::string native()const{return freshNative(config(),origin(),exteriors);}
  std::string summary()const{auto o=origin();auto b=catalog::originBody(o);return (stellar?"GAL "+std::to_string(stellar->galaxySeed)+" / G"+std::to_string(stellar->star)+" / ":std::string())+"SISTEMA "+std::to_string(seed)+" / "+b.id+" / "+b.name+" / "+b.kind+" / "+b.type+" / RIESGO "+std::to_string(b.danger)+" / ANCHO "+std::to_string(o.surfaceWidth.value_or(b.width))+(o.surfaceWidth?" (primera visita)":"");}
 };
 } // namespace vy::surface

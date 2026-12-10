@@ -36,6 +36,7 @@ struct Systems {
  double anchorX=0;ship::Passenger passenger;ship::Access access;
  feedback::Trail trail;prairie::Life prairie;sail::Flock sails;
  water::Flow water,lava;heat::Record heat;
+ std::optional<ruins::Record>ruins;
  std::optional<vesper::Record>geodes;
  std::optional<probes::Record>probes;std::optional<meadow::Record>meadow;std::optional<io::Record>iolite;
  std::pair<recovery::State,recovery::Vital>returns;
@@ -77,6 +78,7 @@ struct Systems {
     water=meta.water.value_or(water::Flow(next,false));if(water.other)throw std::runtime_error("Borrowed water peer in stored surface");water.validate(next);water.frost.validate(water,next,planet);water.frost.sync(water,next);
     lava=meta.lava.value_or(water::Flow(next,false));if(lava.other)throw std::runtime_error("Borrowed lava peer in stored surface");lava.lava=true;water::validateLiquids(next,water,lava);
     heat=meta.heat.value_or(heat::Record{});
+    ruins=meta.ruins;
     probes=meta.probes;
     meadow=meta.meadow;
     iolite=meta.iolite;geodes=meta.geodes;

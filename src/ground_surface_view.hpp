@@ -29,6 +29,7 @@ class GroundSurfaceView {
   const prairie::Life&prairie()const{return s_.prairieLife;}
   const sail::Flock&sails()const{return s_.sailLife;}
   const heat::Record&heat()const{return s_.heatVeins;}
+  const std::optional<ruins::Record>&ruins()const{return s_.ruins;}
   const std::optional<vesper::Record>&geodes()const{return s_.geodes;}
   const std::optional<io::Record>&iolite()const{return s_.ioliteVeins;}
   const std::optional<meadow::Record>&meadow()const{return s_.meadowWatch;}

@@ -5,6 +5,7 @@
 #include "thermoxite.hpp"
 #include "iolite_surface.hpp"
 #include "vesperite.hpp"
+#include "vestige_surface.hpp"
 #include "lava.hpp"
 #include "scorch.hpp"
 #include "combat.hpp"
@@ -54,7 +55,7 @@ struct ToolView {
  std::vector<generation::Tree>&trees;std::vector<generation::Plant>&plants;
  const std::vector<bool>&forest;botany::Library&library;Rng&random;
  drill::Run&drill;ecology::Tool&flora;water::Flow&water;water::Flow&lava;
- const heat::Record&heat;const std::optional<io::Record>&iolite;const vesper::Record*geodes=nullptr;
+ const heat::Record&heat;const std::optional<io::Record>&iolite;const vesper::Record*geodes=nullptr;const ruins::Record*ruins=nullptr;
 };
 struct ToolInput {double dt=0;bool held=false,pointer=false;double x=0,y=0,drive=0;bool pad=false,free=true;};
 struct ToolResult {
@@ -77,6 +78,8 @@ template<class Yield>ToolResult tool(ToolView v,const ToolInput&i,Yield yield,do
  if(!facet)facet=i.pointer?heat::facet(w,v.heat,i.x,i.y):heat::facet(w,v.heat,p.x+p.facing*13,p.y-3);
  if(!i.pointer&&!facet)facet=heat::facet(w,v.heat,p.x,p.y-2);
  if(!facet&&v.iolite){facet=i.pointer?io::facet(w,*v.iolite,i.x,i.y):io::facet(w,*v.iolite,p.x+p.facing*13,p.y-3);if(!i.pointer&&!facet)facet=io::facet(w,*v.iolite,p.x,p.y-2);}
+ if(v.ruins){auto goal=d.target?d.target:facet?facet:i.pointer?drill::point(w,i.x,i.y):drill::pick(w,p.x,p.y,p.facing);
+  if(goal&&ruins::fixed(w,*v.ruins,goal->x,goal->y)){d.clear();d.stopped=i.held;f.reset();return out;}}
  if(facet)f.reset();
  out.floraOwned=!facet&&f.step(w,v.trees,v.plants,v.forest,v.library,p,i.dt,i.held,i.pointer,i.x,i.y,i.drive,!d.target&&!d.last&&!d.stopped,d.swing);
  if(out.floraOwned){
@@ -85,7 +88,7 @@ template<class Yield>ToolResult tool(ToolView v,const ToolInput&i,Yield yield,do
    out.loot=t.tree?ecology::chop(v.trees.at(t.index),v.bag,p.onGround,v.random):ecology::collect(v.plants.at(t.index),v.bag);
   }
  }else{
-  auto result=d.step(w,p,i.dt,i.held,i.pointer,i.x,i.y,i.drive,[&](int,int,int tile){return v.bag.room(minedItem(tile))>=yield(tile);},i.pad,facet,miningFactor);
+  auto result=d.step(w,p,i.dt,i.held,i.pointer,i.x,i.y,i.drive,[&](int x,int y,int tile){return (!v.ruins||!ruins::fixed(w,*v.ruins,x,y))&&v.bag.room(minedItem(tile))>=yield(tile);},i.pad,facet,miningFactor);
   out.firing=d.firing;
   out.backpackFull=i.held&&d.stopped&&d.ray&&v.bag.room(minedItem(d.ray->tile))<yield(d.ray->tile);
   if(result){out.tile=mineToInventory(w,v.bag,*result,yield(result->tile));

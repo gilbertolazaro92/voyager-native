@@ -229,7 +229,7 @@ inline void Journey::validateParked(const std::string&raw,uint32_t seed,const st
 inline std::unique_ptr<Journey::BodyLeg>Journey::prepareBody(const std::string&destination)const{
  auto why=bodyTravelReason(destination);if(!why.empty())throw std::runtime_error("Natural travel: "+why);
  auto presence=*orbit();auto found=parked_.find(destination);
- auto raw=found==parked_.end()?surface::FreshOrigin{presence.systemSeed,destination,presence.stellar,bool(presence.stellar)}.native():found->second;
+ auto raw=found==parked_.end()?surface::FreshOrigin{presence.systemSeed,destination,presence.stellar,bool(presence.stellar),bool(presence.stellar)}.native():found->second;
  if(found!=parked_.end())validateParked(raw,presence.systemSeed,destination,presence.stellar);
  auto next=SurfaceFlight::open(raw);next->ground_=next->materialize();
  auto&to=*next->ground_;const auto&from=return_?*return_->surface_:*flight_->ground_;

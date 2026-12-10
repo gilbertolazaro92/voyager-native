@@ -1,4 +1,5 @@
 #pragma once
+#include "vestige_exterior_art.hpp"
 #include "hardware_report.hpp"
 #include "save_exchange.hpp"
 #include "build_identity.hpp"
@@ -308,6 +309,7 @@ public:
       if(q.id==v.recovery().selected){rect(p.first-12,p.second-22,25,2,0xf4cf82ff);text("#"+std::to_string(q.id),p.first+14,p.second-22,0xf4cf82ff);}
      }
     }
+    if(v.ruins())ruins::draw(w,*v.ruins(),cx,cy,674,445,emit);
     if(v.geodes())vesper::draw(w,*v.geodes(),cx,cy,674,445,emit);
     prairie::draw(v.prairie(),w,cx,cy,674,445,emit);sail::draw(v.sails(),w,cx,cy,674,445,emit);
     auto combatRect=[&](double x,double y,double ww,double hh,RGB c,double alpha){rect(x,y,ww,hh,uint32_t(c.r)<<24|uint32_t(c.g)<<16|uint32_t(c.b)<<8|uint32_t(clamp(alpha,0.,1.)*255));};

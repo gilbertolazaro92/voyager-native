@@ -30,6 +30,7 @@ struct StateData {
  Inventory inventory;Inventory cargoHold{32};double surfaceShipX=0;
  water::Flow surfaceWater,surfaceLava;lava::Contact thermalContact;scorch::Marks thermalMarks;
  recovery::State rescue;recovery::Vital vital;combat::Field encounter;AimMemory padFireAim;
+ std::optional<ruins::Record>ruins;
  std::optional<vesper::Record>geodes;
  heat::Record heatVeins;std::optional<io::Record>ioliteVeins;
  std::optional<meadow::Record>meadowWatch;std::optional<probes::Record>probeField;book::Field fieldBook;
@@ -54,7 +55,7 @@ private:
   s.inventory=std::move(systems.inventory);s.cargoHold=std::move(systems.cargo);s.fieldBook=std::move(systems.book);
   s.surfaceShipX=systems.anchorX;s.trail=std::move(systems.trail);s.prairieLife=std::move(systems.prairie);s.sailLife=std::move(systems.sails);
   s.surfaceWater=std::move(systems.water);s.surfaceLava=std::move(systems.lava);s.heatVeins=std::move(systems.heat);
-  s.geodes=std::move(systems.geodes);s.ioliteVeins=std::move(systems.iolite);s.meadowWatch=std::move(systems.meadow);s.probeField=std::move(systems.probes);
+  s.ruins=std::move(systems.ruins);s.geodes=std::move(systems.geodes);s.ioliteVeins=std::move(systems.iolite);s.meadowWatch=std::move(systems.meadow);s.probeField=std::move(systems.probes);
   s.rescue=std::move(systems.returns.first);s.vital=std::move(systems.returns.second);s.encounter=std::move(systems.combat);
   s.thermalContact=std::move(systems.contact);s.thermalMarks=std::move(systems.marks);
   s.crust=std::move(habitat.crust);s.floraRandom.a=habitat.random;
@@ -71,7 +72,7 @@ public:
  static State open(const std::string&raw,double width=480,double height=270){auto r=restore(raw);return stage(r.natural,std::move(r.world),r.meta,std::move(r.habitat),std::move(r.systems),width,height);}
  void replace(const std::string&raw,double width=480,double height=270){auto staged=open(raw,width,height);swap(staged);}
  Body body(){return {world,access,player,surfaceWater,surfaceLava,thermalContact,thermalMarks,rescue,vital,encounter,inventory,crust};}
- ToolView toolView(){auto&v=*vegetation;return {world,player,inventory,v.nativeTrees,v.nativePlants,v.forestTrees,v.treeLibrary,floraRandom,drillRun,floraTool,surfaceWater,surfaceLava,heatVeins,ioliteVeins,geodes?&*geodes:nullptr};}
+ ToolView toolView(){auto&v=*vegetation;return {world,player,inventory,v.nativeTrees,v.nativePlants,v.forestTrees,v.treeLibrary,floraRandom,drillRun,floraTool,surfaceWater,surfaceLava,heatVeins,ioliteVeins,geodes?&*geodes:nullptr,ruins?&*ruins:nullptr};}
  Ecosystem ecosystem(){auto&v=*vegetation;return {world,v.nativeBiomes,v.nativePlants,v.nativeTrees,prairieLife,sailLife,sailHabitat,v.treeLibrary,access,player,encounter};}
  int yield(int tile)const{if(tile==14&&ioliteVeins&&catalogueOrigin)return field::amountOfVein(catalog::originBody(*catalogueOrigin));return tileYield(tile,activeIdentity.options.type);}
  // Existing Native metadata only. Viewport defaults/weather and transient input
@@ -81,7 +82,7 @@ public:
   const auto&v=*vegetation;SaveMeta m;m.identity=activeIdentity;m.origin=catalogueOrigin;m.inventory=inventory;m.cargoHold=cargoHold;
   m.flora=ecology::capture(v.nativeTrees,v.nativePlants,floraRandom.a);m.garden=cultivation::capture(v.nativeTrees);
   m.trail=trail.save();m.relief=relief;m.prairie=prairieLife;m.sails=sail::capture(sailLife,v.nativeTrees);m.book=fieldBook.capture(inventory,cargoHold);
-  m.geodes=geodes;m.probes=probeField;m.meadow=meadowWatch;m.iolite=ioliteVeins;m.heat=heatVeins;m.water=surfaceWater;m.lava=surfaceLava;
+  m.ruins=ruins;m.geodes=geodes;m.probes=probeField;m.meadow=meadowWatch;m.iolite=ioliteVeins;m.heat=heatVeins;m.water=surfaceWater;m.lava=surfaceLava;
   m.inLava=thermalContact.in;m.scorch=thermalMarks;m.combat=encounter;m.returns=std::make_pair(rescue,vital);m.surfaceShipX=surfaceShipX;
   auto a=access;a.y=ship::floor(world,a.x);m.access=ship::AccessState::capture(a,player);
   m.timestamp=timestamp;m.clock=clock;m.played=played;m.cameraX=cameraX;m.cameraY=cameraY;return m;

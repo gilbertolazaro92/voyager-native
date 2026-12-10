@@ -1,4 +1,8 @@
-# Ronda156 — señales LR-01 entre mundos
+# Ronda157 — exteriores de vestigios
+
+Fuentes **0.157.0 / base1.7.50 parcial**. Exteriores L-07/D-12 persistentes en primeras visitas perfiladas; apoyos protegidos y sin recompensas ni interiores ficticios. Cierre único: `cierres/RONDA-157.md`.
+
+# Histórico156 — señales LR-01 entre mundos
 
 Fuentes **0.156.0 / base1.7.50 parcial**. Índice consultivo de cargas selladas, guía local exacta y enlaces a cartas por estrella/cuerpo. Cargas únicas por mundo; sin recogida remota ni migración silenciosa de claves. Validación/cierre único: `cierres/RONDA-156.md`. Detalles y límites del bloque al final.
 
@@ -493,3 +497,9 @@ Validación y resultado únicos: `cierres/RONDA-156.md`. Oráculo1750 independie
 NO probado juego principal completo ni hardware Atom/GMA950/FPS/audio/mando físicos, partidasWeb, campaña/paridad global. Interiores LR, ledger central Web/ids globales, vestigios extra por horizonte, fortalezas/oleadas/F0 fuera de este bloque. Expediciones se conserva. Sin jugable/ZIP/Drive ni cierres auxiliares.
 
 El circuito156 de recogida pagada y retorno estelar valida combustible de traje mejorado distinto del centinela Native100. El lector MobileReturn instala primero el frame guardado validado antes de proyectar Session; conserva formato e igualdad estricta de recursos, y rechaza discrepancias y exceso de capacidad sin reemplazar la partida viva.
+
+## Ronda157 — exteriores de vestigios en primeras visitas
+Primeras visitas **perfiladas** del gestor y destinos naturales/interestelares nuevos conservan presencia explícita de exteriores L-07/D-12, incluso cuando no cabe ningún sitio. `Native31` compone geología30 y ecología27–29 sin cambiar Journey1–9. Coordenadas, apoyos y cortes de cúpula (máximo seis por sitio) pertenecen al único entorno del mundo; no se generan al cargar/revisitar ni se añaden a Native1–30. Requiere lector157 para los nuevos31.
+El algoritmo1750 de colocación consume una instantánea de reservas **nativas** inmutables: terreno natural/geología actual, nave, flora/fauna y bases de encuentros existentes. No se importa otro fieldLayout ni Selene ausente, ni se afirma paridad global con Web. Los cortes se aplican sin minería ni recompensa y sus apoyos se protegen antes de progresar la herramienta. Superficie GL1.4 con siluetas simplificadas celadón/ámbar y aviso de puerta: **interior aún no porteado**. Sin acción de entrar falsa, cofres, guardias, créditos ni segundo dueño de recursos.
+QA exigida: oráculo independiente1750 `placeVestiges/fixedFoot/ruinNear` sobre instantáneas explícitas planas/con caverna y cortes reales; integración nativa/Native31/importación/Manager/guardado/recarga, recorridos natural/Gxx/S0 sin regenerar o duplicar recursos, baseline literal156, rechazoCRC/OOM/IO y minería de apoyo con control negativo. Matriz CPU64/i686AtomSSE2/ASanUBSanCPU + SDL/GL1.4 y humo. Resultado único: `cierres/RONDA-157.md`; no se atribuye PASS fuera del cierre oficial.
+NO probado juego principal completo, hardware Atom/GMA950/FPS/audio/mando físicos, SDL sanitizado, partidasWeb/campaña/paridad global. Interiores/cofres/guardias de vestigios, Sol/homeHosts/beacon y fortalezas/oleadas/F0 fuera del bloque. Expediciones se conserva. Sin ZIP/Drive/jugable ni cierre auxiliar.

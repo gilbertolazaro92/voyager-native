@@ -1,0 +1,130 @@
+{
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.zip": "15cc87fe903d9e24060a2650f247f2572958b9f74d087d759cdac98a5188ddee",
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.md": "e0f69b1da03a4e603ba16c183f49ab480fd10c9e0961cee1a80c341fb28c1298",
+    "/home/user/mantenimiento/limpieza-post142/drive.json": "6a065ce22aa901088188be84f9d41f9cf23043f3b9fd0cb5a2a0fc4c44adff05",
+    "/home/user/mantenimiento/limpieza-post142/resultado.json": "a6a8be65682c0c239a375b206340a3cf47b5b24ed8171dad84de9121463c7c58"
+  },
+  "id": "157",
+  "tag": "ronda-157",
+  "closure": "cierres/RONDA-157.md",
+  "shared_owners": true,
+  "planning_note": "PLAN antes de producto157. Mayor bloque prudente exteriores L07/D12: algoritmo original vestige_sites1750 sobre snapshot INMUTABLE de reservas nativas reales (no importar fieldLayout ni Selene ausentes), primeras visitas perfiladas explicitamente opt-in; Native31 conserva presencia incluso vacia, geometria exacta/cortes <=6 por cupula, sin rehacer terreno ni regenerar en visitas/cargas. Ausencia1-30 no autoactiva. Bases protegidas contra mineria antes de pagar/progresar, cortes de fundacion no dan recursos. Render CPUrect GL14 y aviso puertas/interiores pendientes SIN accion falsa/recompensa. Native31 compone geodes30 y ecologyLayout27-29; mismo Journey9, pagoSession unico, valida antes publish. No cofres/guardias/interiores/SolhomeHosts/beacon/fortalezas/oleadas/F0. QA oraculo JS original placeVestiges en snapshot explicito (no paridad fieldLayout), baseline156 literal, rollbackCRC/OOM/IO, cortes/pilares y no-stock, local/Gxx/S0/reload/import, matriz64/i686AtomSSE2/ASanUBSanCPU/SDLGL+humo. Sin Main/jugable/ZIP/Drive/actas. Cierre unico<=15lineas via round_close.py.",
+  "changed": "Exteriores L-07/D-12 en primeras visitas perfiladas, geometría/cortes guardados Native31, apoyos protegidos y representación/aviso en superficie. Históricos1–30 sin nuevos sitios; interiores y recompensas pendientes. Fuentes0.157.0/base1.7.50 parcial.",
+  "not_tested": "Juego principal completo, hardware Atom/GMA950/FPS/audio/mando físicos, SDL sanitizado, partidasWeb/paridad global. Interiores/cofres/guardias de vestigios, Sol/homeHosts/beacon y fortalezas/oleadas/F0 fuera del bloque.",
+  "risks": "Native31 requiere lector157; los guardados anteriores no reciben vestigios. Colocación original sobre reservas nativas, no paridad fieldLayoutWeb/Sol. Sólo exteriores: sin cofres, guardias ni interiores.",
+  "next": "Integrar interiores/encuentros y cofres de vestigios con su única autoridad de recursos tras cotejar1750; conservar exterioress157, mundos históricos y Expediciones. Fortalezas aplazadas; sin distribución rutinaria.",
+  "changes": [
+    "rounds/000157-vestige-exteriors.json",
+    "src/vestige_surface.hpp",
+    "src/vestige_exterior_art.hpp",
+    "src/state.hpp",
+    "src/surface_new_game.hpp",
+    "src/surface_restore.hpp",
+    "src/surface_state.hpp",
+    "src/surface_runtime.hpp",
+    "src/ground_surface_view.hpp",
+    "src/surface_flight_owner.hpp",
+    "src/expedition_handoff.hpp",
+    "src/return_flight.hpp",
+    "src/journey_host.hpp",
+    "src/journey_visual.hpp",
+    "src/build_identity.hpp",
+    "tests/vestiges157_tests.cpp",
+    "tests/vestiges157_sdl_tests.cpp",
+    "tools/check-vestiges157.py",
+    "tools/oracle-vestiges157.cjs",
+    "reference/vestiges1750-157/oracle.jsonl.gz",
+    "reference/vestiges1750-157/provenance.json",
+    "reference/active-version.json",
+    "PLAN-1x1-1.7.50.md",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "package.json",
+    "package-lock.json",
+    "src/journey.hpp",
+    "src/journey_crossing.hpp",
+    "src/journey_manager.hpp"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "vestiges157-oracle",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-vestiges157.py",
+          "oracle",
+          "{scratch}"
+        ],
+        "expect": "VESTIGES157_ORACLE_PASS",
+        "timeout": 1800
+      }
+    ],
+    "normal": [
+      {
+        "name": "vestiges157-native",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-vestiges157.py",
+          "native",
+          "{scratch}"
+        ],
+        "expect": "VESTIGES157_NATIVE_PASS",
+        "timeout": 1800
+      }
+    ],
+    "i686": [
+      {
+        "name": "vestiges157-i686",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-vestiges157.py",
+          "i686",
+          "{scratch}"
+        ],
+        "expect": "VESTIGES157_I686_PASS",
+        "timeout": 1800
+      }
+    ],
+    "sanitizadores": [
+      {
+        "name": "vestiges157-sanitizers",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-vestiges157.py",
+          "sanitizers",
+          "{scratch}"
+        ],
+        "expect": "VESTIGES157_SANITIZERS_PASS",
+        "timeout": 1800
+      }
+    ],
+    "sdl_gl": [
+      {
+        "name": "vestiges157-sdl",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-vestiges157.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "VESTIGES157_SDL_PASS",
+        "timeout": 1800
+      }
+    ],
+    "humo": [
+      {
+        "name": "vestiges157-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-vestiges157.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "VESTIGES157_SMOKE_PASS",
+        "timeout": 1800
+      }
+    ]
+  }
+}
