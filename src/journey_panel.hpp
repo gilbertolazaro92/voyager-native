@@ -193,11 +193,11 @@ struct JourneyPanel {
    add(Kind::OrbitPrevious,"Cuerpo anterior",ui);add(Kind::OrbitNext,"Cuerpo siguiente",ui);
    add(Kind::OrbitAccept,out.orbitOffer&&out.orbitOffer->kind==Kind::DeferredDestination?"No porteado / En construccion":out.orbitOffer&&out.orbitOffer->kind==Kind::BodyPlan?"Preparar viaje a "+target:"Viajar a "+target,game&&out.orbitOffer&&out.orbitOffer->enabled);
   }else if(out.atlas.open()){
-   out.title="Carta estelar / SOLO CONSULTA";out.location="Origen real "+out.atlas.origin+" / referencia G00";
+   out.title="Carta estelar / SOLO CONSULTA";out.location=out.atlas.location();
    add(Kind::AtlasClose,"Cerrar carta estelar",ui);
    auto chart=[&](const char*label,int id){add(Kind::AtlasCommand,label,ui);out.buttons.back().cargoIndex=id;};
    if(out.atlas.remote()){chart("Volver a la carta",8);chart("Cuerpo anterior",1);chart("Cuerpo siguiente",2);}
-   else{chart("Consultar sistema (sin viajar)",3);chart("Siguiente puerto",4);chart("Mostrar / ocultar ruta",5);chart("Referencia SOL",10);chart("Ver codigo (sin copiar partida)",9);}
+   else{if(out.atlas.located()){chart("Volver al origen guardado",12);chart("Seleccionar primera escala",11);}chart("Consultar sistema (sin viajar)",3);chart("Siguiente puerto",4);chart("Mostrar / ocultar ruta",5);chart("Referencia SOL",10);chart("Ver codigo (sin copiar partida)",9);}
   }else if(out.gear.open){
    const auto work=JourneyGearBook::work(journey);out.title="Cuaderno de equipo EVA / consulta";
    if(out.gear.sheet>=0){add(Kind::GearBack,"Volver al indice EVA",ui);add(Kind::GearPrevious,"Pagina anterior",ui&&out.gear.page>0);add(Kind::GearNext,"Pagina siguiente",ui&&out.gear.page+1<out.gear.pages(work));add(Kind::GearClose,"Cerrar cuaderno EVA",ui);}

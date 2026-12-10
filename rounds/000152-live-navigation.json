@@ -1,0 +1,77 @@
+{
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.zip": "15cc87fe903d9e24060a2650f247f2572958b9f74d087d759cdac98a5188ddee",
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.md": "e0f69b1da03a4e603ba16c183f49ab480fd10c9e0961cee1a80c341fb28c1298",
+    "/home/user/mantenimiento/limpieza-post142/drive.json": "6a065ce22aa901088188be84f9d41f9cf23043f3b9fd0cb5a2a0fc4c44adff05",
+    "/home/user/mantenimiento/limpieza-post142/resultado.json": "a6a8be65682c0c239a375b206340a3cf47b5b24ed8171dad84de9121463c7c58"
+  },
+  "id": "152",
+  "tag": "ronda-152",
+  "closure": "cierres/RONDA-152.md",
+  "shared_owners": false,
+  "planning_note": "ANTESproducto152: navegacion consultiva integrada desdeprocedencia151real;Chartorigenoptional porinstancia conservadefaultG00CLI/legacy144. JourneyAtlas snapshotimmutable captura herefromsavedstellar validated;sinadoptarlegacy,ring/ruta/puertos/escala/codigo desdehere;SOlreferenceexplicit yOrigencommand/Primertramo. NuevoJumpSurvey152 reflejajumpQuote1750costchargeleftwhyoriginal conservandoordenrechazos(sinpermisos/execute);fuenteRI01actualReturn.resources/Station.session,noNativehistorico ni fuel. Detalleperfil/start/puerto/riesgo/safeinicio+cotizacionreal/cabinaorbitacorecharge/termoxitalibreEVAybodega,NOestimacionmineralnodisponible/NOcomprobarretornoobligatorio;warningshonestos. Consultar/seleccionarCambiaSOLOUI,ningunCommandnuevo/debito/codec/World/RNG/guardado/dueños. Bloqueprudenteantescrucepersistenteentreestrellas,NOinterstellarmove/fortalezas. Oraculoindependiente1750firstLeg/nextPortallfrom/dest+verbatimjumpQuoteconfixturesparaprioridadesbordes. QAenfocadaCPU/Sceneactualorigen28/S0/paidReturn+legacy144literal/regresion151oraculo;SDLHosttecladoratonpadfocusresizeF5reloadnewhost/chargefixturearchiveclaro ysmoke. NoGamebuild/i686/sanrutinariosporpresentacionpura. Uncierre<=15commit/tag/noZIPDrivejugableauxiliares.",
+  "changed": "Cartaestelarconposicion151guardadayrutas/puertos/escalasdesdeella;cotizacionconsultiva1750RI01real(ida/restante/bloqueos)ysondeoperfilado.Sin saltos/debito/guardadonuevo,sinadoptarlegacy.Fuentes0.152.0/base1750parcial.",
+  "not_tested": "Matriznormal/i686/sanitizadores(presentacionlecturaprivadasindueños/economia/formatos),Appmain/jugabledistribuido/hardwareAtomGMA950FPS/audio-mandofisicos/Websaves/paridadglobal1750/crucepersistenteinterestelar/fortalezas/oleadas/F0/horizontesampliados. Nooraculoshistoricosausentes.",
+  "risks": "Cotizacion no esautorizacion ni botondeviaje:elcruceatomico noimplementado.AusenciaprocedenciaconservareferenciaG00sinGPSniRI01comosaltonavegable.RI01noesfuel,niunidadesTRminadasnireservaobligatoriadevuelta.",
+  "next": "Cruceinterestelarpersistente requiereplanseparadoautoridadgalaxia/guardadocanonical/dueños/debitoatomicoymatrizcompleta.Ahora152solonavegacioninformadareal.SinretirarExpedicionesnifortalezas.",
+  "changes": [
+    "rounds/000152-live-navigation.json",
+    "src/stellar_chart.hpp",
+    "src/journey_jump_survey.hpp",
+    "src/journey_atlas.hpp",
+    "src/journey_panel.hpp",
+    "src/build_identity.hpp",
+    "tests/navigation152_tests.cpp",
+    "tests/navigation152_sdl_tests.cpp",
+    "tools/check-navigation152.py",
+    "tools/oracle-navigation152.cjs",
+    "reference/navigation1750-152/oracle.jsonl.gz",
+    "reference/navigation1750-152/provenance.json",
+    "reference/active-version.json",
+    "PLAN-1x1-1.7.50.md",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "package.json",
+    "package-lock.json"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "navigation152-cpu",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-navigation152.py",
+          "cpu",
+          "{scratch}"
+        ],
+        "expect": "NAVIGATION152_CPU_PASS",
+        "timeout": 1800
+      },
+      {
+        "name": "navigation152-sdl",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-navigation152.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "NAVIGATION152_SDL_PASS",
+        "timeout": 1800
+      }
+    ],
+    "humo": [
+      {
+        "name": "navigation152-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-navigation152.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "NAVIGATION152_SMOKE_PASS",
+        "timeout": 1800
+      }
+    ]
+  }
+}

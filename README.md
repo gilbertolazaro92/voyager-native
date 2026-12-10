@@ -1,3 +1,15 @@
+# Ronda152 — navegación desde la posición estelar guardada
+
+Fuentes **0.152.0 / base1.7.50 parcial**. La carta de una expedición perfilada151 se sitúa en su estrella **guardada**, no en SOL: radios20/40/60, ruta de menor consumo y menos escalas, primer tramo y ciclo de puertos parten del mismo origen. Los controles **Origen guardado**, **Primera escala** y **Referencia SOL** sólo seleccionan; nunca trasladan la nave. Las partidas históricas sin esa procedencia conservan la carta de referenciaG00 y no reciben una ubicación inventada.
+
+La ficha de sistema muestra el perfil real y una **cotización consultiva** del original1750: reservaRI-01 actual, coste directo, restante y motivos (misma estrella, cerrada, alcance, cabina/órbita, núcleo, carga). La carga se lee del dueño actual de regreso/estación, no de inventarios congelados ni del fuel de maniobra. TX libre en EVA/bodega excluye favoritos; mineral del destino: **sin sondear**. No se promete recarga por los puertos de una ruta ni se exige una reserva de vuelta.
+
+**El cruce interestelar aún no está integrado:** no existe botón de salto, débito, reserva, nuevo guardado ni cambio de escenario desde esta carta. Su transacción atómica de llegada, recursos y mundos entre sistemas requiere una ronda propia y matriz de persistencia. Fortalezas/oleadas/F0 aplazadas y Expediciones conservado.
+
+QA enfocada por presentación/lectura privadas: original1750 (192orígenes de ruta, 24480cotizaciones), CPU/Scene, regresión literal144 y perfil151, SDLGL real con teclado/ratón/mando virtual/foco/resize, humoF5/recarga/nuevoHost. Resultado oficial exclusivamente en `cierres/RONDA-152.md` mediante `tools/round_close.py enfocada --plan rounds/000152-live-navigation.json`. Sin recompilar/distribuir el juego principal ni ZIP/Drive rutinarios; no se afirma hardware real ni paridad global1750.
+
+---
+
 # Ronda151 — perfiles estelares en expediciones nuevas
 
 Fuentes **0.151.0 / base1.7.50 parcial**. En el gestor de Expediciones: **F8 → ELEGIR ESTRELLA / PERFIL REAL**. La semilla introducida es aquí la raíz galáctica; se elige explícitamente una de sus32estrellas y después un planeta o luna nofortaleza. Crear abre una rama independiente con recursos iniciales: **no es un salto, no traslada inventarios y no adopta la ubicación desde la carta**. El flujo histórico de elegir cuerpo directamente sigue disponible, con sus opciones y cancelación predeterminada.

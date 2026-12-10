@@ -17,7 +17,7 @@
 
 Ritmo alto con bloques coherentes y verificables. Plan nuevo ANTES de producto. QA enfocadaCPU/SDL+humo en presentación/referencia; completa si toca dueños compartidos/guardado/economía o si el usuario pide hito. Un cierre≤15líneas por ronda mediante tools/round_close.py, commit/tag nuevos. Sin amendar/reetiquetar ni restaurar históricos para aparentar archivos presentes. Sin informes/recibos/manifiestos/TARQA auxiliares de cierre; conservar sólo logs de diagnóstico locales.
 
-No jugable/ZIP/subidaDrive por rutina. Última distribución solicitada142; fuentes143–151 no implican nueva entrega. LimpiezaPOST142 completada, no repetirla al implementar. Original137, delta1750, Git, partidas, QA y entregas necesarias preservados; operativos externos fueraZIP/Drive.
+No jugable/ZIP/subidaDrive por rutina. Última distribución solicitada142; fuentes143–152 no implican nueva entrega. LimpiezaPOST142 completada, no repetirla al implementar. Original137, delta1750, Git, partidas, QA y entregas necesarias preservados; operativos externos fueraZIP/Drive.
 
 ObjetivoLinuxi686/SDL2/OpenGL1.4/AtomN270/2GB/GMA950, sin afirmar rendimiento por Mesa/Xvfb; ni navegador/JSruntime/shadersFBO/multijugador/táctil. No equivalencia de partidasWeb ni paridad global por actualizar el número de referencia. Última estimación orientativa del alcance previo~70%(65–75%)/14–22rondas: revisar por familias contra1750 sólo autorizado, sin cuenta atrás por rondas o archivos.
 
@@ -32,3 +32,6 @@ Viento/seis precipitaciones desde clima real+abrigo/cabina/altitud/luna, fauna o
 
 ##151 — perfiles iniciales con procedencia autoritativa
 Gestor opt-in selecciona estrella y cuerpo de una galaxia inicial32; FreshOrigin guarda raíz/índice explícitos (CATALOG26 revisión3, receta de terreno2) sin convertir ningún Native histórico. Semilla/espectro/nombre/bandas/S0 derivados y validados; geología/ecología, presencia orbital, destinos locales, parked/archivos, S0/regreso pagado, cielo/luz y mapas consumen el mismo origen. Selector histórico y ausencia de perfil conservados; cuerposfortaleza excluidos en la modalidad nueva. NO campaña/saltos ni chartedSystem/horizontes ampliados. Matriz completa por codec/dueños, baseline byteexact tag150 y original1750 de perfiles/superficies crudas; único cierre151. No actualizar porcentaje por contar rondas ni recontar este bloque como viaje interestelar.
+
+##152 — navegación informada, aún sin cruce interestelar
+Carta de origen151 guardado (radios/ruta/puertos/primera escala) y consultaSOL diferenciadas; legacy conserva referencia0. Ficha real K/G/A/S0 + jumpQuote1750 consultiva con RI01 actual y motivos en el mismo orden, sin permiso ni débito. TX libreEVA/bodega sin favoritos; local sin sondear. Snapshot privado por apertura, consumidorScene/Host real, ningún estado/codec/owner nuevo. Oráculo1750192orígenes/24480cotizaciones y QA enfocadaCPU/SDL/humo con regresiones. Lo siguiente sigue siendo el cruce atómico multisisistema/recursos/guardado;152noesviaje ni campaña completada.

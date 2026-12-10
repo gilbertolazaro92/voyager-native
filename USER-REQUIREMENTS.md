@@ -1,3 +1,9 @@
+# Petición vigente152 — siguiente bloque integrado al mayor ritmo prudente
+
+Navegación desde procedencia151 y cotización real1750 en la interfaz jugada; datos de dueño actual, sin adoptar ubicación para legacy ni convertir consulta en viaje. Cruce interestelar persistente pendiente: no fingirlo con cambio de escenario. QA proporcionalCPU/SDL+humo por lectura/presentación privadas, único cierre≤15líneas/commit/tag; sin fortalezas/oleadas/F0, retirar Expediciones ni distribución rutinaria.
+
+---
+
 # Petición vigente151 — continuar al mayor ritmo prudente
 
 - Bloque coherente con consumidor real: perfiles de estrella en expediciones NUEVAS con procedencia explícita y validación de identidad/persistencia. No presentar un selector consultivo como campaña ni adoptar la ubicación de partidas existentes.
