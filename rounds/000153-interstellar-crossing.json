@@ -1,0 +1,138 @@
+{
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.zip": "15cc87fe903d9e24060a2650f247f2572958b9f74d087d759cdac98a5188ddee",
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.md": "e0f69b1da03a4e603ba16c183f49ab480fd10c9e0961cee1a80c341fb28c1298",
+    "/home/user/mantenimiento/limpieza-post142/drive.json": "6a065ce22aa901088188be84f9d41f9cf23043f3b9fd0cb5a2a0fc4c44adff05",
+    "/home/user/mantenimiento/limpieza-post142/resultado.json": "a6a8be65682c0c239a375b206340a3cf47b5b24ed8171dad84de9121463c7c58"
+  },
+  "id": "153",
+  "tag": "ronda-153",
+  "closure": "cierres/RONDA-153.md",
+  "shared_owners": true,
+  "planning_note": "ANTESproducto153: primercruceREALsoloReturnpagadoconcoreinstalado/orbitafisica/procedencia151,reglasoriginal1750quotecompartidasenjump_quote.hpp;destino32estrellasmismaroot/startpacificorecipe2cruda,nofortalezas. Sourceworld+parked→awayinertsinportable,presupuestototal64/max31estrellas/max24parkedlocal;destinohistoricooregeneracionnativaestrellareal,frameorbitacontinuafuel/vitals/stock/book/toolactual. UniqueSessionreceiptpagadaquedaancladaalaultimaS0legitima,NOinventarestacionremota(nipermisoparaservicios):RemoteReturnexplicitamenteJourney8(state.localMobileReturnformato1 +galaxySeed+away)strictnuevo;local1-7intactosparaReturnenanchor/Stationnormalylegacy,crossedcontextrootinmutable. SessionprepareReturnedJumpprivado20/40/60actualizaambasbaselines+receiptantespublish,stagingmaxbytesantesrename. JourneyTransaction.jumpIntoigualsinglefileatomicpublisheduncertainswap/staletoken;ControllerJumpnuevafronteraGUARDACAMBIOSactuales+arribacompleta(dirtypermitidoSOLOoperacionnuevaquenopierdencambios,norelajarantexistentes). UIAtlasdetailprepare→confirmcanceldefault/release+stale(fence);gatesrevalidanownerjustoantesIO;nosaltoconsultar/held/reloadnoguardarcobrosegundo. RemoteReturnplayingground/cargo/reactor/localnaturalpreservaanchorprivado;newremoteS0bloqueadaconrazonexplicita,yS0ancladoreingresaalllegaralorigen. Noatanormalstationfalsa,saltosnocampañacompleta/niampliacionhorizontes/niunificartitulo. QAoriginal1750engageDrivearrivalRecordsingleplaycontratoejecutadoindependiente(sinmultiplayer),quote152literal,fullCPU64/i686/San/SDLnormalSan+humo.Keymousepadfocus/cancel/bajacarga/fuel/keyhold/stale/IO3+fsyncuncertain/OOM/payloadCRCvalidtamper/legacybytecanonical/sourceexcavation+favorites/cargo/caps/remoteEVA/local/returnsourceS0/sourcebiglimits. Uncierre<=15porround_close,noZIPDrivejugable/auxactas. QAresourceadjustment153: SDLsanO1compiler1500stimeout2GB→O0mismaASanUBSan/aserciones,sinproductoeditado. CacheoptativaSOLOELFQAdefuentes/tests/referenciasidenticosalinputs.jsonPOSTPASS,copiaverificaSHA/arquitectura,modosflagsidenticosyTODOSlosbinariosseejecutanotravez.Noresultadosreutilizados.",
+  "changed": "PrimercruceinterestelarREALdeexpedicionperfiladaconRI01pagado:debito+arribacompletaatomicamente,entornosawayinertescargables/regreso/groundylocalremotos;Journey8explicito,sinconvertirlegacy.S0remotasaunbloqueadas,sinfortalezas.Fuentes0.153.0/base1750parcial.",
+  "not_tested": "Appmain/jugabledistribuido/hardwareAtomGMA950FPS/audio-mandofisicos/Websaves/paridadglobal1750/campañacompleta/S0remotas(requierenownhandofflegitimo)/horizontesampliados/fortalezas/oleadas/F0.Multiplayer/tactilfueraalcance.Nooraculoshistoricosausentes.",
+  "risks": "Journey8requireslector153;lectorespreviosrechazan. RecursospagadosancladosaultimaS0legitima,sinaccesoaS0remotahastaownerfuturo.Cruceunavia,noreservaobligatoriavuelta;sinTX/cargapuedequedaraislado,pilotoelige.Cotizacionrevalidadaantesstaging/IO,publisheduncertainnosecobradenuevo.",
+  "next": "CompletartraspasoalegitimaS0enotrasestrellasypersistenciaregionaldelosserviciossinclonarrecursos,conmatrizporcompartidos.NOretirarExpedicionesnifortalezas.SinZIPDriveporrutina.",
+  "changes": [
+    "rounds/000153-interstellar-crossing.json",
+    "src/jump_quote.hpp",
+    "src/journey_jump_survey.hpp",
+    "src/journey.hpp",
+    "src/journey_crossing.hpp",
+    "src/journey_archive.hpp",
+    "src/journey_repository.hpp",
+    "src/yard_session.hpp",
+    "src/station_expedition.hpp",
+    "src/return_flight.hpp",
+    "src/journey_controller.hpp",
+    "src/journey_panel.hpp",
+    "src/journey_atlas.hpp",
+    "src/journey_scene.hpp",
+    "src/build_identity.hpp",
+    "tests/crossing153_tests.cpp",
+    "tests/crossing153_sdl_tests.cpp",
+    "tools/check-crossing153.py",
+    "tools/oracle-crossing153.cjs",
+    "reference/crossing1750-153/oracle.jsonl.gz",
+    "reference/crossing1750-153/provenance.json",
+    "reference/active-version.json",
+    "PLAN-1x1-1.7.50.md",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "package.json",
+    "package-lock.json"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "crossing153-oracle",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-crossing153.py",
+          "oracle",
+          "{scratch}"
+        ],
+        "expect": "CROSSING153_ORACLE_PASS",
+        "timeout": 1800
+      }
+    ],
+    "normal": [
+      {
+        "name": "crossing153-native",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-crossing153.py",
+          "native",
+          "{scratch}"
+        ],
+        "expect": "CROSSING153_NATIVE_PASS",
+        "timeout": 1800
+      }
+    ],
+    "i686": [
+      {
+        "name": "crossing153-i686",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-crossing153.py",
+          "i686",
+          "{scratch}"
+        ],
+        "expect": "CROSSING153_I686_PASS",
+        "timeout": 1800
+      }
+    ],
+    "sanitizadores": [
+      {
+        "name": "crossing153-sanitizers",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-crossing153.py",
+          "sanitizers",
+          "{scratch}"
+        ],
+        "expect": "CROSSING153_SANITIZERS_PASS",
+        "timeout": 1800
+      }
+    ],
+    "sdl_gl": [
+      {
+        "name": "crossing153-sdl",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-crossing153.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "CROSSING153_SDL_PASS",
+        "timeout": 1800
+      },
+      {
+        "name": "crossing153-sdl-san",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-crossing153.py",
+          "sdl-san",
+          "{scratch}"
+        ],
+        "expect": "CROSSING153_SDL_SAN_PASS",
+        "timeout": 1800
+      }
+    ],
+    "humo": [
+      {
+        "name": "crossing153-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-crossing153.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "CROSSING153_SMOKE_PASS",
+        "timeout": 1800
+      }
+    ]
+  }
+}

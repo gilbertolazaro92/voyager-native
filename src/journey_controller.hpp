@@ -19,7 +19,7 @@ public:
  enum class Durability {Unknown,Confirmed,Uncertain};
  enum class Code {NoEffect,InputFenced,Applied,Refused,NeedsCheckpoint,AwaitingArrival,Saved,PublishedUncertain,Reloaded};
  enum class Recovery {KeepLocal,DiscardLocal};
- enum class Action {BeginReturn,BeginTransit,CancelTransit,AcceptArrival,AcceptDeparture,DockAgain,
+ enum class Action {Jump,BeginReturn,BeginTransit,CancelTransit,AcceptArrival,AcceptDeparture,DockAgain,
                     ClosePanel,ExchangeOpen,ExchangeClose,EnvironmentOpen,EnvironmentClose,
                     VendKit,Recycle,Upgrade,Liner,Mill,BuyCore,CargoSend,CargoWithdraw,CargoMatch,CargoFavoriteEva,CargoFavoriteHold,SystemsOpen,SystemsClose,ReactorInstall,ReactorRecharge,RecoveryNext,RecoveryCollect,ActivateInitialSurface,BookRead,CounterOpen,CounterClose,BuyLot,BuyMetal};
  using Fault=JourneyRepository::Fault;
@@ -53,7 +53,7 @@ private:
   return result;
  }
  static Result status(Code code,const char*message=""){Result r;r.code=code;r.message=message;return r;}
- static bool boundary(Action a){return a==Action::BeginReturn||a==Action::BeginTransit||a==Action::CancelTransit||a==Action::AcceptArrival||a==Action::AcceptDeparture||a==Action::DockAgain;}
+ static bool boundary(Action a){return a==Action::Jump||a==Action::BeginReturn||a==Action::BeginTransit||a==Action::CancelTransit||a==Action::AcceptArrival||a==Action::AcceptDeparture||a==Action::DockAgain;}
  static bool cargoAction(Action a){return a==Action::CargoSend||a==Action::CargoWithdraw||a==Action::CargoMatch||a==Action::CargoFavoriteEva||a==Action::CargoFavoriteHold;}
  bool suitable(Action a)const{
   const auto p=live_->phase();
@@ -62,17 +62,19 @@ private:
   if(a==Action::RecoveryNext||a==Action::RecoveryCollect)return p==Journey::Phase::Return||p==Journey::Phase::Flight;
   if(cargoAction(a))return p==Journey::Phase::Flight||p==Journey::Phase::Station||p==Journey::Phase::Return;
   if(a==Action::SystemsOpen||a==Action::SystemsClose||a==Action::ReactorInstall||a==Action::ReactorRecharge)return p==Journey::Phase::Station||p==Journey::Phase::Return;
+  if(a==Action::Jump)return p==Journey::Phase::Return;
   if(a==Action::BeginTransit)return p==Journey::Phase::Flight||p==Journey::Phase::Return;
   if(a==Action::CancelTransit)return p==Journey::Phase::Transit;
   if(a==Action::AcceptArrival)return p==Journey::Phase::Arrival;
   return p==Journey::Phase::Station;
  }
  Result transition(const Command&c,Fault fault){
-  if(dirty_)return status(Code::NeedsCheckpoint,"Checkpoint current changes before changing journey phase");
+  if(dirty_&&c.action!=Action::Jump)return status(Code::NeedsCheckpoint,"Checkpoint current changes before changing journey phase");
   input_.fence(); // also fences unsuccessful attempts; before any possible rename
   try{
    JourneyRepository::Written written;
    switch(c.action){
+    case Action::Jump:written=JourneyTransaction::jumpInto(live_,repository_,token_,c.id,fault);break;
     case Action::BeginReturn:written=JourneyTransaction::returnInto(live_,repository_,token_,fault);break;
     case Action::BeginTransit:written=JourneyTransaction::beginTransitInto(live_,repository_,token_,c.id,fault);break;
     case Action::CancelTransit:written=JourneyTransaction::cancelTransitInto(live_,repository_,token_,fault);break;
@@ -174,7 +176,7 @@ public:
   // Bounded, typed UI payload. No arbitrary JSON/resources/path/token imports.
   if(c.id.size()>64||c.batch.size()>32||c.soil<0||c.soil>8)return status(Code::Refused,"Invalid command payload");
   switch(c.action){
-   case Action::BeginReturn:case Action::BeginTransit:case Action::CancelTransit:case Action::AcceptArrival:case Action::AcceptDeparture:case Action::DockAgain:
+   case Action::Jump:case Action::BeginReturn:case Action::BeginTransit:case Action::CancelTransit:case Action::AcceptArrival:case Action::AcceptDeparture:case Action::DockAgain:
    case Action::ClosePanel:case Action::ExchangeOpen:case Action::ExchangeClose:case Action::EnvironmentOpen:case Action::EnvironmentClose:
    case Action::CargoSend:case Action::CargoWithdraw:case Action::CargoMatch:case Action::CargoFavoriteEva:case Action::CargoFavoriteHold:
    case Action::BookRead:case Action::ActivateInitialSurface:case Action::RecoveryNext:case Action::RecoveryCollect:
@@ -188,10 +190,12 @@ public:
   if(blocked_)return status(Code::Refused,"Storage recovery required before gameplay");
   if(!input_.command(c.generation,c.serial))return status(Code::InputFenced);
   if(!suitable(c.action))return status(Code::Refused,"Action does not belong to the current journey phase");
+  if(c.action==Action::Jump){auto why=live_->jumpReason(c.id);if(!why.empty())return status(Code::Refused,("Salto: "+why).c_str());}
   if(c.action==Action::BeginTransit){
    auto presence=live_->orbit();
    if(!presence)return status(Code::Refused,"Physical linked orbit required");
    auto system=catalog::originSystem(presence->systemSeed,presence->stellar);
+   if(system.yard&&system.yard->id==c.id&&live_->phase()==Journey::Phase::Return&&!live_->returning().anchoredHere())return status(Code::Refused,"S0 remota: traspaso aun no integrado");
    if((!system.yard||system.yard->id!=c.id)&&!live_->bodyTravelReason(c.id).empty())return status(Code::Refused,"Natural destination unavailable or not integrated");
   }
   if(c.action==Action::BookRead){

@@ -79,7 +79,53 @@ class JourneyArchive {
   expected.bind(expected.capture(s.return_->trajectory_->retainedSystems().inventory,s.return_->trajectory_->retainedSystems().cargo),s.evaStock(),s.holdStock());
   return bookText(currentBook(s))!=bookText(expected.capture(s.evaStock(),s.holdStock()));
  }
+ //153 Explicit galactic envelope. Old1-7 readers/validators stay strict.
+ static const catalog::Origin&where(const Journey&s){
+  const catalog::Origin*o=nullptr;
+  if(s.return_&&s.return_->trajectory().retainedMeta().origin)o=&*s.return_->trajectory().retainedMeta().origin;
+  else if(s.flight_&&s.flight_->retainedMeta().origin)o=&*s.flight_->retainedMeta().origin;
+  else if(s.transit_&&s.transit_->retainedOrigin().retainedMeta().origin)o=&*s.transit_->retainedOrigin().retainedMeta().origin;
+  else if(s.station_&&s.station_->retainedSurfaceHistory().retainedMeta().origin)o=&*s.station_->retainedSurfaceHistory().retainedMeta().origin;
+  need(o&&o->stellar);catalog::originBody(*o);return *o;
+ }
+ static const char*phaseName(const Journey&s){return s.phase()==Journey::Phase::Flight?"flight":s.phase()==Journey::Phase::Transit?"transit":s.phase()==Journey::Phase::Arrival?"arrival":s.phase()==Journey::Phase::Return?"return":"station";}
+ static J worldRows(const Journey::Worlds&w){auto rows=catalog::array();for(const auto&v:w){auto r=catalog::object();catalog::put(r,"body",catalog::json(v.first));catalog::put(r,"native",catalog::json(v.second));rows.values.push_back(std::move(r));}return rows;}
+ static Journey::Worlds readWorlds(const J&rows,uint32_t seed,const catalog::StellarOrigin&stellar,const std::string&current,size_t maximum){
+  need(rows.type==J::Array&&rows.values.size()<=maximum);Journey::Worlds result;std::string previous;
+  for(const auto&r:rows.values){shape(r,{"body","native"});auto id=text(r.get(u"body"),64);need(!id.empty()&&id!=current&&(previous.empty()||id>previous));auto raw=text(r.get(u"native"),4*1024*1024);Journey::validateParked(raw,seed,id,stellar);result.emplace(id,std::move(raw));previous=id;}return result;
+ }
+ static J mobilePayload(const Journey&s){
+  need(s.return_&&!s.return_->anchoredHere()&&s.return_->arrived()&&!s.return_->outbound());auto p=catalog::object();catalog::put(p,"format",catalog::json("VoyagerMobileReturn"));catalog::put(p,"version",catalog::json(1));catalog::put(p,"phase",catalog::json(phaseName(s)));
+  catalog::put(p,"departure",catalog::json(StationArchive::encode(*s.return_->departure_)));
+  catalog::put(p,"environment",catalog::json(s.return_->environment()));catalog::put(p,"frame",StationArchive::frozen(*s.return_->trajectory_));catalog::put(p,"book",catalog::json(bookText(currentBook(s))));catalog::put(p,"worlds",worldRows(s.parked_));
+  J leg;if(s.bodyLeg_){leg=catalog::object();catalog::put(leg,"destination",catalog::json(s.bodyLeg_->destination));catalog::put(leg,"elapsed",catalog::json(s.bodyLeg_->elapsed));}catalog::put(p,"leg",leg);return p;
+ }
+ static std::unique_ptr<Journey>galactic(const J&j){
+  shape(j,{"format","version","phase","state"});need(j.get(u"format").is("VoyagerJourney"));auto&st=j.get(u"state");shape(st,{"galaxySeed","local","away"});uint32_t root=uint32_t(number(st.get(u"galaxySeed"),0,4294967295.));need(std::floor(st.get(u"galaxySeed").number)==st.get(u"galaxySeed").number);
+  auto&local=st.get(u"local");bool mobile=local.get(u"format").is("VoyagerMobileReturn");std::unique_ptr<Journey>out;
+  if(mobile){
+   shape(local,{"format","version","phase","departure","environment","frame","book","worlds","leg"});need(local.get(u"version").number==1);
+   auto station=StationArchive::decode(text(local.get(u"departure"),StationArchive::MAX_BYTES));need(station->holding());auto anchor=station->retainedSurfaceHistory().retainedMeta().origin;need(anchor&&anchor->stellar&&anchor->stellar->galaxySeed==root);
+   auto environment=SurfaceFlight::open(text(local.get(u"environment"),4*1024*1024));auto candidate=environment->materialize();auto o=candidate->catalogueOrigin;need(o&&o->stellar&&o->stellar->galaxySeed==root&&o->stellar!=anchor->stellar);
+   need(!candidate->inventory.used()&&!candidate->cargoHold.used()&&candidate->player.fuel==100&&candidate->vital.health==(candidate->rescue.phase==1?0:100)&&candidate->encounter.shield.value==100&&candidate->encounter.shield.delay==0&&!candidate->encounter.unit.fire&&candidate->encounter.unit.heat==0&&candidate->encounter.unit.lock==0&&candidate->encounter.unit.delay==0);
+   auto next=std::unique_ptr<ReturnFlight>(new ReturnFlight(std::move(station),std::move(environment)));next->surface_.swap(candidate);next->surfaceActive_=true;next->elapsed_=ReturnFlight::DURATION;
+   installFlight(*next->trajectory_,local.get(u"frame"),next->resources().state().stats.maxJet);ReturnFlight::current(*next->surface_,*next->departure_,*next->trajectory_);next->syncPhysical();next->surface_->vital.validate(next->capabilities());recovery::requirePair(next->surface_->rescue,next->surface_->vital,&next->surface_->inventory,next->capabilities());
+   out.reset(new Journey);out->return_.swap(next);
+   auto bytes=text(local.get(u"book"),512);std::istringstream input(bytes);auto book=book::read(input);need(bookText(book)==bytes);for(int id:currentBook(*out).known)need(book::contains(book.known,id));out->return_->surface_->fieldBook.bind(book,out->evaStock(),out->holdStock());need(bookText(currentBook(*out))==bytes);
+   out->parked_=readWorlds(local.get(u"worlds"),o->systemSeed,*o->stellar,o->body,Journey::MAX_PARKED);
+  }else{need(local.get(u"version").number>=1&&local.get(u"version").number<=7);out=fromPayload(local);}
+  out->crossed_=true;out->galaxySeed_=root;const auto&o=where(*out);need(o.stellar->galaxySeed==root);auto atlas=galaxy::makeGalaxy(root);auto&away=st.get(u"away");need(away.type==J::Array&&!away.values.empty()&&away.values.size()<=31);int previous=-1;
+  for(const auto&r:away.values){shape(r,{"star","worlds"});int i=int(number(r.get(u"star"),0,31));need(r.get(u"star").number==i&&i>previous&&i!=o.stellar->star);catalog::StellarOrigin stellar{root,i};auto worlds=readWorlds(r.get(u"worlds"),atlas.stars[size_t(i)].seed,stellar,"",Journey::MAX_PARKED+1);need(!worlds.empty());out->away_.emplace(i,std::move(worlds));previous=i;}
+  need(out->galacticWorlds()<=Journey::MAX_GALACTIC_WORLDS);
+  if(mobile){
+   const auto&anchor=*out->return_->departure_->retainedSurfaceHistory().retainedMeta().origin;auto it=out->away_.find(anchor.stellar->star);need(it!=out->away_.end()&&it->second.count(anchor.body));
+   auto&leg=local.get(u"leg");if(leg.type!=J::Null){shape(leg,{"destination","elapsed"});out->bodyLeg_=out->prepareBody(text(leg.get(u"destination"),64));out->bodyLeg_->elapsed=number(leg.get(u"elapsed"),0,YardTransit::DURATION);}
+   need(local.get(u"phase").is(phaseName(*out)));
+  }
+  need(j.get(u"phase").is(phaseName(*out)));return out;
+ }
  static std::unique_ptr<Journey>fromPayload(const J&j){
+  if(j.get(u"version").number==8)return galactic(j);
   if(j.get(u"version").number==6||j.get(u"version").number==7){
    bool paidLeg=j.get(u"version").number==7;
    shape(j,{"format","version","phase","state"});need(j.get(u"format").is("VoyagerJourney"));const auto&st=j.get(u"state");if(paidLeg)shape(st,{"base","worlds","leg","book"});else shape(st,{"base","worlds","leg"});
@@ -204,23 +250,29 @@ public:
   }else{phase="station";state=catalog::json(StationArchive::encode(*s.station_));}
   catalog::put(j,"phase",catalog::json(phase));catalog::put(j,"state",state);return j;
  }
- static J payload(const Journey&s){
+ static J localPayload(const Journey&s){
   auto base=legacyPayload(s);bool extended=extendedEnvelope(s);if(s.parked_.empty()&&!s.bodyLeg_&&!extended)return base;
   auto j=catalog::object(),st=catalog::object();catalog::put(j,"format",catalog::json("VoyagerJourney"));catalog::put(j,"version",catalog::json(extended?7:6));
   const char*phase=s.phase()==Journey::Phase::Flight?"flight":s.phase()==Journey::Phase::Transit?"transit":s.phase()==Journey::Phase::Arrival?"arrival":s.phase()==Journey::Phase::Return?"return":"station";catalog::put(j,"phase",catalog::json(phase));
   catalog::put(st,"base",base);if(extended)catalog::put(st,"book",catalog::json(bookText(currentBook(s))));auto rows=catalog::array();for(const auto&[id,raw]:s.parked_){auto row=catalog::object();catalog::put(row,"body",catalog::json(id));catalog::put(row,"native",catalog::json(raw));rows.values.push_back(std::move(row));}catalog::put(st,"worlds",rows);
   auto leg=J{};if(s.bodyLeg_){leg=catalog::object();catalog::put(leg,"destination",catalog::json(s.bodyLeg_->destination));catalog::put(leg,"elapsed",catalog::json(s.bodyLeg_->elapsed));}catalog::put(st,"leg",leg);catalog::put(j,"state",st);return j;
  }
+ static J payload(const Journey&s){
+  if(!s.crossed_)return localPayload(s);
+  auto j=catalog::object(),st=catalog::object(),away=catalog::array();catalog::put(j,"format",catalog::json("VoyagerJourney"));catalog::put(j,"version",catalog::json(8));catalog::put(j,"phase",catalog::json(phaseName(s)));catalog::put(st,"galaxySeed",catalog::json(s.galaxySeed_));
+  catalog::put(st,"local",s.return_&&!s.return_->anchoredHere()?mobilePayload(s):localPayload(s));
+  for(const auto&v:s.away_){auto r=catalog::object();catalog::put(r,"star",catalog::json(v.first));catalog::put(r,"worlds",worldRows(v.second));away.values.push_back(std::move(r));}catalog::put(st,"away",away);catalog::put(j,"state",st);return j;
+ }
  static std::string encode(const Journey&s){
   auto j=payload(s);auto checked=fromPayload(j);(void)checked;auto body=web::stringify(j);need(body.size()<=MAX_BYTES-96);
-  return std::string(extendedEnvelope(s)?"VY-JOURNEY-7\n":(!s.parked_.empty()||s.bodyLeg_)?"VY-JOURNEY-6\n":initialActive(s)?"VY-JOURNEY-5\n":s.return_&&s.return_->surfaceActive_?"VY-JOURNEY-4\n":s.repeatPassage()?"VY-JOURNEY-3\n":s.return_?"VY-JOURNEY-2\n":"VY-JOURNEY-1\n")+std::to_string(body.size())+"\n"+std::to_string(::crc32(0,reinterpret_cast<const Bytef*>(body.data()),uInt(body.size())))+"\n"+body;
+  return std::string(s.crossed_?"VY-JOURNEY-8\n":extendedEnvelope(s)?"VY-JOURNEY-7\n":(!s.parked_.empty()||s.bodyLeg_)?"VY-JOURNEY-6\n":initialActive(s)?"VY-JOURNEY-5\n":s.return_&&s.return_->surfaceActive_?"VY-JOURNEY-4\n":s.repeatPassage()?"VY-JOURNEY-3\n":s.return_?"VY-JOURNEY-2\n":"VY-JOURNEY-1\n")+std::to_string(body.size())+"\n"+std::to_string(::crc32(0,reinterpret_cast<const Bytef*>(body.data()),uInt(body.size())))+"\n"+body;
  }
  static std::unique_ptr<Journey>decode(const std::string&raw){
-  const std::string header=raw.rfind("VY-JOURNEY-7\n",0)==0?"VY-JOURNEY-7\n":raw.rfind("VY-JOURNEY-6\n",0)==0?"VY-JOURNEY-6\n":raw.rfind("VY-JOURNEY-5\n",0)==0?"VY-JOURNEY-5\n":raw.rfind("VY-JOURNEY-4\n",0)==0?"VY-JOURNEY-4\n":raw.rfind("VY-JOURNEY-3\n",0)==0?"VY-JOURNEY-3\n":raw.rfind("VY-JOURNEY-2\n",0)==0?"VY-JOURNEY-2\n":"VY-JOURNEY-1\n";need(raw.size()<=MAX_BYTES&&raw.rfind(header,0)==0);
+  const std::string header=raw.rfind("VY-JOURNEY-8\n",0)==0?"VY-JOURNEY-8\n":raw.rfind("VY-JOURNEY-7\n",0)==0?"VY-JOURNEY-7\n":raw.rfind("VY-JOURNEY-6\n",0)==0?"VY-JOURNEY-6\n":raw.rfind("VY-JOURNEY-5\n",0)==0?"VY-JOURNEY-5\n":raw.rfind("VY-JOURNEY-4\n",0)==0?"VY-JOURNEY-4\n":raw.rfind("VY-JOURNEY-3\n",0)==0?"VY-JOURNEY-3\n":raw.rfind("VY-JOURNEY-2\n",0)==0?"VY-JOURNEY-2\n":"VY-JOURNEY-1\n";need(raw.size()<=MAX_BYTES&&raw.rfind(header,0)==0);
   auto a=raw.find('\n',header.size()),b=a==std::string::npos?a:raw.find('\n',a+1);need(a!=std::string::npos&&b!=std::string::npos&&a-header.size()<=8&&b-a<=11);
   auto body=raw.substr(b+1);need(std::to_string(body.size())==raw.substr(header.size(),a-header.size()));
   need(std::to_string(::crc32(0,reinterpret_cast<const Bytef*>(body.data()),uInt(body.size())))==raw.substr(a+1,b-a-1));
-  web::Parser parser{body};parser.maxDepth=12;parser.maxNodes=1024;auto j=parser.parse();need(web::stringify(j)==body);need(j.get(u"version").number==(header=="VY-JOURNEY-7\n"?7:header=="VY-JOURNEY-6\n"?6:header=="VY-JOURNEY-5\n"?5:header=="VY-JOURNEY-4\n"?4:header=="VY-JOURNEY-3\n"?3:header=="VY-JOURNEY-2\n"?2:1));return fromPayload(j);
+  web::Parser parser{body};parser.maxDepth=12;parser.maxNodes=1024;auto j=parser.parse();need(web::stringify(j)==body);need(j.get(u"version").number==(header=="VY-JOURNEY-8\n"?8:header=="VY-JOURNEY-7\n"?7:header=="VY-JOURNEY-6\n"?6:header=="VY-JOURNEY-5\n"?5:header=="VY-JOURNEY-4\n"?4:header=="VY-JOURNEY-3\n"?3:header=="VY-JOURNEY-2\n"?2:1));return fromPayload(j);
  }
  static void replace(std::unique_ptr<Journey>&live,const std::string&raw){auto candidate=decode(raw);live.swap(candidate);}
 };

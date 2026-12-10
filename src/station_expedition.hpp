@@ -23,6 +23,7 @@ class StationExpedition {
  auto prepareReturnedCargo(cargo::Operation op,int index,int qty)const{
   return session_->prepareReturnedCargo(op,index,qty,held_.get());
  }
+ void debitCrossing(int cost){auto p=session_->prepareReturnedJump(cost,held_.get());publishReturned(std::move(p));}
  auto prepareReturnedReactor(bool install,int index)const{
   return session_->prepareReturnedReactor(install,index,held_.get());
  }

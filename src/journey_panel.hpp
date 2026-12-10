@@ -149,7 +149,7 @@ struct JourneyPanel {
    auto presence=f.orbit();out.location=presence?presence->body:"Sin presencia orbital ligada";
   }else if(out.state.phase==Journey::Phase::Return){
    const auto&r=journey.returning();const auto&f=r.trajectory();const auto&v=r.resources().state();auto surface=r.surface();
-   out.title=r.arrived()?"Regreso / "+f.ship().phase:"Transito al planeta de origen";out.location=r.from()+" -> "+r.to();
+   out.title=r.arrived()?"Regreso / "+f.ship().phase:"Transito al planeta de origen";out.location=r.from()+" -> "+r.to();if(journey.interstellar()){auto at=f.retainedMeta().origin->stellar;out.title="Expedicion interestelar / "+f.ship().phase;out.location="G"+(at->star<10?std::string("0"):std::string())+std::to_string(at->star)+" / "+r.to()+(r.anchoredHere()?" / S0 de origen":" / S0 remota pendiente");}
    out.shipFuel=f.ship().fuel;out.jetFuel=surface.passenger().fuel;out.health=surface.vital().health;out.shield=surface.shield().value;out.credits=v.work.credits;
    out.reactorReserve=reactor::reserve(v.core);out.reactorSummary=std::string(v.core.installed?"Instalado":"No instalado")+" / Reserva "+std::to_string(out.reactorReserve->charge)+"/100 / Bandas "+std::to_string(out.reactorReserve->jumps)+"/5";out.modal=journey.modal();out.progress=r.elapsed()/ReturnFlight::DURATION;
   }else if(out.state.phase==Journey::Phase::Transit||out.state.phase==Journey::Phase::Arrival){
@@ -193,10 +193,11 @@ struct JourneyPanel {
    add(Kind::OrbitPrevious,"Cuerpo anterior",ui);add(Kind::OrbitNext,"Cuerpo siguiente",ui);
    add(Kind::OrbitAccept,out.orbitOffer&&out.orbitOffer->kind==Kind::DeferredDestination?"No porteado / En construccion":out.orbitOffer&&out.orbitOffer->kind==Kind::BodyPlan?"Preparar viaje a "+target:"Viajar a "+target,game&&out.orbitOffer&&out.orbitOffer->enabled);
   }else if(out.atlas.open()){
-   out.title="Carta estelar / SOLO CONSULTA";out.location=out.atlas.location();
-   add(Kind::AtlasClose,"Cerrar carta estelar",ui);
+   out.title=out.atlas.confirming?"Confirmar cruce interestelar":"Carta estelar / consulta";out.location=out.atlas.location();
+   if(!out.atlas.confirming)add(Kind::AtlasClose,"Cerrar carta estelar",ui);
    auto chart=[&](const char*label,int id){add(Kind::AtlasCommand,label,ui);out.buttons.back().cargoIndex=id;};
-   if(out.atlas.remote()){chart("Volver a la carta",8);chart("Cuerpo anterior",1);chart("Cuerpo siguiente",2);}
+   if(out.atlas.confirming){auto star=out.atlas.data->chart.star();command("CONFIRMAR SALTO / llegada guardada",Controller::Action::Jump,star&&journey.jumpReason(star->id).empty(),star?star->id:"");chart("CANCELAR (predeterminado)",14);out.location="Ida "+(out.atlas.quote()->cost?std::to_string(*out.atlas.quote()->cost):"--")+" RI01 / guarda llegada";}
+   else if(out.atlas.remote()){chart("Volver a la carta",8);chart("Cuerpo anterior",1);chart("Cuerpo siguiente",2);if(out.atlas.located()){chart("Preparar salto / confirmar despues",13);out.buttons.back().enabled=game&&journey.jumpReason(out.atlas.data->chart.star()->id).empty();}}
    else{if(out.atlas.located()){chart("Volver al origen guardado",12);chart("Seleccionar primera escala",11);}chart("Consultar sistema (sin viajar)",3);chart("Siguiente puerto",4);chart("Mostrar / ocultar ruta",5);chart("Referencia SOL",10);chart("Ver codigo (sin copiar partida)",9);}
   }else if(out.gear.open){
    const auto work=JourneyGearBook::work(journey);out.title="Cuaderno de equipo EVA / consulta";
@@ -251,7 +252,7 @@ struct JourneyPanel {
     }
    }else if(out.state.phase==Journey::Phase::Return){
     auto presence=journey.orbit();
-    if(presence){auto system=catalog::originSystem(presence->systemSeed,presence->stellar);if(system.yard){if(JourneyDestinationScope::fortress(*system.yard))out.buttons.push_back({Kind::DeferredDestination,system.yard->id+" / En construccion",ui,Controller::Action::ClosePanel,system.yard->id});else command("Volver a "+system.yard->id,Controller::Action::BeginTransit,!out.state.dirty,system.yard->id);}
+    if(presence){auto system=catalog::originSystem(presence->systemSeed,presence->stellar);if(system.yard){if(JourneyDestinationScope::fortress(*system.yard))out.buttons.push_back({Kind::DeferredDestination,system.yard->id+" / En construccion",ui,Controller::Action::ClosePanel,system.yard->id});else command(journey.returning().anchoredHere()?"Volver a "+system.yard->id:"S0 remota / traspaso aun no integrado",Controller::Action::BeginTransit,!out.state.dirty&&journey.returning().anchoredHere(),system.yard->id);}
      for(const auto&b:system.bodies)if(b.id!=presence->body&&!b.danger&&!b.fortress.value_or(false)){
       auto why=journey.bodyTravelReason(b.id);out.buttons.push_back({Kind::BodyPlan,"Viaje natural: "+b.id+" / "+b.name+(journey.visitedBody(b.id)?" / VISITADO":" / nuevo"),game&&!out.state.dirty&&why.empty(),Controller::Action::BeginTransit,b.id});
      }

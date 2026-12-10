@@ -1,3 +1,9 @@
+# Petición vigente153 — continuar con el mayor bloque prudente
+
+Primer cruce real de expedición perfilada: débitoRI01 y llegada atómica, conservación de mundos/recursos y regreso. Matriz completa por dueños/codec/economía. S0 remota requiere traspaso propio y permanece bloqueada explícitamente; S0 de origen preservada. No inventar permisos por consultar. Mantener Expediciones, no fortalezas/oleadas/F0, un cierre≤15líneas con commit/tag y sin distribución rutinaria.
+
+---
+
 # Petición vigente152 — siguiente bloque integrado al mayor ritmo prudente
 
 Navegación desde procedencia151 y cotización real1750 en la interfaz jugada; datos de dueño actual, sin adoptar ubicación para legacy ni convertir consulta en viaje. Cruce interestelar persistente pendiente: no fingirlo con cambio de escenario. QA proporcionalCPU/SDL+humo por lectura/presentación privadas, único cierre≤15líneas/commit/tag; sin fortalezas/oleadas/F0, retirar Expediciones ni distribución rutinaria.

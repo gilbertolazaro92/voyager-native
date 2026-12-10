@@ -26,6 +26,9 @@ class JourneyTransaction {
  }
 public:
  using Fault=JourneyRepository::Fault;
+ static JourneyRepository::Written jumpInto(std::unique_ptr<Journey>&live,JourneyRepository&r,const std::string&token,const std::string&star,Fault f=Fault::None){
+  return change(live,r,token,f,[&](Journey&j){return j.jump(star);});
+ }
  static JourneyRepository::Written beginTransitInto(std::unique_ptr<Journey>&live,JourneyRepository&r,const std::string&token,const std::string&destination,Fault f=Fault::None){
   return change(live,r,token,f,[&](Journey&j){j.beginTransit(destination);return true;});
  }

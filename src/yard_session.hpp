@@ -166,6 +166,12 @@ private:
   if(!r.changed)return {std::move(r),{}};
   auto prepared=prepareResources(std::move(candidate));return {std::move(r),std::move(prepared)};
  }
+ //153 Fixed private debit, used ONLY after Journey validates a physical jump.
+ ReturnedChange prepareReturnedJump(int cost,const Departure*receipt)const{
+  if(!settled_||!receipt||(cost!=20&&cost!=40&&cost!=60)||!live_->yard.state_.core.installed||live_->yard.state_.core.charge<cost)throw std::runtime_error("Invalid RI-01 crossing debit");
+  epochAvailable();auto candidate=std::make_unique<Frame>(*live_);candidate->yard.state_.core.charge-=cost;
+  return {{cost,"",true},prepareResources(std::move(candidate))};
+ }
  ReturnedChange prepareReturnedReactor(bool install,int index,const Departure*receipt)const{
   if(!settled_||!receipt)return {{0,"settled",false},{}};
   reactor::State r;r.core=live_->yard.state_.core;r.eva=live_->yard.state_.eva;

@@ -1,6 +1,7 @@
 #pragma once
 #include "return_flight.hpp"
 #include "surface_new_game.hpp"
+#include "jump_quote.hpp"
 
 namespace vy::expedition {
 class JourneyArchive;
@@ -17,6 +18,13 @@ class Journey {
  std::map<std::string,std::string>parked_;
  struct BodyLeg {std::string destination;double elapsed=0;std::unique_ptr<SurfaceFlight>next;std::unique_ptr<ReturnFlight>paid;std::map<std::string,std::string>parked;};
  std::unique_ptr<BodyLeg>bodyLeg_;
+ //153 Other stars contain ONLY inert environments, never resource owners.
+ bool crossed_=false;uint32_t galaxySeed_=0;
+ using Worlds=std::map<std::string,std::string>;
+ std::map<int,Worlds>away_;
+ static constexpr size_t MAX_GALACTIC_WORLDS=64;
+ size_t galacticWorlds()const{size_t n=1+parked_.size();for(const auto&v:away_)n+=v.second.size();return n;}
+
  static constexpr size_t MAX_PARKED=24;
  static std::string parkedNative(const SurfaceFlight&source);
  static void validateParked(const std::string&raw,uint32_t seed,const std::string&id,const std::optional<catalog::StellarOrigin>&stellar={});
@@ -57,6 +65,10 @@ public:
  size_t parkedCount()const{return parked_.size();}
  bool visitedBody(const std::string&id)const{return parked_.count(id)!=0;}
  std::string bodyTravelReason(const std::string&destination)const;
+ bool interstellar()const{return crossed_;}
+ size_t distantStars()const{return away_.size();}
+ std::string jumpReason(const std::string&star)const;
+ bool jump(const std::string&star);
  bool repeatPassage()const{return return_&&return_->outbound();}
  std::optional<SurfaceFlight::Presence>orbit()const{
   if(bodyLeg_)return {};
@@ -160,7 +172,7 @@ inline std::string Journey::bodyTravelReason(const std::string&destination)const
  if(!body||body->id==live->body)return "different-natural-body";
  // Orbital combat/blockades are not implemented by this peaceful leg.
  if(body->danger||body->fortress.value_or(false))return "hostile-orbit-not-integrated";
- if(!parked_.count(destination)&&parked_.size()>=MAX_PARKED)return "visited-world-limit";
+ if(!parked_.count(destination)&&(parked_.size()>=MAX_PARKED||(crossed_&&galacticWorlds()>=MAX_GALACTIC_WORLDS)))return "visited-world-limit";
  return "";
 }
 inline std::string Journey::parkedNative(const SurfaceFlight&source){
@@ -203,7 +215,7 @@ inline std::unique_ptr<Journey::BodyLeg>Journey::prepareBody(const std::string&d
   // Destination history must be base-sentinel Native, never paid resources.
   auto clean=SurfaceFlight::open(raw);clean->ground_=clean->materialize();auto history=SurfaceFlight::open(parkedNative(*clean));
   history->live_=std::make_unique<SurfaceFlight::Frame>(*next->live_);
-  auto held=StationArchive::stageNaturalHeld(*return_->departure_,*history);
+  auto held=return_->anchoredHere()?StationArchive::stageNaturalHeld(*return_->departure_,*history):StationArchive::stageHeld(*return_->departure_);
   auto paid=std::unique_ptr<ReturnFlight>(new ReturnFlight(std::move(held),std::move(history)));
   paid->surface_=std::move(next->ground_);ReturnFlight::current(*paid->surface_,*paid->departure_,*paid->trajectory_);paid->syncPhysical();
   paid->surfaceActive_=true;paid->elapsed_=ReturnFlight::DURATION;leg->paid.swap(paid);
@@ -212,3 +224,5 @@ inline std::unique_ptr<Journey::BodyLeg>Journey::prepareBody(const std::string&d
  leg->parked.erase(destination);leg->parked[presence.body]=std::move(inert);return leg;
 }
 } // namespace vy::expedition
+
+#include "journey_crossing.hpp"

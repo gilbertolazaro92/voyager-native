@@ -154,6 +154,7 @@ class ReturnFlight {
   auto next=SurfaceFlight::open(environment());auto frame=std::make_unique<SurfaceFlight::Frame>(*trajectory_->live_);
   SurfaceFlight::validate(*frame);next->live_.swap(frame);return next;
  }
+ void debitCrossing(int cost){departure_->debitCrossing(cost);}
  double elapsed_=0;
  bool systemsOpen_=false; //096 ephemeral card, never authority in an archive
  //094 No cloned resource owner while outbound. A bounded optional timer marks
@@ -161,6 +162,7 @@ class ReturnFlight {
  std::optional<double>outbound_;
  void beginOutbound(const std::string&destination){
   if(departure_->visitNumber()==std::numeric_limits<uint64_t>::max())throw std::runtime_error("Station visit counter exhausted");
+  if(!anchoredHere())throw std::runtime_error("S0 remota: traspaso de propietario aun no integrado");
   if(systemsOpen_||outbound_||!arrived())throw std::runtime_error("Return orbit is not ready");
   auto p=trajectory_->orbit();if(!p)throw std::runtime_error("Actual returned orbit required");
   auto system=catalog::originSystem(p->systemSeed,p->stellar);
@@ -207,6 +209,7 @@ public:
  double outboundElapsed()const{if(!outbound_)throw std::runtime_error("No repeat transit");return *outbound_;}
  double elapsed()const{return elapsed_;}
  // Geometry only. Its Native metadata/stock is NOT current expedition resources.
+ bool anchoredHere()const{return trajectory_->retainedMeta().origin&&departure_->retainedSurfaceHistory().retainedMeta().origin&&trajectory_->retainedMeta().origin->stellar==departure_->retainedSurfaceHistory().retainedMeta().origin->stellar;}
  const SurfaceFlight&trajectory()const{return *trajectory_;}
  const yard::Session::Departure&resources()const{return departure_->resources();}
  const std::string&from()const{return departure_->body();}

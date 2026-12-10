@@ -114,7 +114,7 @@ private:
      Controller::Command command;command.generation=view.generation;command.serial=view.lastCommand+1;
      command.action=button.action;command.batch=button.batch;command.id=button.id;command.soil=button.soil;command.cargoIndex=button.cargoIndex;command.cargoQty=button.cargoQty;command.recoveryId=button.recoveryId;
      if(command.action==Controller::Action::BeginTransit)bodyTarget_.clear();
-     result=controller_->execute(command,fault);if(button.action==Controller::Action::SystemsOpen&&result.code==Controller::Code::Applied)panelFocus_=true;break;
+     result=controller_->execute(command,fault);if(command.action==Controller::Action::Jump&&result.published){atlas_.close();orbitMap_.close();panelFocus_=true;}if(button.action==Controller::Action::SystemsOpen&&result.code==Controller::Code::Applied)panelFocus_=true;break;
     }
    }
    // Writes/recovery/boundaries already fenced BEFORE publication in079. Only

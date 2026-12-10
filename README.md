@@ -1,3 +1,15 @@
+# Ronda153 — primer cruce interestelar persistente
+
+Fuentes **0.153.0 / base1.7.50 parcial**. En una expedición perfilada151 con regreso pagado real, RI‑01 instalado y órbita/cabina física, la carta permite **Preparar salto → Confirmar** (Cancelar predeterminado). La llegada completa y el débito20/40/60 se publican juntos en un único registro; consultar, cancelar o recargar no cobra. El salto guarda también los cambios actuales. No usa fuel de maniobra ni TX de bodega ni exige reserva para volver.
+
+**Journey8** conserva los mundos excavados por estrella/cuerpo, mochila, bodega/favoritos, equipo/mejoras, vitales, cuaderno y recibo actual único. Permite jugar la superficie remota, viajes naturales locales y volver al mundo original. Los entornos aparcados son inertes, no otro dueño de inventario. Límites prudentes:64mundos totales,24aparcados locales y12MiB por registro; se rechaza antes de publicar si no cabe. Los formatos1–7 siguen siendo históricos sin ubicación adoptada; lectores anteriores no admiten Journey8.
+
+**Límite explícito:** el recibo sigue anclado a la última S0 legítima. Las S0 remotas todavía no tienen traspaso de dueño y están bloqueadas, no excluidas del objetivo. La S0 original continúa accesible al regresar. No es campaña completa ni ampliación de horizontes/retornos galácticos. Fortalezas, oleadas y F0 aplazadas; Expediciones permanece. Un salto sin reserva puede dejar aislado al piloto.
+
+Validación por matriz completa al tocar guardado/economía/dueños: original1750 `jumpQuote/arrivalRecord/engageDrive` en host singleplay instrumentado; CPU64/i686/ASan+UBSan, corrupciónCRC-válida, OOM muestreado, fallosIO antes de rename y publicación incierta, regreso/excavación/stock, SDLGL real y humoF5/recarga/nuevoHost. El resultado oficial estará sólo en `cierres/RONDA-153.md`, generado por `tools/round_close.py completa --plan rounds/000153-interstellar-crossing.json`. No se afirman Appprincipal, hardware/FPS/audio/mando físicos, guardadosWeb ni paridad global. Sin jugable, ZIP o Drive rutinarios.
+
+---
+
 # Ronda152 — navegación desde la posición estelar guardada
 
 Fuentes **0.152.0 / base1.7.50 parcial**. La carta de una expedición perfilada151 se sitúa en su estrella **guardada**, no en SOL: radios20/40/60, ruta de menor consumo y menos escalas, primer tramo y ciclo de puertos parten del mismo origen. Los controles **Origen guardado**, **Primera escala** y **Referencia SOL** sólo seleccionan; nunca trasladan la nave. Las partidas históricas sin esa procedencia conservan la carta de referenciaG00 y no reciben una ubicación inventada.
