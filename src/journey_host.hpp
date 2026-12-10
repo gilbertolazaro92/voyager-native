@@ -1,5 +1,6 @@
 #pragma once
 #include "vestige_exterior_art.hpp"
+#include "journey_room_art.hpp"
 #include "hardware_report.hpp"
 #include "save_exchange.hpp"
 #include "build_identity.hpp"
@@ -262,7 +263,8 @@ public:
   glEnable(GL_BLEND);glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA);
   glBegin(GL_QUADS);rect(0,0,674,540,0x0c1b2aff);clip={0,0,674,445};
   const auto&j=scene_->controller().journey();
-  if(j.phase()==Journey::Phase::Flight||(j.phase()==Journey::Phase::Return&&j.returning().arrived())){
+  if(j.surfaceActive()&&j.surface().rooms()&&j.surface().rooms()->inside){JourneyRoomArt::draw(j.surface(),lamp_.on,rect,text);
+  }else if(j.phase()==Journey::Phase::Flight||(j.phase()==Journey::Phase::Return&&j.returning().arrived())){
    const auto&f=j.phase()==Journey::Phase::Flight?j.flight():j.returning().trajectory();const auto&s=f.ship();const auto&w=j.surfaceActive()?j.surface().world():f.world();auto camera=j.surfaceActive()&&ship::accessPhase(s.phase)?JourneyVisual::camera(j.surface()):JourneyVisual::camera(f);auto at=camera.point(s.x,s.y);
    const auto&origin=f.retainedMeta().origin;const double daylight=origin?solar_.resolve(origin->systemSeed,origin->body,origin->stellar):1;
    //121 Same live/retained environment and clock; presentation never advances RNG/model.
@@ -302,7 +304,7 @@ public:
    const auto&e=j.surfaceActive()?j.surface().passenger():f.passenger();
    if(j.surfaceActive()){
     auto v=j.surface();auto emit=[&](double x,double y,double ww,double hh,const char*c){auto rgb=startup::rgb(c);rect(x,y,ww,hh,uint32_t(rgb.r)<<24|uint32_t(rgb.g)<<16|uint32_t(rgb.b)<<8|255);};
-    for(const auto&q:v.recovery().rows)if(q.anchor){
+    for(const auto&q:v.recovery().rows)if(q.anchor&&!rooms::locator(v.rooms()?&*v.rooms():nullptr,q.id)){
      auto p=camera.point(q.anchor->x,q.anchor->y);
      if(p.first>=-20&&p.first<=694&&p.second>=0&&p.second<=465){
       recovery::caseArt(p.first,p.second,emit);

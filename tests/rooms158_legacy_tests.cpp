@@ -1,0 +1,4 @@
+#define main voyager_legacy_entry158
+#include "../src/main.cpp"
+#undef main
+int main(){try{auto star=vy::galaxy::makeGalaxy(41).stars[0];auto s=vy::surface::State::open(vy::surface::FreshOrigin{star.seed,"",vy::catalog::StellarOrigin{41,0},true,true}.native());if(!s.ruins||s.ruins->sites.empty())throw std::runtime_error("Missing fixture");s.rooms=vy::rooms::fresh(*s.ruins);s.rooms->inside=vy::rooms::Visit{};auto r=vy::parsePrototype(s.save(true,1));App app;auto before=app.ground.world.tiles;bool rejected=false;try{app.restoreRecord(r);}catch(const std::exception&e){rejected=std::string(e.what()).find("Expediciones")!=std::string::npos;}if(!rejected||app.gameInitialized||app.ground.world.tiles!=before)throw std::runtime_error("Legacy App must reject32 before install/GL");std::cout<<"ROOMS158_LEGACY_APP_GATE_PASS no_world_or_GL_install=1\n";return 0;}catch(const std::exception&e){std::cerr<<"ROOMS158_LEGACY_FAIL "<<e.what()<<'\n';return 1;}}

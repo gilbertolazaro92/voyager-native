@@ -149,6 +149,7 @@ public:
   mixer_.focused=audible;mixer_.world=active;generation_=v.generation;previousWorld_=active;
   if(active){auto&j=scene.controller().journey();if(j.phase()==Journey::Phase::Flight||(j.phase()==Journey::Phase::Return&&j.returning().arrived())){auto&s=(j.phase()==Journey::Phase::Flight?j.flight():j.returning().trajectory()).ship();mixer_.drive(s.leftPower,s.rightPower,s.inOrbit);}else mixer_.drive(0,0,false);for(size_t i=0;i<commands.n;++i){auto&c=commands.items[i];mixer_.play(c.cue,c.gain,c.pan,c.speed);}}
   if(soundOpen&&accepted){
+   for(auto&e:outcome->result.roomEvents){if(e.type=="play")ground_.play(e.id.c_str(),e.value,e.pan,e.pitch);else if(e.type=="tone")ground_.tone(e.value,e.duration,true,e.gain,false);}
    if(ambient.stop)ground_.clearFamily(2);
    for(size_t i=0;i<ambient.size;++i){auto&c=ambient.items[i];if(ground_.play(c.id,c.gain,c.pan,c.pitch)){int k=foley::index(c.id);if(k>=0)++soundscapeStarts_[size_t(k)];}}
    ground_.driveJet(ambient.jet,ambient.dry);

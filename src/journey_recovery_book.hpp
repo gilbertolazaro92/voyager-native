@@ -16,7 +16,7 @@ struct JourneyRecoveryBook {
   if(!open())return c;if(rows->empty()){text("Sin cargas selladas pendientes",10,60,"#f5e7ab");return c;}
   size_t first=selected/7*7;for(size_t i=first;i<std::min(first+7,rows->size());++i){auto&r=(*rows)[i];int y=47+int(i-first)*15;if(i==selected)c.R(7,y-2,465,13,"#24404d");text(signals::place(r.key)+" / #"+std::to_string(r.key.id)+" / "+std::to_string(r.amount)+" uds"+(r.current?" / ACTUAL":""),10,y,i==selected?"#f5e7ab":"#d9e5ef");}
   auto&s=*current();text(s.world+" / "+s.kind+" / profundidad "+std::to_string(int(s.depth))+"t",10,165,"#8be1ce");text("Carga: "+std::to_string(s.slots)+" pilas / "+std::to_string(s.favorites)+" protegidas",10,181);
-  text(s.anchor?"Anclaje registrado / se revalida en el mundo":"Anclaje pendiente / se buscara al volver",10,197,"#9db6bc");
+  text(s.kind.rfind("interior ",0)==0?"Solo en la misma camara y a 24 unidades":s.anchor?"Anclaje registrado / se revalida en el mundo":"Anclaje pendiente / se buscara al volver",10,197,"#9db6bc");
   text("Clave: estrella + cuerpo + numero LOCAL",10,219,"#f5e7ab");text("Guiar no recoge / Carta no viaja ni paga RI-01",10,235,"#9db6bc");text(std::to_string(selected+1)+" / "+std::to_string(rows->size())+" - flechas / rueda - Esc cerrar",10,252);return c;
  }
 };

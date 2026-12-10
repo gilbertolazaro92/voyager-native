@@ -1,0 +1,137 @@
+{
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.zip": "15cc87fe903d9e24060a2650f247f2572958b9f74d087d759cdac98a5188ddee",
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.md": "e0f69b1da03a4e603ba16c183f49ab480fd10c9e0961cee1a80c341fb28c1298",
+    "/home/user/mantenimiento/limpieza-post142/drive.json": "6a065ce22aa901088188be84f9d41f9cf23043f3b9fd0cb5a2a0fc4c44adff05",
+    "/home/user/mantenimiento/limpieza-post142/resultado.json": "a6a8be65682c0c239a375b206340a3cf47b5b24ed8171dad84de9121463c7c58"
+  },
+  "id": "158",
+  "tag": "ronda-158",
+  "closure": "cierres/RONDA-158.md",
+  "shared_owners": true,
+  "planning_note": "PLAN antes de producto158. Integrar watch_pc/watch_runtime existentes con salas L07/D12 reales, x42 entrada/100walkFactor/dt/14..W-14/salidaumbraloriginal, fisicaexteriorcongelada. Native32 opt-in al primerentrar en exterior31, no generacion/migracionhistorica; compone Native31 y registros guardhp/pose/drop por sitio, visita x/dir/phase/walk, cargas interiores {idlocal,site,x}. Stock/vitals/tool siempre unico Surface/Session mediante commitGround/commitSurface existente, no rawimport. Guardian combate original1750 max24/pulsos/tiro3/loot2scrap+FeCu parcial favorito/capacidad; sin dialogo/cofres/CR/cuentas nuevas. Perder señal dentro usa seal existente en proxy de puerta EXTERIOR mas locatorlogico interior, solo misma cámara y<=24 puede abrir, LR consultivo indica interior, cajas no se dibujan ni recogen fuera. Rescate cierra visita al restaurar, guardia/loot/caja persisten; sin resucitar en S0/Gxx. Transitorios runtime/proyectiles/aim no se archivan como autoridad, recarga no replay. Puertas revalidan contextoquieto/groundfree/phase y rollback allocation antes swap. Host GL14 sala/EVA/guard/tiros/loot+cajas sinrasterbrowser; controlesPC existentes, pausa/foco/UI/fences; sonidos efimeros aceptados no stock. QA original1750 trazas watch_room y hab walk/enter/exit exactos + geometria/nearReturns, baseline157bytes Native1-31/Journey1-9, CPU64/i686AtomSSE2/ASanUBSanCPU/SDLGL/humo y IO/OOM/CRC/reload/viajes. Sin fortalezas/oleadas/F0/tactil/retirarExpediciones. Limitecoherente sincofres/CR/dialogo/homeHosts/beacon. Cierre unico<=15 round_close.py, sinZIP/Drive/jugable. Revision QA SDL: modo PC interior explicito por actividad teclado/raton/mando, no inferir raton por cursor inmovil; consumidor JourneyScene añadido antes de editarlo. QA visual: adaptar HUDRecovery a interior para no tapar sala ni ofrecer baliza exterior para cargas de cámara; JourneyPanel añadido antes de edición. Revision frontera legacy: App demo no representa interiores; rechazar Native32 antes de install, con prueba App real sin inicializar GL, para no mostrar exterior congelado ni perder residents. No habilita ni atribuye juego principal completo.",
+  "changed": "Interiores L-07/D-12: umbrales físicos, recorrido PC, custodios y materiales, recuperación de cargas por cámara y persistencia Native32 sobre exteriores31. Un único stock Surface/Session; cofres/CR y diálogo pendientes. Fuentes0.158.0/base1.7.50 parcial.",
+  "not_tested": "Juego principal completo, hardware Atom/GMA950/FPS/audio/mando físicos, SDL sanitizado, partidasWeb/paridad global. Cofres/CR/diálogo interior, Sol/homeHosts/beacon y fortalezas/oleadas/F0 fuera del bloque.",
+  "risks": "Native32 requiere lector158. Cargas interiores usan locator por sitio sobre Recovery nativo por mundo, no ledger Web; proxy físico de puerta no permite recoger fuera. Proyectiles/aim/tiempos de ataque transitorios se reinician al cargar.",
+  "next": "Integrar cofres y saldo CR portátil con autoridad única y servicios S0, tras cotejar1750; mantener interiores, LR, mundos históricos y Expediciones. Fortalezas aplazadas; sin distribución rutinaria.",
+  "changes": [
+    "rounds/000158-vestige-rooms.json",
+    "src/vestige_rooms.hpp",
+    "src/vestige_room_tick.hpp",
+    "src/journey_room_art.hpp",
+    "src/state.hpp",
+    "src/surface_restore.hpp",
+    "src/surface_state.hpp",
+    "src/surface_tick.hpp",
+    "src/ground_surface_view.hpp",
+    "src/surface_flight_owner.hpp",
+    "src/return_flight.hpp",
+    "src/journey.hpp",
+    "src/journey_controller.hpp",
+    "src/journey_host.hpp",
+    "src/journey_visual.hpp",
+    "src/journey_audio.hpp",
+    "src/journey_soundscape.hpp",
+    "src/journey_recovery_index.hpp",
+    "src/journey_recovery_book.hpp",
+    "src/expedition_handoff.hpp",
+    "src/build_identity.hpp",
+    "tests/rooms158_tests.cpp",
+    "tests/rooms158_sdl_tests.cpp",
+    "tools/check-rooms158.py",
+    "tools/oracle-rooms158.cjs",
+    "reference/rooms1750-158/oracle.jsonl.gz",
+    "reference/rooms1750-158/provenance.json",
+    "reference/active-version.json",
+    "PLAN-1x1-1.7.50.md",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "package.json",
+    "package-lock.json",
+    "src/journey_scene.hpp",
+    "src/journey_panel.hpp",
+    "src/main.cpp",
+    "tests/rooms158_legacy_tests.cpp"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "rooms158-oracle",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-rooms158.py",
+          "oracle",
+          "{scratch}"
+        ],
+        "expect": "ROOMS158_ORACLE_PASS",
+        "timeout": 1800
+      }
+    ],
+    "normal": [
+      {
+        "name": "rooms158-native",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-rooms158.py",
+          "native",
+          "{scratch}"
+        ],
+        "expect": "ROOMS158_NATIVE_PASS",
+        "timeout": 1800
+      }
+    ],
+    "i686": [
+      {
+        "name": "rooms158-i686",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-rooms158.py",
+          "i686",
+          "{scratch}"
+        ],
+        "expect": "ROOMS158_I686_PASS",
+        "timeout": 1800
+      }
+    ],
+    "sanitizadores": [
+      {
+        "name": "rooms158-sanitizers",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-rooms158.py",
+          "sanitizers",
+          "{scratch}"
+        ],
+        "expect": "ROOMS158_SANITIZERS_PASS",
+        "timeout": 1800
+      }
+    ],
+    "sdl_gl": [
+      {
+        "name": "rooms158-sdl",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-rooms158.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "ROOMS158_SDL_PASS",
+        "timeout": 1800
+      }
+    ],
+    "humo": [
+      {
+        "name": "rooms158-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-rooms158.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "ROOMS158_SMOKE_PASS",
+        "timeout": 1800
+      }
+    ]
+  }
+}

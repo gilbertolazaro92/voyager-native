@@ -20,6 +20,7 @@ class ReturnFlight {
   s.access=std::move(a);s.player=f.eva;
  }
  void syncPhysical(){
+  if(surface::insideRoom(*surface_)&&!trajectory_->ship().free())throw std::runtime_error("Interior requires free returned EVA");
   auto a=static_cast<const ship::Access&>(trajectory_->ship());
   physical(*surface_,*trajectory_->live_,std::move(a));
  }
@@ -195,6 +196,7 @@ public:
  // No raw State/token/pose/resource import. Exit and boarding use actual physics.
  bool surfaceContext(){
   if(!arrived()||outbound_||systemsOpen_||surface_->rescue.phase||(!surfaceActive_&&!cabinReady()))return false;
+  if(surfaceActive_){auto next=std::make_unique<surface::State>(*surface_);bool inside=surface::insideRoom(*next);if(surface::roomContext(*next)){auto frame=std::make_unique<SurfaceFlight::Frame>(*trajectory_->live_);frame->eva=next->player;commitSurface(std::move(next),std::move(frame));return true;}if(inside)return false;}
   bool changed=physicalChange([&](SurfaceFlight::Frame&f){return f.ship.context(surface_->world,f.eva);});
   if(changed)surfaceActive_=true;return changed;
  }
@@ -254,7 +256,7 @@ public:
   if(!collect)return "";
   const auto*q=s.rescue.get(id);
   if(!q||s.rescue.selected!=id)return "selection";
-  if(!recoveryContext().reachable(s.player,*q,true))return "out-of-reach";
+  if(!surface::roomReach(s,id,recoveryContext().reachable(s.player,*q,true)))return "out-of-reach";
   if(s.inventory.stockEpoch>=9007199254740991ULL)return "epoch";
   int missing=recovery::plan(s.inventory,*q).missing;
   return missing?"capacity:"+std::to_string(missing):"";
@@ -266,7 +268,7 @@ public:
   if(collect){
    for(const auto&a:candidate->rescue.get(id)->load)if(a)amount+=a.n;
    auto context=recoveryContext();
-   if(recovery::collect(candidate->rescue,candidate->inventory,context,candidate->player,id,true)!=0)
+   if(surface::roomCollect(*candidate,id,context)!=0)
     throw std::runtime_error("Recovery preflight disagrees with candidate");
    SilentBook quiet;candidate->fieldBook.step(candidate->inventory,candidate->cargoHold,0,false,quiet);
   }else{
@@ -328,7 +330,7 @@ public:
   // candidate copies/allocations complete before any no-throw ownership swap.
   return resourceChange([&](StationExpedition&s){return s.prepareReturnedCargo(op,index,qty);});
  }
- bool primary(){return !systemsOpen_&&!outbound_&&arrived()&&physicalChange([](SurfaceFlight::Frame&f){return f.ship.primary();});}
+ bool primary(){return !surface::insideRoom(*surface_)&&!systemsOpen_&&!outbound_&&arrived()&&physicalChange([](SurfaceFlight::Frame&f){return f.ship.primary();});}
  void step(double dt,double x=0,double y=0){
   if(!std::isfinite(dt)||dt<=0||dt>1||!std::isfinite(x)||!std::isfinite(y)||std::abs(x)>1||std::abs(y)>1)throw std::runtime_error("Invalid return flight input");
   if(outbound_)throw std::runtime_error("Flight suspended during repeat transit");

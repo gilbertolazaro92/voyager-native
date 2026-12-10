@@ -16,7 +16,7 @@ public:
 private:
  std::unique_ptr<Controller>controller_;
  pc::Controls controls_;
- Keys previous_;
+ Keys previous_;bool roomPointerKnown_=false;double roomPointerX_=0,roomPointerY_=0;
  bool previousLeft_=false,seenDevice_=false,released_=false,panelFocus_=false,confirming_=false;
  int64_t device_=-1;
  uint64_t revision_=1,observedGeneration_=0;
@@ -29,7 +29,7 @@ private:
  explicit JourneyScene(std::unique_ptr<Controller>controller):controller_(std::move(controller)),observedGeneration_(controller_->view().generation){}
  bool current(Panel::Stamp stamp)const{return stamp.generation==controller_->view().generation&&stamp.revision==revision_;}
  void bump(){if(revision_==std::numeric_limits<uint64_t>::max())throw std::runtime_error("Journey scene revision exhausted");++revision_;}
- void release()noexcept{released_=false;previous_={};previousLeft_=false;controls_.requireRelease();}
+ void release()noexcept{roomPointerKnown_=false;released_=false;previous_={};previousLeft_=false;controls_.requireRelease();}
  void sync()noexcept{
   if(controller_->journey().modal()!="recycle")exchangeOne_=false;
   if(controller_->view().phase!=Journey::Phase::Flight&&controller_->view().phase!=Journey::Phase::Station&&controller_->view().phase!=Journey::Phase::Return)cargoOpen_=false;
@@ -207,6 +207,11 @@ public:
    return {Kind::Fenced};
   }
   const auto&k=f.keys;const auto&m=f.mouse;
+  //158 PC room aim follows actual activity, not an idle OS cursor. This does
+  // not change the established outdoor pointer policy.
+  if((k.left&&!previous_.left)||(k.right&&!previous_.right)||(k.tool&&!previous_.tool)||(k.toggle&&!previous_.toggle))controls_.activity(pc::Mode::Keys);
+  if(m.present&&((roomPointerKnown_&&(m.x!=roomPointerX_||m.y!=roomPointerY_))||(m.left&&!previousLeft_)))controls_.activity(pc::Mode::Mouse);
+  roomPointerKnown_=m.present;roomPointerX_=m.x;roomPointerY_=m.y;
   bool pauseEdge=(k.pause&&!previous_.pause)||controls_.edges[9];
   bool tabEdge=(k.tab&&!previous_.tab)||controls_.edges[8];
   bool bookEdge=(k.book&&!previous_.book)||controls_.edges[10];
@@ -313,7 +318,9 @@ public:
    input.tool=k.tool||controls_.sample.buttons[5]||(worldPointer&&m.left);
    input.toggle=k.toggle||controls_.sample.buttons[1];
    input.pad=controls_.sample.device>=0&&(controls_.sample.buttons[5]||std::hypot(controls_.sample.axes[2],controls_.sample.axes[3])>.22||!worldPointer);
-   input.pointer=worldPointer&&!input.pad;
+   bool room=controller_->journey().surfaceActive()&&controller_->journey().surface().rooms()&&controller_->journey().surface().rooms()->inside;
+   if(room)input.pad=controls_.sample.device>=0&&controls_.mode==pc::Mode::Pad;
+   input.pointer=worldPointer&&!input.pad&&(!room||controls_.mode==pc::Mode::Mouse);
    if(input.pointer){input.aimX=point->first;input.aimY=point->second;}
    else if(input.pad){input.aimX=controls_.sample.axes[2];input.aimY=controls_.sample.axes[3];}
   }

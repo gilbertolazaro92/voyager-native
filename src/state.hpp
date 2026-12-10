@@ -11,6 +11,7 @@
 #include "iolite_surface.hpp"
 #include "vesperite.hpp"
 #include "vestige_surface.hpp"
+#include "vestige_rooms.hpp"
 #include "meadow_surface.hpp"
 #include "probe_surface.hpp"
 #include "prairie_state.hpp"
@@ -197,6 +198,7 @@ inline void saveConfig(const Config &c) {
 // continuation. v12 natural relief stamp. v11 finite boot marks. v8 access; v9 generated flora; v10
 // planted trees with exact growth time.
 struct SaveMeta {
+  std::optional<rooms::Record> rooms;
   std::optional<ruins::Record> ruins; // Native31 explicit exterior presence, including empty.
   PlanetIdentity identity;
   std::optional<vesper::Record> geodes; // Complete Native30, absence in1–29 preserved.
@@ -254,7 +256,7 @@ inline SaveRecord parsePrototype(const std::string &raw) {
        r.version != 6 && r.version != 7 && r.version != 8 && r.version != 9 && r.version != 10 &&
        r.version != 11 && r.version != 12 && r.version != 13 && r.version != 14 &&
        r.version != 15 && r.version != 16 && r.version != 17 && r.version != 18 &&
-       r.version != 19 && r.version != 20 && r.version != 21 && r.version != 22 && r.version != 23 && r.version != 24 && r.version != 25 && r.version != 26 && r.version != 27 && r.version != 28 && r.version != 29 && r.version != 30 && r.version != 31) ||
+       r.version != 19 && r.version != 20 && r.version != 21 && r.version != 22 && r.version != 23 && r.version != 24 && r.version != 25 && r.version != 26 && r.version != 27 && r.version != 28 && r.version != 29 && r.version != 30 && r.version != 31 && r.version != 32) ||
       !(in >> seedText >> r.cols >> r.rows) || !parseSeed(seedText, r.seed) || r.cols < 16 ||
       r.rows < 16 || r.cols > 4096 || r.rows > 4096 || int64_t(r.cols) * r.rows > 1000000 ||
       !(in >> r.x >> r.y >> r.fuel) || !std::isfinite(r.x) || !std::isfinite(r.y) ||
@@ -439,7 +441,8 @@ inline SaveRecord parsePrototype(const std::string &raw) {
   if(r.version>=27)r.meta.iolite=io::read(in,regenerate(r.meta.identity).world);
   int ecologyLayout=r.version;
   if(r.version>=30)r.meta.geodes=vesper::read(in,regenerate(r.meta.identity).world,ecologyLayout);
-  if(r.version==31)r.meta.ruins=ruins::read(in,regenerate(r.meta.identity).world);
+  if(r.version>=31)r.meta.ruins=ruins::read(in,regenerate(r.meta.identity).world);
+  if(r.version==32)r.meta.rooms=rooms::read(in,*r.meta.ruins);
   if (r.version >= 17) {
     auto base = regenerate(r.meta.identity);
     auto candidate = base.world;
@@ -511,6 +514,7 @@ inline SaveRecord parsePrototype(const std::string &raw) {
     if(r.meta.combat->post&&r.meta.probes->site)r.meta.combat->post->sleeping=r.meta.probes->site->sleeping;
     probes::checkField(*r.meta.probes,regenerate(r.meta.identity),*r.meta.origin,*r.meta.surfaceShipX,*r.meta.combat);r.meta.combat->validate(regenerate(r.meta.identity).world,r.meta.returns->first.enabled,40);
   }
+  if(r.meta.rooms){if(r.version!=32||!r.meta.ruins||!r.meta.returns)throw std::runtime_error("Rooms need native32 owner");rooms::validate(*r.meta.rooms,*r.meta.ruins,&r.meta.returns->first);}
   if(r.meta.geodes)vesper::validate(*r.meta.geodes,regenerate(r.meta.identity),*r.meta.origin,*r.meta.surfaceShipX,*r.meta.heat,*r.meta.iolite);
   if(r.meta.ruins)ruins::validate(*r.meta.ruins,regenerate(r.meta.identity),*r.meta.origin,*r.meta.surfaceShipX,*r.meta.heat,*r.meta.iolite,*r.meta.geodes);
   if(r.meta.ruins){auto ground=regenerate(r.meta.identity).world;heat::install(ground,*r.meta.heat);io::install(ground,*r.meta.iolite);vesper::install(ground,*r.meta.geodes);ruins::install(ground,*r.meta.ruins);
@@ -589,7 +593,7 @@ inline std::string serializePrototype(const World &w, const Player &p, const int
                                                                                                        ? (metadata->returns
                                                                                                               ? (metadata->lava
                                                                                                                      ? (metadata->scorch
-                                                                                                                            ? (metadata->combat ? (metadata->origin ? (metadata->origin->recipe==2?(metadata->iolite?(metadata->geodes?(metadata->ruins?31:30):metadata->probes?29:metadata->meadow?28:27):26):25) : 24) : 21)
+                                                                                                                            ? (metadata->combat ? (metadata->origin ? (metadata->origin->recipe==2?(metadata->iolite?(metadata->geodes?(metadata->ruins?(metadata->rooms?32:31):30):metadata->probes?29:metadata->meadow?28:27):26):25) : 24) : 21)
                                                                                                                             : 20)
                                                                                                                      : 19)
                                                                                                               : 18)
@@ -630,6 +634,7 @@ inline std::string serializePrototype(const World &w, const Player &p, const int
     const auto&m=*metadata;if(!m.iolite||!m.origin||!m.heat||!m.surfaceShipX||!m.combat)throw std::runtime_error("Geodes require full native30 owner");
     vesper::validate(*m.geodes,regenerate(m.identity),*m.origin,*m.surfaceShipX,*m.heat,*m.iolite);vesper::install(expected,*m.geodes);
   }
+  if(metadata&&metadata->rooms){if(!metadata->ruins||!metadata->returns)throw std::runtime_error("Rooms require exterior/recovery");rooms::validate(*metadata->rooms,*metadata->ruins,&metadata->returns->first);}
   if(metadata&&metadata->ruins){
     const auto&m=*metadata;if(!m.geodes||!m.iolite||!m.origin||!m.heat||!m.surfaceShipX||!m.combat)throw std::runtime_error("Exteriors require complete native31 owner");
     ruins::validate(*m.ruins,regenerate(m.identity),*m.origin,*m.surfaceShipX,*m.heat,*m.iolite,*m.geodes);ruins::install(expected,*m.ruins);
@@ -768,6 +773,7 @@ inline std::string serializePrototype(const World &w, const Player &p, const int
     if(m.iolite)io::write(out,*m.iolite);
     if(m.geodes)vesper::write(out,*m.geodes,m.probes?29:m.meadow?28:27);
     if(m.ruins)ruins::write(out,*m.ruins);
+    if(m.rooms)rooms::write(out,*m.rooms);
     if (m.water) {
       if (!m.heat)
         throw std::runtime_error("Water needs v17 continuation");
@@ -839,22 +845,24 @@ inline void savePrototype(const std::filesystem::path &path, const World &w, con
 }
 inline void applyPrototype(SaveRecord r, World &w, Player &p, int *bag,
                            SaveMeta *metadata = nullptr) {
-  if(r.version==31){if(!r.meta.ruins||!r.meta.geodes||!r.meta.origin||!r.meta.iolite||!r.meta.heat||!r.meta.surfaceShipX||!metadata)throw std::runtime_error("Exteriors need aware native31 loader");
+  if(bool(r.meta.rooms)!=(r.version==32))throw std::runtime_error("Interior version mismatch");
+  if(r.meta.rooms){if(!r.meta.ruins||!r.meta.returns)throw std::runtime_error("Missing room dependencies");rooms::validate(*r.meta.rooms,*r.meta.ruins,&r.meta.returns->first);}
+  if(r.version>=31){if(!r.meta.ruins||!r.meta.geodes||!r.meta.origin||!r.meta.iolite||!r.meta.heat||!r.meta.surfaceShipX||!metadata)throw std::runtime_error("Exteriors need aware native31 loader");
     ruins::validate(*r.meta.ruins,regenerate(r.meta.identity),*r.meta.origin,*r.meta.surfaceShipX,*r.meta.heat,*r.meta.iolite,*r.meta.geodes);
     auto ground=regenerate(r.meta.identity).world;heat::install(ground,*r.meta.heat);io::install(ground,*r.meta.iolite);vesper::install(ground,*r.meta.geodes);ruins::install(ground,*r.meta.ruins);
     for(auto k:r.broken)if(ruins::fixed(ground,*r.meta.ruins,int(k%r.cols),int(k/r.cols)))throw std::runtime_error("Typed excavation breaks exterior foundation");
   }else if(r.meta.ruins)throw std::runtime_error("Unexpected exterior policy");
   if(r.meta.origin){
-    int expected=r.meta.origin->recipe==2?(r.meta.iolite?(r.meta.geodes?(r.meta.ruins?31:30):r.meta.probes?29:r.meta.meadow?28:27):26):25;
+    int expected=r.meta.origin->recipe==2?(r.meta.iolite?(r.meta.geodes?(r.meta.ruins?(r.meta.rooms?32:31):30):r.meta.probes?29:r.meta.meadow?28:27):26):25;
     if(!metadata||r.version!=expected)throw std::runtime_error("Catalogue origin needs matching aware loader");
     catalog::validateOrigin(*r.meta.origin,r.meta.identity);
   }else if(r.version>=25)throw std::runtime_error("Missing catalogue origin");
   if(r.meta.iolite){
-    if((r.version!=27&&r.version!=28&&r.version!=29&&r.version!=30&&r.version!=31)||!metadata||!r.meta.origin||!r.meta.heat||!r.meta.surfaceShipX)throw std::runtime_error("Iolite requires aware native27 owner");
+    if((r.version!=27&&r.version!=28&&r.version!=29&&r.version!=30&&r.version!=31&&r.version!=32)||!metadata||!r.meta.origin||!r.meta.heat||!r.meta.surfaceShipX)throw std::runtime_error("Iolite requires aware native27 owner");
     io::validate(*r.meta.iolite,regenerate(r.meta.identity),*r.meta.origin,*r.meta.surfaceShipX,*r.meta.heat);
   }else if(r.version>=27)throw std::runtime_error("Missing native27 geology");
   if(r.meta.meadow){
-    if((r.version!=28&&r.version!=30&&r.version!=31)||!metadata||!r.meta.iolite||!r.meta.origin||!r.meta.heat||!r.meta.surfaceShipX)throw std::runtime_error("Meadow needs aware native28 loader");
+    if((r.version!=28&&r.version!=30&&r.version!=31&&r.version!=32)||!metadata||!r.meta.iolite||!r.meta.origin||!r.meta.heat||!r.meta.surfaceShipX)throw std::runtime_error("Meadow needs aware native28 loader");
     meadow::validate(*r.meta.meadow,regenerate(r.meta.identity),*r.meta.origin,*r.meta.surfaceShipX,*r.meta.heat,*r.meta.iolite);
     if(!r.meta.combat||!r.meta.combat->patrolEnabled)throw std::runtime_error("Meadow requires enabled patrol continuation");
     meadow::checkRoster(r.meta.combat->robots,regenerate(r.meta.identity),*r.meta.origin,*r.meta.surfaceShipX,*r.meta.meadow);
@@ -862,10 +870,10 @@ inline void applyPrototype(SaveRecord r, World &w, Player &p, int *bag,
     meadow::checkHabitat(*r.meta.prairie,regenerate(r.meta.identity),*r.meta.surfaceShipX,*r.meta.meadow);
   }else if(r.version==28)throw std::runtime_error("Missing meadow continuation");
   if(r.meta.probes){
-    if((r.version!=29&&r.version!=30&&r.version!=31)||!metadata||r.meta.meadow||!r.meta.iolite||!r.meta.origin||!r.meta.heat||!r.meta.surfaceShipX||!r.meta.combat)throw std::runtime_error("Probe mode needs aware native29 loader");
+    if((r.version!=29&&r.version!=30&&r.version!=31&&r.version!=32)||!metadata||r.meta.meadow||!r.meta.iolite||!r.meta.origin||!r.meta.heat||!r.meta.surfaceShipX||!r.meta.combat)throw std::runtime_error("Probe mode needs aware native29 loader");
     probes::validate(*r.meta.probes,regenerate(r.meta.identity),*r.meta.origin,*r.meta.surfaceShipX,*r.meta.heat,*r.meta.iolite);probes::checkField(*r.meta.probes,regenerate(r.meta.identity),*r.meta.origin,*r.meta.surfaceShipX,*r.meta.combat);
   }else if(r.version==29||(r.meta.combat&&r.meta.combat->post&&r.meta.combat->post->sleeping))throw std::runtime_error("Missing native29 probe policy");
-  if(r.meta.geodes){if((r.version!=30&&r.version!=31)||!metadata||!r.meta.iolite||!r.meta.origin||!r.meta.heat||!r.meta.surfaceShipX)throw std::runtime_error("Geodes need complete aware loader");vesper::validate(*r.meta.geodes,regenerate(r.meta.identity),*r.meta.origin,*r.meta.surfaceShipX,*r.meta.heat,*r.meta.iolite);}
+  if(r.meta.geodes){if((r.version!=30&&r.version!=31&&r.version!=32)||!metadata||!r.meta.iolite||!r.meta.origin||!r.meta.heat||!r.meta.surfaceShipX)throw std::runtime_error("Geodes need complete aware loader");vesper::validate(*r.meta.geodes,regenerate(r.meta.identity),*r.meta.origin,*r.meta.surfaceShipX,*r.meta.heat,*r.meta.iolite);}
   else if(r.version==30)throw std::runtime_error("Missing native30 geodes presence");
   if (r.seed != w.seed || r.cols != w.cols || r.rows != w.rows)
     throw std::runtime_error("Different native world fixture");
@@ -875,7 +883,7 @@ inline void applyPrototype(SaveRecord r, World &w, Player &p, int *bag,
       if ((r.version != 9 && r.version != 10 && r.version != 11 && r.version != 12 &&
            r.version != 13 && r.version != 14 && r.version != 15 && r.version != 16 &&
            r.version != 17 && r.version != 18 && r.version != 19 && r.version != 20 &&
-           r.version != 21 && r.version != 22 && r.version != 23 && r.version != 24 && r.version != 25 && r.version != 26 && r.version != 27 && r.version != 28 && r.version != 29 && r.version != 30 && r.version != 31) ||
+           r.version != 21 && r.version != 22 && r.version != 23 && r.version != 24 && r.version != 25 && r.version != 26 && r.version != 27 && r.version != 28 && r.version != 29 && r.version != 30 && r.version != 31 && r.version != 32) ||
           !metadata)
         throw std::runtime_error("Native flora needs v9-aware loader");
       ecology::validate(*r.meta.flora, base);
@@ -890,7 +898,7 @@ inline void applyPrototype(SaveRecord r, World &w, Player &p, int *bag,
   candidate.iceTracking = false;
   if (r.meta.heat) {
     if ((r.version != 16 && r.version != 17 && r.version != 18 && r.version != 19 &&
-         r.version != 20 && r.version != 21 && r.version != 22 && r.version != 23 && r.version != 24 && r.version != 25 && r.version != 26 && r.version != 27 && r.version != 28 && r.version != 29 && r.version != 30 && r.version != 31) ||
+         r.version != 20 && r.version != 21 && r.version != 22 && r.version != 23 && r.version != 24 && r.version != 25 && r.version != 26 && r.version != 27 && r.version != 28 && r.version != 29 && r.version != 30 && r.version != 31 && r.version != 32) ||
         !metadata || !r.meta.book || !r.meta.surfaceShipX)
       throw std::runtime_error("Heat requires v16 loader");
     heat::validate(*r.meta.heat, regenerate(r.meta.identity), *r.meta.surfaceShipX);
@@ -909,7 +917,7 @@ inline void applyPrototype(SaveRecord r, World &w, Player &p, int *bag,
     candidate.refresh(i);
   if (r.meta.water) {
     if ((r.version != 17 && r.version != 18 && r.version != 19 && r.version != 20 &&
-         r.version != 21 && r.version != 22 && r.version != 23 && r.version != 24 && r.version != 25 && r.version != 26 && r.version != 27 && r.version != 28 && r.version != 29 && r.version != 30 && r.version != 31) ||
+         r.version != 21 && r.version != 22 && r.version != 23 && r.version != 24 && r.version != 25 && r.version != 26 && r.version != 27 && r.version != 28 && r.version != 29 && r.version != 30 && r.version != 31 && r.version != 32) ||
         !metadata || !r.meta.heat)
       throw std::runtime_error("Water requires v17 loader");
     r.meta.water->validate(candidate);
@@ -924,7 +932,7 @@ inline void applyPrototype(SaveRecord r, World &w, Player &p, int *bag,
   } else if (r.version >= 17)
     throw std::runtime_error("Missing water continuation");
   if (r.meta.lava) {
-    if ((r.version != 20 && r.version != 21 && r.version != 22 && r.version != 23 && r.version != 24 && r.version != 25 && r.version != 26 && r.version != 27 && r.version != 28 && r.version != 29 && r.version != 30 && r.version != 31) || !metadata || !r.meta.water || !r.meta.returns)
+    if ((r.version != 20 && r.version != 21 && r.version != 22 && r.version != 23 && r.version != 24 && r.version != 25 && r.version != 26 && r.version != 27 && r.version != 28 && r.version != 29 && r.version != 30 && r.version != 31 && r.version != 32) || !metadata || !r.meta.water || !r.meta.returns)
       throw std::runtime_error("Lava needs v20-aware loader");
     water::validateLiquids(candidate, *r.meta.water, *r.meta.lava);
     if ((r.meta.lava->enabled && !r.meta.returns->first.enabled) ||
@@ -933,14 +941,14 @@ inline void applyPrototype(SaveRecord r, World &w, Player &p, int *bag,
   } else if (r.version >= 20 || r.meta.inLava)
     throw std::runtime_error("Missing lava continuation");
   if (r.meta.scorch) {
-    if ((r.version != 21 && r.version != 22 && r.version != 23 && r.version != 24 && r.version != 25 && r.version != 26 && r.version != 27 && r.version != 28 && r.version != 29 && r.version != 30 && r.version != 31) || !metadata || !r.meta.lava)
+    if ((r.version != 21 && r.version != 22 && r.version != 23 && r.version != 24 && r.version != 25 && r.version != 26 && r.version != 27 && r.version != 28 && r.version != 29 && r.version != 30 && r.version != 31 && r.version != 32) || !metadata || !r.meta.lava)
       throw std::runtime_error("Scorch needs v21-aware loader");
     r.meta.scorch->validate();
     if (r.meta.access && r.meta.access->access.aboard() && r.meta.scorch->any())
       throw std::runtime_error("Scorch cannot persist aboard");
   } else if (r.version >= 21)
     throw std::runtime_error("Missing scorch memory");
-  if(r.meta.combat){if((r.version!=22&&r.version!=23&&r.version!=24 && r.version != 25 && r.version != 26 && r.version != 27 && r.version != 28 && r.version != 29 && r.version != 30 && r.version != 31)||!metadata||!r.meta.returns)throw std::runtime_error("Combat needs aware loader");r.meta.combat->validate(candidate,r.meta.returns->first.enabled,r.version>=26?40:8);}
+  if(r.meta.combat){if((r.version!=22&&r.version!=23&&r.version!=24 && r.version != 25 && r.version != 26 && r.version != 27 && r.version != 28 && r.version != 29 && r.version != 30 && r.version != 31 && r.version != 32)||!metadata||!r.meta.returns)throw std::runtime_error("Combat needs aware loader");r.meta.combat->validate(candidate,r.meta.returns->first.enabled,r.version>=26?40:8);}
   else if(r.version>=22)throw std::runtime_error("Missing combat state");
   if (r.meta.garden) {
     if (r.version < 10 || !metadata || !r.meta.flora)
@@ -952,7 +960,7 @@ inline void applyPrototype(SaveRecord r, World &w, Player &p, int *bag,
   if (r.meta.trail) {
     if ((r.version != 11 && r.version != 12 && r.version != 13 && r.version != 14 &&
          r.version != 15 && r.version != 16 && r.version != 17 && r.version != 18 &&
-         r.version != 19 && r.version != 20 && r.version != 21 && r.version != 22 && r.version != 23 && r.version != 24 && r.version != 25 && r.version != 26 && r.version != 27 && r.version != 28 && r.version != 29 && r.version != 30 && r.version != 31) ||
+         r.version != 19 && r.version != 20 && r.version != 21 && r.version != 22 && r.version != 23 && r.version != 24 && r.version != 25 && r.version != 26 && r.version != 27 && r.version != 28 && r.version != 29 && r.version != 30 && r.version != 31 && r.version != 32) ||
         !metadata || !r.meta.garden)
       throw std::runtime_error("Boot trail needs v11-aware loader");
     feedback::validate(*r.meta.trail, candidate.cols, candidate.rows);
@@ -960,26 +968,26 @@ inline void applyPrototype(SaveRecord r, World &w, Player &p, int *bag,
     throw std::runtime_error("Missing native boot trail");
   if (r.meta.relief && ((r.version != 12 && r.version != 13 && r.version != 14 && r.version != 15 &&
                          r.version != 16 && r.version != 17 && r.version != 18 && r.version != 19 &&
-                         r.version != 20 && r.version != 21 && r.version != 22 && r.version != 23 && r.version != 24 && r.version != 25 && r.version != 26 && r.version != 27 && r.version != 28 && r.version != 29 && r.version != 30 && r.version != 31) ||
+                         r.version != 20 && r.version != 21 && r.version != 22 && r.version != 23 && r.version != 24 && r.version != 25 && r.version != 26 && r.version != 27 && r.version != 28 && r.version != 29 && r.version != 30 && r.version != 31 && r.version != 32) ||
                         !metadata || !r.meta.trail))
     throw std::runtime_error("Relief requires v12-aware loader");
   if (r.version >= 12 && !r.meta.relief)
     throw std::runtime_error("Missing natural relief continuation");
   if (r.meta.prairie && ((r.version != 13 && r.version != 14 && r.version != 15 &&
                           r.version != 16 && r.version != 17 && r.version != 18 &&
-                          r.version != 19 && r.version != 20 && r.version != 21 && r.version != 22 && r.version != 23 && r.version != 24 && r.version != 25 && r.version != 26 && r.version != 27 && r.version != 28 && r.version != 29 && r.version != 30 && r.version != 31) ||
+                          r.version != 19 && r.version != 20 && r.version != 21 && r.version != 22 && r.version != 23 && r.version != 24 && r.version != 25 && r.version != 26 && r.version != 27 && r.version != 28 && r.version != 29 && r.version != 30 && r.version != 31 && r.version != 32) ||
                          !metadata || !r.meta.relief))
     throw std::runtime_error("Prairie requires v13-aware loader");
   if (r.version >= 13 && !r.meta.prairie)
     throw std::runtime_error("Missing prairie continuation");
   if (r.meta.sails && ((r.version != 14 && r.version != 15 && r.version != 16 && r.version != 17 &&
-                        r.version != 18 && r.version != 19 && r.version != 20 && r.version != 21 && r.version != 22 && r.version != 23 && r.version != 24 && r.version != 25 && r.version != 26 && r.version != 27 && r.version != 28 && r.version != 29 && r.version != 30 && r.version != 31) ||
+                        r.version != 18 && r.version != 19 && r.version != 20 && r.version != 21 && r.version != 22 && r.version != 23 && r.version != 24 && r.version != 25 && r.version != 26 && r.version != 27 && r.version != 28 && r.version != 29 && r.version != 30 && r.version != 31 && r.version != 32) ||
                        !metadata || !r.meta.prairie))
     throw std::runtime_error("Velaria requires v14-aware loader");
   if (r.version >= 14 && !r.meta.sails)
     throw std::runtime_error("Missing velaria continuation");
   if (r.meta.book && ((r.version != 15 && r.version != 16 && r.version != 17 && r.version != 18 &&
-                       r.version != 19 && r.version != 20 && r.version != 21 && r.version != 22 && r.version != 23 && r.version != 24 && r.version != 25 && r.version != 26 && r.version != 27 && r.version != 28 && r.version != 29 && r.version != 30 && r.version != 31) ||
+                       r.version != 19 && r.version != 20 && r.version != 21 && r.version != 22 && r.version != 23 && r.version != 24 && r.version != 25 && r.version != 26 && r.version != 27 && r.version != 28 && r.version != 29 && r.version != 30 && r.version != 31 && r.version != 32) ||
                       !metadata || !r.meta.sails))
     throw std::runtime_error("Field book needs continuation-aware loader");
   if (r.version >= 15 && !r.meta.book)
@@ -1003,7 +1011,7 @@ inline void applyPrototype(SaveRecord r, World &w, Player &p, int *bag,
     if ((r.version != 8 && r.version != 9 && r.version != 10 && r.version != 11 &&
          r.version != 12 && r.version != 13 && r.version != 14 && r.version != 15 &&
          r.version != 16 && r.version != 17 && r.version != 18 && r.version != 19 &&
-         r.version != 20 && r.version != 21 && r.version != 22 && r.version != 23 && r.version != 24 && r.version != 25 && r.version != 26 && r.version != 27 && r.version != 28 && r.version != 29 && r.version != 30 && r.version != 31) ||
+         r.version != 20 && r.version != 21 && r.version != 22 && r.version != 23 && r.version != 24 && r.version != 25 && r.version != 26 && r.version != 27 && r.version != 28 && r.version != 29 && r.version != 30 && r.version != 31 && r.version != 32) ||
         !r.meta.surfaceShipX)
       throw std::runtime_error("Ground access requires v8+ surface anchor");
     ship::validateAccessPlacement(*r.meta.access, candidate, staged, *r.meta.surfaceShipX);

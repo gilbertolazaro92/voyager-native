@@ -21,7 +21,7 @@ class SurfaceFlight {
   std::string raw,name;World world;SaveMeta meta;Player player;surface::Habitat habitat;surface::Systems systems;
   explicit Surface(const std::string&bytes):raw(bytes){
    auto record=parsePrototype(bytes);
-   if(record.version<24||record.version>31||!record.meta.access||!record.meta.inventory||!record.meta.cargoHold)throw std::runtime_error("Surface flight requires complete native24to31");
+   if(record.version<24||record.version>32||!record.meta.access||!record.meta.inventory||!record.meta.cargoHold)throw std::runtime_error("Surface flight requires complete native24to32");
    auto staged=surface::restore(record);name=staged.natural.name;world=std::move(staged.world);meta=std::move(staged.meta);player=staged.player;habitat=std::move(staged.habitat);systems=std::move(staged.systems);
   }
  };
@@ -33,7 +33,7 @@ class SurfaceFlight {
  std::unique_ptr<surface::State>ground_;
  struct Quiet {void play(const char*,double)const{}};
  void epochAvailable()const{if(epoch_==std::numeric_limits<uint64_t>::max())throw std::runtime_error("Initial ground epoch exhausted");}
- static void syncGround(surface::State&s,const Frame&f){s.access=static_cast<const ship::Access&>(f.ship);s.player=f.eva;}
+ static void syncGround(surface::State&s,const Frame&f){if(surface::insideRoom(s)&&!f.ship.free())throw std::runtime_error("Interior requires free physical EVA");s.access=static_cast<const ship::Access&>(f.ship);s.player=f.eva;}
  void commitGround(std::unique_ptr<surface::State>s,std::unique_ptr<Frame>f){
   epochAvailable();validate(*f);s->vital.validate();s->encounter.unit.validate();s->encounter.shield.validate();s->rescue.validate(s->world.width(),s->world.height());recovery::requirePair(s->rescue,s->vital,&s->inventory);
   if(!s->inventory.valid()||!s->cargoHold.valid()||s->inventory.slots.size()!=16||s->cargoHold.slots.size()!=32||s->inventory.stockEpoch>9007199254740991ULL||s->cargoHold.stockEpoch>9007199254740991ULL)throw std::runtime_error("Invalid initial current stock");
@@ -144,12 +144,13 @@ public:
  bool context(){
   if(!ground_)return transact([&](Frame&f){return f.ship.context(surface_->world,f.eva);});
   if(ground_->rescue.phase)return false;
+  {auto next=std::make_unique<surface::State>(*ground_);bool inside=surface::insideRoom(*next);if(surface::roomContext(*next)){auto frame=std::make_unique<Frame>(*live_);frame->eva=next->player;commitGround(std::move(next),std::move(frame));return true;}if(inside)return false;}
   auto frame=std::make_unique<Frame>(*live_);bool changed=frame->ship.context(world(),frame->eva);if(!changed)return false;
   auto next=std::make_unique<surface::State>(*ground_);syncGround(*next,*frame);commitGround(std::move(next),std::move(frame));return true;
  }
  bool primary(){
   if(!ground_)return transact([](Frame&f){return f.ship.primary();});
-  if(ground_->rescue.phase)return false;
+  if(ground_->rescue.phase||surface::insideRoom(*ground_))return false;
   auto frame=std::make_unique<Frame>(*live_);bool changed=frame->ship.primary();if(!changed)return false;
   auto next=std::make_unique<surface::State>(*ground_);syncGround(*next,*frame);commitGround(std::move(next),std::move(frame));return true;
  }
@@ -194,7 +195,7 @@ public:
   if(!ground_||ground_->rescue.phase||!ground_->access.free())return "ground-free";
   const auto&s=*ground_;if(!s.rescue.enabled||s.rescue.rows.empty())return "no-load";if(!collect)return "";
   auto*q=s.rescue.get(id);if(!q||s.rescue.selected!=id)return "selection";
-  if(!recoveryContext().reachable(s.player,*q,true))return "out-of-reach";
+  if(!surface::roomReach(s,id,recoveryContext().reachable(s.player,*q,true)))return "out-of-reach";
   if(s.inventory.stockEpoch>=9007199254740991ULL)return "epoch";
   auto missing=recovery::plan(s.inventory,*q).missing;return missing?"capacity:"+std::to_string(missing):"";
  }
@@ -202,7 +203,7 @@ public:
   auto why=recoveryReason(collect,id);if(!why.empty())return {0,std::move(why),false};
   if(!collect&&exact&&!ground_->rescue.get(id))return {0,"missing-signal",false};
   auto next=std::make_unique<surface::State>(*ground_);int amount=0;
-  if(collect){for(auto&a:next->rescue.get(id)->load)if(a)amount+=a.n;auto ctx=recoveryContext();if(recovery::collect(next->rescue,next->inventory,ctx,next->player,id,true))throw std::runtime_error("Initial recovery disagreement");Quiet quiet;next->fieldBook.step(next->inventory,next->cargoHold,0,false,quiet);}
+  if(collect){for(auto&a:next->rescue.get(id)->load)if(a)amount+=a.n;auto ctx=recoveryContext();if(surface::roomCollect(*next,id,ctx))throw std::runtime_error("Initial recovery disagreement");Quiet quiet;next->fieldBook.step(next->inventory,next->cargoHold,0,false,quiet);}
   else{auto&v=next->rescue;size_t k=0;for(size_t n=0;n<v.rows.size();++n)if(exact?v.rows[n].id==id:v.rows[n].id==v.selected){k=exact?n:(n+1)%v.rows.size();break;}if(v.selected==v.rows[k].id)return {0,"",false};v.selected=v.rows[k].id;}
   auto frame=std::make_unique<Frame>(*live_);commitGround(std::move(next),std::move(frame));return {amount,"",true};
  }

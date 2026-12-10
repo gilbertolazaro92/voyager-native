@@ -1,6 +1,7 @@
 #pragma once
 #include "catalog_origin.hpp"
 #include "recovery.hpp"
+#include "vestige_rooms.hpp"
 namespace vy::expedition::signals {
 // A key names a LOCAL Native crate unambiguously. Never a second copy of its
 // sealed load, nor a Web-global id or permission to collect on another world.
@@ -17,6 +18,7 @@ inline Signal summary(const catalog::Origin&o,int width,const recovery::Row&r,bo
 // Only private, ALREADY validated inert Native archives enter here. Parse the
 // two provenance/recovery sections, not parsePrototype (which regenerates worlds).
 // Stack values live on the parser stack only, reduced immediately to counts.
+inline void interior(Signal&s,const rooms::Record*r){if(auto*l=rooms::locator(r,s.key.id)){s.kind="interior "+r->guards.at(size_t(l->site)).kind+" / camara "+std::to_string(l->site);s.depth=0;s.anchor.reset();}}
 inline std::vector<Signal> inert(const std::string&raw){
  size_t at=raw.find("\nRETURN19 ");if(at==std::string::npos)return {};
  std::istringstream header(raw.substr(0,raw.find('\n',raw.find('\n')+1)));std::string tag;int native=0,width=0,height=0;uint32_t seed=0;header>>tag>>native>>seed>>width>>height;
@@ -31,6 +33,8 @@ inline std::vector<Signal> inert(const std::string&raw){
  for(int i=0;i<count;++i){Signal s;s.key=key(o,0);s.width=width;s.world=name;int anchor=0;recovery::Point p;in>>s.key.id>>s.fall.x>>s.fall.y>>s.depth>>s.kind>>anchor>>p.x>>p.y;if(anchor)s.anchor=p;
   for(int slot=0;slot<16;++slot){int id=0,n=0,fav=0;in>>id>>n>>fav;if(n){s.amount+=n;++s.slots;s.favorites+=fav;}}
   if(!in)throw std::runtime_error("Truncated recovery index");out.push_back(std::move(s));
- }return out;
+ }
+ size_t room=raw.find("\nROOMS32 ");if(room!=std::string::npos){std::istringstream ri(raw.substr(room+1));int rev=0,visit=0;size_t guards=0,loads=0;ri>>tag>>rev>>guards>>visit>>loads;if(!ri||rev!=1||guards>8||loads>4096||(visit!=0&&visit!=1))throw std::runtime_error("Invalid room index");std::vector<std::string>kinds;std::string line;std::getline(ri,line);for(size_t k=0;k<guards;++k){std::getline(ri,line);std::istringstream row(line);std::string kind;row>>kind;kinds.push_back(kind);}if(visit)std::getline(ri,line);for(size_t k=0;k<loads;++k){uint64_t id;int site;double x;ri>>id>>site>>x;if(!ri||site<0||size_t(site)>=kinds.size())throw std::runtime_error("Invalid room load index");for(auto&s:out)if(s.key.id==id){s.kind="interior "+kinds[size_t(site)]+" / camara "+std::to_string(site);s.depth=0;s.anchor.reset();}}}
+ return out;
 }
 }

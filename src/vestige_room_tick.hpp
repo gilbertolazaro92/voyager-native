@@ -1,0 +1,53 @@
+#pragma once
+#include "surface_state.hpp"
+namespace vy::surface {
+inline bool insideRoom(const State&s){return s.rooms&&s.rooms->inside.has_value();}
+inline void interruptRoom(State&s){s.roomRuntime.reset();s.roomAim={};s.encounter.interrupt();s.padFireAim.reset();s.drillRun.reset();s.floraTool.reset();}
+// Called only on an owner's staged candidate. All allocations precede commit.
+inline bool roomContext(State&s){
+ if(s.rescue.phase||!s.rescue.enabled||!s.vital.enabled||!s.encounter.enabled||!s.access.free()||!s.ruins)return false;
+ if(insideRoom(s)){
+  auto a=*s.rooms->inside;const auto&q=s.ruins->sites.at(size_t(a.site));double door=q.kind=="lab"?34:36;
+  if(a.flash>0||std::abs(a.x-door)>25)return false;
+  s.rooms->inside.reset();s.player.x=q.doorX;s.player.y=s.player.fallStartY=q.door;s.player.vx=s.player.vy=s.player.power=s.player.land=s.player.prep=s.player.buffer=0;s.player.onGround=true;s.player.evaScale=1;s.player.facing=-1;
+  interruptRoom(s);return true;
+ }
+ const auto*q=ruins::near(s.world,*s.ruins,s.player,true);if(!q)return false;
+ if(!s.rooms)s.rooms=rooms::fresh(*s.ruins);
+ int k=int(q-s.ruins->sites.data());s.rooms->inside=rooms::Visit{k};interruptRoom(s);return true;
+}
+inline bool roomReach(const State&s,uint64_t id,bool exterior){
+ const auto*l=rooms::locator(s.rooms?&*s.rooms:nullptr,id);
+ if(!insideRoom(s))return !l&&exterior;
+ return l&&s.rooms->inside->site==l->site&&std::abs(s.rooms->inside->x-l->x)<=24;
+}
+inline int roomCollect(State&s,uint64_t id,const recovery::Context&ctx){
+ auto*l=rooms::locator(s.rooms?&*s.rooms:nullptr,id);
+ if(!l)return insideRoom(s)?-1:recovery::collect(s.rescue,s.inventory,ctx,s.player,id,true);
+ if(!roomReach(s,id,false))return -1;auto*q=s.rescue.get(id);if(!q)return -1;
+ auto p=recovery::plan(s.inventory,*q);if(p.missing)return p.missing;
+ s.rescue.echo=*q;s.rescue.echoTime=0;s.inventory.slots=std::move(p.slots);++s.inventory.stockEpoch;
+ auto&rows=s.rescue.rows;rows.erase(std::remove_if(rows.begin(),rows.end(),[&](auto&q){return q.id==id;}),rows.end());if(s.rescue.selected==id)s.rescue.selected=rows.empty()?0:rows.back().id;
+ auto&loads=s.rooms->loads;loads.erase(std::remove_if(loads.begin(),loads.end(),[&](auto&q){return q.id==id;}),loads.end());return 0;
+}
+struct RoomStep {watchroom::Events events;bool sealed=false;};
+inline RoomStep roomTick(State&s,double dt,double drive,bool held,bool pointer,bool pad,double aimX,double aimY,double w,double h,const suit::Capabilities&caps){
+ auto&record=*s.rooms;auto&a=*record.inside;auto&g=record.guards.at(size_t(a.site));const auto&site=s.ruins->sites.at(size_t(a.site));
+ s.player.events={};auto body=s.body();body.capabilities=caps;service(body,dt);s.access.clock+=dt;s.access.elapsed+=dt;s.access.fuel=std::min(100.,s.access.fuel+20*dt);
+ rooms::walk(a,rooms::width(site.kind),caps.walkFactor(),dt,drive);
+ watchroom::pc::Deck deck{a.x,s.clock,a.phase,a.walk,a.direction};watchroom::pc::Controls controls;controls.mode=pad?pc::Mode::Pad:pointer?pc::Mode::Mouse:pc::Mode::Keys;controls.stick=pad?std::array<double,2>{aimX,aimY}:std::array<double,2>{0,0};if(pointer)controls.pointer=std::array<double,2>{aimX,aimY};controls.mouseDown=pointer&&held;controls.held=held;
+ auto&u=s.encounter.unit;watchroom::Tool tool{u.fire,u.waitRelease,caps.shots(),u.heat,u.lock,u.delay,u.angle,u.flash};watchroom::Suit vital{s.vital.health,s.encounter.shield.value,s.encounter.shield.delay,s.vital.grace,false};
+ watchroom::Room room{rooms::width(site.kind),{{"ground",site.kind=="lab"?34.:36.},{"box0",site.kind=="lab"?145.:137.},{"box1",site.kind=="lab"?280.:258.}}};
+ auto result=watchroom::pc::step(&g,s.roomRuntime,tool,vital,s.inventory,deck,s.roomAim,room,{w,h,w,h},dt,controls);
+ a.direction=deck.direction;u.fire=tool.fire;u.waitRelease=tool.waitRelease;u.heat=tool.heat;u.lock=tool.lock;u.delay=tool.delay;u.angle=tool.angle;u.flash=tool.flash;
+ s.vital.health=vital.health;s.encounter.shield.value=vital.shield;s.encounter.shield.delay=vital.delay;
+ RoomStep out;out.events=std::move(result.events);
+ if(s.vital.enabled&&s.vital.health<=0){
+  // Existing ledger seals the physical doorway; the separate locator is the
+  // ONLY permission to collect it, in this same room within 24 units.
+  auto proxy=s.player;proxy.x=site.doorX;proxy.y=site.door;proxy.onGround=true;uint64_t serial=s.rescue.serial;
+  if(recovery::seal(s.rescue,s.inventory,s.body().context(),proxy)){if(s.rescue.serial!=serial)record.loads.push_back({s.rescue.serial,a.site,a.x});s.encounter.clear();s.encounter.interrupt();out.sealed=true;}
+ }
+ return out;
+}
+}

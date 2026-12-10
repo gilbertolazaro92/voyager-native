@@ -53,6 +53,7 @@ struct JourneyPanel {
  Stamp stamp;Controller::View state;
  JourneyRecoveryBook returnBook;
  std::string title,location,modal,storage,reactorSummary,recoverySummary,recoveryDetail,destinationSummary;
+ bool roomInterior=false;
  std::optional<reactor::Reading>reactorReserve;
  std::vector<std::string>engineeringLines;
  double shipFuel=0,jetFuel=0,progress=0;
@@ -112,7 +113,7 @@ struct JourneyPanel {
   }
   if(!orbitMap.open()&&engineeringLines.empty()&&!library.open&&!gear.open&&!returnBook.open()&&!atlas.open()&&!bookSummary.empty())text({18,424,630,18},bookSummary,0xf4cf82ff);
   if(!orbitMap.open()&&engineeringLines.empty()&&!library.open&&!gear.open&&!returnBook.open()&&!atlas.open()&&!cargoOpen&&modal!="natural-confirm"&&!recoverySummary.empty()){
-   fill({10,190,650,44},0x14283ddd);text({18,193,634,18},recoverySummary,0xf4cf82ff);text({18,214,634,17},recoveryDetail,0x99e3dbff);
+   double y=roomInterior?372:190;fill({10,y,650,44},0x14283ddd);text({18,y+3,634,18},recoverySummary,0xf4cf82ff);text({18,y+24,634,17},recoveryDetail,0x99e3dbff);
   }
   // Draw service cards AFTER the recovery HUD: no covered status lines.
   if(!cargoOpen&&!library.open&&!gear.open&&!returnBook.open()&&!atlas.open()&&!engineeringLines.empty()){
@@ -166,14 +167,17 @@ struct JourneyPanel {
    out.reactorReserve=s.reserve();auto reserve=*out.reactorReserve;out.reactorSummary=std::string(session.yard().state().core.installed?"Instalado":"No instalado")+" / Reserva "+std::to_string(reserve.charge)+"/100 / Bandas "+std::to_string(reserve.jumps)+"/5";
   }
   if(journey.surfaceActive()||out.state.phase==Journey::Phase::Return){
-   auto surface=journey.surface();const auto&ledger=surface.recovery();out.recoverySummary="Cargas selladas: "+std::to_string(ledger.rows.size());
+   auto surface=journey.surface();out.roomInterior=surface.rooms()&&surface.rooms()->inside;if(out.roomInterior)out.location="CAMARA "+surface.ruins()->sites[size_t(surface.rooms()->inside->site)].kind+" / "+std::to_string(surface.rooms()->inside->site);const auto&ledger=surface.recovery();out.recoverySummary="Cargas selladas: "+std::to_string(ledger.rows.size());
    if(const auto*q=ledger.get(ledger.selected)){
     int amount=0;for(const auto&a:q->load)if(a)amount+=a.n;
     out.recoverySummary+=" / #"+std::to_string(q->id)+" / "+std::to_string(amount)+" uds";
     auto point=q->anchor.value_or(q->fall);double dx=wrapDelta(surface.passenger().x,point.x,surface.world().width());
     out.recoveryDetail=std::string(q->anchor?"Baliza ":"Anclaje pendiente ")+(dx<0?"< ":"> ")+std::to_string(int(std::abs(dx)/16))+"t / profundidad "+std::to_string(int(q->depth))+" / "+q->kind;
+    if(auto*l=rooms::locator(surface.rooms()?&*surface.rooms():nullptr,q->id))out.recoveryDetail="Interior / camara "+std::to_string(l->site)+" / solo misma sala, alcance24";
+    else if(out.roomInterior)out.recoveryDetail="Carga exterior: sal de esta camara para recuperarla";
     auto why=journey.recoveryReason(true,q->id);out.recoveryDetail+=why.empty()?" / LISTA":(" / "+why);
    }else out.recoveryDetail=ledger.phase?"Rescate en curso; espera para recuperar":"Sin cargas pendientes";
+   if(out.roomInterior&&ledger.rows.empty()&&!ledger.phase)out.recoverySummary.clear();
   }
   if(journey.surfaceActive()){
    const auto&b=journey.surface().book();out.bookSummary="LIBRO "+std::to_string(b.data.known.size())+"/"+std::to_string(items::COUNT)+" / NUEVO "+std::to_string(b.data.unread.size())+" / K-L3 en cabina";

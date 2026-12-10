@@ -1,5 +1,6 @@
 #pragma once
 #include "surface_state.hpp"
+#include "vestige_room_tick.hpp"
 
 namespace vy::surface {
 //105 One complete CPU mechanical tick used by App. Input is already resolved by
@@ -8,11 +9,12 @@ struct TickInput {
  double dt=0,drive=0,thrust=0,swim=0;
  bool jump=false,toolHeld=false,pointer=false,pad=false,fireHeld=false;
  double toolX=0,toolY=0,width=480,height=270,followY=182;
- int weatherParticles=80;AimInput aim{{0,0,480,270},false,0,0};
+ int weatherParticles=80;AimInput aim{{0,0,480,270},false,0,0};uint64_t generation=0;
 };
 struct TickResult {
  bool recovering=false,toolUsed=false,lavaEntry=false,motionWet=false,landAudible=false,freeMotion=false;
  int bootTile=0;ToolResult tool;RescueResult recovery;EncounterResult encounter;FireResult fire;VitalsResult vitals;
+ watchroom::Events roomEvents;
  ship::Passenger motion;std::vector<size_t>grown;
 };
 inline void validate(const TickInput&i){
@@ -30,9 +32,10 @@ template<class ClimateAt>TickResult advance(State&s,const TickInput&i,ClimateAt 
  s.clock+=i.dt;s.played+=i.dt;
  if(s.rescue.phase){
   out.recovering=true;out.recovery=rescue(b,i.dt);
-  if(out.recovery.restored){s.cameraX=wrap(s.player.x-i.width/2,s.world.width());s.cameraY=s.player.y-i.followY;}
+  if(out.recovery.restored){if(s.rooms)s.rooms->inside.reset();interruptRoom(s);s.cameraX=wrap(s.player.x-i.width/2,s.world.width());s.cameraY=s.player.y-i.followY;}
   return out;
  }
+ if(insideRoom(s)){if(s.roomGeneration!=i.generation){if(s.roomRuntime){watchroom::cancelAim(*s.roomRuntime);s.roomRuntime->bolts.clear();}s.roomAim={};s.encounter.interrupt();s.roomGeneration=i.generation;}auto r=roomTick(s,i.dt,i.drive,i.fireHeld,i.pointer,i.pad,i.aim.x,i.aim.y,i.width,i.height,caps);out.roomEvents=std::move(r.events);out.vitals.sealed=r.sealed;return out;}
  service(b,i.dt);s.trail.step(s.world,i.dt);s.player.events={};
  if(!s.access.free()||(s.encounter.enabled&&s.encounter.unit.fire)){s.drillRun.reset();s.floraTool.reset();}
  else{out.toolUsed=true;out.tool=tool(s.toolView(),{i.dt,i.toolHeld,i.pointer,i.toolX,i.toolY,i.drive,i.pad,true},[&](int tile){return s.yield(tile);},caps.miningFactor());}
