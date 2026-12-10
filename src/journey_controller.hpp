@@ -195,7 +195,6 @@ public:
    auto presence=live_->orbit();
    if(!presence)return status(Code::Refused,"Physical linked orbit required");
    auto system=catalog::originSystem(presence->systemSeed,presence->stellar);
-   if(system.yard&&system.yard->id==c.id&&live_->phase()==Journey::Phase::Return&&!live_->returning().anchoredHere())return status(Code::Refused,"S0 remota: traspaso aun no integrado");
    if((!system.yard||system.yard->id!=c.id)&&!live_->bodyTravelReason(c.id).empty())return status(Code::Refused,"Natural destination unavailable or not integrated");
   }
   if(c.action==Action::BookRead){

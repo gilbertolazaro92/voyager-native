@@ -1,0 +1,123 @@
+{
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.zip": "15cc87fe903d9e24060a2650f247f2572958b9f74d087d759cdac98a5188ddee",
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.md": "e0f69b1da03a4e603ba16c183f49ab480fd10c9e0961cee1a80c341fb28c1298",
+    "/home/user/mantenimiento/limpieza-post142/drive.json": "6a065ce22aa901088188be84f9d41f9cf23043f3b9fd0cb5a2a0fc4c44adff05",
+    "/home/user/mantenimiento/limpieza-post142/resultado.json": "a6a8be65682c0c239a375b206340a3cf47b5b24ed8171dad84de9121463c7c58"
+  },
+  "id": "154",
+  "tag": "ronda-154",
+  "closure": "cierres/RONDA-154.md",
+  "shared_owners": true,
+  "planning_note": "PLAN ANTES de producto154: circuito real a S0 normal remota, servicios pagados y regreso. Un solo Session/receipt actual; memoria dormante de estaciones SIN stock (seen/reloj/cooldowns/contadorvisitas), keyed indice estelar, max31; millCount sigue global original1750. Nuevo Journey9 extiende8 sólo cuando necesario (outbound remoto o memoria regional). MobileReturn2 representa outboundElapsed; cancel con regiones vacias retorna8 exacto. Aceptar llegada prepara conjuntamente nuevoStation por orbita/puerto reales, SessionPrivate regionalArrival copia current receipt y exact tool/fuel sin reset/refill; mueve Sources.progress/distant sin sobreescribir y rechaza hab/locker no representables o aliasseed; estacionprevia sóloinertmemory, nuncaSessionhuerfana. Atomic repository change existentes: save candidate antespublish, IO/uncertain/fences conservados. Stationcodec1 estricto intacto y legacy1-8 bytecanonical; StationArchive nueva factory privada validabind. No romper stageRevisit normal. UI destino INICIO explicito en confirmacion vs perfil inspeccionado, S0 actual habilitada SOLO física; sinS0/fortalezas bloqueados. QA oracle1750ordinaryYard constructor/visit snapshot, paidvalues +parts source relocation; original funcs ES inmutable, nofortaleza gameplay. Native64/i686AtomSSE2/ASanUBSan/SDLGL+humo; CPU fixed private circuit G28→puertoremoto→S0compraTX→RI01→salida→regresooriginalS0→volverremota, worlds/favoritos/credits/upgrades/tool/millCount/memoria/autonomousowner conservation; legacy8/faults/OOM/CRCvalid/cancel/stale/uncertain. SAN O0 desdeinicio para límite2GB,mismasassertions. NoAppmain/jugable/Drive/ZIP/cierreparalelo. No retirarExpediciones ni fortalezas/oleadas/F0. No ampliarhorizontes/retornosgalacticos/campañacompleta.",
+  "changed": "S0 remotas: llegada legítima, servicios pagados y salida con un único dueño; memoria regional sin inventarios, Journey9 y cancelación compatible8. Confirmación indica cuerpo inicial de llegada. Fuentes0.154.0/base1.7.50 parcial.",
+  "not_tested": "Juego principal completo, hardware Atom/GMA950/FPS/audio/mando físicos, partidasWeb, paridad global1750/campaña completa, horizontes/retornos galácticos y fortalezas/oleadas/F0. SDL sanitizado no previsto: sanitizadores CPU y SDL real separados.",
+  "risks": "Journey9 requiere lector154. No hay importación de bases/lockers activos en el traspaso regional; se rechazan sin pérdidas. Se rechaza alias de semilla entre estrellas antes de mover Sources. Viaje sin reserva obligatoria de vuelta.",
+  "next": "Ampliación coherente de horizontes y retornos galácticos sobre los dueños actuales, sin perder regiones/mundos; seguir aplazando fortalezas y mantener Expediciones. No distribuir por rutina.",
+  "changes": [
+    "rounds/000154-regional-stations.json",
+    "src/yard_region.hpp",
+    "src/yard_session.hpp",
+    "src/station_archive.hpp",
+    "src/journey.hpp",
+    "src/return_flight.hpp",
+    "src/journey_archive.hpp",
+    "src/journey_controller.hpp",
+    "src/journey_panel.hpp",
+    "src/journey_atlas.hpp",
+    "src/build_identity.hpp",
+    "tests/regional154_tests.cpp",
+    "tests/regional154_sdl_tests.cpp",
+    "tools/check-regional154.py",
+    "tools/oracle-regional154.cjs",
+    "reference/regional1750-154/oracle.jsonl.gz",
+    "reference/regional1750-154/provenance.json",
+    "reference/active-version.json",
+    "PLAN-1x1-1.7.50.md",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "package.json",
+    "package-lock.json"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "regional154-oracle",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-regional154.py",
+          "oracle",
+          "{scratch}"
+        ],
+        "expect": "REGIONAL154_ORACLE_PASS",
+        "timeout": 1800
+      }
+    ],
+    "normal": [
+      {
+        "name": "regional154-native",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-regional154.py",
+          "native",
+          "{scratch}"
+        ],
+        "expect": "REGIONAL154_NATIVE_PASS",
+        "timeout": 1800
+      }
+    ],
+    "i686": [
+      {
+        "name": "regional154-i686",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-regional154.py",
+          "i686",
+          "{scratch}"
+        ],
+        "expect": "REGIONAL154_I686_PASS",
+        "timeout": 1800
+      }
+    ],
+    "sanitizadores": [
+      {
+        "name": "regional154-sanitizers",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-regional154.py",
+          "sanitizers",
+          "{scratch}"
+        ],
+        "expect": "REGIONAL154_SANITIZERS_PASS",
+        "timeout": 1800
+      }
+    ],
+    "sdl_gl": [
+      {
+        "name": "regional154-sdl",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-regional154.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "REGIONAL154_SDL_PASS",
+        "timeout": 1800
+      }
+    ],
+    "humo": [
+      {
+        "name": "regional154-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-regional154.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "REGIONAL154_SMOKE_PASS",
+        "timeout": 1800
+      }
+    ]
+  }
+}

@@ -169,6 +169,21 @@ class StationArchive {
   installFrozen(*out->surfaceHistory_,frozen(physical),out->resources().state().stats.maxJet);
   bind(*out);return out;
  }
+ //154 Only Journey's completed physical outbound leg may invoke this factory.
+ // Detached station memory contains no authority or resources.
+ static yard::Region regionalMemory(const StationExpedition&s){
+  bind(s);need(s.holding());const auto&v=s.session().yard().visit();yard::Region r{s.visitNumber_,v.seen,v.clock,v.saleTime,v.millTime};r.validate(s.systemSeed_);return r;
+ }
+ static std::unique_ptr<StationExpedition>stageRegionalArrival(const StationExpedition&source,const SurfaceFlight&physical,const yard::Region*memory){
+  bind(source);need(source.holding()&&source.session().yard().modal().empty());auto p=physical.orbit();need(p&&p->stellar);
+  auto origin=source.retainedSurfaceHistory().retainedMeta().origin;need(origin&&origin->stellar&&origin->stellar->galaxySeed==p->stellar->galaxySeed&&origin->stellar!=p->stellar);
+  auto system=catalog::originSystem(p->systemSeed,p->stellar);need(system.yard&&system.yard->id=="S0"&&p->body!="S0");auto body=system.find(p->body);need(body&&!body->danger&&!body->fortress.value_or(false));
+  if(memory&&memory->visits==std::numeric_limits<uint64_t>::max())throw std::runtime_error("Regional visit counter exhausted");
+  auto out=std::unique_ptr<StationExpedition>(new StationExpedition(p->systemSeed,system.yard->id));out->surfaceHistory_=SurfaceFlight::stageHistory(physical);
+  installFrozen(*out->surfaceHistory_,frozen(physical),source.resources().state().stats.maxJet);
+  out->session_=yard::Session::regionalArrival(p->systemSeed,*source.session_,source.resources(),physical.ship().fuel,memory);out->visitNumber_=memory?memory->visits+1:1;
+  bind(*out);need(web::stringify(payload(*out)).size()<=MAX_BYTES-96);return out;
+ }
  //094 Private arrival factory; the current receipt supplies ALL resources,
  // while actual returned orbital geometry supplies the physical ship fuel.
  static std::unique_ptr<StationExpedition>stageRevisit(const StationExpedition&source,const SurfaceFlight&physical){

@@ -1,5 +1,6 @@
 #pragma once
 #include "yard_workshop.hpp"
+#include "yard_region.hpp"
 #include "screw_unit.hpp"
 #include "surface_state.hpp"
 #include <memory>
@@ -220,6 +221,26 @@ private:
  void rebaseArrivalFuel(double fuel){
   if(settled_||!std::isfinite(fuel)||fuel<=0||fuel>100)throw std::runtime_error("Invalid repeat arrival fuel");
   live_->yard.visit_.fuel=fuel;origin_->yard.visit_.fuel=fuel;
+ }
+ //154 Fixed private physical-arrival factory. It never reopens the old Session.
+ // Stock/work/core/tool/millCount remain the expedition's current paid values.
+ static std::unique_ptr<Session> regionalArrival(uint32_t seed,const Session&previous,const Departure&current,double fuel,const Region*memory){
+  if(!previous.settled_||current.stationSeed()!=previous.yard().visit().def().seed||!std::isfinite(fuel)||fuel<=0||fuel>100)throw std::runtime_error("Invalid regional arrival");
+  auto state=current.state();auto&so=state.storage;auto target="native-system-seed:"+std::to_string(seed);
+  if(so.star==target||so.habitation||so.locker.used()||so.locker.stockEpoch)throw std::runtime_error("Regional source alias or unsupported occupied locker");
+  // Each progress object changes partitions exactly once. Never overwrite an
+  // existing source entry, duplicate a remote locker, or normalize caller data.
+  auto oldkey=web::u16(so.star),newkey=web::u16(target);
+  if(so.distant.has(oldkey))throw std::runtime_error("Duplicate regional source partition");
+  auto progress=catalog::object();if(so.distant.has(newkey)){
+   progress=so.distant.get(newkey);if(progress.type!=J::Object)throw std::runtime_error("Invalid target source partition");
+   auto it=std::find(so.distant.keys.begin(),so.distant.keys.end(),newkey);auto at=size_t(it-so.distant.keys.begin());so.distant.keys.erase(it);so.distant.values.erase(so.distant.values.begin()+at);
+  }
+  catalog::put(so.distant,web::narrow(oldkey).c_str(),so.progress);so.progress=std::move(progress);so.star=target;so.body="S0";
+  auto out=std::make_unique<Session>(seed,std::move(state),fuel);out->live_->tool=current.tool();if(out->live_->tool)out->live_->tool->interrupt();
+  if(memory){memory->validate(seed);auto&v=out->live_->yard.visit_;v.seen=memory->seen;v.clock=memory->clock;v.saleTime=memory->sale;v.millTime=memory->mill;}
+  out->origin_=std::make_unique<Frame>(*out->live_);out->origin_->yard.visit_.clock=0;
+  return out;
  }
  static std::unique_ptr<Session> revisit(uint32_t systemSeed,const Session&previous,
                                        const Departure&current) {

@@ -22,6 +22,8 @@ class Journey {
  bool crossed_=false;uint32_t galaxySeed_=0;
  using Worlds=std::map<std::string,std::string>;
  std::map<int,Worlds>away_;
+ //154 No resource owner in dormant ordinary-station memories.
+ std::map<int,yard::Region>regions_;
  static constexpr size_t MAX_GALACTIC_WORLDS=64;
  size_t galacticWorlds()const{size_t n=1+parked_.size();for(const auto&v:away_)n+=v.second.size();return n;}
 
@@ -66,6 +68,7 @@ public:
  bool visitedBody(const std::string&id)const{return parked_.count(id)!=0;}
  std::string bodyTravelReason(const std::string&destination)const;
  bool interstellar()const{return crossed_;}
+ size_t regionalStations()const{return regions_.size();}
  size_t distantStars()const{return away_.size();}
  std::string jumpReason(const std::string&star)const;
  bool jump(const std::string&star);
@@ -122,7 +125,9 @@ public:
  void beginTransit(const std::string&destination){
   if(bodyLeg_)throw std::runtime_error("Natural leg already active");
   if(return_){auto p=orbit();auto sys=p?catalog::originSystem(p->systemSeed,p->stellar):catalog::System{};
-   if(sys.yard&&destination==sys.yard->id){return_->beginOutbound(destination);return;}
+   if(sys.yard&&destination==sys.yard->id){
+    if(!return_->anchoredHere()){if(!crossed_||!p->stellar)throw std::runtime_error("Regional arrival requires a completed stellar crossing");auto m=regions_.find(p->stellar->star);if(m!=regions_.end()&&m->second.visits==std::numeric_limits<uint64_t>::max())throw std::runtime_error("Regional visit counter exhausted");}
+    return_->beginOutbound(destination);return;}
    auto next=prepareBody(destination);bodyLeg_.swap(next);return;
   }
   flying();auto presence=flight_->orbit();auto system=presence?catalog::originSystem(presence->systemSeed,presence->stellar):catalog::System{};

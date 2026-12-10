@@ -1,3 +1,9 @@
+# Petición vigente154 — mayor bloque funcional prudente
+
+Completar acceso legítimo a S0 remotas, servicios pagados, salida/regreso y memoria regional sin duplicar dueños ni perder mundos/recursos. Confirmación distingue cuerpo de llegada y perfil consultado. Matriz por guardado/economía/identidad; cierre único≤15líneas con commit/tag. Mantener Expediciones, fortalezas/oleadas/F0 aplazadas y sin distribución rutinaria.
+
+---
+
 # Petición vigente153 — continuar con el mayor bloque prudente
 
 Primer cruce real de expedición perfilada: débitoRI01 y llegada atómica, conservación de mundos/recursos y regreso. Matriz completa por dueños/codec/economía. S0 remota requiere traspaso propio y permanece bloqueada explícitamente; S0 de origen preservada. No inventar permisos por consultar. Mantener Expediciones, no fortalezas/oleadas/F0, un cierre≤15líneas con commit/tag y sin distribución rutinaria.

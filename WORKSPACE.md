@@ -1,3 +1,15 @@
+# Ronda154 — estaciones ordinarias entre estrellas
+
+Fuentes **0.154.0 / base1.7.50 parcial**. Tras un cruce real, la S0 del sistema actual ya permite el circuito completo: tránsito físico, llegada guardada, captura/paseo, servicios pagados, salida consumida una sola vez y regreso a la superficie. No se inventan estaciones donde el perfil no tiene puerto. El salto confirma expresamente el **cuerpo INICIO de llegada**; inspeccionar otro perfil no cambia ese destino.
+
+El traspaso prepara un nuevo dueño de estación con los recursos actuales, fuel físico y herramienta mejorada exacta. La estación anterior queda sólo como **memoria inerte** (salas vistas, reloj, temporizadores y contador), nunca como inventario, saldo o recibo gastable. Cada puerto recupera su propia memoria al volver. Mochila/bodega/favoritos, créditos/mejoras, RI01 y serial global del molino conservan el dueño actual; ORBE remoto cobra las tarifas existentes. Las referencias a piezas almacenadas se redistribuyen entre progreso local/remoto sin duplicarlas ni materializar un planeta.
+
+**Journey9** representa el tránsito a una S0 remota y la memoria regional. Cancelar antes del primer traspaso vuelve al Journey8 original byte a byte. Lectura1–8 preservada; lectores anteriores a154 no admiten9. Se mantienen los límites de mundos/bytes de153 y hasta31memorias de otras estaciones. Habitación/locker activos no representables o alias de semillas se rechazan antes de partir, sin borrar datos. No equivale a implementar bases remotas ni almacenamiento interactivo nuevo.
+
+QA por dueños/codec/economía: oráculo1750 de visitas ordinarias, circuito pagado con regreso y segunda visita remota, memoria/serial global, fuentes de piezas, corrupciónCRC-válida, OOM muestreado, fallosIO/publicación incierta y escritor obsoleto; CPU64/i686/ASan+UBSan, SDLGL real y humo. Resultado oficial sólo en `cierres/RONDA-154.md` con `tools/round_close.py completa --plan rounds/000154-regional-stations.json`. No probado: juego principal completo, hardware/FPS/audio/mando físicos, guardadosWeb, SDL sanitizado ni paridad/campaña global. Fortalezas/oleadas/F0 aplazadas; Expediciones permanece. Sin jugable, ZIP o subidaDrive rutinarios.
+
+---
+
 # Ronda153 — primer cruce interestelar persistente
 
 Fuentes **0.153.0 / base1.7.50 parcial**. En una expedición perfilada151 con regreso pagado real, RI‑01 instalado y órbita/cabina física, la carta permite **Preparar salto → Confirmar** (Cancelar predeterminado). La llegada completa y el débito20/40/60 se publican juntos en un único registro; consultar, cancelar o recargar no cobra. El salto guarda también los cambios actuales. No usa fuel de maniobra ni TX de bodega ni exige reserva para volver.

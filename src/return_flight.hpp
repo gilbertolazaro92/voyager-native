@@ -162,12 +162,15 @@ class ReturnFlight {
  std::optional<double>outbound_;
  void beginOutbound(const std::string&destination){
   if(departure_->visitNumber()==std::numeric_limits<uint64_t>::max())throw std::runtime_error("Station visit counter exhausted");
-  if(!anchoredHere())throw std::runtime_error("S0 remota: traspaso de propietario aun no integrado");
   if(systemsOpen_||outbound_||!arrived())throw std::runtime_error("Return orbit is not ready");
   auto p=trajectory_->orbit();if(!p)throw std::runtime_error("Actual returned orbit required");
   auto system=catalog::originSystem(p->systemSeed,p->stellar);
   if(!system.yard||destination!=system.yard->id||destination!=from()||destination==p->body)
    throw std::runtime_error("Same ordinary station in actual system required");
+  if(!anchoredHere()){
+   const auto&so=resources().state().storage;auto target="native-system-seed:"+std::to_string(p->systemSeed);
+   if(!p->stellar||so.star==target||so.habitation||so.locker.used()||so.locker.stockEpoch||so.distant.has(web::u16(so.star))||(so.distant.has(web::u16(target))&&so.distant.get(web::u16(target)).type!=catalog::J::Object))throw std::runtime_error("Regional source partition not representable");
+  }
   if(surfaceActive_){auto next=frozenEnvironment();trajectory_.swap(next);}
   outbound_=0.;
  }

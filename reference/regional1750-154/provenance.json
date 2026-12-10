@@ -1,0 +1,147 @@
+{
+  "base": "1.7.50",
+  "rows": 32,
+  "method": "Unmodified ES YardVisit/makeYard/makeGalaxy. Ordinary ports only; crew carried without refill, visited filtering, capture/release progression. No SceneGame/fortress/multiplayer or global parity claim. Native additionally retains existing same-station timers/clock in regional memory.",
+  "modules": [
+    {
+      "path": "src/game/alondra_model.js",
+      "sha256": "54283e48e1a16a585d296bb06f3447ff1693e9da671018d500636f2ff71308ba"
+    },
+    {
+      "path": "src/game/assets.js",
+      "sha256": "e7bf594ba6a772dc5edf03f6398f59a63af869a19a43ce2568124a652e6cfcc8"
+    },
+    {
+      "path": "src/game/celestial.js",
+      "sha256": "a247427a90674d7a2bec8b22bec00268276bb55770bc065e813ea3e1e89c7b1d"
+    },
+    {
+      "path": "src/game/equipment_ink.js",
+      "sha256": "09399cf415a98e3cf4705ab5eed9dd2dd028eae6dc0285934f35ac3809b308ee"
+    },
+    {
+      "path": "src/game/eva_model.js",
+      "sha256": "f5e25b2ce1e2323465c3a93436fd53eef7989ac91e04dcabeea1debe0cc812db"
+    },
+    {
+      "path": "src/game/eva_upgrades.js",
+      "sha256": "e486e9a5918883dc9c7fba89419ea51b7718a69090d0b9191339c0ee8d6cc073"
+    },
+    {
+      "path": "src/game/expedition_log.js",
+      "sha256": "bb3d7e9c686b4eb80e46e022b9d0de06670eea6b1522f67af8e5a39993dd3867"
+    },
+    {
+      "path": "src/game/field_combat.js",
+      "sha256": "564b4db16d94671e031d6de81ef3e9ccf35d394414cdf381d9318fe72cf24130"
+    },
+    {
+      "path": "src/game/foot_aim.js",
+      "sha256": "1375ce6694e7557edbbc45ac24f82efc9e74d5bed70307e6902fba8f6a3528d6"
+    },
+    {
+      "path": "src/game/fort_ground.js",
+      "sha256": "eed12622d51e2bf94f7a11cdb91d490c1475f9f8a2888262de9b810504655631"
+    },
+    {
+      "path": "src/game/fort_inside.js",
+      "sha256": "75e2e0e6e2e2acfa22dfad427b83e824a16ea18f34b55ba5cc42b1de5b158e49"
+    },
+    {
+      "path": "src/game/fort_watch.js",
+      "sha256": "d8dbf483ccfe9c5998643e30cea65d88d5386a6414c86ea216565a92b5bdbe09"
+    },
+    {
+      "path": "src/game/fortress.js",
+      "sha256": "502a93efeb3a4de1b4047be31b4f231997d89e77a961cdbb50681cb87de8f24d"
+    },
+    {
+      "path": "src/game/galaxy.js",
+      "sha256": "4bba411b7ca1cf3d1b323bcaac02c5029ab810bcb02014abbaa3cf7245d1cdc6"
+    },
+    {
+      "path": "src/game/gear_storage.js",
+      "sha256": "2d4ad8ffd7cd230a1ef70df5d0173786297a16e68a350983d77ae5318ead101a"
+    },
+    {
+      "path": "src/game/inventory.js",
+      "sha256": "8b2b1d7debbd40792ff988f52e858202d565b1cd57a04b7a02bcba656e14866f"
+    },
+    {
+      "path": "src/game/land_ink.js",
+      "sha256": "2b66d66bcc52f2cc0a48d2dfffb1fa151d22409f3a5ebc70779c9d2dfdc39c72"
+    },
+    {
+      "path": "src/game/metal_loot.js",
+      "sha256": "ad9b2901aa8d31f6d032ae824c6224716351fa8c5928bc893224a7f703a8ac57"
+    },
+    {
+      "path": "src/game/orbital_climate.js",
+      "sha256": "9989f583785b192ab55edb44aede39ea441b2a3ae6313c465f259403b22bce5c"
+    },
+    {
+      "path": "src/game/pack_icons.js",
+      "sha256": "f7ca5c50e354e533a300fd94a5871112cc5155949cf9a2c59765150e8959dabe"
+    },
+    {
+      "path": "src/game/patrol.js",
+      "sha256": "dac9c94535d9b253d8fd843f96fc86dae1f75eb29b0b08cd64f1a8e5a413a135"
+    },
+    {
+      "path": "src/game/pilot_livery.js",
+      "sha256": "fc3b7d104294b0cb27b87f54e74e3f5125561bd1c73b357ecacabae84688d5b1"
+    },
+    {
+      "path": "src/game/probe_art.js",
+      "sha256": "03288ae7504245bb6a3be0d0b108a16cc3811ce9441cba50aad0147fd04271ae"
+    },
+    {
+      "path": "src/game/reactor_model.js",
+      "sha256": "39dbe84fbbfc588e962496b4489a57f895eaf91026307b6ea6bc49ca8a51dcc3"
+    },
+    {
+      "path": "src/game/robot_response.js",
+      "sha256": "5aa9e0bca64c085e9bab4abec2f4770ab8b4926d56ee2f93dd12d8ba26b8da8c"
+    },
+    {
+      "path": "src/game/salvage.js",
+      "sha256": "1a8d868a1447fb78f3f017a1454da21134f1beb7bccf7bbc3204ce6cc1c41c0e"
+    },
+    {
+      "path": "src/game/sound_events.js",
+      "sha256": "5952afff5da55397721a168d13b1100f4d4e64fbe23266f4bb97fae66b4ba147"
+    },
+    {
+      "path": "src/game/starsystem.js",
+      "sha256": "ea7bea1942233b58fa94f658a039e8fdea3e16072c4630f20f9035b99cf739dc"
+    },
+    {
+      "path": "src/game/surface_extent.js",
+      "sha256": "447f91ffef556c599aa4b99bee7cc6ea6abd69d6da10bb8d3519dd04967e2952"
+    },
+    {
+      "path": "src/game/tool.js",
+      "sha256": "9a05554e151f288b2fd0a2d858b165c7d97d54e85adc65be99def1ed5676a45c"
+    },
+    {
+      "path": "src/game/util.js",
+      "sha256": "9c5394c6c56571ada18e04623602a2a2bea1bac15c2c2545968222419758e818"
+    },
+    {
+      "path": "src/game/wheel_art.js",
+      "sha256": "0fd36e7298b764a9b8acdee8b491462d08cd9c59bde1256129623bc388bbc6a0"
+    },
+    {
+      "path": "src/game/world.js",
+      "sha256": "2ac458980da4388a8e764b10a1e6b5615fb2d03eb6061585d7c72e77ef90fa23"
+    },
+    {
+      "path": "src/game/yard_plan.js",
+      "sha256": "caef53931fa0b36ebb77b3c2df39a2514dd211ec5f2afc291848ca1a7299cc5d"
+    },
+    {
+      "path": "src/game/yard_visit.js",
+      "sha256": "71e35439c3c2f237755c99920c3420381f877ed5891fa13206badb1ba6118999"
+    }
+  ]
+}
