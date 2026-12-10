@@ -31,7 +31,7 @@ inline void shape(const Record&r,const World&w){
 inline Record generate(const generation::Planet&base,const catalog::Origin&o,double berth,const heat::Record&hot,const io::Record&io){
  catalog::validateOrigin(o,identify(base));if(o.recipe!=2)throw std::runtime_error("Geodes need explicit natural catalogue origin");
  heat::validate(hot,base,berth);io::validate(io,base,o,berth,hot);auto w=base.world;heat::install(w,hot);io::install(w,io);
- return seed(w,base.heights,catalog::originBody(o),base.options.baseWidth?base.options.baseWidth:base.options.width);
+ return seed(w,base.heights,catalog::originSurface(o).body,base.options.baseWidth?base.options.baseWidth:base.options.width);
 }
 inline void validate(const Record&r,const generation::Planet&base,const catalog::Origin&o,double berth,const heat::Record&hot,const io::Record&io){shape(r,base.world);if(r.geodes!=generate(base,o,berth,hot,io).geodes)throw std::runtime_error("Geode identity or placement mismatch");}
 inline void install(World&w,const Record&r){shape(r,w);for(const auto&q:r.geodes)w.tiles[size_t(q.ty)*w.cols+q.tx]=TILE_ID;}

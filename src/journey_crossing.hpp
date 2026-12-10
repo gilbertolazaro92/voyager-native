@@ -24,7 +24,7 @@ inline bool Journey::jump(const std::string&id){
  auto a=galaxy::makeGalaxy(from.galaxySeed);auto target=*a.find(id);auto cost=*galaxy::fare(&a.stars[size_t(from.star)],&target);
  catalog::StellarOrigin stellar{from.galaxySeed,target.i};auto system=catalog::originSystem(target.seed,stellar);
  auto distant=away_;Worlds worlds;auto at=distant.find(target.i);if(at!=distant.end()){worlds=at->second;distant.erase(at);}
- auto seen=worlds.find(system.start);auto raw=seen==worlds.end()?surface::FreshOrigin{target.seed,system.start,stellar}.native():seen->second;
+ auto seen=worlds.find(system.start);auto raw=seen==worlds.end()?surface::FreshOrigin{target.seed,system.start,stellar,true}.native():seen->second;
  if(seen!=worlds.end())validateParked(raw,target.seed,system.start,stellar);
  auto physical=SurfaceFlight::open(raw);physical->ground_=physical->materialize();
  auto&to=*physical->ground_;const auto&old=*return_->surface_;

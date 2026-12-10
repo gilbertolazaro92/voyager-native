@@ -1,0 +1,125 @@
+{
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.zip": "15cc87fe903d9e24060a2650f247f2572958b9f74d087d759cdac98a5188ddee",
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.md": "e0f69b1da03a4e603ba16c183f49ab480fd10c9e0961cee1a80c341fb28c1298",
+    "/home/user/mantenimiento/limpieza-post142/drive.json": "6a065ce22aa901088188be84f9d41f9cf23043f3b9fd0cb5a2a0fc4c44adff05",
+    "/home/user/mantenimiento/limpieza-post142/resultado.json": "a6a8be65682c0c239a375b206340a3cf47b5b24ed8171dad84de9121463c7c58"
+  },
+  "id": "155",
+  "tag": "ronda-155",
+  "closure": "cierres/RONDA-155.md",
+  "shared_owners": true,
+  "planning_note": "PLAN ANTES producto155. Horizontes1750 primerasvisitas y nuevos origenesperfilados PC reales. Reusar surface_extent.hpp(proposedWidth/resolveSurfaces/stamp v1) ya existente/no recontar helper como avance. Origin mantiene recipe2 y añade optional ancho fijado, CATALOG26 rev4 explicita(stellar/root/index + sello1/seedbody/width); rev1-3 antiguas BYTEEXACT y anchohistorico jamásadoptado. validateOrigin exige baseWidth raw y width base o máximo v1 por sello, sin redecidir política de worldsvisitados; firmaPlanetIdentity y restore existentes intactos. freshOrigin.horizons trailing optin=false para fixtures/CLIhistoricos; Managerperfilado nuevasramas=true, prepareBody/jump sóloNUEVOS stellar=true (parked/away native se reutilizaníntegros). originPlanet genera width/baseWidth separado, ioquota baseWidthraw +geodesheat yaescalan. Native25-30 y Journey1-9 envelopes sin bump(no campos nuevosJourney, nuevos NativeCATALOG4 rechazados porlectoresviejos). Proyección por estrella: registros ligeros desde procedencia de Native INERTE ya validado y origenactual; ningúnPlanet/PRNGdejugada/stock enconsulta; Atlas snapshotrecords y Orbit/confirm destino reflejan widthfijado o propuesta futura. Legacy sinstellar sin políticas nuevas. No dungeonextra/fortalezas/oleadas/F0 ni LRgalactico ni retirarExpediciones. QA original1750 raw/horizons resolved array & Planetwide signatures, cuotas/firstcommit stamp cases hist/current/wrong/null/foreign. CPU64/i686AtomSSE2/ASanUBSanO0+SDLGLreal+humo; test worldedit/revisit paidlocal/jump+remoteS0regional/nuevoperfilmanager/importNativeformat/rejectinvalidCRCvalidorigin/IO/OOM/uncertain; baseline literal tag154 fixturesnewFreshlegacy+8/9reader byteexact. NoSDLsan previsto. Sin Appmain/jugable/ZIPDrive/informesauxcierre. Unico cierre<=15 conround_close. Preedición155: vesperite.generate debe pasar cuerpo con widthampliado además de baseWidthraw; antes recibía raw y anulaba scaledQuota. No cambio seed/placementhistórico.",
+  "changed": "Horizontes1750 en nuevas superficies perfiladas y primeras visitas: sello de ancho persistente CATALOG26v4, terreno/geología escalados y cartas con anchos guardados/propuestos. Mundos existentes intactos. Fuentes0.155.0/base1.7.50 parcial.",
+  "not_tested": "Juego principal completo, hardware Atom/GMA950/FPS/audio/mando físicos, SDL sanitizado, partidasWeb/paridad global/campaña completa. Retornos galácticos, vestigios extra por horizonte y fortalezas/oleadas/F0 no implementados.",
+  "risks": "Native con CATALOG26v4 exige lector155. No se amplían mundos ya existentes; cada ancho de primera visita queda fijado. Los mundos mayores consumen más memoria y registro; límites de guardado se mantienen y fallan antes de publicar.",
+  "next": "Retornos galácticos con identificación de estrella/cuerpo y único dueño de cargas; después contenidos de horizonte pendientes. Mantener mundos/regiones, Expediciones y exclusión de fortalezas. Sin distribución rutinaria.",
+  "changes": [
+    "rounds/000155-first-horizons.json",
+    "src/catalog_origin.hpp",
+    "src/surface_new_game.hpp",
+    "src/iolite_surface.hpp",
+    "src/vesperite.hpp",
+    "src/journey.hpp",
+    "src/journey_crossing.hpp",
+    "src/journey_surface_chart.hpp",
+    "src/journey_atlas.hpp",
+    "src/journey_orbit_map.hpp",
+    "src/journey_panel.hpp",
+    "src/journey_manager.hpp",
+    "src/build_identity.hpp",
+    "tests/horizons155_tests.cpp",
+    "tests/horizons155_sdl_tests.cpp",
+    "tools/check-horizons155.py",
+    "tools/oracle-horizons155.cjs",
+    "reference/horizons1750-155/oracle.jsonl.gz",
+    "reference/horizons1750-155/provenance.json",
+    "reference/active-version.json",
+    "PLAN-1x1-1.7.50.md",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "package.json",
+    "package-lock.json"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "horizons155-oracle",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-horizons155.py",
+          "oracle",
+          "{scratch}"
+        ],
+        "expect": "HORIZONS155_ORACLE_PASS",
+        "timeout": 1800
+      }
+    ],
+    "normal": [
+      {
+        "name": "horizons155-native",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-horizons155.py",
+          "native",
+          "{scratch}"
+        ],
+        "expect": "HORIZONS155_NATIVE_PASS",
+        "timeout": 1800
+      }
+    ],
+    "i686": [
+      {
+        "name": "horizons155-i686",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-horizons155.py",
+          "i686",
+          "{scratch}"
+        ],
+        "expect": "HORIZONS155_I686_PASS",
+        "timeout": 1800
+      }
+    ],
+    "sanitizadores": [
+      {
+        "name": "horizons155-sanitizers",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-horizons155.py",
+          "sanitizers",
+          "{scratch}"
+        ],
+        "expect": "HORIZONS155_SANITIZERS_PASS",
+        "timeout": 1800
+      }
+    ],
+    "sdl_gl": [
+      {
+        "name": "horizons155-sdl",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-horizons155.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "HORIZONS155_SDL_PASS",
+        "timeout": 1800
+      }
+    ],
+    "humo": [
+      {
+        "name": "horizons155-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-horizons155.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "HORIZONS155_SMOKE_PASS",
+        "timeout": 1800
+      }
+    ]
+  }
+}

@@ -178,7 +178,7 @@ struct JourneyPanel {
   }
   if(!bodyTarget.empty()){
    out.modal="natural-confirm";out.title="CONFIRMAR VIAJE NATURAL";out.location="Destino "+bodyTarget+" / entornos completos: "+std::to_string(journey.parkedCount());
-   if(auto presence=journey.orbit()){auto system=catalog::originSystem(presence->systemSeed,presence->stellar);if(const auto*b=system.find(bodyTarget))out.destinationSummary=JourneyDestinationScope::survey(*b);}
+   if(auto presence=journey.orbit()){auto system=surfaceChart(journey,presence->systemSeed,presence->stellar);if(const auto*b=system.find(bodyTarget))out.destinationSummary=JourneyDestinationScope::survey(*b)+" / ancho "+std::to_string(b->width);}
    command("VIAJAR a "+bodyTarget+" / 1.7 s / stock actual",Controller::Action::BeginTransit,!out.state.dirty&&journey.bodyTravelReason(bodyTarget).empty(),bodyTarget);
    add(Kind::BodyCancel,"CANCELAR (predeterminado)",ui);
   }else if(out.orbitMap.open()){

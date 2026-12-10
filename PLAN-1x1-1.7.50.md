@@ -2,7 +2,7 @@
 
 ## Base y estado
 
-- Fuentes0.154.0, guía1.7.50 **parcial**. Base anterior137 e implementación heredada614 preservadas. Histórico de bloques hasta144: `PLAN-1x1-1.7.37.md`, cierres y contratos individuales; no reescribirlos como si usaran1750.
+- Fuentes0.155.0, guía1.7.50 **parcial**. Base anterior137 e implementación heredada614 preservadas. Histórico de bloques hasta144: `PLAN-1x1-1.7.37.md`, cierres y contratos individuales; no reescribirlos como si usaran1750.
 - Procedencia, inventario755archivos/delta137 y reconstrucción exacta: `reference/BASE-MIGRATION-1750-145.md` y `reference/BASE-1750-DELTA-145.json`. Adopción145 no equivale a integrar los cambios funcionales1750.
 - Orden expresa mantenida: **fortalezas, oleadas y F0 aplazadas**. No portar combate, cofres, guarnición, silueta orbital, reentrada, bancos de pruebas o bootstrap de esas ramas aunque estén corregidos en1750. S0 ordinaria sí permanece incluida.
 
@@ -35,3 +35,8 @@ Gestor opt-in selecciona estrella y cuerpo de una galaxia inicial32; FreshOrigin
 
 ##152 — navegación informada, aún sin cruce interestelar
 Carta de origen151 guardado (radios/ruta/puertos/primera escala) y consultaSOL diferenciadas; legacy conserva referencia0. Ficha real K/G/A/S0 + jumpQuote1750 consultiva con RI01 actual y motivos en el mismo orden, sin permiso ni débito. TX libreEVA/bodega sin favoritos; local sin sondear. Snapshot privado por apertura, consumidorScene/Host real, ningún estado/codec/owner nuevo. Oráculo1750192orígenes/24480cotizaciones y QA enfocadaCPU/SDL/humo con regresiones. Lo siguiente sigue siendo el cruce atómico multisisistema/recursos/guardado;152noesviaje ni campaña completada.
+
+## Ronda155 — horizontes de primera visita (base1.7.50 parcial)
+Nuevas superficies perfiladas del gestor y primeras visitas naturales/interestelares fijan ancho según política1750. `CATALOG26 4` guarda procedencia estelar y sello v1/semilla/ancho; recetas2 y envolturas Native26–30/Journey1–9 siguen sus dueños. Lectores anteriores rechazan los nuevos sellos: requieren155. Mundos existentes sin sello conservan ancho/terreno/receta; no hay ampliación ni regeneración al cargar o revisitar. `baseWidth` sigue el catálogo bruto; iolita/geodas/calor usan cuotas escaladas existentes sin entregar minerales a inventario. Cartas por estrella muestran ancho guardado o propuesta de primera visita sin crear Planet ni mutar PRNG/recursos.
+Validación/resultado único: `cierres/RONDA-155.md`. Matriz exigida: oráculo original1750 (1728 resoluciones/23 superficies/firma completa, cuotas y sellos históricos/comprometidos), baselines Native literales del tag154, CPU64/i686AtomSSE2/ASanUBSanCPU, SDL/GL1.4 real y humo. Fallos IO/OOM/CRC válido y persistencia de terreno editado/ancho; circuitos locales, saltos, S0 remota y retorno pagado sin duplicar cargas. Sin atribuir PASS fuera del cierre oficial. SDL sanitizado no previsto: CPU sanitizado y SDL real separados. NO probado juego principal completo, hardwareAtom/GMA950/FPS/audio/mando físico, partidasWeb ni paridad/campaña global. Sin ZIP/Drive/jugable ni cierre auxiliar.
+Límites: fortalezas/oleadas/F0 aplazadas; contenidos/vestigios extra por horizonte y retornos galácticos aún pendientes. Expediciones no se retira.

@@ -74,9 +74,10 @@ inline std::string freshNative(const Config&config,const std::optional<catalog::
  return state.save(true,1);
 }
 struct FreshOrigin {
- uint32_t seed=12345;std::string body;std::optional<catalog::StellarOrigin>stellar;
+ uint32_t seed=12345;std::string body;std::optional<catalog::StellarOrigin>stellar;bool horizons=false;
+ catalog::Origin origin()const{auto o=catalog::selectedOrigin(seed,body,stellar);return horizons?catalog::firstVisit(o):o;}
  Config config()const{Config c;c.seed=seed;c.catalogStart=true;c.catalogBody=body;c.catalogIolite=c.catalogWatch=c.catalogProbe=true;(void)catalog::selectedOrigin(seed,body,stellar);return c;}
- std::string native()const{return freshNative(config(),catalog::selectedOrigin(seed,body,stellar));}
- std::string summary()const{auto o=catalog::selectedOrigin(seed,body,stellar);auto b=catalog::originBody(o);return (stellar?"GAL "+std::to_string(stellar->galaxySeed)+" / G"+std::to_string(stellar->star)+" / ":std::string())+"SISTEMA "+std::to_string(seed)+" / "+b.id+" / "+b.name+" / "+b.kind+" / "+b.type+" / RIESGO "+std::to_string(b.danger);}
+ std::string native()const{return freshNative(config(),origin());}
+ std::string summary()const{auto o=origin();auto b=catalog::originBody(o);return (stellar?"GAL "+std::to_string(stellar->galaxySeed)+" / G"+std::to_string(stellar->star)+" / ":std::string())+"SISTEMA "+std::to_string(seed)+" / "+b.id+" / "+b.name+" / "+b.kind+" / "+b.type+" / RIESGO "+std::to_string(b.danger)+" / ANCHO "+std::to_string(o.surfaceWidth.value_or(b.width))+(o.surfaceWidth?" (primera visita)":"");}
 };
 } // namespace vy::surface

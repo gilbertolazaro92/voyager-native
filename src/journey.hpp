@@ -66,6 +66,19 @@ public:
  bool naturalPassage()const{return bool(bodyLeg_);}
  size_t parkedCount()const{return parked_.size();}
  bool visitedBody(const std::string&id)const{return parked_.count(id)!=0;}
+ //155 Extract only provenance from already validated inert Native text. These
+ // records are private; callers cannot inject unvalidated text through this view.
+ std::vector<catalog::Origin> surfaceOrigins()const{
+  std::vector<catalog::Origin> out;
+  auto inert=[&](const std::string&raw){size_t pos=raw.find("\nCATALOG26 ");if(pos==std::string::npos)pos=raw.find("\nCATALOG25 ");if(pos==std::string::npos)throw std::runtime_error("Missing inert surface provenance");
+   std::istringstream in(raw.substr(pos+1,raw.find('\n',pos+1)-pos-1));std::string tag;int rev=0;catalog::Origin o;in>>tag>>rev>>o.systemSeed>>o.body;o.recipe=tag=="CATALOG26"?2:1;
+   if(rev>=3){catalog::StellarOrigin st;in>>st.galaxySeed>>st.star;o.stellar=st;}if(rev==4){int v=0,w=0;uint32_t seed=0;in>>v>>seed>>w;o.surfaceWidth=w;}if(!in)throw std::runtime_error("Invalid inert chart provenance");out.push_back(std::move(o));};
+  for(const auto&v:parked_)inert(v.second);for(const auto&star:away_)for(const auto&v:star.second)inert(v.second);
+  const SurfaceFlight* current=flight_.get();if(return_)current=&return_->trajectory();if(station_)current=&station_->retainedSurfaceHistory();if(transit_)current=&transit_->retainedOrigin();
+  if(current&&current->retainedMeta().origin)out.push_back(*current->retainedMeta().origin);
+  if(bodyLeg_){const auto* pending=bodyLeg_->next.get();if(bodyLeg_->paid)pending=&bodyLeg_->paid->trajectory();if(pending&&pending->retainedMeta().origin)out.push_back(*pending->retainedMeta().origin);}
+  return out;
+ }
  std::string bodyTravelReason(const std::string&destination)const;
  bool interstellar()const{return crossed_;}
  size_t regionalStations()const{return regions_.size();}
@@ -196,7 +209,7 @@ inline void Journey::validateParked(const std::string&raw,uint32_t seed,const st
 inline std::unique_ptr<Journey::BodyLeg>Journey::prepareBody(const std::string&destination)const{
  auto why=bodyTravelReason(destination);if(!why.empty())throw std::runtime_error("Natural travel: "+why);
  auto presence=*orbit();auto found=parked_.find(destination);
- auto raw=found==parked_.end()?surface::FreshOrigin{presence.systemSeed,destination,presence.stellar}.native():found->second;
+ auto raw=found==parked_.end()?surface::FreshOrigin{presence.systemSeed,destination,presence.stellar,bool(presence.stellar)}.native():found->second;
  if(found!=parked_.end())validateParked(raw,presence.systemSeed,destination,presence.stellar);
  auto next=SurfaceFlight::open(raw);next->ground_=next->materialize();
  auto&to=*next->ground_;const auto&from=return_?*return_->surface_:*flight_->ground_;

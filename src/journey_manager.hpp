@@ -79,7 +79,7 @@ private:
   }
   if(page_==Page::NewBodies){
    if(selected_==int(bodyChoices_.size())){page_=fresh_.stellar?Page::NewStars:Page::NewSetup;selected_=fresh_.stellar?32:2;fence();return;}
-   surface::FreshOrigin next{fresh_.seed,bodyChoices_.at(size_t(selected_)),fresh_.stellar};auto summary=next.summary();fresh_=std::move(next);newSummary_.swap(summary);page_=Page::NewConfirm;selected_=1;notice_="Se generara SOLO al confirmar. Terreno completo y recursos base; sin stock de otras partidas";fence();return;
+   surface::FreshOrigin next{fresh_.seed,bodyChoices_.at(size_t(selected_)),fresh_.stellar,bool(fresh_.stellar)};auto summary=next.summary();fresh_=std::move(next);newSummary_.swap(summary);page_=Page::NewConfirm;selected_=1;notice_="Se generara SOLO al confirmar. Terreno completo y recursos base; sin stock de otras partidas";fence();return;
   }
   if(page_==Page::NewConfirm){
    if(selected_==1){page_=Page::NewBodies;selected_=int(bodyChoices_.size());fence();return;}
@@ -159,7 +159,7 @@ public:
   int first=(selected_/8)*8;for(int i=first;i<std::min(first+8,count());++i){rect(28,126+(i-first)*36,904,30,i==selected_?0x365968ff:0x182c3fff);std::string label;uint32_t color=0xe7e1c7ff;
    if(page_==Page::NewSetup)label=i==0?"SEMILLA "+seedText_+" / IZQ-DER: -1 / +1":i==1?"ELEGIR PLANETA O LUNA (RECETA HISTORICA)":i==2?"CANCELAR (predeterminado)":"ELEGIR ESTRELLA / PERFIL REAL (NUEVA RAMA)";
    else if(page_==Page::NewStars){if(i==32)label="VOLVER (predeterminado)";else{uint32_t seed=0;parseNewSeed(seed);auto star=galaxy::makeGalaxy(seed).stars.at(size_t(i));label=star.id+" / "+star.name+" / "+std::string(1,"KGA"[star.spec])+" / "+(star.port?"CON S0":"SIN S0")+" / semilla "+std::to_string(star.seed);}}
-   else if(page_==Page::NewBodies){if(i==int(bodyChoices_.size()))label="VOLVER (predeterminado)";else{surface::FreshOrigin o{fresh_.seed,bodyChoices_[i],fresh_.stellar};label=(i==0?"RECOMENDADO / ":"")+o.summary();}}
+   else if(page_==Page::NewBodies){if(i==int(bodyChoices_.size()))label="VOLVER (predeterminado)";else{surface::FreshOrigin o{fresh_.seed,bodyChoices_[i],fresh_.stellar,bool(fresh_.stellar)};label=(i==0?"RECOMENDADO / ":"")+o.summary();}}
    else if(page_==Page::NewConfirm)label=i==0?"CREAR EN RANURA "+std::to_string(target_+1)+" (sin reemplazo)":"VOLVER (predeterminado)";
    else if(page_==Page::Slots){if(i<JourneySlots::COUNT){label="RANURA "+std::to_string(i+1)+" / "+view_[i].title;if(view_[i].status==JourneySlots::Status::Invalid)color=0xff9990ff;}else label=i==JourneySlots::COUNT?"ACTUALIZAR LISTADO":"SALIR DEL GESTOR";}
    else if(page_==Page::ExportBrowse)label=i==int(entries_.size())?"GUARDAR AQUI / "+directory_.string():i==int(entries_.size())+1?"CANCELAR (predeterminado)":entries_[i].label;

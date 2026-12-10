@@ -1,5 +1,6 @@
 #pragma once
 #include "journey_jump_survey.hpp"
+#include "journey_surface_chart.hpp"
 #include "journey_book.hpp"
 #include "journey_destination_scope.hpp"
 #include "stellar_chart.hpp"
@@ -8,7 +9,7 @@ namespace vy::expedition {
 //152 Explicit151 origins locate the chart. Historical records remain G00 reference.
 // Never a navigation owner, charge debit or jump permission.
 struct JourneyAtlas {
- struct Snapshot {stellar::Chart chart;std::optional<catalog::System> system;JourneyJumpSurvey::Reading reserve;std::vector<std::string>jumpReasons;};
+ struct Snapshot {std::vector<catalog::Origin>origins;stellar::Chart chart;std::optional<catalog::System> system;JourneyJumpSurvey::Reading reserve;std::vector<std::string>jumpReasons;};
  bool located()const{return data&&bool(data->chart.here);}
  std::string location()const{return located()?"Posicion guardada "+data->chart.atlas->stars[data->chart.from()].id+" / "+origin:"Sin procedencia estelar / referencia G00 / "+origin;}
  std::optional<JourneyJumpSurvey::Quote> quote()const{if(!located())return {};return JourneyJumpSurvey::quote(data->chart.atlas->stars[data->chart.from()],data->chart.star(),data->reserve);}
@@ -26,7 +27,7 @@ struct JourneyAtlas {
  }
  static bool available(const Journey&j){return j.modal().empty()&&bool(source(j));}
  void close(){data.reset();body=0;origin.clear();confirming=false;}
- bool show(const Journey&j){auto at=source(j);if(!at||!available(j))return false;auto next=std::make_shared<Snapshot>();next->chart.bind(at->stellar?at->stellar->galaxySeed:at->systemSeed);if(at->stellar){catalog::originStar(at->systemSeed,*at->stellar);next->chart.locate(size_t(at->stellar->star));next->reserve=JourneyJumpSurvey::read(j);for(const auto&star:next->chart.atlas->stars)next->jumpReasons.push_back(j.jumpReason(star.id));}origin=at->body;data=std::move(next);body=0;confirming=false;return true;}
+ bool show(const Journey&j){auto at=source(j);if(!at||!available(j))return false;auto next=std::make_shared<Snapshot>();next->origins=j.surfaceOrigins();next->chart.bind(at->stellar?at->stellar->galaxySeed:at->systemSeed);if(at->stellar){catalog::originStar(at->systemSeed,*at->stellar);next->chart.locate(size_t(at->stellar->star));next->reserve=JourneyJumpSurvey::read(j);for(const auto&star:next->chart.atlas->stars)next->jumpReasons.push_back(j.jumpReason(star.id));}origin=at->body;data=std::move(next);body=0;confirming=false;return true;}
  // Atomic prepare/publish for allocating interface changes. No mutation of the
  // owner's generation, serial, resources, terrain or discovery ledger.
  void command(int id){
@@ -45,7 +46,7 @@ struct JourneyAtlas {
   else if(id==4)c.port();else if(id==5)c.showRoute=!c.showRoute;
   else if(id==10)c.select(0);
   else if(id==11)c.first();else if(id==12)c.select(c.from());
-  else if(id==3){next->system=located()?catalog::originSystem(c.star()->seed,catalog::StellarOrigin{c.atlas->seed,int(c.selected)}):galaxy::systemFor(*c.star());body=0;}
+  else if(id==3){next->system=located()?surfaceChart(c.star()->seed,catalog::StellarOrigin{c.atlas->seed,int(c.selected)},next->origins):galaxy::systemFor(*c.star());body=0;}
   else if(id==9)c.notice="Solo coordenadas / sin partida";
   else return;
   data=std::move(next);

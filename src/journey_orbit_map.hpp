@@ -1,5 +1,5 @@
 #pragma once
-#include "journey.hpp"
+#include "journey_surface_chart.hpp"
 #include "journey_book.hpp"
 #include "journey_destination_scope.hpp"
 namespace vy::expedition {
@@ -12,7 +12,7 @@ struct JourneyOrbitMap {
  bool open()const{return bool(data);}
  static bool available(const Journey&j){return (j.phase()==Journey::Phase::Flight||j.phase()==Journey::Phase::Return)&&j.modal().empty()&&bool(j.orbit());}
  void close(){data.reset();selected=0;}
- bool show(const Journey&j){if(!available(j))return false;auto at=*j.orbit();auto next=std::make_shared<Snapshot>();next->system=catalog::originSystem(at.systemSeed,at.stellar);next->ids=catalog::visitables(next->system);next->origin=at.body;auto i=std::find(next->ids.begin(),next->ids.end(),at.body);if(i==next->ids.end())return false;selected=size_t(i-next->ids.begin());data=std::move(next);return true;}
+ bool show(const Journey&j){if(!available(j))return false;auto at=*j.orbit();auto next=std::make_shared<Snapshot>();next->system=surfaceChart(j,at.systemSeed,at.stellar);next->ids=catalog::visitables(next->system);next->origin=at.body;auto i=std::find(next->ids.begin(),next->ids.end(),at.body);if(i==next->ids.end())return false;selected=size_t(i-next->ids.begin());data=std::move(next);return true;}
  void move(int delta){if(!open()||data->ids.empty())return;int n=int(data->ids.size());selected=size_t((int(selected)+delta%n+n)%n);}
  void select(size_t n){if(open()&&n<data->ids.size())selected=n;}
  std::string target()const{return open()&&selected<data->ids.size()?data->ids[selected]:"";}
@@ -43,7 +43,7 @@ struct JourneyOrbitMap {
   }
   // Opaque status footer masks orbits, not the controls. Buttons remain in side panel.
   c.R(0,216,480,54,"#102433");auto id=target();auto*b=s.find(id);
-  text(id+(id==data->origin?" / ACTUAL":j.visitedBody(id)?" / VISITADO":" / nuevo")+(b?" / "+b->name+" / "+std::to_string(b->temperature)+" C "+b->zone:" / Astillero ordinario"),9,220,"#f5e7ab");
+  text(id+(id==data->origin?" / ACTUAL":j.visitedBody(id)?" / VISITADO":" / nuevo")+(b?" / "+b->name+" / ancho "+std::to_string(b->width):" / Astillero ordinario"),9,220,"#f5e7ab");
   text(notice,9,234,"#8be1ce");text("Flechas / rueda: elegir | Enter/A: accion | Esc/B: cerrar",9,251,"#9db6bc");return c;
  }
 };
