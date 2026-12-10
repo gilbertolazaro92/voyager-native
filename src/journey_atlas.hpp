@@ -28,6 +28,10 @@ struct JourneyAtlas {
  static bool available(const Journey&j){return j.modal().empty()&&bool(source(j));}
  void close(){data.reset();body=0;origin.clear();confirming=false;}
  bool show(const Journey&j){auto at=source(j);if(!at||!available(j))return false;auto next=std::make_shared<Snapshot>();next->origins=j.surfaceOrigins();next->chart.bind(at->stellar?at->stellar->galaxySeed:at->systemSeed);if(at->stellar){catalog::originStar(at->systemSeed,*at->stellar);next->chart.locate(size_t(at->stellar->star));next->reserve=JourneyJumpSurvey::read(j);for(const auto&star:next->chart.atlas->stars)next->jumpReasons.push_back(j.jumpReason(star.id));}origin=at->body;data=std::move(next);body=0;confirming=false;return true;}
+ bool signal(const Journey&j,const signals::Key&key){
+  if(!key.stellar||!show(j)||!located()||data->chart.atlas->seed!=key.stellar->galaxySeed){close();return false;}
+  command(2000+key.stellar->star);command(3);return true;
+ }
  // Atomic prepare/publish for allocating interface changes. No mutation of the
  // owner's generation, serial, resources, terrain or discovery ledger.
  void command(int id){

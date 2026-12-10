@@ -1,0 +1,125 @@
+{
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.zip": "15cc87fe903d9e24060a2650f247f2572958b9f74d087d759cdac98a5188ddee",
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.md": "e0f69b1da03a4e603ba16c183f49ab480fd10c9e0961cee1a80c341fb28c1298",
+    "/home/user/mantenimiento/limpieza-post142/drive.json": "6a065ce22aa901088188be84f9d41f9cf23043f3b9fd0cb5a2a0fc4c44adff05",
+    "/home/user/mantenimiento/limpieza-post142/resultado.json": "a6a8be65682c0c239a375b206340a3cf47b5b24ed8171dad84de9121463c7c58"
+  },
+  "id": "156",
+  "tag": "ronda-156",
+  "closure": "cierres/RONDA-156.md",
+  "shared_owners": true,
+  "planning_note": "PLAN previo a producto156. Mayor bloque prudente LR01 galáctico: índice consultivo completo de señales de los mundos AUTORITATIVOS actual/parked/away, no sumar copias de history/receipt ni pending doble. Metadata sin carga como dueño, clave compuesta {systemSeed,stellarroot/index opcional,body,idlocal}; NO renumerar históricos ni fingir idglobaloriginal. Cargas siguen únicas en Recovery local Native/mundo (a diferencia de arquitectura Web con ledgercentral). Proyección de Native INERTE YAvalidado lee sólo RETURN19 y CATALOG mediante parser pequeño estricto; sin parsePrototype/regeneratePlanet/geología para UI. Snapshot por apertura; disponible Flight/Returnllegado/Station quietos; no tránsito. LibroLR privado páginas/selección/motivo/stockresumen/capacidadactual sólo si mismaubicación; fuera sin rumbo geométrico ficticio. Referenciar cartaestelar preseleccionadaestrella sin saltar; seleccionar cuerporeal en cartaorbital local si hayórbita; local exact RecoverySelect nuevocomando pasa identidadentera al controlador que revalida y stagea selección sin rawpose; no recuperación remota, permisos/plan/collect existentes. No formato/ownerloadnuevo, serialcompuesto metadatadistingue #1 en estrellas/cuerposdistintos. UI no seleccionar persiste por sí sola; guiar usa estadoRecovery guardado existente. Sin fort/oleadas/F0 extra/retirarExpediciones. QA oráculooriginal1750 localReturns+returnPlan/unsealLoad filtering; seal realmente en regresión113/missing/favorites con idcolisión; CPU64/i686AtomSSE2/SanCPUO0 y SDLGL+humo por dueños. Legacysave bytes tag155, IO/OOM/CRC/stale/held key/focus/resize/import/diskreload/cargasinresurrección perworld viajeslocales+Gxx+S0/Return. Mantener límites4096local/64worlds/12MiB. No cifras paridadglobal, no juegoMain/jugable/ZIPDrive/actasextra. Único cierre<=15 round_close.py. Ampliación previa al fix: circuito real pagado detecta loader MobileReturn intentando proyectar Session jetFuel119.25 contra Native inerte100 ANTES de instalar frame guardado. Instalar y validar frame con maxJet de Session antes de construir ReturnFlight; mantener igualdad estricta pose/receipt, sentinelas y formato. Regresión combustible no-base ida/vuelta Gxx/S0/reload.",
+  "changed": "LR-01 galáctico consultivo con identidad estrella/cuerpo/id, índice de cajas de mundos visitados, guía local exacta y enlace consultivo a cartas. Cargas permanecen en su mundo; sin recuperación remota ni cambio de formato. Fuentes0.156.0/base1.7.50 parcial.",
+  "not_tested": "Juego principal completo, hardware Atom/GMA950/FPS/audio/mando físicos, SDL sanitizado, partidasWeb/paridad global/campaña completa. Ledger central Web/ids globales, interiores LR, vestigios extra y fortalezas/oleadas/F0 fuera del bloque.",
+  "risks": "Claves LR nativas compuestas: estrella/cuerpo/id local, no renumeración a ids globales Web. El índice es consultivo y sus filas pueden caducar; el dueño revalida antes de guiar/recoger. No hay recuperación remota ni viaje gratis.",
+  "next": "Contenidos/vestigios adicionales por horizonte o siguiente bloque de campaña tras cotejar1750; sostener LR con cargas por mundo, horizontes y regiones. Mantener Expediciones y fortalezas aplazadas. Sin distribución rutinaria.",
+  "changes": [
+    "rounds/000156-galactic-recovery.json",
+    "src/journey_recovery_index.hpp",
+    "src/journey_recovery_book.hpp",
+    "src/journey.hpp",
+    "src/surface_flight_owner.hpp",
+    "src/return_flight.hpp",
+    "src/journey_controller.hpp",
+    "src/journey_panel.hpp",
+    "src/journey_scene.hpp",
+    "src/journey_atlas.hpp",
+    "src/journey_host.hpp",
+    "src/build_identity.hpp",
+    "tests/recovery156_tests.cpp",
+    "tests/recovery156_sdl_tests.cpp",
+    "tools/check-recovery156.py",
+    "tools/oracle-recovery156.cjs",
+    "reference/recovery1750-156/oracle.jsonl.gz",
+    "reference/recovery1750-156/provenance.json",
+    "reference/active-version.json",
+    "PLAN-1x1-1.7.50.md",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "package.json",
+    "package-lock.json",
+    "src/journey_archive.hpp"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "recovery156-oracle",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-recovery156.py",
+          "oracle",
+          "{scratch}"
+        ],
+        "expect": "RECOVERY156_ORACLE_PASS",
+        "timeout": 1800
+      }
+    ],
+    "normal": [
+      {
+        "name": "recovery156-native",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-recovery156.py",
+          "native",
+          "{scratch}"
+        ],
+        "expect": "RECOVERY156_NATIVE_PASS",
+        "timeout": 1800
+      }
+    ],
+    "i686": [
+      {
+        "name": "recovery156-i686",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-recovery156.py",
+          "i686",
+          "{scratch}"
+        ],
+        "expect": "RECOVERY156_I686_PASS",
+        "timeout": 1800
+      }
+    ],
+    "sanitizadores": [
+      {
+        "name": "recovery156-sanitizers",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-recovery156.py",
+          "sanitizers",
+          "{scratch}"
+        ],
+        "expect": "RECOVERY156_SANITIZERS_PASS",
+        "timeout": 1800
+      }
+    ],
+    "sdl_gl": [
+      {
+        "name": "recovery156-sdl",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-recovery156.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "RECOVERY156_SDL_PASS",
+        "timeout": 1800
+      }
+    ],
+    "humo": [
+      {
+        "name": "recovery156-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-recovery156.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "RECOVERY156_SMOKE_PASS",
+        "timeout": 1800
+      }
+    ]
+  }
+}

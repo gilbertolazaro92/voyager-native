@@ -109,8 +109,11 @@ class JourneyArchive {
    auto station=StationArchive::decode(text(local.get(u"departure"),StationArchive::MAX_BYTES));need(station->holding());auto anchor=station->retainedSurfaceHistory().retainedMeta().origin;need(anchor&&anchor->stellar&&anchor->stellar->galaxySeed==root);
    auto environment=SurfaceFlight::open(text(local.get(u"environment"),4*1024*1024));auto candidate=environment->materialize();auto o=candidate->catalogueOrigin;need(o&&o->stellar&&o->stellar->galaxySeed==root&&o->stellar!=anchor->stellar);
    need(!candidate->inventory.used()&&!candidate->cargoHold.used()&&candidate->player.fuel==100&&candidate->vital.health==(candidate->rescue.phase==1?0:100)&&candidate->encounter.shield.value==100&&candidate->encounter.shield.delay==0&&!candidate->encounter.unit.fire&&candidate->encounter.unit.heat==0&&candidate->encounter.unit.lock==0&&candidate->encounter.unit.delay==0);
+   // The inert Native has base fuel100; validate/install the CURRENT saved
+   // frame before the constructor checks equality with the paid Session suit.
+   installFlight(*environment,local.get(u"frame"),station->resources().state().stats.maxJet);
    auto next=std::unique_ptr<ReturnFlight>(new ReturnFlight(std::move(station),std::move(environment)));next->surface_.swap(candidate);next->surfaceActive_=true;next->elapsed_=ReturnFlight::DURATION;
-   installFlight(*next->trajectory_,local.get(u"frame"),next->resources().state().stats.maxJet);ReturnFlight::current(*next->surface_,*next->departure_,*next->trajectory_);next->syncPhysical();next->surface_->vital.validate(next->capabilities());recovery::requirePair(next->surface_->rescue,next->surface_->vital,&next->surface_->inventory,next->capabilities());
+   ReturnFlight::current(*next->surface_,*next->departure_,*next->trajectory_);next->syncPhysical();next->surface_->vital.validate(next->capabilities());recovery::requirePair(next->surface_->rescue,next->surface_->vital,&next->surface_->inventory,next->capabilities());
    out.reset(new Journey);out->return_.swap(next);
    auto bytes=text(local.get(u"book"),512);std::istringstream input(bytes);auto book=book::read(input);need(bookText(book)==bytes);for(int id:currentBook(*out).known)need(book::contains(book.known,id));out->return_->surface_->fieldBook.bind(book,out->evaStock(),out->holdStock());need(bookText(currentBook(*out))==bytes);
    out->parked_=readWorlds(local.get(u"worlds"),o->systemSeed,*o->stellar,o->body,Journey::MAX_PARKED);

@@ -198,11 +198,12 @@ public:
   if(s.inventory.stockEpoch>=9007199254740991ULL)return "epoch";
   auto missing=recovery::plan(s.inventory,*q).missing;return missing?"capacity:"+std::to_string(missing):"";
  }
- cargo::Change recoveryChange(bool collect,uint64_t id=0){
+ cargo::Change recoveryChange(bool collect,uint64_t id=0,bool exact=false){
   auto why=recoveryReason(collect,id);if(!why.empty())return {0,std::move(why),false};
+  if(!collect&&exact&&!ground_->rescue.get(id))return {0,"missing-signal",false};
   auto next=std::make_unique<surface::State>(*ground_);int amount=0;
   if(collect){for(auto&a:next->rescue.get(id)->load)if(a)amount+=a.n;auto ctx=recoveryContext();if(recovery::collect(next->rescue,next->inventory,ctx,next->player,id,true))throw std::runtime_error("Initial recovery disagreement");Quiet quiet;next->fieldBook.step(next->inventory,next->cargoHold,0,false,quiet);}
-  else{auto&v=next->rescue;size_t k=0;for(size_t n=0;n<v.rows.size();++n)if(v.rows[n].id==v.selected){k=(n+1)%v.rows.size();break;}if(v.selected==v.rows[k].id)return {0,"",false};v.selected=v.rows[k].id;}
+  else{auto&v=next->rescue;size_t k=0;for(size_t n=0;n<v.rows.size();++n)if(exact?v.rows[n].id==id:v.rows[n].id==v.selected){k=exact?n:(n+1)%v.rows.size();break;}if(v.selected==v.rows[k].id)return {0,"",false};v.selected=v.rows[k].id;}
   auto frame=std::make_unique<Frame>(*live_);commitGround(std::move(next),std::move(frame));return {amount,"",true};
  }
  // Current observation only, NOT a transferable permission/token. Future consumers

@@ -259,8 +259,9 @@ public:
   int missing=recovery::plan(s.inventory,*q).missing;
   return missing?"capacity:"+std::to_string(missing):"";
  }
- cargo::Change recoveryChange(bool collect,uint64_t id=0){
+ cargo::Change recoveryChange(bool collect,uint64_t id=0,bool exact=false){
   auto why=recoveryReason(collect,id);if(!why.empty())return {0,std::move(why),false};
+  if(!collect&&exact&&!surface_->rescue.get(id))return {0,"missing-signal",false};
   auto candidate=std::make_unique<surface::State>(*surface_);int amount=0;
   if(collect){
    for(const auto&a:candidate->rescue.get(id)->load)if(a)amount+=a.n;
@@ -270,7 +271,7 @@ public:
    SilentBook quiet;candidate->fieldBook.step(candidate->inventory,candidate->cargoHold,0,false,quiet);
   }else{
    const auto&rows=candidate->rescue.rows;size_t next=0;
-   for(size_t k=0;k<rows.size();++k)if(rows[k].id==candidate->rescue.selected){next=(k+1)%rows.size();break;}
+   for(size_t k=0;k<rows.size();++k)if(exact?rows[k].id==id:rows[k].id==candidate->rescue.selected){next=exact?k:(k+1)%rows.size();break;}
    if(candidate->rescue.selected==rows[next].id)return {0,"",false};
    candidate->rescue.selected=rows[next].id;
   }

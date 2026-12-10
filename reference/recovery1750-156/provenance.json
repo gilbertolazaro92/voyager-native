@@ -1,0 +1,10 @@
+{
+  "base": "1.7.50",
+  "rows": 780,
+  "method": "Unmodified ES returnPlan/unsealLoad + exact extracted localReturns. Native uses existing per-world crate owners and composite star/body/local-id keys, NOT a central Web ledger/global-id migration. No browser scene, interiors, anchor search or full game parity claim.",
+  "source_sha256": {
+    "src/game/inventory.js": "8b2b1d7debbd40792ff988f52e858202d565b1cd57a04b7a02bcba656e14866f",
+    "src/game/return_field.js": "d27bd5d310c9dd9da15f375df626ef6a61bc50693666b072d6811a95abdc152e",
+    "src/game/return_ledger.js": "174ffab865d5546ef6f8e2387f74439339ac2b8641319b5fa90113a16d8966bf"
+  }
+}

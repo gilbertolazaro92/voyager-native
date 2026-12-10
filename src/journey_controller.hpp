@@ -21,11 +21,11 @@ public:
  enum class Recovery {KeepLocal,DiscardLocal};
  enum class Action {Jump,BeginReturn,BeginTransit,CancelTransit,AcceptArrival,AcceptDeparture,DockAgain,
                     ClosePanel,ExchangeOpen,ExchangeClose,EnvironmentOpen,EnvironmentClose,
-                    VendKit,Recycle,Upgrade,Liner,Mill,BuyCore,CargoSend,CargoWithdraw,CargoMatch,CargoFavoriteEva,CargoFavoriteHold,SystemsOpen,SystemsClose,ReactorInstall,ReactorRecharge,RecoveryNext,RecoveryCollect,ActivateInitialSurface,BookRead,CounterOpen,CounterClose,BuyLot,BuyMetal};
+                    VendKit,Recycle,Upgrade,Liner,Mill,BuyCore,CargoSend,CargoWithdraw,CargoMatch,CargoFavoriteEva,CargoFavoriteHold,SystemsOpen,SystemsClose,ReactorInstall,ReactorRecharge,RecoveryNext,RecoveryCollect,ActivateInitialSurface,BookRead,CounterOpen,CounterClose,BuyLot,BuyMetal,RecoverySelect};
  using Fault=JourneyRepository::Fault;
  struct Command {
   Action action=Action::ClosePanel;uint64_t generation=0,serial=0;
-  std::string id,batch="all";int soil=4;int cargoIndex=0,cargoQty=1;uint64_t recoveryId=0;int bookId=-1;
+  std::string id,batch="all";int soil=4;int cargoIndex=0,cargoQty=1;uint64_t recoveryId=0;int bookId=-1;std::optional<signals::Key>recoveryKey;
  };
  struct Result {
   struct MaterialRemoval {int x=0,y=0,item=-1;}; //130 confirmed plant-removal fact, not a reward claim.
@@ -59,7 +59,7 @@ private:
   const auto p=live_->phase();
   if(a==Action::BookRead)return p==Journey::Phase::Flight||p==Journey::Phase::Return;
   if(a==Action::ActivateInitialSurface)return p==Journey::Phase::Flight;
-  if(a==Action::RecoveryNext||a==Action::RecoveryCollect)return p==Journey::Phase::Return||p==Journey::Phase::Flight;
+  if(a==Action::RecoveryNext||a==Action::RecoveryCollect||a==Action::RecoverySelect)return p==Journey::Phase::Return||p==Journey::Phase::Flight;
   if(cargoAction(a))return p==Journey::Phase::Flight||p==Journey::Phase::Station||p==Journey::Phase::Return;
   if(a==Action::SystemsOpen||a==Action::SystemsClose||a==Action::ReactorInstall||a==Action::ReactorRecharge)return p==Journey::Phase::Station||p==Journey::Phase::Return;
   if(a==Action::Jump)return p==Journey::Phase::Return;
@@ -179,7 +179,7 @@ public:
    case Action::Jump:case Action::BeginReturn:case Action::BeginTransit:case Action::CancelTransit:case Action::AcceptArrival:case Action::AcceptDeparture:case Action::DockAgain:
    case Action::ClosePanel:case Action::ExchangeOpen:case Action::ExchangeClose:case Action::EnvironmentOpen:case Action::EnvironmentClose:
    case Action::CargoSend:case Action::CargoWithdraw:case Action::CargoMatch:case Action::CargoFavoriteEva:case Action::CargoFavoriteHold:
-   case Action::BookRead:case Action::ActivateInitialSurface:case Action::RecoveryNext:case Action::RecoveryCollect:
+   case Action::BookRead:case Action::ActivateInitialSurface:case Action::RecoveryNext:case Action::RecoveryCollect:case Action::RecoverySelect:
    case Action::SystemsOpen:case Action::SystemsClose:case Action::ReactorInstall:case Action::ReactorRecharge:
    case Action::VendKit:case Action::Recycle:case Action::Upgrade:case Action::Liner:case Action::Mill:case Action::BuyCore:case Action::CounterOpen:case Action::CounterClose:case Action::BuyLot:case Action::BuyMetal:break;
    default:return status(Code::Refused,"Unknown journey action");
@@ -207,8 +207,13 @@ public:
    input_.fence();Result r;r.code=Code::Applied;r.message="Suelo inicial completo activado; F5 guarda";
    if(live_->activateInitialSurface())dirty_=true;else{r.code=Code::NoEffect;r.message.clear();}return r;
   }
+  if(c.action==Action::RecoverySelect){
+   if(!c.recoveryKey)return status(Code::Refused,"Missing signal identity");auto why=live_->signalReason(*c.recoveryKey);if(!why.empty())return status(Code::Refused,why.c_str());
+   input_.fence();auto change=live_->selectSignal(*c.recoveryKey);Result r;r.code=change.changed?Code::Applied:Code::NoEffect;r.message="Senal local seleccionada; guarda para confirmar";if(change.changed)dirty_=true;return r;
+  }
   if(c.action==Action::RecoveryNext||c.action==Action::RecoveryCollect){
    const bool collect=c.action==Action::RecoveryCollect;
+   if(collect&&c.recoveryKey){if(c.recoveryKey->id!=c.recoveryId)return status(Code::Refused,"Signal/id mismatch");auto keyWhy=live_->signalReason(*c.recoveryKey);if(!keyWhy.empty())return status(Code::Refused,keyWhy.c_str());}
    auto why=live_->recoveryReason(collect,c.recoveryId);
    if(!why.empty())return status(Code::Refused,("Recuperacion: "+why).c_str());
    input_.fence();Result r;r.code=Code::Applied;

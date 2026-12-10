@@ -2,6 +2,7 @@
 #include "return_flight.hpp"
 #include "surface_new_game.hpp"
 #include "jump_quote.hpp"
+#include "journey_recovery_index.hpp"
 
 namespace vy::expedition {
 class JourneyArchive;
@@ -116,6 +117,25 @@ public:
   if(flight_)return flight_->cargoChange(op,index,qty);
   if(station_)return station_->cargoChange(op,index,qty);return {0,"phase",false};
  }
+ std::optional<catalog::Origin> recoveryLocation()const{
+  if(bodyLeg_||transit_||return_&&(!return_->arrived()||return_->outbound()))return {};
+  if(station_)return station_->retainedSurfaceHistory().retainedMeta().origin;
+  if(return_)return return_->trajectory().retainedMeta().origin;
+  return flight_?flight_->retainedMeta().origin:std::nullopt;
+ }
+ std::vector<signals::Signal> recoveryIndex()const{
+  auto location=recoveryLocation();if(!location)return {};std::vector<signals::Signal> out;
+  auto append=[&](const std::string&raw){auto v=signals::inert(raw);out.insert(out.end(),std::make_move_iterator(v.begin()),std::make_move_iterator(v.end()));};
+  for(const auto&v:parked_)append(v.second);for(const auto&star:away_)for(const auto&v:star.second)append(v.second);
+  const recovery::State* state=nullptr;int width=0;
+  if(station_){const auto&f=station_->retainedSurfaceHistory();if(f.retainedMeta().returns)state=&f.retainedMeta().returns->first;width=f.world().cols;}
+  else if(return_){state=&return_->surface_->rescue;width=return_->surface_->world.cols;}
+  else if(flight_){state=flight_->ground_?&flight_->ground_->rescue:flight_->retainedMeta().returns?&flight_->retainedMeta().returns->first:nullptr;width=flight_->world().cols;}
+  if(state&&!state->rows.empty()){auto name=catalog::originBody(*location).name;for(const auto&r:state->rows)out.push_back(signals::summary(*location,width,r,true,state->selected,name));}
+  return out;
+ }
+ std::string signalReason(const signals::Key&key)const{auto at=recoveryLocation();if(!at||!signals::sameWorld(key,*at))return "different-world";auto why=recoveryReason(false);if(!why.empty())return why;return surface().recovery().get(key.id)?"":"missing-signal";}
+ cargo::Change selectSignal(const signals::Key&key){auto why=signalReason(key);if(!why.empty())return {0,std::move(why),false};return return_?return_->recoveryChange(false,key.id,true):flight_->recoveryChange(false,key.id,true);}
  std::string recoveryReason(bool collect,uint64_t id=0)const{if(bodyLeg_)return "phase";return return_?return_->recoveryReason(collect,id):flight_?flight_->recoveryReason(collect,id):"phase";}
  cargo::Change recoveryChange(bool collect,uint64_t id=0){if(bodyLeg_)return {0,"phase",false};return return_?return_->recoveryChange(collect,id):flight_?flight_->recoveryChange(collect,id):cargo::Change{0,"phase",false};}
  bool surfaceActive()const{if(bodyLeg_)return false;return return_?return_->surfaceActive():flight_&&flight_->surfaceActive();}
