@@ -1,0 +1,131 @@
+{
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.zip": "15cc87fe903d9e24060a2650f247f2572958b9f74d087d759cdac98a5188ddee",
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.md": "e0f69b1da03a4e603ba16c183f49ab480fd10c9e0961cee1a80c341fb28c1298",
+    "/home/user/mantenimiento/limpieza-post142/drive.json": "6a065ce22aa901088188be84f9d41f9cf23043f3b9fd0cb5a2a0fc4c44adff05",
+    "/home/user/mantenimiento/limpieza-post142/resultado.json": "a6a8be65682c0c239a375b206340a3cf47b5b24ed8171dad84de9121463c7c58"
+  },
+  "id": "159",
+  "tag": "ronda-159",
+  "closure": "cierres/RONDA-159.md",
+  "shared_owners": true,
+  "planning_note": "PLAN PREVIO159: bloque coherente cofres de materiales D12; CR L07 aplazados porque no hay cuenta portable inicial y no se inventa segunda autoridad. Native33 opt-in solo al abrir cofre D12; Native1-32 intactos. Rooms a\u00f1ade remanentes acotados contra generaci\u00f3n1750 por seed/tx/box, no dep\u00f3sitos, fav ni duplicados. Panel ef\u00edmero f\u00edsico <=25, apertura/cierre y toma1/64, inicial y Return pagado usan commitGround/commitSurface con prepareReturnedSurface \u00fanico Session; no punteros a copias. E/X abre y cierra, Tab panel accesible, teclado/rat\u00f3n/pad con fences, sin tick interior durante cofre. Save/reload cierra panel sin reponer stock. IO/OOM/CRC/inv\u00e1lidos/capacidad y roundtrip/local/S0, baseline158 y regresiones158, i686/sanitizadores/SDLGL/humo. Sin fortalezas, CR, locker personal ni di\u00e1logo. Cierre \u00fanico <=15, sin distribuci\u00f3n. Ajuste QA tras timeout oficial por presi\u00f3n RAM: se observaron1.49GBRSS y s\u00f3lo10MB disponibles en host2GB, casi sin avance CPU durante minutos. Preservar evidencia159-9c6so6gl. Arn\u00e9s159 limita cuarentenaASan64MB/stack20, mantiene address+undefined+leaks y todos los casos; sin cambios de producto ni aumentar umbral/relajar aserciones. Repetir matriz oficial.",
+  "changed": "Cofres D-12 f\u00edsicos y persistentes, remanentes Native33, transferencia a mochila \u00fanica Surface/Session e interfaz PC. Fuentes0.159.0/base1.7.50 parcial.",
+  "not_tested": "Hardware/FPS/audio/mando f\u00edsicos, SDL sanitizado, juego principal completo/paridad global/Web saves. CR L07/locker/dialogo y fortalezas aplazados.",
+  "risks": "Native33 requiere lector159. Cofres sin deposito ni favorita; panel transitorio se cierra al recargar. La cuenta CR portable inicial sigue pendiente.",
+  "next": "Resolver saldo portable y cofres L07 con autoridad \u00fanica Session/S0, luego di\u00e1logo; preservar D12, interiores/LR y Expediciones.",
+  "changes": [
+    "rounds/000159-vestige-chests.json",
+    "src/vestige_rooms.hpp",
+    "src/vestige_room_tick.hpp",
+    "src/state.hpp",
+    "src/surface_state.hpp",
+    "src/ground_surface_view.hpp",
+    "src/surface_flight_owner.hpp",
+    "src/return_flight.hpp",
+    "src/journey.hpp",
+    "src/journey_controller.hpp",
+    "src/journey_scene.hpp",
+    "src/journey_panel.hpp",
+    "src/journey_room_art.hpp",
+    "src/expedition_handoff.hpp",
+    "src/build_identity.hpp",
+    "tests/chests159_tests.cpp",
+    "tests/chests159_sdl_tests.cpp",
+    "tools/check-chests159.py",
+    "tools/check-rooms158.py",
+    "tools/oracle-chests159.cjs",
+    "reference/chests1750-159/oracle.jsonl.gz",
+    "reference/chests1750-159/provenance.json",
+    "reference/active-version.json",
+    "PLAN-1x1-1.7.50.md",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "package.json",
+    "package-lock.json",
+    "tests/rooms158_sdl_tests.cpp",
+    "src/main.cpp",
+    "src/journey_visual.hpp"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "chests159-oracle",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-chests159.py",
+          "oracle",
+          "{scratch}"
+        ],
+        "expect": "CHESTS159_ORACLE_PASS",
+        "timeout": 1800
+      }
+    ],
+    "normal": [
+      {
+        "name": "chests159-native",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-chests159.py",
+          "native",
+          "{scratch}"
+        ],
+        "expect": "CHESTS159_NATIVE_PASS",
+        "timeout": 1800
+      }
+    ],
+    "i686": [
+      {
+        "name": "chests159-i686",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-chests159.py",
+          "i686",
+          "{scratch}"
+        ],
+        "expect": "CHESTS159_I686_PASS",
+        "timeout": 1800
+      }
+    ],
+    "sanitizadores": [
+      {
+        "name": "chests159-sanitizers",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-chests159.py",
+          "sanitizers",
+          "{scratch}"
+        ],
+        "expect": "CHESTS159_SANITIZERS_PASS",
+        "timeout": 1800
+      }
+    ],
+    "sdl_gl": [
+      {
+        "name": "chests159-sdl",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-chests159.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "CHESTS159_SDL_PASS",
+        "timeout": 1800
+      }
+    ],
+    "humo": [
+      {
+        "name": "chests159-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-chests159.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "CHESTS159_SMOKE_PASS",
+        "timeout": 1800
+      }
+    ]
+  }
+}

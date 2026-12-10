@@ -32,7 +32,7 @@ struct StateData {
  water::Flow surfaceWater,surfaceLava;lava::Contact thermalContact;scorch::Marks thermalMarks;
  recovery::State rescue;recovery::Vital vital;combat::Field encounter;AimMemory padFireAim;
  std::optional<rooms::Record>rooms;
- uint64_t roomGeneration=0;
+ uint64_t roomGeneration=0;int roomChest=-1; //159 ephemeral panel, never authority after reload.
  std::optional<watchroom::Runtime>roomRuntime;watchroom::pc::Memory roomAim;
  std::optional<ruins::Record>ruins;
  std::optional<vesper::Record>geodes;

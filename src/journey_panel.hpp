@@ -92,7 +92,7 @@ struct JourneyPanel {
    fill(r,i==selected?0x294b65ff:0x1b2d3eff);
    text({r.x+5,r.y+4,r.w-10,r.h-8},b.label,b.enabled?0xe5f2ffff:0x788996ff);
   }
-  text({690,462,254,18},confirming?"Descarte: confirmar o cancelar":panelFocus?"Panel: Enter/A / Tab-Back para salir":"Mundo: Tab-Back abre panel");
+  text({690,462,254,18},modal=="chest"?"Cofre: Enter/A toma / E-X cierra":confirming?"Descarte: confirmar o cancelar":panelFocus?"Panel: Enter/A / Tab-Back para salir":"Mundo: Tab-Back abre panel");
   text({690,484,254,18},releaseRequired?"Suelta botones y ejes para continuar":state.paused?"Pausa":!state.focused?"Sin foco":modal.empty()?"Sin servicio abierto":modal);
   text({690,506,254,18},"Acciones "+std::to_string(buttons.empty()?0:layout.first+1)+"-"+std::to_string(std::min(buttons.size(),layout.first+Layout::ROWS))+" / "+std::to_string(buttons.size()));
   if(state.phase==Journey::Phase::Transit||state.phase==Journey::Phase::Arrival){
@@ -179,10 +179,17 @@ struct JourneyPanel {
    }else out.recoveryDetail=ledger.phase?"Rescate en curso; espera para recuperar":"Sin cargas pendientes";
    if(out.roomInterior&&ledger.rows.empty()&&!ledger.phase)out.recoverySummary.clear();
   }
+  if(journey.surfaceActive())out.modal=journey.modal();
   if(journey.surfaceActive()){
    const auto&b=journey.surface().book();out.bookSummary="LIBRO "+std::to_string(b.data.known.size())+"/"+std::to_string(items::COUNT)+" / NUEVO "+std::to_string(b.data.unread.size())+" / K-L3 en cabina";
   }
-  if(!bodyTarget.empty()){
+  if(out.modal=="chest"){
+   auto v=journey.surface();auto&r=*v.rooms();int box=v.roomChest();out.title="COFRE D-12 / "+std::to_string(box+1);out.location="Solo retirada a mochila / alcance 25 / E-X cierra";
+   command("Cerrar cofre",Controller::Action::ChestClose,true);
+   const auto&bag=(*r.boxes)[size_t(r.inside->site)][box];bool any=false;
+   for(size_t k=0;k<bag.slots.size();++k)if(auto&a=bag.slots[k]){any=true;for(int qty:{1,64}){command(std::string(qty==1?"Tomar 1 ":"Tomar pila ")+items::catalog[a.id].id+" ("+std::to_string(a.n)+")",Controller::Action::ChestTake,true);out.buttons.back().cargoIndex=int(k);out.buttons.back().cargoQty=qty;}}
+   if(!any)out.location+=" / VACIO";
+  }else if(!bodyTarget.empty()){
    out.modal="natural-confirm";out.title="CONFIRMAR VIAJE NATURAL";out.location="Destino "+bodyTarget+" / entornos completos: "+std::to_string(journey.parkedCount());
    if(auto presence=journey.orbit()){auto system=surfaceChart(journey,presence->systemSeed,presence->stellar);if(const auto*b=system.find(bodyTarget))out.destinationSummary=JourneyDestinationScope::survey(*b)+" / ancho "+std::to_string(b->width);}
    command("VIAJAR a "+bodyTarget+" / 1.7 s / stock actual",Controller::Action::BeginTransit,!out.state.dirty&&journey.bodyTravelReason(bodyTarget).empty(),bodyTarget);
@@ -254,6 +261,7 @@ struct JourneyPanel {
     }
 
    }else if(out.state.phase==Journey::Phase::Flight){
+    if(journey.surfaceActive()){auto v=journey.surface();if(v.rooms()&&v.rooms()->inside&&v.ruins()->sites[size_t(v.rooms()->inside->site)].kind=="dome"&&std::min(std::abs(v.rooms()->inside->x-137),std::abs(v.rooms()->inside->x-258))<=25)command("Abrir cofre D-12 / E-X",Controller::Action::ChestOpen,true);}
     auto presence=journey.flight().orbit();
     if(presence){auto system=catalog::originSystem(presence->systemSeed,presence->stellar);if(system.yard){if(JourneyDestinationScope::fortress(*system.yard))out.buttons.push_back({Kind::DeferredDestination,system.yard->id+" / En construccion",ui,Controller::Action::ClosePanel,system.yard->id});else command("Viajar a "+system.yard->id,Controller::Action::BeginTransit,!out.state.dirty,system.yard->id);}
      for(const auto&b:system.bodies)if(b.id!=presence->body&&!b.danger&&!b.fortress.value_or(false)){
@@ -269,6 +277,7 @@ struct JourneyPanel {
      command("Recoger carga #"+std::to_string(ledger.selected)+(why.empty()?std::string{}:" / "+why),Controller::Action::RecoveryCollect,why.empty());out.buttons.back().recoveryId=ledger.selected;
     }
    }else if(out.state.phase==Journey::Phase::Return){
+    if(journey.surfaceActive()){auto v=journey.surface();if(v.rooms()&&v.rooms()->inside&&v.ruins()->sites[size_t(v.rooms()->inside->site)].kind=="dome"&&std::min(std::abs(v.rooms()->inside->x-137),std::abs(v.rooms()->inside->x-258))<=25)command("Abrir cofre D-12 / E-X",Controller::Action::ChestOpen,true);}
     auto presence=journey.orbit();
     if(presence){auto system=catalog::originSystem(presence->systemSeed,presence->stellar);if(system.yard){if(JourneyDestinationScope::fortress(*system.yard))out.buttons.push_back({Kind::DeferredDestination,system.yard->id+" / En construccion",ui,Controller::Action::ClosePanel,system.yard->id});else command("Viajar a "+system.yard->id+" / estacion de este sistema",Controller::Action::BeginTransit,!out.state.dirty,system.yard->id);}
      for(const auto&b:system.bodies)if(b.id!=presence->body&&!b.danger&&!b.fortress.value_or(false)){
@@ -343,11 +352,11 @@ struct JourneyPanel {
     }
    }
   }
-  if(!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen&&bodyTarget.empty())add(Kind::OrbitOpen,"Carta orbital local / destinos",game&&JourneyOrbitMap::available(journey));
-  if(!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen&&journey.surfaceActive())add(Kind::BookOpen,"Libro de campo / cabina",game&&journey.bookReason().empty()&&out.modal.empty());
-  if(!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen)add(Kind::GearOpen,"Cuaderno EVA / solo consulta",game&&JourneyGearBook::available(journey));
-  if(!out.returnBook.open()&&!out.orbitMap.open()&&!out.atlas.open()&&!out.gear.open&&!out.library.open&&!confirming&&!out.cargoOpen)add(Kind::AtlasOpen,"Carta estelar / solo consulta",game&&JourneyAtlas::available(journey));
-  if(!out.returnBook.open()&&!out.orbitMap.open()&&!out.atlas.open()&&!out.gear.open&&!out.library.open&&!confirming&&!out.cargoOpen&&bodyTarget.empty())add(Kind::SignalsOpen,"LR-01 / cargas de otros mundos",game&&JourneyRecoveryBook::available(journey));
+  if(out.modal!="chest"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen&&bodyTarget.empty())add(Kind::OrbitOpen,"Carta orbital local / destinos",game&&JourneyOrbitMap::available(journey));
+  if(out.modal!="chest"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen&&journey.surfaceActive())add(Kind::BookOpen,"Libro de campo / cabina",game&&journey.bookReason().empty()&&out.modal.empty());
+  if(out.modal!="chest"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen)add(Kind::GearOpen,"Cuaderno EVA / solo consulta",game&&JourneyGearBook::available(journey));
+  if(out.modal!="chest"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.atlas.open()&&!out.gear.open&&!out.library.open&&!confirming&&!out.cargoOpen)add(Kind::AtlasOpen,"Carta estelar / solo consulta",game&&JourneyAtlas::available(journey));
+  if(out.modal!="chest"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.atlas.open()&&!out.gear.open&&!out.library.open&&!confirming&&!out.cargoOpen&&bodyTarget.empty())add(Kind::SignalsOpen,"LR-01 / cargas de otros mundos",game&&JourneyRecoveryBook::available(journey));
   out.selected=out.buttons.empty()?0:std::min(selected,out.buttons.size()-1);
   out.layout=Layout::fit(width,height,out.selected);return out;
  }

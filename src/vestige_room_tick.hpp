@@ -2,7 +2,18 @@
 #include "surface_state.hpp"
 namespace vy::surface {
 inline bool insideRoom(const State&s){return s.rooms&&s.rooms->inside.has_value();}
-inline void interruptRoom(State&s){s.roomRuntime.reset();s.roomAim={};s.encounter.interrupt();s.padFireAim.reset();s.drillRun.reset();s.floraTool.reset();}
+inline void interruptRoom(State&s){s.roomChest=-1;s.roomRuntime.reset();s.roomAim={};s.encounter.interrupt();s.padFireAim.reset();s.drillRun.reset();s.floraTool.reset();}
+inline int nearChest(const State&s){
+ if(!insideRoom(s)||!s.ruins||s.rescue.phase||!s.access.free())return -1;const auto&a=*s.rooms->inside;if(s.ruins->sites.at(size_t(a.site)).kind!="dome")return -1;
+ for(int k=0;k<2;++k)if(std::abs(a.x-(k?258:137))<=25)return k;return -1;
+}
+inline int chestChange(State&s,int operation,int slot=0,int qty=1){
+ if(operation==0){if(s.roomChest<0)return -1;s.roomChest=-1;return 0;}
+ int box=nearChest(s);if(box<0)return -1;
+ if(operation==1){if(s.roomChest>=0)return -1;if(!s.rooms->boxes)s.rooms->boxes=rooms::freshBoxes(*s.ruins,catalog::originBody(*s.catalogueOrigin).seed);s.roomChest=box;s.encounter.interrupt();s.roomAim={};return 0;}
+ if(operation!=2||s.roomChest!=box||!s.rooms->boxes||slot<0||slot>=8||qty<1||qty>64||s.inventory.stockEpoch>=9007199254740991ULL)return -1;
+ auto&bag=(*s.rooms->boxes)[size_t(s.rooms->inside->site)][box];auto n=bag.transferAt(slot,s.inventory,qty);bag.stockEpoch=0;return n;
+}
 // Called only on an owner's staged candidate. All allocations precede commit.
 inline bool roomContext(State&s){
  if(s.rescue.phase||!s.rescue.enabled||!s.vital.enabled||!s.encounter.enabled||!s.access.free()||!s.ruins)return false;

@@ -21,7 +21,7 @@ class SurfaceFlight {
   std::string raw,name;World world;SaveMeta meta;Player player;surface::Habitat habitat;surface::Systems systems;
   explicit Surface(const std::string&bytes):raw(bytes){
    auto record=parsePrototype(bytes);
-   if(record.version<24||record.version>32||!record.meta.access||!record.meta.inventory||!record.meta.cargoHold)throw std::runtime_error("Surface flight requires complete native24to32");
+   if(record.version<24||record.version>33||!record.meta.access||!record.meta.inventory||!record.meta.cargoHold)throw std::runtime_error("Surface flight requires complete native24to33");
    auto staged=surface::restore(record);name=staged.natural.name;world=std::move(staged.world);meta=std::move(staged.meta);player=staged.player;habitat=std::move(staged.habitat);systems=std::move(staged.systems);
   }
  };
@@ -108,7 +108,7 @@ public:
  std::string cargoReason(CargoOp op,int index,int qty=1)const{
   if(op!=CargoOp::Send&&op!=CargoOp::Withdraw&&op!=CargoOp::Match&&op!=CargoOp::FavoriteEva&&op!=CargoOp::FavoriteHold)return "unknown";
   if(qty!=1&&qty!=10&&qty!=64)return "amount";
-  if(ground_){if(ground_->rescue.phase)return "recovery";return cargo::commandReason(evaStock(),holdStock(),cargoContext(),op,index,qty);}
+  if(ground_){if(ground_->roomChest>=0)return "chest";if(ground_->rescue.phase)return "recovery";return cargo::commandReason(evaStock(),holdStock(),cargoContext(),op,index,qty);}
   const auto&m=surface_->meta;
   if(m.returns&&m.returns->first.phase)return "recovery";
   const bool hold=op==CargoOp::Withdraw||op==CargoOp::FavoriteHold;
@@ -141,9 +141,14 @@ public:
   // Pre-cargo trajectory checkpoints cannot roll back/duplicate resource changes.
   return result;
  }
+ int chestChange(int operation,int slot=0,int qty=1){
+  if(!ground_||!ship::accessPhase(ship().phase))return -1;
+  auto next=std::make_unique<surface::State>(*ground_);int n=surface::chestChange(*next,operation,slot,qty);if(n<0)return -1;
+  Quiet quiet;next->fieldBook.step(next->inventory,next->cargoHold,0,false,quiet);auto frame=std::make_unique<Frame>(*live_);commitGround(std::move(next),std::move(frame));return n;
+ }
  bool context(){
   if(!ground_)return transact([&](Frame&f){return f.ship.context(surface_->world,f.eva);});
-  if(ground_->rescue.phase)return false;
+  if(ground_->rescue.phase||ground_->roomChest>=0)return false;
   {auto next=std::make_unique<surface::State>(*ground_);bool inside=surface::insideRoom(*next);if(surface::roomContext(*next)){auto frame=std::make_unique<Frame>(*live_);frame->eva=next->player;commitGround(std::move(next),std::move(frame));return true;}if(inside)return false;}
   auto frame=std::make_unique<Frame>(*live_);bool changed=frame->ship.context(world(),frame->eva);if(!changed)return false;
   auto next=std::make_unique<surface::State>(*ground_);syncGround(*next,*frame);commitGround(std::move(next),std::move(frame));return true;
@@ -180,11 +185,12 @@ public:
   ground_->fieldBook=std::move(next);++epoch_;return true;
  }
  bool toggleSurfaceTool(){
-  if(!ground_||ground_->rescue.phase||!ground_->access.free())return false;
+  if(!ground_||ground_->roomChest>=0||ground_->rescue.phase||!ground_->access.free())return false;
   auto next=std::make_unique<surface::State>(*ground_);next->encounter.unit.toggle();next->drillRun.reset();next->floraTool.reset();next->padFireAim.reset();auto frame=std::make_unique<Frame>(*live_);commitGround(std::move(next),std::move(frame));return true;
  }
  surface::TickResult stepSurface(const surface::TickInput&i){
   surface::validate(i);if(!ground_||!ship::accessPhase(ship().phase))throw std::runtime_error("No initial ground tick authority");
+  if(ground_->roomChest>=0)return {};
   auto next=std::make_unique<surface::State>(*ground_);Strata climate;climate.p=&next->world;
   constexpr uint8_t ids[]={BIO_TEMPLATE,BIO_DESERT,BIO_TUNDRA,BIO_VOLCANIC,BIO_CRYSTAL,BIO_BARREN,BIO_PRAIRIE,BIO_HOT_WASTE,BIO_ICE_WASTE,BIO_REGOLITH};for(auto b:next->vegetation->nativeBiomes)climate.biomes.push_back(ids[int(b)]);
   auto result=surface::advance(*next,i,[&](double x){return weather::fromVisual(climate.mixAt(x));});Quiet quiet;next->fieldBook.step(next->inventory,next->cargoHold,i.dt,false,quiet);
@@ -192,7 +198,7 @@ public:
  }
  recovery::Context recoveryContext()const{const auto&s=*ground_;return {s.world,s.surfaceWater,s.crust,ship::foot(s.world,s.access.x),ship::footY(s.world,s.access.x),s.player.h,&s.surfaceLava};}
  std::string recoveryReason(bool collect,uint64_t id=0)const{
-  if(!ground_||ground_->rescue.phase||!ground_->access.free())return "ground-free";
+  if(!ground_||ground_->roomChest>=0||ground_->rescue.phase||!ground_->access.free())return "ground-free";
   const auto&s=*ground_;if(!s.rescue.enabled||s.rescue.rows.empty())return "no-load";if(!collect)return "";
   auto*q=s.rescue.get(id);if(!q||s.rescue.selected!=id)return "selection";
   if(!surface::roomReach(s,id,recoveryContext().reachable(s.player,*q,true)))return "out-of-reach";

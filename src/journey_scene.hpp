@@ -225,6 +225,15 @@ public:
   if(controls_.nav==1)++page;else if(controls_.nav==-1)--page;
   previous_=k;previousLeft_=m.left;
   if(!view.state.focused)return {Kind::Fenced};
+  if(view.modal=="chest"){
+   if(pauseEdge)return perform({view.state.paused?Panel::Kind::Resume:Panel::Kind::Pause,"",true},Controller::Fault::None);
+   if(backEdge||tabEdge||controls_.edges[2])return perform({Panel::Kind::Game,"",true,Controller::Action::ChestClose},Controller::Fault::None);
+   if(saveEdge)return perform({Panel::Kind::Checkpoint,"",true},Controller::Fault::None);
+   if(nav){moveSelection(nav,view);return {Kind::Interface};}
+   if(click){auto hit=view.layout.hit(m.x,m.y,view.buttons.size());if(hit&&view.buttons[*hit].enabled)return perform(view.buttons[*hit],Controller::Fault::None);}
+   if(choose&&view.buttons[view.selected].enabled)return perform(view.buttons[view.selected],Controller::Fault::None);
+   return {Kind::Interface}; // book, cargo, world aim and movement never fall through
+  }
   if(!bodyTarget_.empty()){
    if(backEdge||tabEdge||pauseEdge)return perform({Panel::Kind::BodyCancel,"",true},Controller::Fault::None);
    if(click){auto hit=view.layout.hit(m.x,m.y,view.buttons.size());if(hit&&view.buttons[*hit].enabled)return perform(view.buttons[*hit],Controller::Fault::None);}

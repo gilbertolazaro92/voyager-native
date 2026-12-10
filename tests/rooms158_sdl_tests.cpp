@@ -19,4 +19,7 @@ static void host158(const fs::path&root,bool smoke){
  }
  }
 }
+#ifndef VY158_SDL_NO_MAIN
 int main(int argc,char**argv){SDL_GLContext gl=nullptr;try{ck(argc>=2,"158 SDL scratch");auto root=fs::absolute(argv[1]);ck(fs::create_directory(root),"158 SDL private");bool smoke=argc>2;SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS,"1");ck(SDL_Init(SDL_INIT_VIDEO|SDL_INIT_GAMECONTROLLER|SDL_INIT_AUDIO)==0,"158 SDL init");SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION,1);SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION,4);win82=SDL_CreateWindow("Voyager158 interiores",0,0,960,540,SDL_WINDOW_OPENGL|SDL_WINDOW_RESIZABLE);ck(win82,"158 SDL window");gl=SDL_GL_CreateContext(win82);ck(gl,"158 GL14");host158(root/"rooms",smoke);SDL_GL_DeleteContext(gl);gl=nullptr;SDL_DestroyWindow(win82);win82=nullptr;SDL_Quit();std::cout<<(smoke?"ROOMS158_SMOKE_HOST_PASS":"ROOMS158_SDL_HOST_PASS")<<" checks="<<checks<<" GL_ERRORS=0\n";return 0;}catch(const std::exception&e){alloc103::track=false;alloc103::fail=-1;std::cerr<<"ROOMS158_SDL_FAIL "<<e.what()<<'\n';if(gl)SDL_GL_DeleteContext(gl);if(win82)SDL_DestroyWindow(win82);SDL_Quit();return 1;}}
+
+#endif

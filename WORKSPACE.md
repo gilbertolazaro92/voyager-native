@@ -1,4 +1,8 @@
-# Ronda158 — interiores y custodios de vestigios
+# Ronda159 — cofres de materiales D-12
+
+Fuentes **0.159.0 / base1.7.50 parcial**. Cofres físicos D-12, retiradas parciales a la mochila única y remanentes persistentes Native33, tanto al inicio como en el retorno pagado/S0. E/X junto al cofre abre/cierra; selección PC por teclado, ratón o mando. CR L-07 y diálogo siguen pendientes. Cierre único: `cierres/RONDA-159.md`. Sin ZIP/Drive/jugable rutinarios.
+
+# Histórico158 — interiores y custodios de vestigios
 
 Fuentes **0.158.0 / base1.7.50 parcial**. Entrada/salida, recorrido PC, combate y materiales, cargas interiores y persistencia Native32 con dueño único. Cofres/CR/diálogo pendientes. Cierre único: `cierres/RONDA-158.md`.
 
@@ -505,3 +509,9 @@ QA exigida: oráculo1750 independiente33módulos con3200pasos de combate PC y144
 No juego principal completo/hardware Atom-GMA950/FPS/audio-mando físicos/SDLsan/partidasWeb/campaña o paridad global. Sin cofres/CR/diálogo interior, Sol/homeHosts/beacon ni fortalezas/oleadas/F0. Expediciones se conserva. Sin ZIP/Drive/jugable rutinarios ni cierre auxiliar.
 
 La demo App antigua rechaza Native32 antes de instalar mundo/GL y orienta a importar desde **Expediciones**, donde sí existe el dueño completo y la escena de interiores. Su guarda se prueba contra App real; no equivale a validar o distribuir el juego principal completo.
+
+## Ronda159 — cofres físicos D-12 y remanentes Native33
+Sólo abrir un cofre D-12 activa Native33 sobre el mundo31/32 existente; cargar Native1–32 no genera cofres ni modifica sus bytes. `CHESTS33` conserva dos bolsas de ocho huecos por sitio (L-07 vacías, sin autoridad CR), validadas como remanentes por hueco/id/cantidad contra la generación1750 con semilla del cuerpo y tx. Sin depósito, protección de cofres, armario personal ni reroll. El wrapper Journey1–9 no cambia; los nuevos33 requieren lector159. La demo antigua los rechaza antes de instalar mundo/GL: usar Expediciones.
+Apertura E/X con EVA libre dentro del mismo D-12 a≤25 del cofre; teclado/ratón/mando eligen tomar1 o la pila (máximo64). El panel congela la simulación y revalida alcance al retirar; respeta mochila llena y pilas favoritas, se cierra con E/X/Tab y al recargar, sin reponer contenido. Save F5/Y conserva incluso la retirada parcial. Los materiales se publican por `commitGround` o `commitSurface` + Session/S0 existentes, no mediante punteros a copias ni una segunda mochila/cuenta. La proximidad no exige matar al custodio: reproduce ese contrato1750.
+QA exigida: original1750 independiente180casos/29módulos de generación/traslado, límites25/capacidad/favoritas, Native33/CRC/corrupción tipada/OOM/IO/CAS/DirectorySync incierto, baseline literal158 para Native32 y regresión158, viaje natural/revisita y retorno pagado/S0. Los recorridos de prueba emplean posiciones de vista guardada explícitas junto a puerta y nave; no acreditan transitabilidad continua de kilómetros hasta la cúpula. CPU64/i686AtomSSE2/ASanUBSanCPU+LSan y SDL/GL1.4/humo. Resultado oficial únicamente en `cierres/RONDA-159.md`; no atribuir PASS antes del cierre.
+CR de cofres L-07 aplazados: la expedición inicial no transporta una cuenta económica representable; requiere resolver esa autoridad y todos sus traspasos con Session/S0 antes de habilitar cobros. Diálogo, locker, Sol/homeHosts/beacon y fortalezas/oleadas/F0 fuera de159. Sin juego principal completo, hardware/FPS/audio/mando físicos, SDLsan ni paridad global/Web. Expediciones y entregas anteriores se conservan; sin ZIP/Drive/jugable nuevo.

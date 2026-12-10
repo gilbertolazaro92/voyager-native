@@ -29,6 +29,7 @@ class GroundSurfaceView {
   const prairie::Life&prairie()const{return s_.prairieLife;}
   const sail::Flock&sails()const{return s_.sailLife;}
   const heat::Record&heat()const{return s_.heatVeins;}
+  int roomChest()const{return s_.roomChest;}
   const std::optional<rooms::Record>&rooms()const{return s_.rooms;}
   const std::optional<watchroom::Runtime>&roomRuntime()const{return s_.roomRuntime;}
   const std::optional<ruins::Record>&ruins()const{return s_.ruins;}

@@ -21,7 +21,7 @@ public:
  enum class Recovery {KeepLocal,DiscardLocal};
  enum class Action {Jump,BeginReturn,BeginTransit,CancelTransit,AcceptArrival,AcceptDeparture,DockAgain,
                     ClosePanel,ExchangeOpen,ExchangeClose,EnvironmentOpen,EnvironmentClose,
-                    VendKit,Recycle,Upgrade,Liner,Mill,BuyCore,CargoSend,CargoWithdraw,CargoMatch,CargoFavoriteEva,CargoFavoriteHold,SystemsOpen,SystemsClose,ReactorInstall,ReactorRecharge,RecoveryNext,RecoveryCollect,ActivateInitialSurface,BookRead,CounterOpen,CounterClose,BuyLot,BuyMetal,RecoverySelect};
+                    VendKit,Recycle,Upgrade,Liner,Mill,BuyCore,CargoSend,CargoWithdraw,CargoMatch,CargoFavoriteEva,CargoFavoriteHold,SystemsOpen,SystemsClose,ReactorInstall,ReactorRecharge,RecoveryNext,RecoveryCollect,ActivateInitialSurface,BookRead,CounterOpen,CounterClose,BuyLot,BuyMetal,RecoverySelect,ChestOpen,ChestClose,ChestTake};
  using Fault=JourneyRepository::Fault;
  struct Command {
   Action action=Action::ClosePanel;uint64_t generation=0,serial=0;
@@ -58,6 +58,7 @@ private:
  static bool cargoAction(Action a){return a==Action::CargoSend||a==Action::CargoWithdraw||a==Action::CargoMatch||a==Action::CargoFavoriteEva||a==Action::CargoFavoriteHold;}
  bool suitable(Action a)const{
   const auto p=live_->phase();
+  if(a==Action::ChestOpen||a==Action::ChestClose||a==Action::ChestTake)return p==Journey::Phase::Flight||p==Journey::Phase::Return;
   if(a==Action::BookRead)return p==Journey::Phase::Flight||p==Journey::Phase::Return;
   if(a==Action::ActivateInitialSurface)return p==Journey::Phase::Flight;
   if(a==Action::RecoveryNext||a==Action::RecoveryCollect||a==Action::RecoverySelect)return p==Journey::Phase::Return||p==Journey::Phase::Flight;
@@ -132,7 +133,7 @@ public:
   if(sample.kind!=JourneyInput::Kind::Ready)return status(Code::InputFenced);
   const auto phase=live_->phase();
   if(phase==Journey::Phase::Arrival)return status(dirty_?Code::NeedsCheckpoint:Code::AwaitingArrival);
-  if(live_->modal()=="systems")return status(Code::NoEffect);
+  if(live_->modal()=="systems"||live_->modal()=="chest")return status(Code::NoEffect);
   if(phase==Journey::Phase::Station&&live_->station().holding())return status(Code::NoEffect);
 
   // Conservative dirty marking precedes any potentially allocating owner action.
@@ -142,7 +143,7 @@ public:
    bool active=live_->surfaceActive();const auto&ship=phase==Journey::Phase::Return?live_->returning().trajectory().ship():live_->flight().ship();
    // A landed return B enters the existing full owner; never the historical
    // flight context. Held actions are disjoint from jump/flight primary edges.
-   if(sample.b){input_.fence();return status(live_->surfaceContext()?Code::Applied:Code::NoEffect);}
+   if(sample.b){input_.fence();if(active){auto v=live_->surface();if(v.rooms()&&v.rooms()->inside&&v.ruins()->sites[size_t(v.rooms()->inside->site)].kind=="dome"&&std::min(std::abs(v.rooms()->inside->x-137),std::abs(v.rooms()->inside->x-258))<=25)return status(live_->chestChange(1)>=0?Code::Applied:Code::NoEffect);}return status(live_->surfaceContext()?Code::Applied:Code::NoEffect);}
    if(sample.toggle&&active){input_.fence();return status(live_->toggleSurfaceTool()?Code::Applied:Code::NoEffect);}
    if(sample.a&&(!active||!live_->surface().access().free())){input_.fence();return status(live_->primary()?Code::Applied:Code::NoEffect);}
    if(active&&ship::accessPhase(ship.phase)){
@@ -180,6 +181,7 @@ public:
    case Action::Jump:case Action::BeginReturn:case Action::BeginTransit:case Action::CancelTransit:case Action::AcceptArrival:case Action::AcceptDeparture:case Action::DockAgain:
    case Action::ClosePanel:case Action::ExchangeOpen:case Action::ExchangeClose:case Action::EnvironmentOpen:case Action::EnvironmentClose:
    case Action::CargoSend:case Action::CargoWithdraw:case Action::CargoMatch:case Action::CargoFavoriteEva:case Action::CargoFavoriteHold:
+   case Action::ChestOpen:case Action::ChestClose:case Action::ChestTake:
    case Action::BookRead:case Action::ActivateInitialSurface:case Action::RecoveryNext:case Action::RecoveryCollect:case Action::RecoverySelect:
    case Action::SystemsOpen:case Action::SystemsClose:case Action::ReactorInstall:case Action::ReactorRecharge:
    case Action::VendKit:case Action::Recycle:case Action::Upgrade:case Action::Liner:case Action::Mill:case Action::BuyCore:case Action::CounterOpen:case Action::CounterClose:case Action::BuyLot:case Action::BuyMetal:break;
@@ -197,6 +199,10 @@ public:
    if(!presence)return status(Code::Refused,"Physical linked orbit required");
    auto system=catalog::originSystem(presence->systemSeed,presence->stellar);
    if((!system.yard||system.yard->id!=c.id)&&!live_->bodyTravelReason(c.id).empty())return status(Code::Refused,"Natural destination unavailable or not integrated");
+  }
+  if(live_->modal()=="chest"&&c.action!=Action::ChestClose&&c.action!=Action::ChestTake)return status(Code::Refused,"Close chest first");
+  if(c.action==Action::ChestOpen||c.action==Action::ChestClose||c.action==Action::ChestTake){
+   input_.fence();int n=live_->chestChange(c.action==Action::ChestOpen?1:c.action==Action::ChestClose?0:2,c.cargoIndex,c.cargoQty);Result r;r.code=n<0?Code::Refused:Code::Applied;r.amount=std::max(0,n);if(n>=0)dirty_=true;return r;
   }
   if(c.action==Action::BookRead){
    auto why=live_->bookReason(c.bookId);if(!why.empty())return status(Code::Refused,("Libro: "+why).c_str());
