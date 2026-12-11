@@ -3,6 +3,7 @@
 #include "field_book_audio_data.hpp"
 #include "recovery_audio_data.hpp"
 #include "core.hpp"
+#include "gate_audio_data.hpp"
 #include "foley_data.hpp"
 #include "lighting_audio_data.hpp"
 #include "wind_audio.hpp"
@@ -100,6 +101,7 @@ inline const std::vector<Sample> &bank() {
       a.push_back({s.id, s.family, synth(s)});
     for (auto &s : bookSpecs) a.push_back({s.id, s.family, synth(s)});
     for(auto&s:recoverySpecs)a.push_back({s.id,s.family,synth(s)});
+    for(auto&s:gateSpecs)a.push_back({s.id,s.family,synth(s)});
     a.push_back({"jet", 4, jetPCM()});
     a.push_back({"windPass", 1, startup::windSamples()});
     return a;

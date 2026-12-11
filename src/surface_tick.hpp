@@ -1,18 +1,20 @@
 #pragma once
 #include "surface_state.hpp"
 #include "vestige_room_tick.hpp"
+#include "vestige_gate.hpp"
 
 namespace vy::surface {
 //105 One complete CPU mechanical tick used by App. Input is already resolved by
 // its real controller. No SDL, IO, renderer, audio or mutable-owner callback.
 struct TickInput {
+ bool gateEnabled=false;gate::Input gateInput;
  double dt=0,drive=0,thrust=0,swim=0;
  bool jump=false,toolHeld=false,pointer=false,pad=false,fireHeld=false;
  double toolX=0,toolY=0,width=480,height=270,followY=182;
  int weatherParticles=80;AimInput aim{{0,0,480,270},false,0,0};uint64_t generation=0;
 };
 struct TickResult {
- bool recovering=false,toolUsed=false,lavaEntry=false,motionWet=false,landAudible=false,freeMotion=false;
+ bool gateActive=false;bool recovering=false,toolUsed=false,lavaEntry=false,motionWet=false,landAudible=false,freeMotion=false;
  int bootTile=0;ToolResult tool;RescueResult recovery;EncounterResult encounter;FireResult fire;VitalsResult vitals;
  watchroom::Events roomEvents;
  ship::Passenger motion;std::vector<size_t>grown;
@@ -28,7 +30,9 @@ inline void validate(const TickInput&i){
 // A future Journey owner must run this on its complete staged candidate and then
 // publish/archive environment and current resources together before enabling EVA.
 template<class ClimateAt>TickResult advance(State&s,const TickInput&i,ClimateAt climateAt,const suit::Capabilities&caps={}){
- validate(i);TickResult out;auto b=s.body();b.capabilities=caps;
+ validate(i);TickResult out;
+ if(s.roomGate.modal||(i.gateEnabled&&gateEligible(s))){auto e=roomGateStep(s,i.dt,i.gateInput);out.gateActive=true;out.roomEvents=std::move(e.audio);return out;}
+ auto b=s.body();b.capabilities=caps;
  s.clock+=i.dt;s.played+=i.dt;
  if(s.rescue.phase){
   out.recovering=true;out.recovery=rescue(b,i.dt);

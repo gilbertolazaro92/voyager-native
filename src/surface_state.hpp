@@ -3,6 +3,7 @@
 #include "surface_runtime.hpp"
 #include "weather.hpp"
 #include "watch_pc.hpp"
+#include "guardian_gate.hpp"
 #include <memory>
 #include <type_traits>
 
@@ -34,6 +35,7 @@ struct StateData {
  recovery::State rescue;recovery::Vital vital;combat::Field encounter;AimMemory padFireAim;
  std::optional<rooms::Record>rooms;
  uint64_t roomGeneration=0;int roomChest=-1; //159 ephemeral panel, never authority after reload.
+ gate::State roomGate; //161 presentation only; guard.answer/drop remain durable.
  std::optional<watchroom::Runtime>roomRuntime;watchroom::pc::Memory roomAim;
  std::optional<ruins::Record>ruins;
  std::optional<vesper::Record>geodes;

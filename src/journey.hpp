@@ -176,7 +176,7 @@ public:
  bool acceptArrival(); //094 defined at the same bounded joint staging boundary
  int64_t credits()const{if(return_)return return_->resources().state().work.credits;if(flight_)return flight_->credits();if(transit_)return transit_->retainedOrigin().credits();atStation();return station_->session().yard().state().work.credits;}
  int chestChange(int operation,int slot=0,int qty=1){if(bodyLeg_)return -1;if(return_)return return_->chestChange(operation,slot,qty);if(flight_)return flight_->chestChange(operation,slot,qty);return -1;}
- std::string modal()const{if(surfaceActive()&&surface().roomChest()>=0)return "chest";if(return_)return return_->modal();return station_?station_->session().yard().modal():"";}
+ std::string modal()const{if(surfaceActive()&&surface().roomGate())return "passcode";if(surfaceActive()&&surface().roomChest()>=0)return "chest";if(return_)return return_->modal();return station_?station_->session().yard().modal():"";}
  std::string systemsReason(bool open)const{if(bodyLeg_)return "phase";if(return_)return return_->systemsReason(open);atStation();return station_->systemsReason(open);}
  std::string installReason(int index)const{if(bodyLeg_)return "phase";if(return_)return return_->installReason(index);atStation();return station_->installReason(index);}
  reactor::ChargeQuote chargeQuote()const{if(return_)return return_->chargeQuote();atStation();return station_->chargeQuote();}

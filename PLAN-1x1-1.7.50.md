@@ -2,7 +2,7 @@
 
 ## Base y estado
 
-- Fuentes0.157.0, guía1.7.50 **parcial**. Base anterior137 e implementación heredada614 preservadas. Histórico de bloques hasta144: `PLAN-1x1-1.7.37.md`, cierres y contratos individuales; no reescribirlos como si usaran1750.
+- Fuentes0.161.0, guía1.7.50 **parcial**. Base anterior137 e implementación heredada614 preservadas. Histórico de bloques hasta144: `PLAN-1x1-1.7.37.md`, cierres y contratos individuales; no reescribirlos como si usaran1750.
 - Procedencia, inventario755archivos/delta137 y reconstrucción exacta: `reference/BASE-MIGRATION-1750-145.md` y `reference/BASE-1750-DELTA-145.json`. Adopción145 no equivale a integrar los cambios funcionales1750.
 - Orden expresa mantenida: **fortalezas, oleadas y F0 aplazadas**. No portar combate, cofres, guarnición, silueta orbital, reentrada, bancos de pruebas o bootstrap de esas ramas aunque estén corregidos en1750. S0 ordinaria sí permanece incluida.
 
@@ -17,7 +17,7 @@
 
 Ritmo alto con bloques coherentes y verificables. Plan nuevo ANTES de producto. QA enfocadaCPU/SDL+humo en presentación/referencia; completa si toca dueños compartidos/guardado/economía o si el usuario pide hito. Un cierre≤15líneas por ronda mediante tools/round_close.py, commit/tag nuevos. Sin amendar/reetiquetar ni restaurar históricos para aparentar archivos presentes. Sin informes/recibos/manifiestos/TARQA auxiliares de cierre; conservar sólo logs de diagnóstico locales.
 
-No jugable/ZIP/subidaDrive por rutina. Última distribución solicitada142; fuentes143–152 no implican nueva entrega. LimpiezaPOST142 completada, no repetirla al implementar. Original137, delta1750, Git, partidas, QA y entregas necesarias preservados; operativos externos fueraZIP/Drive.
+No jugable/ZIP/subidaDrive por rutina. Última distribución solicitada159; las fuentes posteriores no implican nueva entrega. LimpiezaPOST142 completada, no repetirla al implementar. Original137, delta1750, Git, partidas, QA y entregas necesarias preservados; operativos externos fueraZIP/Drive.
 
 ObjetivoLinuxi686/SDL2/OpenGL1.4/AtomN270/2GB/GMA950, sin afirmar rendimiento por Mesa/Xvfb; ni navegador/JSruntime/shadersFBO/multijugador/táctil. No equivalencia de partidasWeb ni paridad global por actualizar el número de referencia. Última estimación orientativa del alcance previo~70%(65–75%)/14–22rondas: revisar por familias contra1750 sólo autorizado, sin cuenta atrás por rondas o archivos.
 
@@ -90,3 +90,25 @@ ASan64MB conserva todas las aserciones; SDLsan no previsto. Resultado único en
 cierres/RONDA-160.md; no atribuir PASS hasta ejecutar el cierre oficial.
 Sin juego principal completo, hardware/FPS/audio/mando físicos, partidasWeb,
 paridad global/diálogo/locker/fortalezas. Expediciones se mantiene, sin distribución.
+
+
+## Ronda161 — canal L07/D12 y panel vacío
+Adaptador del kernel guardian_gate existente a State/SurfaceFlight/ReturnFlight,
+con identidad systemSeed/Gxx/body/site.id/kind original, sin vector-index ni RNG
+compartido. Modal efímero congelando reloj, combate y recursos; espera normal1.6s,
+neutral obligatorio y respuesta única. La UI PC no ofrece selección implícita al
+Enter/A: elegir código, ratón o navegar primero; foco/pausa/guardado cercados.
+Respuesta existente answer y drop son la única autoridad persistente; aceptación
+reutiliza breakWatch(true), restos×3+Fe/Cu recogidos físicamente, no dinero ni
+abono directo. Rechazo conserva defensa y no permite reintento tras revisitar.
+Resultado normal0.9s y release; las mecánicas reduce.24/.38 se contrastan en el
+oráculo, pero no se añade una preferencia de movimiento inexistente a la UI PC.
+Cinco timbres1750 al mezclador existente, efectos por Result una vez; ambientes
+siguen suspendidos bajo modal. CofresCR muestran VACIO primero para no truncarlo.
+Matriz por dueños/recibo/economía: oráculo1750 códigos/secuencias/PCM, tag160
+independiente32/33/34/Journey, regresiones160 CPU, ambos dueños y OOM/IO/CAS,
+CPU64/i686/ASanUBSanLSan, SDLGL14/humo F5/reload y baselineSDL160 sin cambios.
+Cierre único161 decide el resultado: no atribuir PASS antes de ejecutarlo.
+Siguiente: locker/contenido ordinario aún no integrado y auditoría de accesos;
+unificar sólo con diseño final confirmado, sin retirar Expediciones por sorpresa.
+Sin fortalezas/oleadas/F0, nuevo codec, jugable, ZIP o Drive.

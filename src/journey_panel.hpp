@@ -92,11 +92,16 @@ struct JourneyPanel {
    fill(r,i==selected?0x294b65ff:0x1b2d3eff);
    text({r.x+5,r.y+4,r.w-10,r.h-8},b.label,b.enabled?0xe5f2ffff:0x788996ff);
   }
-  text({690,462,254,18},modal=="chest"?"Cofre: Enter/A toma / E-X cierra":confirming?"Descarte: confirmar o cancelar":panelFocus?"Panel: Enter/A / Tab-Back para salir":"Mundo: Tab-Back abre panel");
+  text({690,462,254,18},modal=="passcode"?"1-2-3 / flechas + Enter-A":modal=="chest"?"Cofre: Enter/A toma / E-X cierra":confirming?"Descarte: confirmar o cancelar":panelFocus?"Panel: Enter/A / Tab-Back para salir":"Mundo: Tab-Back abre panel");
   text({690,484,254,18},releaseRequired?"Suelta botones y ejes para continuar":state.paused?"Pausa":!state.focused?"Sin foco":modal.empty()?"Sin servicio abierto":modal);
   text({690,506,254,18},"Acciones "+std::to_string(buttons.empty()?0:layout.first+1)+"-"+std::to_string(std::min(buttons.size(),layout.first+Layout::ROWS))+" / "+std::to_string(buttons.size()));
   if(state.phase==Journey::Phase::Transit||state.phase==Journey::Phase::Arrival){
    fill({690,531,254,4},0x294b65ff);fill({690,531,254*progress,4},0x64d8b5ff);
+  }
+  if(modal=="passcode"){
+   fill({100,104,474,120},0x101e28ee);text({116,116,442,22},"CANAL DEL CUSTODIO",0x99e3dbff);
+   text({116,150,442,20},"Una respuesta. No hay pistas ni reintento.");
+   text({116,182,442,20},"1-2-3 / flechas + Enter-A / Esc pausa",0xf4cf82ff);
   }
   if(modal=="natural-confirm"&&!destinationSummary.empty()){
    fill({12,195,650,62},0x14283df4);text({20,204,630,18},"DESTINO / FICHA ORBITAL 1.7.37",0x99e3dbff);
@@ -183,12 +188,15 @@ struct JourneyPanel {
   if(journey.surfaceActive()){
    const auto&b=journey.surface().book();out.bookSummary="LIBRO "+std::to_string(b.data.known.size())+"/"+std::to_string(items::COUNT)+" / NUEVO "+std::to_string(b.data.unread.size())+" / K-L3 en cabina";
   }
-  if(out.modal=="chest"){
+  if(out.modal=="passcode"){
+   const auto&d=*journey.surface().roomGate();out.title="CUSTODIO / "+d.model;out.location=!d.result.empty()?(d.result=="cleared"?"ACEPTADA / custodio desactivado":"DENEGADA / defensa activa"):d.age<gate::readyAt(d)?"Sincronizando canal...":"Una respuesta / sin reintento";
+   for(int k=0;k<3;++k){command(std::to_string(k+1)+" / "+d.codes.labels[size_t(k)],Controller::Action::GateAnswer,d.armed&&d.result.empty()&&d.age>=gate::readyAt(d));out.buttons.back().cargoIndex=k;}
+  }else if(out.modal=="chest"){
    auto v=journey.surface();auto&r=*v.rooms();int box=v.roomChest();bool lab=v.ruins()->sites[size_t(r.inside->site)].kind=="lab";out.title=std::string(lab?"COFRE L-07 / CR / ":"COFRE D-12 / ")+std::to_string(box+1);out.location="Solo retirada a mochila / alcance 25 / E-X cierra";
    command("Cerrar cofre",Controller::Action::ChestClose,true);
-   if(lab){int n=(*r.cash)[size_t(r.inside->site)][box];out.location="Credito portable / saldo unico / E-X cierra";
+   if(lab){int n=(*r.cash)[size_t(r.inside->site)][box];out.location=(n?"Saldo CR / ":"VACIO / ")+std::to_string(journey.credits())+" CR / E-X cierra";
     if(n)for(int qty:{1,64}){command(std::string(qty==1?"Tomar 1 CR":"Tomar todos CR")+" ("+std::to_string(n)+")",Controller::Action::ChestTake,journey.credits()<=rooms::CREDIT_LIMIT-std::min(n,qty));out.buttons.back().cargoIndex=0;out.buttons.back().cargoQty=qty;}
-    else out.location+=" / VACIO";
+
    }else{
    const auto&bag=(*r.boxes)[size_t(r.inside->site)][box];bool any=false;
    for(size_t k=0;k<bag.slots.size();++k)if(auto&a=bag.slots[k]){any=true;for(int qty:{1,64}){command(std::string(qty==1?"Tomar 1 ":"Tomar pila ")+items::catalog[a.id].id+" ("+std::to_string(a.n)+")",Controller::Action::ChestTake,true);out.buttons.back().cargoIndex=int(k);out.buttons.back().cargoQty=qty;}}
@@ -357,11 +365,11 @@ struct JourneyPanel {
     }
    }
   }
-  if(out.modal!="chest"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen&&bodyTarget.empty())add(Kind::OrbitOpen,"Carta orbital local / destinos",game&&JourneyOrbitMap::available(journey));
-  if(out.modal!="chest"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen&&journey.surfaceActive())add(Kind::BookOpen,"Libro de campo / cabina",game&&journey.bookReason().empty()&&out.modal.empty());
-  if(out.modal!="chest"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen)add(Kind::GearOpen,"Cuaderno EVA / solo consulta",game&&JourneyGearBook::available(journey));
-  if(out.modal!="chest"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.atlas.open()&&!out.gear.open&&!out.library.open&&!confirming&&!out.cargoOpen)add(Kind::AtlasOpen,"Carta estelar / solo consulta",game&&JourneyAtlas::available(journey));
-  if(out.modal!="chest"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.atlas.open()&&!out.gear.open&&!out.library.open&&!confirming&&!out.cargoOpen&&bodyTarget.empty())add(Kind::SignalsOpen,"LR-01 / cargas de otros mundos",game&&JourneyRecoveryBook::available(journey));
+  if(out.modal!="passcode"&&out.modal!="chest"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen&&bodyTarget.empty())add(Kind::OrbitOpen,"Carta orbital local / destinos",game&&JourneyOrbitMap::available(journey));
+  if(out.modal!="passcode"&&out.modal!="chest"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen&&journey.surfaceActive())add(Kind::BookOpen,"Libro de campo / cabina",game&&journey.bookReason().empty()&&out.modal.empty());
+  if(out.modal!="passcode"&&out.modal!="chest"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen)add(Kind::GearOpen,"Cuaderno EVA / solo consulta",game&&JourneyGearBook::available(journey));
+  if(out.modal!="passcode"&&out.modal!="chest"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.atlas.open()&&!out.gear.open&&!out.library.open&&!confirming&&!out.cargoOpen)add(Kind::AtlasOpen,"Carta estelar / solo consulta",game&&JourneyAtlas::available(journey));
+  if(out.modal!="passcode"&&out.modal!="chest"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.atlas.open()&&!out.gear.open&&!out.library.open&&!confirming&&!out.cargoOpen&&bodyTarget.empty())add(Kind::SignalsOpen,"LR-01 / cargas de otros mundos",game&&JourneyRecoveryBook::available(journey));
   out.selected=out.buttons.empty()?0:std::min(selected,out.buttons.size()-1);
   out.layout=Layout::fit(width,height,out.selected);return out;
  }

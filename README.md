@@ -1,3 +1,18 @@
+# Ronda161 — canal de custodios L-07 / D-12
+
+Fuentes **0.161.0 / base1.7.50 parcial**. Al entrar en una cámara con custodio
+activo y sin respuesta se abre su canal de contraseña: tres códigos deterministas,
+una sola oportunidad, espera de sincronización y liberación de controles.
+PC: 1/2/3, ratón o flechas/mando + Enter/A; Esc pausa, F5 guarda. No se puede
+cancelar para combatir sin resolver el canal. Aceptada: custodio desactivado y
+restos de chatarra ×3 + Fe/Cu; denegada: sigue la defensa, sin segundo intento.
+Los restos se recogen físicamente con la mochila existente; no se abonan CR.
+`answer` y `drop` usan el guardado previo; el modal no se persiste ni cambia los
+códigos al recargar. La cuenta portable160 sigue única y «VACÍO» aparece primero.
+Expediciones se conserva. Locker, fortalezas/oleadas/F0 y paridad global siguen
+fuera; tampoco se acredita hardware/FPS/audio/mando físicos. Resultado oficial
+en `cierres/RONDA-161.md` al cerrar; sin ZIP/Drive/jugable por rutina.
+
 # Ronda160 — saldo portátil y créditos L-07
 
 Fuentes **0.160.0 / base1.7.50 parcial**. Cofres físicos L-07 y saldo inicial único,

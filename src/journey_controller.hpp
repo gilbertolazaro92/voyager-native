@@ -21,7 +21,7 @@ public:
  enum class Recovery {KeepLocal,DiscardLocal};
  enum class Action {Jump,BeginReturn,BeginTransit,CancelTransit,AcceptArrival,AcceptDeparture,DockAgain,
                     ClosePanel,ExchangeOpen,ExchangeClose,EnvironmentOpen,EnvironmentClose,
-                    VendKit,Recycle,Upgrade,Liner,Mill,BuyCore,CargoSend,CargoWithdraw,CargoMatch,CargoFavoriteEva,CargoFavoriteHold,SystemsOpen,SystemsClose,ReactorInstall,ReactorRecharge,RecoveryNext,RecoveryCollect,ActivateInitialSurface,BookRead,CounterOpen,CounterClose,BuyLot,BuyMetal,RecoverySelect,ChestOpen,ChestClose,ChestTake};
+                    VendKit,Recycle,Upgrade,Liner,Mill,BuyCore,CargoSend,CargoWithdraw,CargoMatch,CargoFavoriteEva,CargoFavoriteHold,SystemsOpen,SystemsClose,ReactorInstall,ReactorRecharge,RecoveryNext,RecoveryCollect,ActivateInitialSurface,BookRead,CounterOpen,CounterClose,BuyLot,BuyMetal,RecoverySelect,GateAnswer,ChestOpen,ChestClose,ChestTake};
  using Fault=JourneyRepository::Fault;
  struct Command {
   Action action=Action::ClosePanel;uint64_t generation=0,serial=0;
@@ -58,6 +58,7 @@ private:
  static bool cargoAction(Action a){return a==Action::CargoSend||a==Action::CargoWithdraw||a==Action::CargoMatch||a==Action::CargoFavoriteEva||a==Action::CargoFavoriteHold;}
  bool suitable(Action a)const{
   const auto p=live_->phase();
+  if(a==Action::GateAnswer)return p==Journey::Phase::Flight||p==Journey::Phase::Return;
   if(a==Action::ChestOpen||a==Action::ChestClose||a==Action::ChestTake)return p==Journey::Phase::Flight||p==Journey::Phase::Return;
   if(a==Action::BookRead)return p==Journey::Phase::Flight||p==Journey::Phase::Return;
   if(a==Action::ActivateInitialSurface)return p==Journey::Phase::Flight;
@@ -143,6 +144,11 @@ public:
    bool active=live_->surfaceActive();const auto&ship=phase==Journey::Phase::Return?live_->returning().trajectory().ship():live_->flight().ship();
    // A landed return B enters the existing full owner; never the historical
    // flight context. Held actions are disjoint from jump/flight primary edges.
+   if(active&&(live_->surface().roomGate()||([&]{auto v=live_->surface();if(!v.rooms()||!v.rooms()->inside||v.roomChest()>=0)return false;const auto&g=v.rooms()->guards.at(size_t(v.rooms()->inside->site));return g.hp>0&&g.answer.empty();})())){
+    surface::TickInput i;i.dt=sample.dt;i.gateEnabled=true;i.gateInput.keyHeld=frame.a||frame.b||frame.tool||frame.toggle||std::abs(frame.x)>.18||std::abs(frame.y)>.18;
+    const auto&d=live_->surface().roomGate();if(!d||(!d->result.empty()&&d->age+sample.dt>gate::closeAt(*d)))input_.fence();
+    auto out=live_->stepSurface(i);Result r;r.code=Code::Applied;r.roomEvents=std::move(out.roomEvents);return r;
+   }
    if(sample.b){input_.fence();if(active){auto v=live_->surface();if(v.rooms()&&v.rooms()->inside&&([&]{bool lab=v.ruins()->sites[size_t(v.rooms()->inside->site)].kind=="lab";return std::min(std::abs(v.rooms()->inside->x-(lab?145:137)),std::abs(v.rooms()->inside->x-(lab?280:258)))<=25;})())return status(live_->chestChange(1)>=0?Code::Applied:Code::NoEffect);}return status(live_->surfaceContext()?Code::Applied:Code::NoEffect);}
    if(sample.toggle&&active){input_.fence();return status(live_->toggleSurfaceTool()?Code::Applied:Code::NoEffect);}
    if(sample.a&&(!active||!live_->surface().access().free())){input_.fence();return status(live_->primary()?Code::Applied:Code::NoEffect);}
@@ -181,7 +187,7 @@ public:
    case Action::Jump:case Action::BeginReturn:case Action::BeginTransit:case Action::CancelTransit:case Action::AcceptArrival:case Action::AcceptDeparture:case Action::DockAgain:
    case Action::ClosePanel:case Action::ExchangeOpen:case Action::ExchangeClose:case Action::EnvironmentOpen:case Action::EnvironmentClose:
    case Action::CargoSend:case Action::CargoWithdraw:case Action::CargoMatch:case Action::CargoFavoriteEva:case Action::CargoFavoriteHold:
-   case Action::ChestOpen:case Action::ChestClose:case Action::ChestTake:
+   case Action::GateAnswer:case Action::ChestOpen:case Action::ChestClose:case Action::ChestTake:
    case Action::BookRead:case Action::ActivateInitialSurface:case Action::RecoveryNext:case Action::RecoveryCollect:case Action::RecoverySelect:
    case Action::SystemsOpen:case Action::SystemsClose:case Action::ReactorInstall:case Action::ReactorRecharge:
    case Action::VendKit:case Action::Recycle:case Action::Upgrade:case Action::Liner:case Action::Mill:case Action::BuyCore:case Action::CounterOpen:case Action::CounterClose:case Action::BuyLot:case Action::BuyMetal:break;
@@ -199,6 +205,13 @@ public:
    if(!presence)return status(Code::Refused,"Physical linked orbit required");
    auto system=catalog::originSystem(presence->systemSeed,presence->stellar);
    if((!system.yard||system.yard->id!=c.id)&&!live_->bodyTravelReason(c.id).empty())return status(Code::Refused,"Natural destination unavailable or not integrated");
+  }
+  if(live_->modal()=="passcode"&&c.action!=Action::GateAnswer)return status(Code::Refused,"Custodian channel active");
+  if(c.action==Action::GateAnswer){
+   if(live_->modal()!="passcode"||c.cargoIndex<0||c.cargoIndex>2)return status(Code::Refused,"Invalid passcode choice");
+   const auto&d=*live_->surface().roomGate();if(!d.armed||!d.result.empty()||d.age<gate::readyAt(d))return status(Code::Refused,"Channel not armed");
+   dirty_=true;surface::TickInput i;i.dt=.000001;i.gateEnabled=true;i.gateInput.digits[size_t(c.cargoIndex)]=true;
+   input_.fence();auto out=live_->stepSurface(i);Result r;r.code=Code::Applied;r.roomEvents=std::move(out.roomEvents);return r;
   }
   if(live_->modal()=="chest"&&c.action!=Action::ChestClose&&c.action!=Action::ChestTake)return status(Code::Refused,"Close chest first");
   if(c.action==Action::ChestOpen||c.action==Action::ChestClose||c.action==Action::ChestTake){

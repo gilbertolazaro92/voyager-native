@@ -2,12 +2,13 @@
 #include "surface_state.hpp"
 namespace vy::surface {
 inline bool insideRoom(const State&s){return s.rooms&&s.rooms->inside.has_value();}
-inline void interruptRoom(State&s){s.roomChest=-1;s.roomRuntime.reset();s.roomAim={};s.encounter.interrupt();s.padFireAim.reset();s.drillRun.reset();s.floraTool.reset();}
+inline void interruptRoom(State&s){s.roomChest=-1;s.roomGate={};s.roomRuntime.reset();s.roomAim={};s.encounter.interrupt();s.padFireAim.reset();s.drillRun.reset();s.floraTool.reset();}
 inline int nearChest(const State&s){
  if(!insideRoom(s)||!s.ruins||s.rescue.phase||!s.access.free())return -1;const auto&a=*s.rooms->inside;bool lab=s.ruins->sites.at(size_t(a.site)).kind=="lab";
  for(int k=0;k<2;++k)if(std::abs(a.x-(lab?(k?280:145):(k?258:137)))<=25)return k;return -1;
 }
 inline int chestChange(State&s,int operation,int slot=0,int qty=1,std::optional<int64_t>account={}){
+ if(s.roomGate.modal)return -1;
  if(operation==0){if(s.roomChest<0)return -1;s.roomChest=-1;return 0;}
  int box=nearChest(s);if(box<0)return -1;
  bool lab=s.ruins->sites[size_t(s.rooms->inside->site)].kind=="lab";
@@ -23,7 +24,7 @@ inline int chestChange(State&s,int operation,int slot=0,int qty=1,std::optional<
 }
 // Called only on an owner's staged candidate. All allocations precede commit.
 inline bool roomContext(State&s){
- if(s.rescue.phase||!s.rescue.enabled||!s.vital.enabled||!s.encounter.enabled||!s.access.free()||!s.ruins)return false;
+ if(s.roomGate.modal||s.rescue.phase||!s.rescue.enabled||!s.vital.enabled||!s.encounter.enabled||!s.access.free()||!s.ruins)return false;
  if(insideRoom(s)){
   auto a=*s.rooms->inside;const auto&q=s.ruins->sites.at(size_t(a.site));double door=q.kind=="lab"?34:36;
   if(a.flash>0||std::abs(a.x-door)>25)return false;

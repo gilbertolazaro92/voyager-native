@@ -155,8 +155,9 @@ struct JourneyVisual {
   if(p.state.blocked)return "Disco bloqueado: conserva el estado local; reintenta guardar o recupera explicitamente.";
   if(!p.state.focused)return "Sin foco: simulacion detenida. Al volver, suelta botones y ejes.";
   if(p.state.paused)return "Pausa: Esc/Start continua; F5/Y guarda sin reanudar.";
+  if(p.modal=="passcode")return "Canal del custodio: una respuesta sin pistas. 1/2/3, raton o flechas + Enter/A. Esc pausa; F5 guarda. La defensa y el reloj esperan.";
   if(p.releaseRequired)return "Suelta teclas, botones y ejes antes de la siguiente accion.";
-  if(j.surfaceActive()&&p.modal.empty()&&!p.panelFocus){auto v=j.surface();if(v.rooms()&&v.rooms()->inside)return "Camara interior: A/D o stick mover; E junto a la puerta salir. C/RB disparar, Q/B cambiar. E junto al cofre: D-12 materiales, L-07 creditos. Dialogo pendiente.";if(!v.recovery().phase&&v.ruins())if(auto q=ruins::near(v.world(),*v.ruins(),v.passenger(),v.access().free()))return "Vestigio "+std::string(q->kind=="lab"?"L-07":"D-12")+": E / X entrar en la camara. Cofres D-12 / CR L-07 dentro; dialogo pendiente.";}
+  if(j.surfaceActive()&&p.modal.empty()&&!p.panelFocus){auto v=j.surface();if(v.rooms()&&v.rooms()->inside)return "Camara interior: A/D o stick mover; E junto a la puerta salir. C/RB disparar, Q/B cambiar. E junto al cofre: D-12 materiales, L-07 creditos. Canal de custodio: una respuesta.";if(!v.recovery().phase&&v.ruins())if(auto q=ruins::near(v.world(),*v.ruins(),v.passenger(),v.access().free()))return "Vestigio "+std::string(q->kind=="lab"?"L-07":"D-12")+": E / X entrar en la camara. Cofres D-12 / CR L-07 dentro; canal de custodio de una respuesta.";}
   if(j.phase()==Journey::Phase::Return){const auto&r=j.returning();
    if(!r.arrived())return "Regreso local al planeta de origen. Sin regeneracion durante el transito.";
    if(r.surfaceActive()&&!r.surface().access().aboard())return r.surface().recovery().phase?"Recuperacion del traje en curso. F5 / Y guarda tambien esta fase.":"A-D / stick: caminar. Espacio / A: saltar. W: jet. C / RB / click: herramienta. Q / B: cambiar. E / X: embarcar cerca de nave. F5 / Y guarda.";

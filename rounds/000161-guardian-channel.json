@@ -1,0 +1,133 @@
+{
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.zip": "15cc87fe903d9e24060a2650f247f2572958b9f74d087d759cdac98a5188ddee",
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.md": "e0f69b1da03a4e603ba16c183f49ab480fd10c9e0961cee1a80c341fb28c1298",
+    "/home/user/mantenimiento/limpieza-post142/drive.json": "6a065ce22aa901088188be84f9d41f9cf23043f3b9fd0cb5a2a0fc4c44adff05",
+    "/home/user/mantenimiento/limpieza-post142/resultado.json": "a6a8be65682c0c239a375b206340a3cf47b5b24ed8171dad84de9121463c7c58",
+    "/home/user/voyager-native/bin/voyager-native-i686": "67976ac99af3b7869b29f4fc1cd40aabbd30f845be4836597e1bd87ec152d489",
+    "/home/user/entregas/voyager-native-0.159.0-i686-verificacion.json": "0fb4e14ec56c779e7ea9118c2e3be199ea30923de1d29d3406f3ff3d00d008d1"
+  },
+  "id": "161",
+  "tag": "ronda-161",
+  "closure": "cierres/RONDA-161.md",
+  "shared_owners": true,
+  "planning_note": "PLAN PREVIO161: integrar guardian_gate mecanico ya existente, no otro algoritmo. Adaptador transaccional de State a Context con alias logico guard/site estable, identidad Gxx/body/site.id/kind y systemSeed. Modal efimero sin nuevo codec; answer/drop existentes unicos. Apertura automatica en ticks Journey PC, congelar mundo/relojes, ready1.6/neutral, eleccion unica, resultado.38/.9 y release; foco/pausa/guardado/reload cercados. No nuevos cobros: breakWatch triple scrap y metales existentes. Owners SurfaceFlight y ReturnFlight staged commit con receipt normal; bloquear otras acciones durante gate. Panel/teclado1-3/mouse/pad y audio por Result.roomEvents, VACIO primero. QA original1750 codes/secuencias y key generada real, CPU64/i686/ASanUBSanLSan, SDLGL14/humo F5/reload; regresion160/baseline160 independiente. Sin fortalezas/locker/oleadas/F0 ni distribucion. Desarrollo: oraculo inicial tenia nav como funcion en vez de dato y confundia foco en modo reduce; fixture corregido sin alterar kernel. Driver auxiliar main renombrado chocaba con include historico, detenido y sustituido por macro NO_MAIN. Primer SDL retenia referencia Journey a traves de reload; fixture ahora adquiere owner actual cada vez. Arma historica exige tick neutral tras toggle, comprobado explicitamente. Estadisticas de audio se reinician al retirar dispositivo; validar cue del mando antes de desconectarlo. Captura detecto filas no relacionadas bajo canal; aisladas igual que cofre, Enter/A requiere seleccion explicita. Revision preoficial cotejo familias de mixer1750: passAccept/passReject/relayReady sonUI7; gateWake/robotBurst field6, ahora extraidas del original y verificadas. CPUdev337941+legacy329 y SDLdev552+baseline160603+legacy162PASS; no son evidencia de cierre ni distribucion. Revision final: detenido voluntariamente primer cierre161-f04js_5_ tras oraculoPASS, aun sin cierre/commit/tag, por seleccionPC que se reiniciaba a0 al pausar/guardar. Corregido preservando seleccion durante canal y usando foco mecanico para resaltar resultado; nueva prueba navega al tercer codigo y comprueba pausa+F5+reanudar antes de responder. Repetir matriz completa con fuentes congeladas; primer intento no es cierre.",
+  "changed": "Canal de contrasena custodios L07/D12, persistencia answer/drop existente, controles PC/audio e indicador VACIO visible. Fuentes0.161.0/base1.7.50 parcial.",
+  "not_tested": "Hardware/FPS/audio/mando fisicos, SDL sanitizado, paridad global/App completo/Web saves; preferencia de movimiento reducido no conectada a UI PC (kernel reduce si contrastado).",
+  "risks": "El modal es efimero: recargar antes de responder reinicia la presentacion, nunca cambia codigos ni respuestas persistidas.",
+  "next": "Contenido no-fortaleza restante y unificacion gradual de accesos, preservando Expediciones.",
+  "changes": [
+    "rounds/000161-guardian-channel.json",
+    "src/vestige_gate.hpp",
+    "src/surface_state.hpp",
+    "src/vestige_room_tick.hpp",
+    "src/surface_tick.hpp",
+    "src/ground_surface_view.hpp",
+    "src/surface_flight_owner.hpp",
+    "src/return_flight.hpp",
+    "src/journey.hpp",
+    "src/journey_controller.hpp",
+    "src/journey_scene.hpp",
+    "src/journey_panel.hpp",
+    "src/journey_host.hpp",
+    "src/journey_audio.hpp",
+    "tools/check-gate161.py",
+    "tools/oracle-gate161.cjs",
+    "tests/gate161_tests.cpp",
+    "tests/gate161_sdl_tests.cpp",
+    "reference/gate1750-161/oracle.jsonl.gz",
+    "reference/gate1750-161/provenance.json",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.50.md",
+    "reference/active-version.json",
+    "src/build_identity.hpp",
+    "src/journey_visual.hpp",
+    "package.json",
+    "package-lock.json",
+    "src/gate_audio_data.hpp",
+    "src/foley_audio.hpp",
+    "reference/gate1750-161/sounds.json.gz"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "gate161-oracle",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-gate161.py",
+          "oracle",
+          "{scratch}"
+        ],
+        "expect": "GATE161_ORACLE_PASS",
+        "timeout": 1800
+      }
+    ],
+    "normal": [
+      {
+        "name": "gate161-native",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-gate161.py",
+          "native",
+          "{scratch}"
+        ],
+        "expect": "GATE161_NATIVE_PASS",
+        "timeout": 1800
+      }
+    ],
+    "i686": [
+      {
+        "name": "gate161-i686",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-gate161.py",
+          "i686",
+          "{scratch}"
+        ],
+        "expect": "GATE161_I686_PASS",
+        "timeout": 1800
+      }
+    ],
+    "sanitizadores": [
+      {
+        "name": "gate161-sanitizers",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-gate161.py",
+          "sanitizers",
+          "{scratch}"
+        ],
+        "expect": "GATE161_SANITIZERS_PASS",
+        "timeout": 1800
+      }
+    ],
+    "sdl_gl": [
+      {
+        "name": "gate161-sdl",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-gate161.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "GATE161_SDL_PASS",
+        "timeout": 1800
+      }
+    ],
+    "humo": [
+      {
+        "name": "gate161-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-gate161.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "GATE161_SMOKE_PASS",
+        "timeout": 1800
+      }
+    ]
+  }
+}

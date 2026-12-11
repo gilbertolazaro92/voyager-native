@@ -127,7 +127,7 @@ class ReturnFlight {
   for(auto b:candidate->vegetation->nativeBiomes)climate.biomes.push_back(ids[int(b)]);
   auto input=i;if(!resources().state().toolAvailable)input.toolHeld=input.fireHeld=false;
   auto result=surface::advance(*candidate,input,[&](double x){return weather::fromVisual(climate.mixAt(x));},capabilities());
-  SilentBook quiet;candidate->fieldBook.step(candidate->inventory,candidate->cargoHold,i.dt,false,quiet);
+  SilentBook quiet;if(!result.gateActive)candidate->fieldBook.step(candidate->inventory,candidate->cargoHold,i.dt,false,quiet);
   auto frame=std::make_unique<SurfaceFlight::Frame>(*trajectory_->live_);
   static_cast<ship::Access&>(frame->ship)=candidate->access;frame->eva=candidate->player;frame->ship.altitudeAt(candidate->world);
   static_assert(std::is_nothrow_move_constructible_v<surface::TickResult>);
@@ -174,7 +174,7 @@ class ReturnFlight {
    const auto&so=resources().state().storage;auto target="native-system-seed:"+std::to_string(p->systemSeed);
    if(!p->stellar||so.star==target||so.habitation||so.locker.used()||so.locker.stockEpoch||so.distant.has(web::u16(so.star))||(so.distant.has(web::u16(target))&&so.distant.get(web::u16(target)).type!=catalog::J::Object))throw std::runtime_error("Regional source partition not representable");
   }
-  if(surface_->roomChest>=0)throw std::runtime_error("Close chest before transit");
+  if((surface_->roomChest>=0||surface_->roomGate.modal))throw std::runtime_error("Close chest before transit");
   if(surfaceActive_){auto next=frozenEnvironment();trajectory_.swap(next);}
   outbound_=0.;
  }
@@ -204,14 +204,14 @@ public:
  }
  bool surfaceContext(){
   if(!arrived()||outbound_||systemsOpen_||surface_->rescue.phase||(!surfaceActive_&&!cabinReady()))return false;
-  if(surface_->roomChest>=0)return false;
+  if((surface_->roomChest>=0||surface_->roomGate.modal))return false;
   if(surfaceActive_){auto next=std::make_unique<surface::State>(*surface_);bool inside=surface::insideRoom(*next);if(surface::roomContext(*next)){auto frame=std::make_unique<SurfaceFlight::Frame>(*trajectory_->live_);frame->eva=next->player;commitSurface(std::move(next),std::move(frame));return true;}if(inside)return false;}
   bool changed=physicalChange([&](SurfaceFlight::Frame&f){return f.ship.context(surface_->world,f.eva);});
   if(changed)surfaceActive_=true;return changed;
  }
  surface::TickResult stepSurface(const surface::TickInput&i){return stepGround(i);}
  bool toggleSurfaceTool(){
-  if(!surfaceActive_||!arrived()||outbound_||systemsOpen_||surface_->roomChest>=0||surface_->rescue.phase||!surface_->access.free()||!resources().tool())return false;
+  if(!surfaceActive_||!arrived()||outbound_||systemsOpen_||(surface_->roomChest>=0||surface_->roomGate.modal)||surface_->rescue.phase||!surface_->access.free()||!resources().tool())return false;
   auto candidate=std::make_unique<surface::State>(*surface_);candidate->encounter.unit.toggle();candidate->drillRun.reset();candidate->floraTool.reset();candidate->padFireAim.reset();
   auto frame=std::make_unique<SurfaceFlight::Frame>(*trajectory_->live_);commitSurface(std::move(candidate),std::move(frame));return true;
  }
@@ -260,7 +260,7 @@ public:
   surface_->fieldBook=std::move(next);return true; // No Session resource/frame changes.
  }
  std::string recoveryReason(bool collect,uint64_t id=0)const{
-  if(!surfaceActive_||!arrived()||outbound_||systemsOpen_||surface_->roomChest>=0||!surface_->access.free()||surface_->rescue.phase)return "ground-free";
+  if(!surfaceActive_||!arrived()||outbound_||systemsOpen_||(surface_->roomChest>=0||surface_->roomGate.modal)||!surface_->access.free()||surface_->rescue.phase)return "ground-free";
   const auto&s=*surface_;if(!s.rescue.enabled||s.rescue.rows.empty())return "no-load";
   if(!collect)return "";
   const auto*q=s.rescue.get(id);
@@ -322,7 +322,7 @@ public:
   auto c=trajectory_->cargoContext();c.free=false;c.aboard=cargoReady();return c;
  }
  std::string cargoReason(cargo::Operation op,int index,int qty=1)const{
-  if(surface_->roomChest>=0)return "chest";
+  if((surface_->roomChest>=0||surface_->roomGate.modal))return "chest";
   if(!cargoPanelReady())return "return-cabin";
   return cargo::commandReason(evaStock(),holdStock(),cargoContext(),op,index,qty);
  }
