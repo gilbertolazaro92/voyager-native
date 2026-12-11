@@ -1,4 +1,5 @@
 #pragma once
+#include "habitat_art.hpp"
 #include "vestige_exterior_art.hpp"
 #include "journey_room_art.hpp"
 #include "hardware_report.hpp"
@@ -344,7 +345,9 @@ public:
    glBegin(GL_QUADS);JourneyEnvironment::tint(backgroundClock,s.spaceBlend,rect);glEnd();
    surfaceFX_.draw(fluidLava,cx,cy,backgroundClock,s.spaceBlend,true,layout,width_,height_,dw,dh);
    lighting_.draw(w,crust,e,lightPose,s,backgroundClock,lamp_.on,camera,layout,width_,height_,dw,dh,daylight,rigTravel);glBegin(GL_QUADS);
+   if(j.surfaceActive()&&j.surface().habitat())habitat164::draw(j.surface().world(),*j.surface().habitat(),cx,cy,rect);
    panel.survey.draw(j,cx,cy,rect); //163 readable above ship/trees, still no collision.
+   if(j.surfaceActive()&&j.surface().habitat()&&!panel.survey.open){rect(16,385,642,32,0x10212bee);text(j.surface().habitat()->t>=1?"PUESTO N-01 LISTO / interior y armario pendientes":"PUESTO N-01 / construyendo...",26,395,0xa6f6d2ff);}
    if(j.surfaceActive()&&!panel.survey.open){
     rect(430,100,234,28,0x14283ddd);text(lamp_.on?"LUZ AUTO ON / L / LB":"LUZ OFF / L / LB",438,109,0x99e3dbff);
     auto v=j.surface();rect(10,145,410,38,0x14283ddd);text("HP "+JourneyVisual::integer(v.vital().health)+"  JET "+JourneyVisual::integer(e.fuel)+"  "+(v.tool().fire?"ARMA":"TALADRO"),18,151,0xe7e1c7ff);
@@ -379,7 +382,7 @@ public:
    for(size_t i=0;i<v.actions().size();++i){auto action=v.actions()[i];text(action.key+": "+action.label+" "+action.to,16,129+i*18,0xf4cf82ff);}
    if(j.station().holding())text("Salida aceptada: reentrada desde panel",16,210,0xe7e1c7ff);
   }else{text(panel.title,150,180,0x99e3dbff);text(panel.location,150,210,0xe7e1c7ff);rect(100,280,450*panel.progress,8,0x64d8b5ff);text(j.phase()==Journey::Phase::Return?"Regreso local: espera la orbita de origen":"Guarda y acepta llegada desde panel",100,320,0xf4cf82ff);}
-  clip={10,6,650,84};rect(10,6,650,84,0x142435ee);text("EXPEDICION / VISTA EXPERIMENTAL",18,14,0x99e3dbff);auto audio=audio_.stats();rect(548,10,106,18,0x294b65ff);text(!audio.available?"AUDIO NO DISP.":audio.muted?"AUDIO OFF":"AUDIO ON",552,15,0xf4cf82ff);paragraph(panel.survey.open?"Replanteo N-01 consultivo. Mueve el plano; no se funda ni se gastan materiales.":JourneyVisual::guidance(j,panel),18,34,104,4,0xe7e1c7ff);
+  clip={10,6,650,84};rect(10,6,650,84,0x142435ee);text("EXPEDICION / VISTA EXPERIMENTAL",18,14,0x99e3dbff);auto audio=audio_.stats();rect(548,10,106,18,0x294b65ff);text(!audio.available?"AUDIO NO DISP.":audio.muted?"AUDIO OFF":"AUDIO ON",552,15,0xf4cf82ff);paragraph(panel.survey.open?"Replanteo N-01. Elige una pila EVA libre y confirma para consumir un kit. Cerrar no gasta.":JourneyVisual::guidance(j,panel),18,34,104,4,0xe7e1c7ff);
   clip={10,449,650,87};paragraph(notice_,16,452,106,3,0xf4cf82ff);text("WASD/ejes: mover / Espacio/A: primaria / E/X: contexto",16,496,0xd9e5efff);text("Tab/Back: panel / F5/Y: guardar / Esc/Start: pausa",16,511,0xd9e5efff);text("M / R3 / clic AUDIO: silencio - Cerrar: guardar / descartar",16,526,0xd9e5efff);
   for(const auto&paint:panel.paint()){clip=paint.rect;if(paint.kind==JourneyPanel::Paint::Kind::Fill)rect(clip.x,clip.y,clip.w,clip.h,paint.rgba);else text(paint.text,clip.x,clip.y,paint.rgba);}
   if(!panel.survey.open&&j.surfaceActive()&&j.modal().empty()&&!panel.library.open&&!panel.gear.open&&!panel.returnBook.open()&&!panel.atlas.open()&&!panel.orbitMap.open()&&!panel.cargoOpen&&!panel.confirming&&!closing_&&(j.phase()==Journey::Phase::Flight||j.phase()==Journey::Phase::Return)){

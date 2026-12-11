@@ -1,0 +1,137 @@
+{
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.zip": "15cc87fe903d9e24060a2650f247f2572958b9f74d087d759cdac98a5188ddee",
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.md": "e0f69b1da03a4e603ba16c183f49ab480fd10c9e0961cee1a80c341fb28c1298",
+    "/home/user/mantenimiento/limpieza-post142/drive.json": "6a065ce22aa901088188be84f9d41f9cf23043f3b9fd0cb5a2a0fc4c44adff05",
+    "/home/user/mantenimiento/limpieza-post142/resultado.json": "a6a8be65682c0c239a375b206340a3cf47b5b24ed8171dad84de9121463c7c58",
+    "/home/user/voyager-native/bin/voyager-native-i686": "67976ac99af3b7869b29f4fc1cd40aabbd30f845be4836597e1bd87ec152d489",
+    "/home/user/entregas/voyager-native-0.159.0-i686-verificacion.json": "0fb4e14ec56c779e7ea9118c2e3be199ea30923de1d29d3406f3ff3d00d008d1"
+  },
+  "id": "164",
+  "tag": "ronda-164",
+  "closure": "cierres/RONDA-164.md",
+  "shared_owners": true,
+  "planning_note": "PLAN PREVIO164: fundacion N01 real desde replanteo163, seleccion explicita de pila habkit EVA libre (no bolsa/bodega alternativa), confirmar separado de cancelar, revalidar en State staged footprint/offset76..174 y todoscontextos antes de retirar1. Registrohab por mundo (seedSISTEMA/body/x/y/pies4/door/t0..1; nombre vacio hasta renombrado futuro), Native35 wrapper exterior NO recursivo libre: inner25..34 validado CRC/longitud y typedlayout separado34/35, antiguos1..34 no se ensanchan al cargar/guardar. State captura/restaura por meta; carry environments/parking conservan hab sin stock y Session publica solo recursos por prepareReturnedSurface existente. No tocar part::Sources.habitation ni abrirlockerregional; habgeometria propia de Native por mundo, almacen aun nointegrado. Progreso3.1s solo ticksaceptados; apoyos enterrados protegidos en herramienta y naveevita hab al aterrizar. Renderestructura exterior/fundacion y estado puesto, entrar nohabilitado. Publicar State+kit+frame por commitGround/commitSurface; UI solo trasApplied, dedupserial/stamps/foco/neutral/pausa/F5/reload. Appdemo rechaza35 antes mundoGL. Kit comprableviaVendKit20ioliteYAexistente; validar flujo pagado real ORBE→retorno→fundar. No interiores, locker, nombre, multiplayer, fortaleza/oleadas/F0 ni sustitucionExpediciones. QA matriz completa original1750found/restore/buriedFoot/progreso y survey163, frozen163Native25..34/Journey byteexactos, CPU64/i68632/ASanUBSanLSan mismos164casos, OOM antespublicacion ambasautoridades/IOCAS/CRCtyped/inyecciones identidad, parkinglocal/Gxx/cancel/S0/regiones, SDL teclado/raton/pad/focus/pausa/F5/reload/render, regresion163literal consulta y162/161+humo. No distribución/ZIP/Drive. Desarrollo: fixtures normalizados mediante el lector existente para descubrimientoBOOK15 del kit; salud0 se contrasta sin serializar un parrecovery deliberadamente invalido. Seleccion de terrenos reales restringida a cuerpos pacificos para probar viajes sin quitar bloqueo hostil. ORBE add(protect=true) no marca favorita la pila nueva: protege laspilasprevias; se prueba favorito/desfavorito con el comando actual ya fuera delservicio. Recaptura fisica del muelle antes de release en fixtureS0. Hallazgo funcional resuelto: neutral163 no armaba079 porque deliberadamente no llamaba frame; neutralInterface usa SOLO input.sample en modal, sin tickowner. CPUdev851+kernel4988 y SDLdev1324GL0PASS antes de matriz oficial. Sinrelajar pruebas previas; suite163SDL solo guardmain aditivo. Matrizdev completa nativeEXIT0:851+4988nuevo,337952reg161,6076reg163,gatelegacy35PASS. Optimizacion de QA normal/i686O1 como proyecto; ASanUBSanLSanCPU O0 sinrelajacion, SDL normalO0/Mesa14. Entorno32 restaurado con g++multilib/lib32z1dev; no se presupone por snapshots.",
+  "changed": "Fundacion N01 persistente por mundo: revalida, consume un habkit libre y publica puesto+stock atomicos, Native35 compatible1..34, progreso/apoyos/exterior y confirmacion PC. Sin interior/locker ni cuenta alternativa; fuentes0.164.0/base1.7.50 parcial.",
+  "not_tested": "Interior/locker/renombrado del habitat y multiplayer no integrados. No App completo, SDLsan, hardware/FPS/audio/mando fisicos, paridad global ni partidasWeb. Fortalezas/oleadas/F0 siguen aplazados.",
+  "risks": "Native35 requiere lector164; lectores anteriores no representan puestos. Habitacion y almacen siguen cerrados: la geometria por mundo no habilita locker regional. Pruebas virtuales/Mesa no acreditan equipo fisico.",
+  "next": "Interior de esclusa/camarote y almacenamiento propio del mundo con autoridad unica y matriz de viajes; no usar locker regional provisional ni retirar Expediciones.",
+  "changes": [
+    "rounds/000164-habitat-foundation.json",
+    "src/habitat_record.hpp",
+    "src/habitat_foundation.hpp",
+    "src/habitat_art.hpp",
+    "src/state.hpp",
+    "src/surface_state.hpp",
+    "src/surface_runtime.hpp",
+    "src/surface_tick.hpp",
+    "src/ground_surface_view.hpp",
+    "src/surface_flight_owner.hpp",
+    "src/return_flight.hpp",
+    "src/journey.hpp",
+    "src/expedition_handoff.hpp",
+    "src/journey_controller.hpp",
+    "src/journey_habitat_survey.hpp",
+    "src/journey_scene.hpp",
+    "src/journey_panel.hpp",
+    "src/journey_host.hpp",
+    "src/main.cpp",
+    "src/build_identity.hpp",
+    "tests/foundation164_tests.cpp",
+    "tests/foundation164_sdl_tests.cpp",
+    "tests/foundation164_legacy_tests.cpp",
+    "tests/survey163_sdl_tests.cpp",
+    "tools/check-foundation164.py",
+    "tools/oracle-foundation164.cjs",
+    "reference/foundation1750-164/oracle.jsonl.gz",
+    "reference/foundation1750-164/provenance.json",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.50.md",
+    "reference/active-version.json",
+    "package.json",
+    "package-lock.json",
+    "tests/foundation164_fixture.hpp"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "foundation164-oracle",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-foundation164.py",
+          "oracle",
+          "{scratch}"
+        ],
+        "expect": "FOUNDATION164_ORACLE_PASS",
+        "timeout": 5400
+      }
+    ],
+    "normal": [
+      {
+        "name": "foundation164-native",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-foundation164.py",
+          "native",
+          "{scratch}"
+        ],
+        "expect": "FOUNDATION164_NATIVE_PASS",
+        "timeout": 5400
+      }
+    ],
+    "i686": [
+      {
+        "name": "foundation164-i686",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-foundation164.py",
+          "i686",
+          "{scratch}"
+        ],
+        "expect": "FOUNDATION164_I686_PASS",
+        "timeout": 5400
+      }
+    ],
+    "sanitizadores": [
+      {
+        "name": "foundation164-sanitizers",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-foundation164.py",
+          "sanitizers",
+          "{scratch}"
+        ],
+        "expect": "FOUNDATION164_SANITIZERS_PASS",
+        "timeout": 5400
+      }
+    ],
+    "sdl_gl": [
+      {
+        "name": "foundation164-sdl",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-foundation164.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "FOUNDATION164_SDL_PASS",
+        "timeout": 5400
+      }
+    ],
+    "humo": [
+      {
+        "name": "foundation164-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-foundation164.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "FOUNDATION164_SMOKE_PASS",
+        "timeout": 5400
+      }
+    ]
+  }
+}

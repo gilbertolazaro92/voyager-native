@@ -2,20 +2,20 @@
 #include "journey.hpp"
 #include "habitat_survey.hpp"
 namespace vy::expedition {
-//163 Useful read-only site inspection before construction is ported. In contrast
-// to original beginPlan/found this is explicitly available without owning a kit.
-// It cannot found, reserve, consume, name, store resources or serialize anything.
+//164 Transient replanteo; remains consultative without a selected free EVA kit.
+// Only the owner can found. Neither a preview nor a selection reserves stock.
 struct JourneyHabitatSurvey {
- bool open=false;double offset=0;
+ bool open=false,confirm=false;int slot=-1;double offset=0;
  static bool available(const Journey&j){
   if(!j.surfaceActive()||!j.modal().empty())return false;
   auto v=j.surface();return v.access().free()&&v.passenger().onGround&&!v.recovery().phase&&v.vital().health>0&&!(v.rooms()&&v.rooms()->inside)&&std::abs(v.passenger().y-actorSurface(v.world(),v.passenger().x-v.passenger().w/2,v.passenger().x+v.passenger().w/2))<=2;
  }
- void close()noexcept{open=false;offset=0;}
- bool show(const Journey&j,double width=674){if(!available(j)){close();return false;}offset=j.surface().passenger().facing*std::min(93.,habitat163::range(width));open=true;return true;}
- void move(double delta,double width=674){if(open)offset=habitat163::offset(offset,delta,width);}
+ void close()noexcept{open=false;offset=0;slot=-1;confirm=false;}
+ bool show(const Journey&j,double width=674){if(!available(j)){close();return false;}slot=-1;confirm=false;offset=j.surface().passenger().facing*std::min(93.,habitat163::range(width));open=true;return true;}
+ void move(double delta,double width=674){if(open&&delta!=0){confirm=false;offset=habitat163::offset(offset,delta,width);}}
  static habitat163::Snapshot snapshot(const GroundSurfaceView&v){
   habitat163::Snapshot s{v.world()};const auto&p=v.passenger();s.playerX=p.x;s.playerY=p.y;s.playerWidth=p.w;s.shipX=v.access().x;s.free=v.access().free();s.onGround=p.onGround;
+  s.hab=bool(v.habitat());
   for(const auto&t:v.vegetation().nativeTrees)if(!t.cut)s.trees.push_back(t.x);
   for(const auto&t:v.vegetation().nativePlants)if(!t.cut)s.plants.push_back(t.x);
   if(v.encounter().post)s.post=v.encounter().post->base;

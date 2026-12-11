@@ -2,7 +2,7 @@
 
 ## Base y estado
 
-- Fuentes0.163.0, guía1.7.50 **parcial**. Base anterior137 e implementación heredada614 preservadas. Histórico de bloques hasta144: `PLAN-1x1-1.7.37.md`, cierres y contratos individuales; no reescribirlos como si usaran1750.
+- Fuentes0.164.0, guía1.7.50 **parcial**. Base anterior137 e implementación heredada614 preservadas. Histórico de bloques hasta144: `PLAN-1x1-1.7.37.md`, cierres y contratos individuales; no reescribirlos como si usaran1750.
 - Procedencia, inventario755archivos/delta137 y reconstrucción exacta: `reference/BASE-MIGRATION-1750-145.md` y `reference/BASE-1750-DELTA-145.json`. Adopción145 no equivale a integrar los cambios funcionales1750.
 - Orden expresa mantenida: **fortalezas, oleadas y F0 aplazadas**. No portar combate, cofres, guarnición, silueta orbital, reentrada, bancos de pruebas o bootstrap de esas ramas aunque estén corregidos en1750. S0 ordinaria sí permanece incluida.
 
@@ -145,3 +145,21 @@ Próximo consumidor: la fundación persistente deberá revalidar el mismo footpr
 en un candidato con kit libre y publicar hábitat+stock por mundo sin duplicar
 recursos en viajes/Return/S0. Esa unidad sí exige matriz completa; interior/locker
 después. QA163 proporcional y límites en plan/cierre163, sin distribución rutinaria.
+
+## Ronda164 — fundación persistente (interiores después)
+
+Fundación N-01 desde replanteo163 con pila EVA elegida y confirmación aparte;
+State candidato revalida suelo/actores/reservas/stock antes de consumir1maletín.
+Native35 es entorno por sistema/cuerpo, no inventario ni saldo adicional; carga
+interna25..34 no recursiva, typedlayout independiente para34 y35, ausencia histórica
+conservada. Captura/restauración y parking mantienen geometría+progreso, portable
+carry sólo mueve recursos actuales. Initial/Return publican candidato+frame y,
+en Return, prepareReturnedSurface conserva el recibo Session único. Armario
+regional y part::Sources.habitation siguen fuera: no retirar sus rechazos.
+Exterior nativo, crecimiento3.1s en ticks aceptados, buriedFoot y reserva de nave;
+no puerta/collision/interior/nombre/claim. Consulta sin kit sigue siendo extensión
+nativa de sólo lectura. Neutral de modal arma el input sin llamar owner.frame;
+selección/confirmación/foco/pausa/stamps/F5/reload no pueden gastar implícitamente.
+Matriz completa164 por guardado/owners/economía, con comparación JS1750, frozen163,
+OOM/IO y recorridoslocal/Gxx/S0. Próximo: autoridad de interior/almacén propio por
+mundo antes de abrir locker. Sin distribución ni retirada de Expediciones.

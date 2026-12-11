@@ -1,3 +1,35 @@
+# Ronda164 — fundación persistente N-01
+
+Fuentes **0.164.0 / base1.7.50 parcial**. En Expediciones, sobre suelo libre,
+abre **Replanteo N-01 / fundar con kit**, elige una pila EVA no favorita y revisa
+la confirmación separada. **Verde sólo valida el terreno; no funda por sí solo**.
+Confirmar revalida el footprint actual y consume exactamente un maletín de esa
+pila. Cancelar, consultar sin kit y F5 sobre el plano no reservan ni gastan stock.
+Sólo se admite un puesto por mundo. El kit se compra en ORBE por20iolitas con el
+servicio ya existente; no hay regalo, bodega remota ni cobro adicional.
+El exterior se despliega en3.1s de ticks aceptados. Se protegen los apoyos contra
+perforación y el puesto reserva el aterrizaje de Alondra. La silueta nativa es
+funcional, no una declaración de paridad gráfica con el original. **Interiores,
+renombrado y armario del hábitat NO están habilitados todavía**.
+Native35 guarda identidad de sistema/cuerpo, posición, cuatro pies, acceso y
+progreso como entorno de ese mundo. Envuelve una carga completa25..34 sin anidar35;
+longitud, checksum y campos tipados se validan. Los archivos anteriores siguen
+sin adoptar hábitats ni cambiar de formato. Lectores anteriores a164 no leen35.
+El puesto permanece en su mundo en viajes locales, parking Gxx y visitas S0;
+el kit sólo existe en el stock actual. Se usan candidatos SurfaceFlight/ReturnFlight
+y el recibo Session existentes para publicar entorno+consumo sin estado parcial.
+Esto **no** activa `part::Sources.habitation` ni abre un locker regional provisional.
+Foco, pausa, neutral, selección explícita y stamps cercan la confirmación. El plano
+no avanza el mundo; F5 conserva su vista efímera y recargar la cierra. La demo legacy
+rechaza35 antes de instalar mundo/GL: importar y continuar desde Expediciones.
+QA prevista y reproducible en `tools/check-foundation164.py`: originales1750,
+compatibilidad congelada163, CPU64/i68632/ASan+UBSan+LSan, fallosOOM/IO/CAS,
+viajes reales/locales/Gxx/S0 y Host SDL/GL14 con teclado/ratón/mando virtual.
+El cierre oficial `cierres/RONDA-164.md` es la autoridad de pruebas terminadas.
+No probado: App completo, SDL sanitizado, hardware/FPS/audio/mando físicos,
+partidasWeb ni paridad global. Fortalezas/oleadas/F0 siguen aplazados; Expediciones
+se conserva. Sin nuevo jugable/ZIP/Drive por rutina.
+
 # Ronda163 — replanteo N-01 consultivo
 
 Fuentes **0.163.0 / base1.7.50 parcial**. En EVA, sobre la superficie, el panel

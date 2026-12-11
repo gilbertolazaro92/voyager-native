@@ -4,6 +4,7 @@
 #include "ship_flight.hpp"
 #include "surface_tick.hpp"
 #include "ground_surface_view.hpp"
+#include "habitat_foundation.hpp"
 #include <memory>
 //073 owns the actual edited native surface + ground passenger + physical flight.
 // Legacy frame-only branch remains compatible;113 adds explicit complete initial
@@ -21,7 +22,7 @@ class SurfaceFlight {
   std::string raw,name;World world;SaveMeta meta;Player player;surface::Habitat habitat;surface::Systems systems;
   explicit Surface(const std::string&bytes):raw(bytes){
    auto record=parsePrototype(bytes);
-   if(record.version<24||record.version>34||!record.meta.access||!record.meta.inventory||!record.meta.cargoHold)throw std::runtime_error("Surface flight requires complete native24to34");
+   if(record.version<24||record.version>35||!record.meta.access||!record.meta.inventory||!record.meta.cargoHold)throw std::runtime_error("Surface flight requires complete native24to35");
    auto staged=surface::restore(record);name=staged.natural.name;world=std::move(staged.world);meta=std::move(staged.meta);player=staged.player;habitat=std::move(staged.habitat);systems=std::move(staged.systems);
   }
  };
@@ -165,8 +166,8 @@ public:
   if(!ground_){transact([&](Frame&f){f.ship.step(surface_->world,f.eva,dt,axisX,axisY);return true;});return;}
   if(!std::isfinite(dt)||dt<=0||dt>1||!std::isfinite(axisX)||!std::isfinite(axisY)||std::abs(axisX)>1||std::abs(axisY)>1)throw std::runtime_error("Invalid initial flight tick");
   if(ship::accessPhase(live_->ship.phase)){surface::TickInput i;i.dt=dt;i.drive=axisX;i.thrust=std::max(0.,-axisY);i.swim=axisY;stepSurface(i);return;}
-  auto frame=std::make_unique<Frame>(*live_);frame->ship.step(world(),frame->eva,dt,axisX,axisY);
-  auto next=std::make_unique<surface::State>(*ground_);syncGround(*next,*frame);commitGround(std::move(next),std::move(frame));
+  auto frame=std::make_unique<Frame>(*live_);frame->ship.step(world(),frame->eva,dt,axisX,axisY,surface::habitatReservations(*ground_));
+  auto next=std::make_unique<surface::State>(*ground_);if(next->habitat)next->habitat->t=habitat164::progress(next->habitat->t,dt);syncGround(*next,*frame);commitGround(std::move(next),std::move(frame));
  }
  using SurfaceView=GroundSurfaceView;
  bool surfaceActive()const{return bool(ground_);}
@@ -185,6 +186,11 @@ public:
   epochAvailable();auto next=ground_->fieldBook;next.read(id);book::validate(next.data);
   static_assert(std::is_nothrow_move_assignable_v<book::Field>);
   ground_->fieldBook=std::move(next);++epoch_;return true;
+ }
+ bool foundHabitat(int slot,double offset){
+  if(!ground_||!ship().free())return false;
+  auto next=std::make_unique<surface::State>(*ground_);if(!surface::foundHabitat(*next,slot,offset))return false;
+  auto frame=std::make_unique<Frame>(*live_);commitGround(std::move(next),std::move(frame));return true;
  }
  bool toggleSurfaceTool(){
   if(!ground_||(ground_->roomChest>=0||ground_->roomGate.modal)||ground_->rescue.phase||!ground_->access.free())return false;

@@ -21,9 +21,10 @@ public:
  enum class Recovery {KeepLocal,DiscardLocal};
  enum class Action {Jump,BeginReturn,BeginTransit,CancelTransit,AcceptArrival,AcceptDeparture,DockAgain,
                     ClosePanel,ExchangeOpen,ExchangeClose,EnvironmentOpen,EnvironmentClose,
-                    VendKit,Recycle,Upgrade,Liner,Mill,BuyCore,CargoSend,CargoWithdraw,CargoMatch,CargoFavoriteEva,CargoFavoriteHold,SystemsOpen,SystemsClose,ReactorInstall,ReactorRecharge,RecoveryNext,RecoveryCollect,ActivateInitialSurface,BookRead,CounterOpen,CounterClose,BuyLot,BuyMetal,RecoverySelect,GateAnswer,ChestOpen,ChestClose,ChestTake};
+                    VendKit,Recycle,Upgrade,Liner,Mill,BuyCore,CargoSend,CargoWithdraw,CargoMatch,CargoFavoriteEva,CargoFavoriteHold,SystemsOpen,SystemsClose,ReactorInstall,ReactorRecharge,RecoveryNext,RecoveryCollect,ActivateInitialSurface,BookRead,CounterOpen,CounterClose,BuyLot,BuyMetal,RecoverySelect,HabitatFound,GateAnswer,ChestOpen,ChestClose,ChestTake};
  using Fault=JourneyRepository::Fault;
  struct Command {
+  double habitatOffset=0;
   Action action=Action::ClosePanel;uint64_t generation=0,serial=0;
   std::string id,batch="all";int soil=4;int cargoIndex=0,cargoQty=1;uint64_t recoveryId=0;int bookId=-1;std::optional<signals::Key>recoveryKey;
  };
@@ -58,6 +59,7 @@ private:
  static bool cargoAction(Action a){return a==Action::CargoSend||a==Action::CargoWithdraw||a==Action::CargoMatch||a==Action::CargoFavoriteEva||a==Action::CargoFavoriteHold;}
  bool suitable(Action a)const{
   const auto p=live_->phase();
+  if(a==Action::HabitatFound)return p==Journey::Phase::Flight||p==Journey::Phase::Return;
   if(a==Action::GateAnswer)return p==Journey::Phase::Flight||p==Journey::Phase::Return;
   if(a==Action::ChestOpen||a==Action::ChestClose||a==Action::ChestTake)return p==Journey::Phase::Flight||p==Journey::Phase::Return;
   if(a==Action::BookRead)return p==Journey::Phase::Flight||p==Journey::Phase::Return;
@@ -104,6 +106,8 @@ public:
  const Journey&journey()const{return *live_;}
  View view()const{return {live_->phase(),dirty_,blocked_,input_.focused(),input_.paused(),input_.armed(),durability_,input_.generation(),input_.lastCommand()};}
  //080 Device/context changes may revoke queued input without toggling real focus.
+ //164 Arm a verified neutral modal frame WITHOUT advancing the owner.
+ void neutralInterface(){if(!blocked_)input_.sample({input_.generation(),.000001,0,0,false,false});}
  void releaseInput(){input_.fence();}
  void focus(bool value){input_.focus(value);}
  void pause(bool value){input_.pause(value);}
@@ -187,13 +191,14 @@ public:
    case Action::Jump:case Action::BeginReturn:case Action::BeginTransit:case Action::CancelTransit:case Action::AcceptArrival:case Action::AcceptDeparture:case Action::DockAgain:
    case Action::ClosePanel:case Action::ExchangeOpen:case Action::ExchangeClose:case Action::EnvironmentOpen:case Action::EnvironmentClose:
    case Action::CargoSend:case Action::CargoWithdraw:case Action::CargoMatch:case Action::CargoFavoriteEva:case Action::CargoFavoriteHold:
-   case Action::GateAnswer:case Action::ChestOpen:case Action::ChestClose:case Action::ChestTake:
+   case Action::HabitatFound:case Action::GateAnswer:case Action::ChestOpen:case Action::ChestClose:case Action::ChestTake:
    case Action::BookRead:case Action::ActivateInitialSurface:case Action::RecoveryNext:case Action::RecoveryCollect:case Action::RecoverySelect:
    case Action::SystemsOpen:case Action::SystemsClose:case Action::ReactorInstall:case Action::ReactorRecharge:
    case Action::VendKit:case Action::Recycle:case Action::Upgrade:case Action::Liner:case Action::Mill:case Action::BuyCore:case Action::CounterOpen:case Action::CounterClose:case Action::BuyLot:case Action::BuyMetal:break;
    default:return status(Code::Refused,"Unknown journey action");
   }
   if(cargoAction(c.action)&&(c.cargoIndex<0||c.cargoIndex>=32||(c.cargoQty!=1&&c.cargoQty!=10&&c.cargoQty!=64)))return status(Code::Refused,"Invalid cargo command");
+  if(c.action==Action::HabitatFound&&(!std::isfinite(c.habitatOffset)||std::abs(c.habitatOffset)>174||c.cargoIndex<0||c.cargoIndex>=16))return status(Code::Refused,"Invalid habitat command");
   if(c.action==Action::BookRead&&!Inventory::item(c.bookId))return status(Code::Refused,"Invalid field book entry");
   if(c.action==Action::ReactorInstall&&(c.cargoIndex<0||c.cargoIndex>=16))return status(Code::Refused,"Invalid reactor slot");
   if(blocked_)return status(Code::Refused,"Storage recovery required before gameplay");
@@ -216,6 +221,10 @@ public:
   if(live_->modal()=="chest"&&c.action!=Action::ChestClose&&c.action!=Action::ChestTake)return status(Code::Refused,"Close chest first");
   if(c.action==Action::ChestOpen||c.action==Action::ChestClose||c.action==Action::ChestTake){
    input_.fence();int n=live_->chestChange(c.action==Action::ChestOpen?1:c.action==Action::ChestClose?0:2,c.cargoIndex,c.cargoQty);Result r;r.code=n<0?Code::Refused:Code::Applied;r.amount=std::max(0,n);if(n>=0)dirty_=true;return r;
+  }
+  if(c.action==Action::HabitatFound){
+   input_.fence();Result r;r.code=Code::Refused;r.message="Emplazamiento o kit ya no valido";
+   if(live_->foundHabitat(c.cargoIndex,c.habitatOffset)){dirty_=true;r.code=Code::Applied;r.amount=1;r.message.clear();}return r;
   }
   if(c.action==Action::BookRead){
    auto why=live_->bookReason(c.bookId);if(!why.empty())return status(Code::Refused,("Libro: "+why).c_str());

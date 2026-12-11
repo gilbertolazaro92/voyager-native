@@ -29,6 +29,7 @@ struct StateData {
  feedback::Trail trail;std::vector<float>crust;
  prairie::Life prairieLife;sail::Flock sailLife;sail::Habitat sailHabitat;
  weather::Field weather;ecology::Tool floraTool;Rng floraRandom{1};
+ std::optional<habitat164::Record>habitat;
  std::optional<int64_t>credits; // Initial authority, or private current Session projection.
  Inventory inventory;Inventory cargoHold{32};double surfaceShipX=0;
  water::Flow surfaceWater,surfaceLava;lava::Contact thermalContact;scorch::Marks thermalMarks;
@@ -57,7 +58,7 @@ private:
  //109 This assembler accepts only already-restored values inside the owner chain.
  // Raw/untrusted data still goes through restore()/stage(), never this shortcut.
  static State assemble(const PlanetIdentity&identity,const std::string&name,World edited,const SaveMeta&meta,Habitat habitat,Systems systems,double width,double height){
-  State s;s.activeIdentity=identity;s.catalogueOrigin=meta.origin;s.credits=meta.credits;s.planetName=name;
+  State s;s.activeIdentity=identity;s.catalogueOrigin=meta.origin;s.credits=meta.credits;s.habitat=meta.habitat;s.planetName=name;
   s.world=std::move(edited);s.player=std::move(systems.passenger);s.access=std::move(systems.access);
   s.inventory=std::move(systems.inventory);s.cargoHold=std::move(systems.cargo);s.fieldBook=std::move(systems.book);
   s.surfaceShipX=systems.anchorX;s.trail=std::move(systems.trail);s.prairieLife=std::move(systems.prairie);s.sailLife=std::move(systems.sails);
@@ -79,14 +80,14 @@ public:
  static State open(const std::string&raw,double width=480,double height=270){auto r=restore(raw);return stage(r.natural,std::move(r.world),r.meta,std::move(r.habitat),std::move(r.systems),width,height);}
  void replace(const std::string&raw,double width=480,double height=270){auto staged=open(raw,width,height);swap(staged);}
  Body body(){return {world,access,player,surfaceWater,surfaceLava,thermalContact,thermalMarks,rescue,vital,encounter,inventory,crust};}
- ToolView toolView(){auto&v=*vegetation;return {world,player,inventory,v.nativeTrees,v.nativePlants,v.forestTrees,v.treeLibrary,floraRandom,drillRun,floraTool,surfaceWater,surfaceLava,heatVeins,ioliteVeins,geodes?&*geodes:nullptr,ruins?&*ruins:nullptr};}
+ ToolView toolView(){auto&v=*vegetation;return {world,player,inventory,v.nativeTrees,v.nativePlants,v.forestTrees,v.treeLibrary,floraRandom,drillRun,floraTool,surfaceWater,surfaceLava,heatVeins,ioliteVeins,geodes?&*geodes:nullptr,ruins?&*ruins:nullptr,habitat?&*habitat:nullptr};}
  Ecosystem ecosystem(){auto&v=*vegetation;return {world,v.nativeBiomes,v.nativePlants,v.nativeTrees,prairieLife,sailLife,sailHabitat,v.treeLibrary,access,player,encounter};}
  int yield(int tile)const{if(tile==14&&ioliteVeins&&catalogueOrigin)return field::amountOfVein(catalog::originBody(*catalogueOrigin));return tileYield(tile,activeIdentity.options.type);}
  // Existing Native metadata only. Viewport defaults/weather and transient input
  // restart exactly as before App restore; this is NOT a complete Journey codec.
  // Capture is const: adjust a local access record, never move the live owner.
  SaveMeta capture(bool relief,uint64_t timestamp)const{
-  const auto&v=*vegetation;SaveMeta m;m.credits=credits;m.identity=activeIdentity;m.origin=catalogueOrigin;m.inventory=inventory;m.cargoHold=cargoHold;
+  const auto&v=*vegetation;SaveMeta m;m.habitat=habitat;m.credits=credits;m.identity=activeIdentity;m.origin=catalogueOrigin;m.inventory=inventory;m.cargoHold=cargoHold;
   m.flora=ecology::capture(v.nativeTrees,v.nativePlants,floraRandom.a);m.garden=cultivation::capture(v.nativeTrees);
   m.trail=trail.save();m.relief=relief;m.prairie=prairieLife;m.sails=sail::capture(sailLife,v.nativeTrees);m.book=fieldBook.capture(inventory,cargoHold);
   m.rooms=rooms;m.ruins=ruins;m.geodes=geodes;m.probes=probeField;m.meadow=meadowWatch;m.iolite=ioliteVeins;m.heat=heatVeins;m.water=surfaceWater;m.lava=surfaceLava;

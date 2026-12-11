@@ -1,6 +1,7 @@
 #pragma once
 #include "actor_feedback.hpp"
 #include "core.hpp"
+#include "habitat_record.hpp"
 #include "cultivation.hpp"
 #include "ecology.hpp"
 #include "field_book.hpp"
@@ -198,6 +199,7 @@ inline void saveConfig(const Config &c) {
 // continuation. v12 natural relief stamp. v11 finite boot marks. v8 access; v9 generated flora; v10
 // planted trees with exact growth time.
 struct SaveMeta {
+  std::optional<habitat164::Record> habitat; //164 environmental, never portable stock.
   std::optional<int64_t> credits; //160 portable initial account / zero in inert histories.
   std::optional<rooms::Record> rooms;
   std::optional<ruins::Record> ruins; // Native31 explicit exterior presence, including empty.
@@ -231,6 +233,7 @@ struct SaveMeta {
 };
 struct SaveRecord {
   int version = 1, cols = 0, rows = 0;
+  int habitatLayout = 0; //35 only: outer layout25..34; nativeLayout still belongs exclusively to34.
   int nativeLayout = 0; //34 only: literal inner Native25..33, never a nested wrapper.
   uint32_t seed = 0;
   double x = 0, y = 0, fuel = 0;
@@ -250,6 +253,16 @@ inline uint64_t saveChecksum(const std::string &s) {
 inline SaveRecord parsePrototype(const std::string &raw) {
   if (raw.size() > 4 * 1024 * 1024)
     throw std::runtime_error("Save too large");
+  if(raw.rfind("VOYAGER-NATIVE-PROTOTYPE 35\n",0)==0){
+    auto end=raw.find("\nNATIVE_BYTES ");if(end==std::string::npos)throw std::runtime_error("Missing habitat payload");
+    std::istringstream ext(raw.substr(28,end-28));std::string tag;int rev;uint64_t seed;habitat164::Record h;
+    if(!(ext>>tag>>rev>>seed>>h.body>>h.x>>h.y>>h.feet[0]>>h.feet[1]>>h.feet[2]>>h.feet[3]>>h.door>>h.t)||tag!="HABITAT35"||rev!=1||seed>UINT32_MAX||h.body.size()>8)throw std::runtime_error("Invalid habitat header");h.seed=uint32_t(seed);ext>>std::ws;if(!ext.eof())throw std::runtime_error("Trailing habitat fields");
+    auto line=raw.find('\n',end+1);if(line==std::string::npos)throw std::runtime_error("Missing habitat bytes");std::istringstream head(raw.substr(end+1,line-end-1));size_t bytes;uint64_t checksum;
+    if(!(head>>tag>>bytes>>checksum)||tag!="NATIVE_BYTES"||!bytes||bytes!=raw.size()-line-1)throw std::runtime_error("Invalid habitat payload size");head>>std::ws;if(!head.eof())throw std::runtime_error("Trailing habitat payload header");
+    auto inner=raw.substr(line+1);std::istringstream layoutHead(inner);int layout;if(!(layoutHead>>tag>>layout)||tag!="VOYAGER-NATIVE-PROTOTYPE"||layout<25||layout>34)throw std::runtime_error("Invalid habitat inner layout");
+    if(saveChecksum(raw.substr(0,end)+"\n"+inner)!=checksum)throw std::runtime_error("Habitat checksum mismatch");
+    auto r=parsePrototype(inner);habitat164::validate(h,r.meta.origin,r.cols*TILE,r.rows*TILE);r.habitatLayout=r.version;r.version=35;r.meta.habitat=std::move(h);return r;
+  }
   if(raw.rfind("VOYAGER-NATIVE-PROTOTYPE 34\n",0)==0){
     auto end=raw.find("\nNATIVE_BYTES ");if(end==std::string::npos)throw std::runtime_error("Missing portable payload");
     std::istringstream extension(raw.substr(std::string("VOYAGER-NATIVE-PROTOTYPE 34\n").size(),end-std::string("VOYAGER-NATIVE-PROTOTYPE 34\n").size()));std::string tag;int rev;int64_t credits;int n;
@@ -591,6 +604,10 @@ inline SaveRecord readPrototype(const std::filesystem::path &path) {
 }
 inline std::string serializePrototype(const World &w, const Player &p, const int *bag,
                                       const SaveMeta *metadata = nullptr) {
+  if(metadata&&metadata->habitat){
+    const auto&h=*metadata->habitat;habitat164::validate(h,metadata->origin,w.width(),w.height());auto old=*metadata;old.habitat.reset();auto inner=serializePrototype(w,p,bag,&old);auto base=parsePrototype(inner);if(base.version<25||base.version>34)throw std::runtime_error("Habitat requires complete catalogue Native");
+    std::ostringstream head;head<<std::setprecision(17)<<"VOYAGER-NATIVE-PROTOTYPE 35\nHABITAT35 1 "<<h.seed<<' '<<h.body<<' '<<h.x<<' '<<h.y;for(auto f:h.feet)head<<' '<<f;head<<' '<<h.door<<' '<<h.t<<'\n';auto prefix=head.str();auto result=prefix+"NATIVE_BYTES "+std::to_string(inner.size())+" "+std::to_string(saveChecksum(prefix+inner))+"\n"+inner;if(result.size()>4*1024*1024)throw std::runtime_error("Habitat Native size limit");return result;
+  }
   if(metadata&&metadata->credits){
     const auto&m=*metadata;rooms::validateCash(m.credits,m.rooms?&*m.rooms:nullptr,m.ruins?&*m.ruins:nullptr,m.origin?std::optional<uint32_t>{catalog::originBody(*m.origin).seed}:std::nullopt);
     auto old=m;old.credits.reset();if(old.rooms)old.rooms->cash.reset();auto inner=serializePrototype(w,p,bag,&old);auto base=parsePrototype(inner);if(base.version<25||base.version>33)throw std::runtime_error("Portable credits need complete catalogue owner");
@@ -871,6 +888,8 @@ inline void savePrototype(const std::filesystem::path &path, const World &w, con
 inline void applyPrototype(SaveRecord r, World &w, Player &p, int *bag,
                            SaveMeta *metadata = nullptr) {
   rooms::validateCash(r.meta.credits,r.meta.rooms?&*r.meta.rooms:nullptr,r.meta.ruins?&*r.meta.ruins:nullptr,r.meta.origin?std::optional<uint32_t>{catalog::originBody(*r.meta.origin).seed}:std::nullopt);
+  if(r.version==35){if(!metadata||!r.meta.habitat||r.habitatLayout<25||r.habitatLayout>34)throw std::runtime_error("Invalid typed habitat owner");habitat164::validate(*r.meta.habitat,r.meta.origin,r.cols*TILE,r.rows*TILE);r.version=r.habitatLayout;}
+  else if(r.meta.habitat||r.habitatLayout)throw std::runtime_error("Unexpected habitat extension");
   if(r.version==34){if(!metadata||!r.meta.credits||r.nativeLayout<25||r.nativeLayout>33)throw std::runtime_error("Invalid typed portable owner");r.version=r.nativeLayout;}
   else if(r.meta.credits||r.nativeLayout||(r.meta.rooms&&r.meta.rooms->cash))throw std::runtime_error("Unexpected portable extension");
   if(bool(r.meta.rooms)!=(r.version>=32))throw std::runtime_error("Interior version mismatch");

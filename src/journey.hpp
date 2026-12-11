@@ -149,6 +149,7 @@ public:
   if(flight_)return !flight_->surfaceActive()||(!surface().recovery().phase&&ship::accessPhase(flight_->ship().phase)&&(flight_->ship().free()||flight_->ship().seated()));
   return bool(station_);
  }
+ bool foundHabitat(int slot,double offset){if(bodyLeg_||!modal().empty())return false;return return_?return_->foundHabitat(slot,offset):flight_&&flight_->foundHabitat(slot,offset);}
  bool surfaceContext(){if(bodyLeg_)return false;return return_?return_->surfaceContext():flight_&&flight_->surfaceActive()&&flight_->context();}
  surface::TickResult stepSurface(const surface::TickInput&i){if(bodyLeg_)throw std::runtime_error("Ground suspended during natural travel");if(return_)return return_->stepSurface(i);flying();return flight_->stepSurface(i);}
  bool toggleSurfaceTool(){if(bodyLeg_)return false;return return_?return_->toggleSurfaceTool():flight_&&flight_->toggleSurfaceTool();}

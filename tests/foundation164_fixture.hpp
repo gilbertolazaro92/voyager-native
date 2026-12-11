@@ -1,0 +1,4 @@
+#pragma once
+#include "../src/surface_new_game.hpp"
+#include "../src/habitat_foundation.hpp"
+static surface::State fixture164(){for(int seed:{41,17,28,73})for(const auto&body:catalog::makeSystem(uint32_t(seed)).bodies){if((body.kind!="planeta"&&body.kind!="luna")||body.danger||body.fortress.value_or(false))continue;auto s=surface::State::open(surface::FreshOrigin{uint32_t(seed),body.id}.native());s.access.phase="outside";s.inventory.slots[0]={5,2,false};s.inventory.slots[1]={5,1,true};s.cargoHold.slots[31]={5,7,false};for(double x=0;x<s.world.width();x+=8){s.player.putOnSurface(s.world,x);s.player.facing=1;if(habitat163::footprint(surface::habitatSnapshot(s),x+93).why.empty()){s.vital.fall=s.player.y;s.cameraX=wrap(x-337,s.world.width());s.cameraY=s.player.y-300;return surface::State::open(s.save(true,1));}}}throw std::runtime_error("164 no real unedited site");}

@@ -83,7 +83,7 @@ class ReturnFlight {
  // Modal/transit guards are checked by step BEFORE either candidate exists.
  void stepPhysical(double dt,double x,double y){
   auto frame=std::make_unique<SurfaceFlight::Frame>(*trajectory_->live_);
-  frame->ship.step(surface_->world,frame->eva,dt,x,y);SurfaceFlight::validate(*frame);
+  frame->ship.step(surface_->world,frame->eva,dt,x,y,surface::habitatReservations(*surface_));SurfaceFlight::validate(*frame);
   if(frame->eva.fuel!=resources().state().jetFuel)throw std::runtime_error("Return physics changed captive EVA resources");
   auto access=static_cast<const ship::Access&>(frame->ship);
   auto pending=departure_->prepareReturnedService(dt);
@@ -91,7 +91,7 @@ class ReturnFlight {
   if(pending.result.changed)next.emplace(project(*surface_,*pending.resources.delivery,*trajectory_));
   // No throw after the first owner commit; retained environment backing stays put.
   if(next){departure_->publishReturned(std::move(pending));publishCurrent(*surface_,std::move(*next));}
-  trajectory_->live_.swap(frame);physical(*surface_,*trajectory_->live_,std::move(access));
+  trajectory_->live_.swap(frame);physical(*surface_,*trajectory_->live_,std::move(access));if(surface_->habitat)surface_->habitat->t=habitat164::progress(surface_->habitat->t,dt);
  }
  //110 A complete mutable candidate, never caller-supplied resources. Existing
  // UI context stays fenced until scene binding; the bounded owner API below is
@@ -210,6 +210,11 @@ public:
   if(changed)surfaceActive_=true;return changed;
  }
  surface::TickResult stepSurface(const surface::TickInput&i){return stepGround(i);}
+ bool foundHabitat(int slot,double offset){
+  if(!surfaceActive_||!arrived()||outbound_||systemsOpen_||!trajectory_->ship().free())return false;
+  auto next=std::make_unique<surface::State>(*surface_);if(!surface::foundHabitat(*next,slot,offset))return false;
+  auto frame=std::make_unique<SurfaceFlight::Frame>(*trajectory_->live_);commitSurface(std::move(next),std::move(frame));return true;
+ }
  bool toggleSurfaceTool(){
   if(!surfaceActive_||!arrived()||outbound_||systemsOpen_||(surface_->roomChest>=0||surface_->roomGate.modal)||surface_->rescue.phase||!surface_->access.free()||!resources().tool())return false;
   auto candidate=std::make_unique<surface::State>(*surface_);candidate->encounter.unit.toggle();candidate->drillRun.reset();candidate->floraTool.reset();candidate->padFireAim.reset();

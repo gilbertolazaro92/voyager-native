@@ -16,7 +16,7 @@ namespace vy::expedition {
 // actual fixture remain authoritative. No resource owner or mutable world view.
 struct JourneyPanel {
  using Controller=JourneyController;
- enum class Kind {Checkpoint,Reload,AskDiscard,ConfirmDiscard,CancelDiscard,Pause,Resume,Game,CargoOpen,CargoClose,CargoContainer,CargoPrevious,CargoNext,CargoQuantity,BookOpen,BookClose,BodyPlan,BodyCancel,DeferredDestination,GearOpen,GearClose,GearRow,GearBack,GearPrevious,GearNext,AtlasOpen,AtlasClose,AtlasCommand,ExchangeBatch,OrbitOpen,OrbitClose,OrbitPrevious,OrbitNext,OrbitSelect,OrbitAccept,SignalsOpen,SignalsClose,SignalsPrevious,SignalsNext,SignalAtlas,SignalOrbit,SurveyOpen,SurveyClose,SurveyLeft,SurveyRight};
+ enum class Kind {Checkpoint,Reload,AskDiscard,ConfirmDiscard,CancelDiscard,Pause,Resume,Game,CargoOpen,CargoClose,CargoContainer,CargoPrevious,CargoNext,CargoQuantity,BookOpen,BookClose,BodyPlan,BodyCancel,DeferredDestination,GearOpen,GearClose,GearRow,GearBack,GearPrevious,GearNext,AtlasOpen,AtlasClose,AtlasCommand,ExchangeBatch,OrbitOpen,OrbitClose,OrbitPrevious,OrbitNext,OrbitSelect,OrbitAccept,SignalsOpen,SignalsClose,SignalsPrevious,SignalsNext,SignalAtlas,SignalOrbit,SurveyOpen,SurveyClose,SurveyLeft,SurveyRight,SurveyKit,SurveyConfirm,SurveyFound};
  struct Stamp {uint64_t generation=0,revision=0;};
  struct Rect {
   double x=0,y=0,w=0,h=0;
@@ -101,10 +101,10 @@ struct JourneyPanel {
    fill({690,531,254,4},0x294b65ff);fill({690,531,254*progress,4},0x64d8b5ff);
   }
   if(survey.open&&surveyPlan){
-   fill({16,100,642,83},0x10212bee);text({26,108,620,18},"REPLANTEO N-01 / SOLO CONSULTA",0xa6f6d2ff);
+   fill({16,100,642,83},0x10212bee);text({26,108,620,18},survey.confirm?"N-01 / CONFIRMAR CONSUMO DE UN KIT":"REPLANTEO N-01 / SELECCIONA KIT EVA",0xa6f6d2ff);
    text({26,130,620,18},habitat163::reason(surveyPlan->why),surveyPlan->why.empty()?0xa6f6d2ff:0xff956eff);
-   text({26,151,620,18},"Maletin libre "+std::to_string(surveyKits.first)+" / protegido "+std::to_string(surveyKits.second)+". No se reserva ni se consume.");
-   fill({16,385,642,47},0x10212bee);text({26,393,620,18},"Plano efimero: verde NO funda. Habitat y armario aun no integrados.",0xf4cf82ff);
+   text({26,151,620,18},"Maletin libre "+std::to_string(surveyKits.first)+" / protegido "+std::to_string(surveyKits.second)+". El plano no reserva stock.");
+   fill({16,385,642,47},0x10212bee);text({26,393,620,18},survey.confirm?"Confirmar consume 1 kit. Cancelar no gasta. Un puesto por mundo.":"Verde valida terreno. Elige kit y confirma aparte. Interior/armario pendientes.",0xf4cf82ff);
    text({26,412,620,18},"Flechas/stick mueven; botones +/-16. F5 guarda partida, no el plano.");
   }
   if(modal=="passcode"){
@@ -199,11 +199,16 @@ struct JourneyPanel {
   }
   if(survey.open&&JourneyHabitatSurvey::available(journey)){
    out.survey=survey;out.surveyPlan=survey.project(journey);out.surveyKits=JourneyHabitatSurvey::kits(journey);out.modal="hab-survey";
-   out.title="REPLANTEO N-01 / CONSULTA";out.location=habitat163::reason(out.surveyPlan->why);
+   out.title=survey.confirm?"N-01 / CONSUMIR 1 KIT?":"REPLANTEO N-01 / CONSULTA";out.location=habitat163::reason(out.surveyPlan->why);
    bool move=ui&&!out.state.paused&&!out.state.blocked;
    add(Kind::SurveyClose,"Cerrar replanteo (no funda)",ui);
    add(Kind::SurveyLeft,"Desplazar -16",move);add(Kind::SurveyRight,"Desplazar +16",move);
-   add(Kind::SurveyOpen,"Fundar / aun no integrado",false);
+   for(size_t k=0;k<journey.evaStock().slots.size();++k){const auto&a=journey.evaStock().slots[k];if(a&&a.id==5&&!a.favorite){add(Kind::SurveyKit,std::string(survey.slot==int(k)?"KIT ELEGIDO ":"Elegir kit EVA ")+std::to_string(k+1)+" / "+std::to_string(a.n),move);out.buttons.back().cargoIndex=int(k);}}
+   bool kit=survey.slot>=0&&size_t(survey.slot)<journey.evaStock().slots.size();if(kit){auto&a=journey.evaStock().slots[size_t(survey.slot)];kit=a&&a.id==5&&!a.favorite;}
+   bool valid=game&&kit&&out.surveyPlan->why.empty();
+   if(survey.confirm)add(Kind::SurveyFound,"CONFIRMAR / consumir 1 kit",valid);
+   else if(kit)add(Kind::SurveyConfirm,"Fundar aqui / revisar confirmacion",valid);
+   else add(Kind::SurveyOpen,"Fundar / elige un kit EVA libre",false);
    add(out.state.paused?Kind::Resume:Kind::Pause,out.state.paused?"Continuar":"Pausar",ui);
    add(Kind::Checkpoint,"Guardar partida / no guarda plano",ui);
    add(Kind::Reload,"Recargar partida / cierra plano",ui&&!out.state.dirty&&!out.state.blocked);
@@ -389,7 +394,7 @@ struct JourneyPanel {
   if(!out.survey.open&&out.modal!="passcode"&&out.modal!="chest"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen)add(Kind::GearOpen,"Cuaderno EVA / solo consulta",game&&JourneyGearBook::available(journey));
   if(!out.survey.open&&out.modal!="passcode"&&out.modal!="chest"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.atlas.open()&&!out.gear.open&&!out.library.open&&!confirming&&!out.cargoOpen)add(Kind::AtlasOpen,"Carta estelar / solo consulta",game&&JourneyAtlas::available(journey));
   if(!out.survey.open&&out.modal!="passcode"&&out.modal!="chest"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.atlas.open()&&!out.gear.open&&!out.library.open&&!confirming&&!out.cargoOpen&&bodyTarget.empty())add(Kind::SignalsOpen,"LR-01 / cargas de otros mundos",game&&JourneyRecoveryBook::available(journey));
-  if(!out.survey.open&&out.modal.empty()&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen&&bodyTarget.empty()&&JourneyHabitatSurvey::available(journey))add(Kind::SurveyOpen,"Replanteo N-01 / solo consulta",game);
+  if(!out.survey.open&&out.modal.empty()&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen&&bodyTarget.empty()&&JourneyHabitatSurvey::available(journey))add(Kind::SurveyOpen,"Replanteo N-01 / fundar con kit",game);
   out.selected=out.buttons.empty()?0:std::min(selected,out.buttons.size()-1);
   out.layout=Layout::fit(width,height,out.selected);return out;
  }

@@ -64,6 +64,12 @@ private:
     case Panel::Kind::SurveyOpen:
      if(!survey_.open&&!orbitMap_.open()&&!atlas_.open()&&!gear_.open&&!library_.open&&!cargoOpen_&&!returnBook_.open()&&!confirming_&&bodyTarget_.empty()&&!controller_->view().paused&&!controller_->view().blocked&&survey_.show(controller_->journey()))panelFocus_=true;
      break;
+    case Panel::Kind::SurveyKit:survey_.slot=button.cargoIndex;survey_.confirm=false;break;
+    case Panel::Kind::SurveyConfirm:survey_.confirm=true;selected_=0;break;
+    case Panel::Kind::SurveyFound:{
+     auto v=controller_->view();Controller::Command c;c.action=Controller::Action::HabitatFound;c.generation=v.generation;c.serial=v.lastCommand+1;c.cargoIndex=survey_.slot;c.habitatOffset=survey_.offset;
+     result=controller_->execute(c,fault);if(result.code==Controller::Code::Applied){survey_.close();panelFocus_=false;}else survey_.confirm=false;break;
+    }
     case Panel::Kind::SurveyClose:survey_.close();panelFocus_=false;break;
     case Panel::Kind::SurveyLeft:survey_.move(-16);break;
     case Panel::Kind::SurveyRight:survey_.move(16);break;
@@ -212,6 +218,7 @@ public:
    // A neutral frame arms079 without simulating. While paused/blocked there is
    // no need to arm gameplay: storage/recovery/resume buttons remain reachable.
    auto state=controller_->view();
+   if(survey_.open){controller_->neutralInterface();return {Kind::Fenced};}
    if(!survey_.open&&state.focused&&!state.paused&&!state.blocked){auto result=controller_->frame({state.generation,f.dt,0,0,false,false});sync();return {Kind::Fenced,std::move(result)};}
    return {Kind::Fenced};
   }
