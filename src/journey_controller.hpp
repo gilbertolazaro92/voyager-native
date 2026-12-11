@@ -143,7 +143,7 @@ public:
    bool active=live_->surfaceActive();const auto&ship=phase==Journey::Phase::Return?live_->returning().trajectory().ship():live_->flight().ship();
    // A landed return B enters the existing full owner; never the historical
    // flight context. Held actions are disjoint from jump/flight primary edges.
-   if(sample.b){input_.fence();if(active){auto v=live_->surface();if(v.rooms()&&v.rooms()->inside&&v.ruins()->sites[size_t(v.rooms()->inside->site)].kind=="dome"&&std::min(std::abs(v.rooms()->inside->x-137),std::abs(v.rooms()->inside->x-258))<=25)return status(live_->chestChange(1)>=0?Code::Applied:Code::NoEffect);}return status(live_->surfaceContext()?Code::Applied:Code::NoEffect);}
+   if(sample.b){input_.fence();if(active){auto v=live_->surface();if(v.rooms()&&v.rooms()->inside&&([&]{bool lab=v.ruins()->sites[size_t(v.rooms()->inside->site)].kind=="lab";return std::min(std::abs(v.rooms()->inside->x-(lab?145:137)),std::abs(v.rooms()->inside->x-(lab?280:258)))<=25;})())return status(live_->chestChange(1)>=0?Code::Applied:Code::NoEffect);}return status(live_->surfaceContext()?Code::Applied:Code::NoEffect);}
    if(sample.toggle&&active){input_.fence();return status(live_->toggleSurfaceTool()?Code::Applied:Code::NoEffect);}
    if(sample.a&&(!active||!live_->surface().access().free())){input_.fence();return status(live_->primary()?Code::Applied:Code::NoEffect);}
    if(active&&ship::accessPhase(ship.phase)){

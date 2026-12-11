@@ -174,6 +174,7 @@ public:
   travelling();if(!transit_->cancelInto(flight_))return false;transit_.reset();return true;
  }
  bool acceptArrival(); //094 defined at the same bounded joint staging boundary
+ int64_t credits()const{if(return_)return return_->resources().state().work.credits;if(flight_)return flight_->credits();if(transit_)return transit_->retainedOrigin().credits();atStation();return station_->session().yard().state().work.credits;}
  int chestChange(int operation,int slot=0,int qty=1){if(bodyLeg_)return -1;if(return_)return return_->chestChange(operation,slot,qty);if(flight_)return flight_->chestChange(operation,slot,qty);return -1;}
  std::string modal()const{if(surfaceActive()&&surface().roomChest()>=0)return "chest";if(return_)return return_->modal();return station_?station_->session().yard().modal():"";}
  std::string systemsReason(bool open)const{if(bodyLeg_)return "phase";if(return_)return return_->systemsReason(open);atStation();return station_->systemsReason(open);}
@@ -216,13 +217,14 @@ inline std::string Journey::bodyTravelReason(const std::string&destination)const
 }
 inline std::string Journey::parkedNative(const SurfaceFlight&source){
  auto copy=source.freezeCurrent();auto&s=*copy->ground_;
+ if(s.credits)s.credits=0;
  s.inventory=Inventory(16);s.cargoHold=Inventory(32);s.fieldBook={};s.fieldBook.bind({},s.inventory,s.cargoHold);
  s.player.fuel=100;s.vital.health=100;s.encounter.shield={};s.encounter.unit={};
  return copy->currentNative();
 }
 inline void Journey::validateParked(const std::string&raw,uint32_t seed,const std::string&id,const std::optional<catalog::StellarOrigin>&stellar){
  auto s=surface::State::open(raw);if(!s.catalogueOrigin||s.catalogueOrigin->systemSeed!=seed||s.catalogueOrigin->body!=id||s.catalogueOrigin->stellar!=stellar||
-  s.inventory.used()||s.cargoHold.used()||s.inventory.stockEpoch||s.cargoHold.stockEpoch||!s.fieldBook.data.known.empty()||!s.fieldBook.data.unread.empty()||
+  s.credits.value_or(0)||s.inventory.used()||s.cargoHold.used()||s.inventory.stockEpoch||s.cargoHold.stockEpoch||!s.fieldBook.data.known.empty()||!s.fieldBook.data.unread.empty()||
   s.player.fuel!=100||s.vital.health!=100||s.rescue.phase||s.encounter.shield.value!=100||s.encounter.shield.delay||s.encounter.unit.fire||s.encounter.unit.heat||s.encounter.unit.lock||s.encounter.unit.delay)
   throw std::runtime_error("Invalid inert parked full environment");
  auto system=catalog::originSystem(seed,stellar);if(!system.find(id))throw std::runtime_error("Invalid parked natural identity");
@@ -234,7 +236,7 @@ inline std::unique_ptr<Journey::BodyLeg>Journey::prepareBody(const std::string&d
  if(found!=parked_.end())validateParked(raw,presence.systemSeed,destination,presence.stellar);
  auto next=SurfaceFlight::open(raw);next->ground_=next->materialize();
  auto&to=*next->ground_;const auto&from=return_?*return_->surface_:*flight_->ground_;
- to.inventory=from.inventory;to.cargoHold=from.cargoHold;to.fieldBook=from.fieldBook;
+ to.credits=from.credits?from.credits:to.credits;to.inventory=from.inventory;to.cargoHold=from.cargoHold;to.fieldBook=from.fieldBook;
  to.fieldBook.bind(from.fieldBook.capture(from.inventory,from.cargoHold),to.inventory,to.cargoHold);
  to.vital=from.vital;to.encounter.shield=from.encounter.shield;to.encounter.unit=from.encounter.unit;
  auto frame=std::make_unique<SurfaceFlight::Frame>();auto&s=frame->ship;

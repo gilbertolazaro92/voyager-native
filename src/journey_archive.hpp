@@ -108,7 +108,7 @@ class JourneyArchive {
    if(outbound)shape(local,{"format","version","phase","departure","environment","frame","book","worlds","leg","outboundElapsed"});else shape(local,{"format","version","phase","departure","environment","frame","book","worlds","leg"});need(local.get(u"version").number==(outbound?2:1));
    auto station=StationArchive::decode(text(local.get(u"departure"),StationArchive::MAX_BYTES));need(station->holding());auto anchor=station->retainedSurfaceHistory().retainedMeta().origin;need(anchor&&anchor->stellar&&anchor->stellar->galaxySeed==root);
    auto environment=SurfaceFlight::open(text(local.get(u"environment"),4*1024*1024));auto candidate=environment->materialize();auto o=candidate->catalogueOrigin;need(o&&o->stellar&&o->stellar->galaxySeed==root&&o->stellar!=anchor->stellar);
-   need(!candidate->inventory.used()&&!candidate->cargoHold.used()&&candidate->player.fuel==100&&candidate->vital.health==(candidate->rescue.phase==1?0:100)&&candidate->encounter.shield.value==100&&candidate->encounter.shield.delay==0&&!candidate->encounter.unit.fire&&candidate->encounter.unit.heat==0&&candidate->encounter.unit.lock==0&&candidate->encounter.unit.delay==0);
+   need(!candidate->credits.value_or(0)&&!candidate->inventory.used()&&!candidate->cargoHold.used()&&candidate->player.fuel==100&&candidate->vital.health==(candidate->rescue.phase==1?0:100)&&candidate->encounter.shield.value==100&&candidate->encounter.shield.delay==0&&!candidate->encounter.unit.fire&&candidate->encounter.unit.heat==0&&candidate->encounter.unit.lock==0&&candidate->encounter.unit.delay==0);
    // The inert Native has base fuel100; validate/install the CURRENT saved
    // frame before the constructor checks equality with the paid Session suit.
    installFlight(*environment,local.get(u"frame"),station->resources().state().stats.maxJet);
@@ -182,7 +182,7 @@ class JourneyArchive {
     auto candidate=environment->materialize();ReturnFlight::sameEnvironment(*candidate,*next->trajectory_);
     // The environmental Native carries NO second spendable backpack/cargo or
     // suit. Reject injected historical stock even though current() would ignore it.
-    need(!candidate->inventory.used()&&!candidate->cargoHold.used()&&candidate->player.fuel==100&&
+    need(!candidate->credits.value_or(0)&&!candidate->inventory.used()&&!candidate->cargoHold.used()&&candidate->player.fuel==100&&
       candidate->vital.health==(candidate->rescue.phase==1?0:100)&&candidate->encounter.shield.value==100&&candidate->encounter.shield.delay==0&&
       !candidate->encounter.unit.fire&&candidate->encounter.unit.heat==0&&candidate->encounter.unit.lock==0&&candidate->encounter.unit.delay==0);
     next->trajectory_.swap(environment);next->surface_.swap(candidate);next->surfaceActive_=true;

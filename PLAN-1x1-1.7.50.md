@@ -69,3 +69,24 @@ Sólo abrir un cofre D-12 activa Native33 sobre el mundo31/32 existente; cargar 
 Apertura E/X con EVA libre dentro del mismo D-12 a≤25 del cofre; teclado/ratón/mando eligen tomar1 o la pila (máximo64). El panel congela la simulación y revalida alcance al retirar; respeta mochila llena y pilas favoritas, se cierra con E/X/Tab y al recargar, sin reponer contenido. Save F5/Y conserva incluso la retirada parcial. Los materiales se publican por `commitGround` o `commitSurface` + Session/S0 existentes, no mediante punteros a copias ni una segunda mochila/cuenta. La proximidad no exige matar al custodio: reproduce ese contrato1750.
 QA exigida: original1750 independiente180casos/29módulos de generación/traslado, límites25/capacidad/favoritas, Native33/CRC/corrupción tipada/OOM/IO/CAS/DirectorySync incierto, baseline literal158 para Native32 y regresión158, viaje natural/revisita y retorno pagado/S0. Los recorridos de prueba emplean posiciones de vista guardada explícitas junto a puerta y nave; no acreditan transitabilidad continua de kilómetros hasta la cúpula. CPU64/i686AtomSSE2/ASanUBSanCPU+LSan y SDL/GL1.4/humo. Resultado oficial únicamente en `cierres/RONDA-159.md`; no atribuir PASS antes del cierre.
 CR de cofres L-07 aplazados: la expedición inicial no transporta una cuenta económica representable; requiere resolver esa autoridad y todos sus traspasos con Session/S0 antes de habilitar cobros. Diálogo, locker, Sol/homeHosts/beacon y fortalezas/oleadas/F0 fuera de159. Sin juego principal completo, hardware/FPS/audio/mando físicos, SDLsan ni paridad global/Web. Expediciones y entregas anteriores se conservan; sin ZIP/Drive/jugable nuevo.
+
+
+## Ronda160 — cuenta portable y cofres CR L-07
+Native34 envuelve un Native25–33 literal con saldo entero seguro y ledgerCR por sitio;
+prohíbe anidación, tamaños excesivos y remanentes mayores que la generación1750.
+Sólo abrir físicamente un L07 opta por la nueva cuenta/ledger; cargar históricos no
+crea dinero, cofres ni salas. La cuenta inicial viaja con el dueño actual; al primer
+S0 se instala en Session, y en retornos los cobros se preparan con su recibo antes
+de publicar juntos Surface/Session/frame. Mundos aparcados y Native ambiental de
+retorno contienen saldo cero; revisitar conserva cofres vaciados y dinero gastado.
+Materiales D12/Native33 y Journey1–9 se conservan; no hay cuenta CR en inventarios,
+locker personal ni saldo regional gastable. Primera apertura de L07 congela el
+combate como los cofres D12 y no exige matar al custodio, conforme al original.
+QA exigida: original1750 240casosCR/29módulos, Native32/33 y Journey literales159,
+capacidad/favoritas/alcance25/overflow/typed/CRC/OOM/IO/CAS/DirectorySync, cobro
+inicial→viaje→S0→compra real→retorno y CR pagados→S0 remota→saltos/revisitas.
+CPU64/i686AtomSSE2/ASanUBSan+LSanCPU, SDL/GL14 y humo. Sanitizador con presupuesto
+ASan64MB conserva todas las aserciones; SDLsan no previsto. Resultado único en
+cierres/RONDA-160.md; no atribuir PASS hasta ejecutar el cierre oficial.
+Sin juego principal completo, hardware/FPS/audio/mando físicos, partidasWeb,
+paridad global/diálogo/locker/fortalezas. Expediciones se mantiene, sin distribución.

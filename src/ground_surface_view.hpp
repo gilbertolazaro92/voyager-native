@@ -10,6 +10,7 @@ class GroundSurfaceView {
   const World&world()const{return s_.world;}
   const ship::Passenger&passenger()const{return s_.player;}
   const ship::Access&access()const{return s_.access;}
+  std::optional<int64_t>credits()const{return s_.credits;}
   const Inventory&evaStock()const{return s_.inventory;}
   const Inventory&holdStock()const{return s_.cargoHold;}
   const recovery::Vital&vital()const{return s_.vital;}

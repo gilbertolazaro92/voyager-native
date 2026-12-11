@@ -27,7 +27,7 @@ public:
   if(!system.yard||destination!=system.yard->id||destination==live->body)throw std::runtime_error("Ordinary station in this actual system required");
   auto frozen=source->surfaceActive()?source->freezeCurrent():nullptr;const auto&current=frozen?*frozen:*source;
   const auto&m=current.retainedMeta();if(!m.inventory||!m.cargoHold||!m.returns||!m.combat)throw std::runtime_error("Incomplete crew resources");
-  supply::State state;state.eva=*m.inventory;state.cargo=*m.cargoHold;state.health=m.returns->second.health;state.shield=m.combat->shield.value;state.shieldRechargeDelay=m.combat->shield.delay;state.jetFuel=source->passenger().fuel;
+  supply::State state;state.work.credits=m.credits.value_or(0);state.eva=*m.inventory;state.cargo=*m.cargoHold;state.health=m.returns->second.health;state.shield=m.combat->shield.value;state.shieldRechargeDelay=m.combat->shield.delay;state.jetFuel=source->passenger().fuel;
   state.storage.star="native-system-seed:"+std::to_string(live->systemSeed);state.storage.body=destination;
   auto session=std::make_unique<yard::Session>(live->systemSeed,std::move(state),source->ship().fuel,tool(m.combat->unit));
   auto out=std::unique_ptr<YardTransit>(new YardTransit(live->systemSeed,live->body,destination,std::move(session)));

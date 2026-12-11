@@ -17,8 +17,8 @@ struct JourneyRoomArt {
   R(-5,-3,W+10,5,0xb1b5a0ff);R(-5,2,W+10,14,0x2d3b41ff);for(int k=0;k<W;k+=16)R(k,6,12,2,0x566361ff);
   double door=lab?34:36;R(door-14,-65,28,62,0x78928eff);R(door-11,-61,22,58,0x102630ff);R(door-3,-58,2,53,0x5c7e7dff);R(door+6,-32,3,4,0xe1c389ff);
   auto name=lab?"L-07 / ARCHIVO":"D-12 / CAMARA";text(name,(W/2-fr.origin)*fr.sc-60,(fr.floor-106)*fr.sc,0xa8d8c9ff);
-  // Unported chests are labelled, never drawn as interactable paid loot.
-  for(double x:lab?std::array<double,2>{145,280}:std::array<double,2>{137,258}){R(x-12,-18,24,15,0x4b5657ff);R(x-12,-18,24,2,0x92a79aff);R(x-2,-16,4,7,0xa29574ff);text(lab?"CR PEND.":"E / COFRE",(x-fr.origin)*fr.sc-15,(fr.floor+20)*fr.sc,0x9aa5a3ff);}
+  // Physical chests: L07 credits and D12 materials share the same range gate.
+  for(double x:lab?std::array<double,2>{145,280}:std::array<double,2>{137,258}){R(x-12,-18,24,15,0x4b5657ff);R(x-12,-18,24,2,0x92a79aff);R(x-2,-16,4,7,0xa29574ff);text(lab?"E / CR":"E / COFRE",(x-fr.origin)*fr.sc-15,(fr.floor+20)*fr.sc,0x9aa5a3ff);}
   const watchroom::Runtime*z=v.roomRuntime()?&*v.roomRuntime():nullptr;auto b=watchroom::watchShape(g,z?std::optional<watchroom::RuntimeView>{{z->t,z->x}}:std::nullopt);const auto&def=watchroom::definition(q.kind);
   if(def.rail){R(def.mount-47,-66,96,4,0x101c26ff);R(def.mount-45,-66,92,1,0x95b5aaff);R(b.x-3,-62,6,b.y+53,0x657f7aff);}
   uint32_t eye=g.hp?(z&&z->glow>0?0xffffffff:z&&z->mode=="wind"?0xffc180ff:0x92e0cbff):0x756954ff;

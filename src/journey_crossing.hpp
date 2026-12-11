@@ -28,7 +28,7 @@ inline bool Journey::jump(const std::string&id){
  if(seen!=worlds.end())validateParked(raw,target.seed,system.start,stellar);
  auto physical=SurfaceFlight::open(raw);physical->ground_=physical->materialize();
  auto&to=*physical->ground_;const auto&old=*return_->surface_;
- to.inventory=old.inventory;to.cargoHold=old.cargoHold;to.fieldBook=old.fieldBook;
+ to.credits=old.credits?old.credits:to.credits;to.inventory=old.inventory;to.cargoHold=old.cargoHold;to.fieldBook=old.fieldBook;
  to.fieldBook.bind(old.fieldBook.capture(old.inventory,old.cargoHold),to.inventory,to.cargoHold);
  auto frame=std::make_unique<SurfaceFlight::Frame>();auto&s=frame->ship;s=ship::Flight(to.access);s.x=to.surfaceShipX;s.y=ship::floor(to.world,s.x)-ship::SPACE_ALT;s.targetY=s.y;
  s.phase="flight";s.ramp=s.hatch=0;s.pilot=1;s.gear=0;s.fuel=return_->trajectory().ship().fuel;s.altitudeAt(to.world);

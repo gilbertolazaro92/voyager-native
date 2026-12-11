@@ -1,3 +1,17 @@
+# Ronda160 — saldo portátil y créditos L-07
+
+Fuentes **0.160.0 / base1.7.50 parcial**. Cofres físicos L-07 y saldo inicial único,
+transferible a Session/S0 y consumible por servicios existentes. Native34 es un
+envoltorio acotado de Native25–33 literal con cuenta y remanentesCR: no genera
+contenido al cargar históricos ni adapta automáticamente guardadosWeb. En el retorno,
+Session conserva la autoridad y Surface sólo es su proyección transaccional; los
+mundos aparcados y entornos de retorno llevan saldo cero, nunca otra cuenta.
+PC: E/X junto al cofre (≤25), tomar1/todos por teclado/ratón/mando; F5 guarda
+saldo y remanente juntos. Bolsa llena/favoritas no bloquean CR; sin depósito.
+La demo antigua rechaza34 y orienta a **Expediciones**, que se conserva.
+Dialogo/locker/fortalezas/oleadas/F0 siguen fuera. Ver `cierres/RONDA-160.md`
+para el resultado oficial y lo no probado; sin ZIP/Drive/jugable rutinarios.
+
 # Ronda159 — cofres de materiales D-12
 
 Fuentes **0.159.0 / base1.7.50 parcial**. Cofres físicos D-12, retiradas parciales a la mochila única y remanentes persistentes Native33, tanto al inicio como en el retorno pagado/S0. E/X junto al cofre abre/cierra; selección PC por teclado, ratón o mando. CR L-07 y diálogo siguen pendientes. Cierre único: `cierres/RONDA-159.md`. Sin ZIP/Drive/jugable rutinarios.

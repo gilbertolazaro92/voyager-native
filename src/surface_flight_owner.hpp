@@ -21,7 +21,7 @@ class SurfaceFlight {
   std::string raw,name;World world;SaveMeta meta;Player player;surface::Habitat habitat;surface::Systems systems;
   explicit Surface(const std::string&bytes):raw(bytes){
    auto record=parsePrototype(bytes);
-   if(record.version<24||record.version>33||!record.meta.access||!record.meta.inventory||!record.meta.cargoHold)throw std::runtime_error("Surface flight requires complete native24to33");
+   if(record.version<24||record.version>34||!record.meta.access||!record.meta.inventory||!record.meta.cargoHold)throw std::runtime_error("Surface flight requires complete native24to34");
    auto staged=surface::restore(record);name=staged.natural.name;world=std::move(staged.world);meta=std::move(staged.meta);player=staged.player;habitat=std::move(staged.habitat);systems=std::move(staged.systems);
   }
  };
@@ -37,6 +37,7 @@ class SurfaceFlight {
  void commitGround(std::unique_ptr<surface::State>s,std::unique_ptr<Frame>f){
   epochAvailable();validate(*f);s->vital.validate();s->encounter.unit.validate();s->encounter.shield.validate();s->rescue.validate(s->world.width(),s->world.height());recovery::requirePair(s->rescue,s->vital,&s->inventory);
   if(!s->inventory.valid()||!s->cargoHold.valid()||s->inventory.slots.size()!=16||s->cargoHold.slots.size()!=32||s->inventory.stockEpoch>9007199254740991ULL||s->cargoHold.stockEpoch>9007199254740991ULL)throw std::runtime_error("Invalid initial current stock");
+  rooms::validateCash(s->credits,s->rooms?&*s->rooms:nullptr,s->ruins?&*s->ruins:nullptr,s->catalogueOrigin?std::optional<uint32_t>{catalog::originBody(*s->catalogueOrigin).seed}:std::nullopt);
   // Nothing allocates or validates after the first publication.
   ground_.swap(s);live_.swap(f);++epoch_;
  }
@@ -102,6 +103,7 @@ public:
  const ship::Flight&ship()const{return live_->ship;}const ship::Passenger&passenger()const{return live_->eva;}
  //087 Cargo uses the same live physical access and one immutable surface snapshot.
  // No caller-supplied geometry, inventories, prices or resource snapshots.
+ int64_t credits()const{return ground_?ground_->credits.value_or(0):surface_->meta.credits.value_or(0);}
  const Inventory&evaStock()const{return ground_?ground_->inventory:*surface_->meta.inventory;}
  const Inventory&holdStock()const{return ground_?ground_->cargoHold:*surface_->meta.cargoHold;}
  cargo::Context cargoContext()const{return cargo::ground(world(),ship(),passenger());}
@@ -143,7 +145,7 @@ public:
  }
  int chestChange(int operation,int slot=0,int qty=1){
   if(!ground_||!ship::accessPhase(ship().phase))return -1;
-  auto next=std::make_unique<surface::State>(*ground_);int n=surface::chestChange(*next,operation,slot,qty);if(n<0)return -1;
+  auto next=std::make_unique<surface::State>(*ground_);int n=surface::chestChange(*next,operation,slot,qty,ground_->credits.value_or(0));if(n<0)return -1;
   Quiet quiet;next->fieldBook.step(next->inventory,next->cargoHold,0,false,quiet);auto frame=std::make_unique<Frame>(*live_);commitGround(std::move(next),std::move(frame));return n;
  }
  bool context(){

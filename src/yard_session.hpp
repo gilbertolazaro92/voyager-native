@@ -128,11 +128,12 @@ private:
   return {{0,"",true},prepareResources(std::move(candidate))};
  }
  //110 Sole caller is the settled Station/Return chain, never a public State
- // import. Equipment/credits/core/locker remain owned here; only the actual
- // simulated suit/bags/tool return from the complete private surface candidate.
+ // import. Equipment/core/locker remain owned here; only the actual
+ // simulated suit/bags/tool and opted-in CR return from the complete private surface candidate.
  ReturnedChange prepareReturnedSurface(const surface::State&s,const Departure*receipt)const{
   if(!settled_||!receipt)throw std::runtime_error("No current returned surface receipt");
   const auto&v=live_->yard.state_;auto caps=suit::Capabilities::fromLevels(v.work.levels);
+  if(s.credits&&(*s.credits<0||*s.credits>workshop::MAX_CREDITS))throw std::runtime_error("Invalid current portable balance");
   const auto&u=s.encounter.unit;const auto&sh=s.encounter.shield;
   if(!s.inventory.valid()||!s.cargoHold.valid()||s.inventory.slots.size()!=16||s.cargoHold.slots.size()!=32||
      s.inventory.stockEpoch>9007199254740991ULL||s.cargoHold.stockEpoch>9007199254740991ULL||
@@ -145,12 +146,13 @@ private:
   auto tool=live_->tool;
   if(tool){auto&t=*tool;t.fire_=u.fire;t.waitRelease_=u.waitRelease;t.cap_=caps.shots();t.heat_=u.heat;t.lock_=u.lock;t.delay_=u.delay;t.angle_=u.angle;t.flash_=u.flash;}
   const auto&old=live_->tool;const auto&ev=live_->yard.visit_.eva;
-  bool changed=s.inventory.slots!=v.eva.slots||s.cargoHold.slots!=v.cargo.slots||s.inventory.stockEpoch!=v.eva.stockEpoch||s.cargoHold.stockEpoch!=v.cargo.stockEpoch||
+  bool changed=(s.credits&&*s.credits!=v.work.credits)||s.inventory.slots!=v.eva.slots||s.cargoHold.slots!=v.cargo.slots||s.inventory.stockEpoch!=v.eva.stockEpoch||s.cargoHold.stockEpoch!=v.cargo.stockEpoch||
    s.vital.health!=ev.health||s.player.fuel!=ev.jetFuel||sh.value!=ev.shield||sh.delay!=ev.shieldRechargeDelay;
   if(tool)changed=changed||tool->fire()!=old->fire()||tool->waitRelease()!=old->waitRelease()||tool->heat()!=old->heat()||tool->lock()!=old->lock()||tool->delay()!=old->delay()||tool->angle()!=old->angle()||tool->flash()!=old->flash();
   if(!changed)return {{0,"",false},{}};
   epochAvailable();auto candidate=std::make_unique<Frame>(*live_);
   auto&st=candidate->yard.state_;auto&eva=candidate->yard.visit_.eva;
+  if(s.credits)st.work.credits=*s.credits;
   st.eva=s.inventory;st.cargo=s.cargoHold;st.health=eva.health=s.vital.health;st.shield=eva.shield=sh.value;
   st.jetFuel=eva.jetFuel=s.player.fuel;st.shieldRechargeDelay=eva.shieldRechargeDelay=sh.delay;candidate->tool=std::move(tool);
   return {{0,"",true},prepareResources(std::move(candidate))};

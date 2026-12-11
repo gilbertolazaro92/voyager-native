@@ -1,0 +1,137 @@
+{
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.zip": "15cc87fe903d9e24060a2650f247f2572958b9f74d087d759cdac98a5188ddee",
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.md": "e0f69b1da03a4e603ba16c183f49ab480fd10c9e0961cee1a80c341fb28c1298",
+    "/home/user/mantenimiento/limpieza-post142/drive.json": "6a065ce22aa901088188be84f9d41f9cf23043f3b9fd0cb5a2a0fc4c44adff05",
+    "/home/user/mantenimiento/limpieza-post142/resultado.json": "a6a8be65682c0c239a375b206340a3cf47b5b24ed8171dad84de9121463c7c58",
+    "/home/user/voyager-native/bin/voyager-native-i686": "67976ac99af3b7869b29f4fc1cd40aabbd30f845be4836597e1bd87ec152d489",
+    "/home/user/entregas/voyager-native-0.159.0-i686-verificacion.json": "0fb4e14ec56c779e7ea9118c2e3be199ea30923de1d29d3406f3ff3d00d008d1"
+  },
+  "id": "160",
+  "tag": "ronda-160",
+  "closure": "cierres/RONDA-160.md",
+  "shared_owners": true,
+  "planning_note": "PLAN PREVIO160: saldo portable inicial opt-in y cofres L07 de creditos. Native34 envoltorio acotado de Native25-33 literal con saldo y remanentesCR por sitio; prohibir anidacion, saldos inseguros y ledgers que excedan generacion1750. No migrar/cobrar al cargar1-33. State inicial posee saldo; ReturnState es proyeccion privada y cada cobro prepara Session/receipt antes de commit conjunto. Historiales y mundos aparcados llevan saldo cero; traspasos locales/galacticos/S0/cancelaciones trasladan solo cuenta actual. Abrir lab exige autoridad explicita del owner; sin segunda cuenta ni cobro via APIs de materiales historicas. UI cofre1/pila PC y HUD CR inicial. Matriz nueva original1750 generation/moveCash + Native33 y Journey historicos del tag159, overflow/favoritas/capacidad/alcance/noRNG/CRC/typed/OOM/IO/CAS/directorysync, S0 pago real y regreso, salto interestelar; CPU64/i686/ASanUBSanLSan con presupuesto64MB + SDLGL14/humo. No dialogo/locker/fortalezas ni jugable/ZIP/Drive. Envoltorio evita alterar innerNative1-33 y admite trasladar saldo a mundos historicos sin inventar geologia o habitantes. Desarrollo: el cofre0 del fixture da1CR; la primera pruebaCAS guardaba despues de retirarlo y no producia un estado distinto, por eso la supuesta escritura obsoleta era legitima. Se corrigio el arnes para guardar ANTES de retirar y exigir rechazo contra una cuenta realmente distinta; sin modificar producto ni relajar CAS. SDL inicial compilado no ejecutado por xvfb-run ausente; entorno instalado, reejecucion real603checksPASS. Ningun ejecutable de desarrollo se usa como resultado oficial ni sustituye compilaciones de la matriz. Revision antes de cierre: detenido voluntariamente intento160-mm15mj8k tras oraculoPASS, sin cierre/commit/tag, al detectar que una prueba condicional de inyeccionCR ambiental podia saltarse en envelope2 inactivo. Sustituida por ataque explicito al environment MobileReturn activo con asercion de existencia; no cambio producto ni relajacion. Repetir matriz oficial completa con fuentes/pruebas congeladas.",
+  "changed": "Cuenta CR portable inicial, cofres L07 con remanentes y economia unica Surface/Session/S0, persistencia Native34 e interfaz PC. Fuentes0.160.0/base1.7.50 parcial.",
+  "not_tested": "Hardware/FPS/audio/mando fisicos, SDL sanitizado, juego principal completo/paridad global/Web saves. Dialogo/locker y fortalezas aplazados.",
+  "risks": "Native34 requiere lector160; sin migracion implicita ni deposito. Historiales no son cuentas gastables; conservar copias al cambiar lector.",
+  "next": "Dialogo L07 y contenido restante no-fortaleza sobre la cuenta unica, despues unificacion de accesos; preservar Expediciones.",
+  "changes": [
+    "rounds/000160-portable-credits.json",
+    "src/vestige_rooms.hpp",
+    "src/vestige_room_tick.hpp",
+    "src/state.hpp",
+    "src/surface_state.hpp",
+    "src/ground_surface_view.hpp",
+    "src/surface_flight_owner.hpp",
+    "src/return_flight.hpp",
+    "src/journey.hpp",
+    "src/journey_crossing.hpp",
+    "src/journey_archive.hpp",
+    "src/journey_panel.hpp",
+    "src/journey_room_art.hpp",
+    "src/expedition_handoff.hpp",
+    "src/yard_transit.hpp",
+    "src/yard_session.hpp",
+    "src/build_identity.hpp",
+    "src/main.cpp",
+    "src/journey_visual.hpp",
+    "tests/credits160_tests.cpp",
+    "tests/credits160_sdl_tests.cpp",
+    "tests/chests159_sdl_tests.cpp",
+    "tools/check-credits160.py",
+    "tools/oracle-credits160.cjs",
+    "reference/credits1750-160/oracle.jsonl.gz",
+    "reference/credits1750-160/provenance.json",
+    "reference/active-version.json",
+    "PLAN-1x1-1.7.50.md",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "package.json",
+    "package-lock.json",
+    "src/journey_controller.hpp",
+    "tools/check-rooms158.py",
+    "tests/credits160_legacy_tests.cpp"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "credits160-oracle",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-credits160.py",
+          "oracle",
+          "{scratch}"
+        ],
+        "expect": "CREDITS160_ORACLE_PASS",
+        "timeout": 1800
+      }
+    ],
+    "normal": [
+      {
+        "name": "credits160-native",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-credits160.py",
+          "native",
+          "{scratch}"
+        ],
+        "expect": "CREDITS160_NATIVE_PASS",
+        "timeout": 1800
+      }
+    ],
+    "i686": [
+      {
+        "name": "credits160-i686",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-credits160.py",
+          "i686",
+          "{scratch}"
+        ],
+        "expect": "CREDITS160_I686_PASS",
+        "timeout": 1800
+      }
+    ],
+    "sanitizadores": [
+      {
+        "name": "credits160-sanitizers",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-credits160.py",
+          "sanitizers",
+          "{scratch}"
+        ],
+        "expect": "CREDITS160_SANITIZERS_PASS",
+        "timeout": 1800
+      }
+    ],
+    "sdl_gl": [
+      {
+        "name": "credits160-sdl",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-credits160.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "CREDITS160_SDL_PASS",
+        "timeout": 1800
+      }
+    ],
+    "humo": [
+      {
+        "name": "credits160-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-credits160.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "CREDITS160_SMOKE_PASS",
+        "timeout": 1800
+      }
+    ]
+  }
+}

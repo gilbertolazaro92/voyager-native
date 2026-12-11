@@ -198,6 +198,7 @@ inline void saveConfig(const Config &c) {
 // continuation. v12 natural relief stamp. v11 finite boot marks. v8 access; v9 generated flora; v10
 // planted trees with exact growth time.
 struct SaveMeta {
+  std::optional<int64_t> credits; //160 portable initial account / zero in inert histories.
   std::optional<rooms::Record> rooms;
   std::optional<ruins::Record> ruins; // Native31 explicit exterior presence, including empty.
   PlanetIdentity identity;
@@ -230,6 +231,7 @@ struct SaveMeta {
 };
 struct SaveRecord {
   int version = 1, cols = 0, rows = 0;
+  int nativeLayout = 0; //34 only: literal inner Native25..33, never a nested wrapper.
   uint32_t seed = 0;
   double x = 0, y = 0, fuel = 0;
   int items[5] = {};
@@ -248,6 +250,22 @@ inline uint64_t saveChecksum(const std::string &s) {
 inline SaveRecord parsePrototype(const std::string &raw) {
   if (raw.size() > 4 * 1024 * 1024)
     throw std::runtime_error("Save too large");
+  if(raw.rfind("VOYAGER-NATIVE-PROTOTYPE 34\n",0)==0){
+    auto end=raw.find("\nNATIVE_BYTES ");if(end==std::string::npos)throw std::runtime_error("Missing portable payload");
+    std::istringstream extension(raw.substr(std::string("VOYAGER-NATIVE-PROTOTYPE 34\n").size(),end-std::string("VOYAGER-NATIVE-PROTOTYPE 34\n").size()));std::string tag;int rev;int64_t credits;int n;
+    if(!(extension>>tag>>rev>>credits>>n)||tag!="PORTABLE34"||rev!=1||credits<0||credits>rooms::CREDIT_LIMIT||n< -1||n>4096)throw std::runtime_error("Invalid portable header");
+    std::optional<std::vector<std::array<int,2>>> cash;
+    if(n>=0){cash.emplace();for(int k=0;k<n;++k){std::array<int,2>a;if(!(extension>>a[0]>>a[1])||a[0]<0||a[0]>3||a[1]<0||a[1]>3)throw std::runtime_error("Invalid L07 cash row");cash->push_back(a);}}
+    extension>>std::ws;if(!extension.eof())throw std::runtime_error("Trailing portable fields");
+    auto line=raw.find('\n',end+1);if(line==std::string::npos)throw std::runtime_error("Missing portable bytes");std::istringstream header(raw.substr(end+1,line-end-1));size_t bytes;uint64_t checksum;
+    if(!(header>>tag>>bytes>>checksum)||tag!="NATIVE_BYTES"||bytes!=raw.size()-line-1||!bytes)throw std::runtime_error("Invalid portable payload size");header>>std::ws;if(!header.eof())throw std::runtime_error("Trailing payload header");
+    auto inner=raw.substr(line+1);std::istringstream head(inner);int layout;if(!(head>>tag>>layout)||tag!="VOYAGER-NATIVE-PROTOTYPE"||layout<25||layout>33)throw std::runtime_error("Invalid nested Native layout");
+    // Cover ALL outer fields as well as the inner ledger; CRC is not authenticity.
+    if(saveChecksum(raw.substr(0,end)+"\n"+inner)!=checksum)throw std::runtime_error("Portable checksum mismatch");
+    auto r=parsePrototype(inner);r.nativeLayout=r.version;r.version=34;r.meta.credits=credits;
+    if(cash){if(!r.meta.rooms)throw std::runtime_error("L07 without rooms");r.meta.rooms->cash=std::move(cash);}
+    rooms::validateCash(r.meta.credits,r.meta.rooms?&*r.meta.rooms:nullptr,r.meta.ruins?&*r.meta.ruins:nullptr,r.meta.origin?std::optional<uint32_t>{catalog::originBody(*r.meta.origin).seed}:std::nullopt);return r;
+  }
   std::istringstream in(raw);
   SaveRecord r;
   std::string tag, seedText;
@@ -573,6 +591,13 @@ inline SaveRecord readPrototype(const std::filesystem::path &path) {
 }
 inline std::string serializePrototype(const World &w, const Player &p, const int *bag,
                                       const SaveMeta *metadata = nullptr) {
+  if(metadata&&metadata->credits){
+    const auto&m=*metadata;rooms::validateCash(m.credits,m.rooms?&*m.rooms:nullptr,m.ruins?&*m.ruins:nullptr,m.origin?std::optional<uint32_t>{catalog::originBody(*m.origin).seed}:std::nullopt);
+    auto old=m;old.credits.reset();if(old.rooms)old.rooms->cash.reset();auto inner=serializePrototype(w,p,bag,&old);auto base=parsePrototype(inner);if(base.version<25||base.version>33)throw std::runtime_error("Portable credits need complete catalogue owner");
+    std::ostringstream head;head<<"VOYAGER-NATIVE-PROTOTYPE 34\nPORTABLE34 1 "<<*m.credits<<' '<<(m.rooms&&m.rooms->cash?int(m.rooms->cash->size()):-1)<<'\n';
+    if(m.rooms&&m.rooms->cash)for(auto&a:*m.rooms->cash)head<<a[0]<<' '<<a[1]<<'\n';auto prefix=head.str();auto result=prefix+"NATIVE_BYTES "+std::to_string(inner.size())+" "+std::to_string(saveChecksum(prefix+inner))+"\n"+inner;if(result.size()>4*1024*1024)throw std::runtime_error("Portable Native size limit");return result;
+  }
+  if(metadata&&metadata->rooms&&metadata->rooms->cash)throw std::runtime_error("Cash requires portable account");
   std::ostringstream out;
   out << std::setprecision(17) << "VOYAGER-NATIVE-PROTOTYPE "
       << (metadata
@@ -845,6 +870,9 @@ inline void savePrototype(const std::filesystem::path &path, const World &w, con
 }
 inline void applyPrototype(SaveRecord r, World &w, Player &p, int *bag,
                            SaveMeta *metadata = nullptr) {
+  rooms::validateCash(r.meta.credits,r.meta.rooms?&*r.meta.rooms:nullptr,r.meta.ruins?&*r.meta.ruins:nullptr,r.meta.origin?std::optional<uint32_t>{catalog::originBody(*r.meta.origin).seed}:std::nullopt);
+  if(r.version==34){if(!metadata||!r.meta.credits||r.nativeLayout<25||r.nativeLayout>33)throw std::runtime_error("Invalid typed portable owner");r.version=r.nativeLayout;}
+  else if(r.meta.credits||r.nativeLayout||(r.meta.rooms&&r.meta.rooms->cash))throw std::runtime_error("Unexpected portable extension");
   if(bool(r.meta.rooms)!=(r.version>=32))throw std::runtime_error("Interior version mismatch");
   if(r.meta.rooms){if(!r.meta.ruins||!r.meta.returns)throw std::runtime_error("Missing room dependencies");rooms::validate(*r.meta.rooms,*r.meta.ruins,&r.meta.returns->first,r.meta.origin?std::optional<uint32_t>{catalog::originBody(*r.meta.origin).seed}:std::nullopt);if(bool(r.meta.rooms->boxes)!=(r.version==33))throw std::runtime_error("Chest version mismatch");}
   if(r.version>=31){if(!r.meta.ruins||!r.meta.geodes||!r.meta.origin||!r.meta.iolite||!r.meta.heat||!r.meta.surfaceShipX||!metadata)throw std::runtime_error("Exteriors need aware native31 loader");

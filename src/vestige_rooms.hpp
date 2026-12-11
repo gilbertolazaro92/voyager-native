@@ -9,13 +9,32 @@ namespace vy::rooms {
 struct Visit {int site=0,direction=1;double x=42,phase=0,walk=0,flash=.18;};
 inline void walk(Visit&a,double W,double factor,double dt,double drive){double old=a.x;a.flash=std::max(0.,a.flash-dt);a.x=clamp(a.x+drive*100*factor*dt,14.,W-14);double d=a.x-old;a.phase+=std::abs(d)*.27;if(std::abs(d)>.01)a.direction=d>0?1:-1;a.walk+=(std::min(1.,std::abs(d)/(dt*85))-a.walk)*std::min(1.,dt*14);}
 struct Locator {uint64_t id=0;int site=0;double x=0;};
-struct Record {std::vector<watchroom::Guard> guards;std::optional<Visit> inside;std::vector<Locator> loads;std::optional<std::vector<std::array<Inventory,2>>> boxes;};
+struct Record {std::vector<watchroom::Guard> guards;std::optional<Visit> inside;std::vector<Locator> loads;std::optional<std::vector<std::array<Inventory,2>>> boxes;std::optional<std::vector<std::array<int,2>>> cash;};
 inline double width(const std::string&kind){return kind=="lab"?340:322;}
 inline Record fresh(const ruins::Record&r){Record a;for(auto&q:r.sites)a.guards.push_back(watchroom::newWatch(q.kind));return a;}
 inline const Locator* locator(const Record*r,uint64_t id){if(r)for(auto&q:r->loads)if(q.id==id)return &q;return nullptr;}
 inline std::vector<std::array<Inventory,2>> freshBoxes(const ruins::Record&ex,uint32_t seed){
  auto list=ex.sites;for(auto&q:list)q.stored={};auto generated=chests::fillVestiges(std::move(list),seed);std::vector<std::array<Inventory,2>> out;
  for(auto&q:generated){std::array<Inventory,2> row{Inventory(8),Inventory(8)};if(q.site.kind=="dome")for(int k=0;k<2;++k){row[k]=std::move(q.chests[k].bag);row[k].stockEpoch=0;}out.push_back(std::move(row));}return out;
+}
+inline constexpr int64_t CREDIT_LIMIT=9007199254740991LL;
+inline int takeCash(int64_t&balance,int&remainder,int qty){
+ if(balance<0||balance>CREDIT_LIMIT||remainder<0||remainder>3||qty<1||qty>64)return 0;
+ int n=std::min(remainder,qty);if(balance>CREDIT_LIMIT-n)return 0;balance+=n;remainder-=n;return n;
+}
+inline std::vector<std::array<int,2>> freshCash(const ruins::Record&ex,uint32_t seed){
+ auto list=ex.sites;for(auto&q:list)q.stored={};auto generated=chests::fillVestiges(std::move(list),seed);std::vector<std::array<int,2>> out;
+ for(auto&q:generated)out.push_back({q.chests[0].cr,q.chests[1].cr});return out;
+}
+// Portable account and stationary remainders are distinct authorities. Only
+// opted-in Native34 can carry these; historical reads never create either.
+inline void validateCash(std::optional<int64_t>credits,const Record*r,const ruins::Record*ex,std::optional<uint32_t>seed={}){
+ if(credits&&(*credits<0||*credits>CREDIT_LIMIT))throw std::runtime_error("Invalid portable credits");
+ if(r&&r->cash){
+  if(!credits||!ex||!seed||r->cash->size()!=ex->sites.size())throw std::runtime_error("Unowned L07 remainders");
+  auto original=freshCash(*ex,*seed);
+  for(size_t i=0;i<original.size();++i)for(int k=0;k<2;++k)if((*r->cash)[i][k]<0||(*r->cash)[i][k]>original[i][k])throw std::runtime_error("L07 exceeds original remainder");
+ }
 }
 inline void validate(const Record&r,const ruins::Record&ex,const recovery::State*rescue=nullptr,std::optional<uint32_t>seed={}){
  if(rescue&&!rescue->enabled)throw std::runtime_error("Rooms require active rescue");

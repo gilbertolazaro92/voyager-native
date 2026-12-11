@@ -28,11 +28,12 @@ class ReturnFlight {
  // mechanical backing NEVER need copying for a cargo/favorite/RI-01 operation.
  struct Current {
   Inventory inventory,cargo;ship::Passenger player;recovery::Vital vital;
-  combat::Shield shield;combat::Unit unit;book::Field fieldBook;
+  combat::Shield shield;combat::Unit unit;book::Field fieldBook;std::optional<int64_t>credits;
  };
  static Current project(const surface::State&s,const yard::Session::Departure&r,const SurfaceFlight&f){
   const auto&v=r.state();auto caps=suit::Capabilities::fromLevels(v.work.levels,v.work.mine);
   Current p{v.eva,v.cargo,f.passenger(),s.vital,s.encounter.shield,{}, {}};
+  if(s.credits)p.credits=v.work.credits;
   p.player.fuel=v.jetFuel;p.vital.health=v.health;p.shield.value=v.shield;p.shield.delay=v.shieldRechargeDelay;
   auto&u=p.unit;
   if(const auto&t=r.tool()){
@@ -57,7 +58,7 @@ class ReturnFlight {
   static_assert(std::is_nothrow_move_assignable_v<Inventory>&&std::is_nothrow_move_assignable_v<book::Field>&&
     std::is_nothrow_copy_assignable_v<ship::Passenger>&&std::is_nothrow_copy_assignable_v<recovery::Vital>&&
     std::is_nothrow_copy_assignable_v<combat::Shield>&&std::is_nothrow_copy_assignable_v<combat::Unit>);
-  s.inventory=std::move(p.inventory);s.cargoHold=std::move(p.cargo);s.player=p.player;s.vital=p.vital;
+  s.credits=p.credits;s.inventory=std::move(p.inventory);s.cargoHold=std::move(p.cargo);s.player=p.player;s.vital=p.vital;
   s.encounter.shield=p.shield;s.encounter.unit=p.unit;s.fieldBook=std::move(p.fieldBook);
  }
  static void current(surface::State&s,const StationExpedition&station,const SurfaceFlight&f){
@@ -140,6 +141,7 @@ class ReturnFlight {
  // load exactly like Native; persistent ecology/liquids/hazards/ledgers do not.
  std::string environment()const{
   const auto&s=*surface_;auto m=s.capture(trajectory_->retainedMeta().relief.value_or(false),1);
+  if(m.credits)m.credits=0;
   m.inventory=Inventory{};m.cargoHold=Inventory{32};m.combat->unit={};m.combat->shield={};
   m.returns->second.health=s.rescue.phase==1?0:100;
   ship::Passenger dummy;dummy.putOnSurface(s.world,s.surfaceShipX);dummy.fuel=100;
@@ -197,7 +199,7 @@ public:
  // No raw State/token/pose/resource import. Exit and boarding use actual physics.
  int chestChange(int operation,int slot=0,int qty=1){
   if(!surfaceActive_||!arrived()||outbound_||systemsOpen_)return -1;
-  auto next=std::make_unique<surface::State>(*surface_);int n=surface::chestChange(*next,operation,slot,qty);if(n<0)return -1;
+  auto next=std::make_unique<surface::State>(*surface_);int n=surface::chestChange(*next,operation,slot,qty,resources().state().work.credits);if(n<0)return -1;
   SilentBook quiet;next->fieldBook.step(next->inventory,next->cargoHold,0,false,quiet);auto frame=std::make_unique<SurfaceFlight::Frame>(*trajectory_->live_);commitSurface(std::move(next),std::move(frame));return n;
  }
  bool surfaceContext(){

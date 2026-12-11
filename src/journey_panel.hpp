@@ -148,7 +148,7 @@ struct JourneyPanel {
   if(out.state.phase==Journey::Phase::Flight){
    const auto&f=journey.flight();out.title="Superficie / vuelo: "+f.ship().phase;
    out.shipFuel=f.ship().fuel;out.jetFuel=f.passenger().fuel;
-   if(f.surfaceActive()){auto v=f.surface();out.health=v.vital().health;out.shield=v.shield().value;}
+   out.credits=f.credits();if(f.surfaceActive()){auto v=f.surface();out.health=v.vital().health;out.shield=v.shield().value;}
    auto presence=f.orbit();out.location=presence?presence->body:"Sin presencia orbital ligada";
   }else if(out.state.phase==Journey::Phase::Return){
    const auto&r=journey.returning();const auto&f=r.trajectory();const auto&v=r.resources().state();auto surface=r.surface();
@@ -184,11 +184,16 @@ struct JourneyPanel {
    const auto&b=journey.surface().book();out.bookSummary="LIBRO "+std::to_string(b.data.known.size())+"/"+std::to_string(items::COUNT)+" / NUEVO "+std::to_string(b.data.unread.size())+" / K-L3 en cabina";
   }
   if(out.modal=="chest"){
-   auto v=journey.surface();auto&r=*v.rooms();int box=v.roomChest();out.title="COFRE D-12 / "+std::to_string(box+1);out.location="Solo retirada a mochila / alcance 25 / E-X cierra";
+   auto v=journey.surface();auto&r=*v.rooms();int box=v.roomChest();bool lab=v.ruins()->sites[size_t(r.inside->site)].kind=="lab";out.title=std::string(lab?"COFRE L-07 / CR / ":"COFRE D-12 / ")+std::to_string(box+1);out.location="Solo retirada a mochila / alcance 25 / E-X cierra";
    command("Cerrar cofre",Controller::Action::ChestClose,true);
+   if(lab){int n=(*r.cash)[size_t(r.inside->site)][box];out.location="Credito portable / saldo unico / E-X cierra";
+    if(n)for(int qty:{1,64}){command(std::string(qty==1?"Tomar 1 CR":"Tomar todos CR")+" ("+std::to_string(n)+")",Controller::Action::ChestTake,journey.credits()<=rooms::CREDIT_LIMIT-std::min(n,qty));out.buttons.back().cargoIndex=0;out.buttons.back().cargoQty=qty;}
+    else out.location+=" / VACIO";
+   }else{
    const auto&bag=(*r.boxes)[size_t(r.inside->site)][box];bool any=false;
    for(size_t k=0;k<bag.slots.size();++k)if(auto&a=bag.slots[k]){any=true;for(int qty:{1,64}){command(std::string(qty==1?"Tomar 1 ":"Tomar pila ")+items::catalog[a.id].id+" ("+std::to_string(a.n)+")",Controller::Action::ChestTake,true);out.buttons.back().cargoIndex=int(k);out.buttons.back().cargoQty=qty;}}
    if(!any)out.location+=" / VACIO";
+   }
   }else if(!bodyTarget.empty()){
    out.modal="natural-confirm";out.title="CONFIRMAR VIAJE NATURAL";out.location="Destino "+bodyTarget+" / entornos completos: "+std::to_string(journey.parkedCount());
    if(auto presence=journey.orbit()){auto system=surfaceChart(journey,presence->systemSeed,presence->stellar);if(const auto*b=system.find(bodyTarget))out.destinationSummary=JourneyDestinationScope::survey(*b)+" / ancho "+std::to_string(b->width);}
