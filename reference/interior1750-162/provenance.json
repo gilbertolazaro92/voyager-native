@@ -1,0 +1,18 @@
+{
+  "base": "1.7.50",
+  "rows": 288,
+  "pcm": 16,
+  "interior": 200,
+  "burst": 72,
+  "method": "Unmodified synthFoley + mixer and audio group/alarm data; original robot_response.burstInk rectangle commands; exact read-only interior branch Soundscape.step on explicit snapshots. No new movement/combat/habitat/fortress claim.",
+  "source_sha256": {
+    "src/core/audio.js": "a948a9282d4862f03e088d7cc80b025022113f4e6eb3ee5e4c84e74bf93d56a7",
+    "src/core/foley_bank.js": "bb0a2435cb20d56a8247e557f8cf6f0bbc949eed3de6aab9568fbbcf693961bf",
+    "src/core/mixer.js": "4cb13961a332c7d459826975c747f2f0c867da0a2048ea3d921a030f72f23ee1",
+    "src/game/orbital_climate.js": "9989f583785b192ab55edb44aede39ea441b2a3ae6313c465f259403b22bce5c",
+    "src/game/robot_response.js": "5aa9e0bca64c085e9bab4abec2f4770ab8b4926d56ee2f93dd12d8ba26b8da8c",
+    "src/game/soundscape.js": "7ffca22a84dec2e05de3f8c95d747175f3c527c86c5061d1a96f1f09b0e5b709",
+    "src/game/util.js": "9c5394c6c56571ada18e04623602a2a2bea1bac15c2c2545968222419758e818",
+    "src/game/world.js": "2ac458980da4388a8e764b10a1e6b5615fb2d03eb6061585d7c72e77ef90fa23"
+  }
+}

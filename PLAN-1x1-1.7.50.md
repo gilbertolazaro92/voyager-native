@@ -2,7 +2,7 @@
 
 ## Base y estado
 
-- Fuentes0.161.0, guía1.7.50 **parcial**. Base anterior137 e implementación heredada614 preservadas. Histórico de bloques hasta144: `PLAN-1x1-1.7.37.md`, cierres y contratos individuales; no reescribirlos como si usaran1750.
+- Fuentes0.162.0, guía1.7.50 **parcial**. Base anterior137 e implementación heredada614 preservadas. Histórico de bloques hasta144: `PLAN-1x1-1.7.37.md`, cierres y contratos individuales; no reescribirlos como si usaran1750.
 - Procedencia, inventario755archivos/delta137 y reconstrucción exacta: `reference/BASE-MIGRATION-1750-145.md` y `reference/BASE-1750-DELTA-145.json`. Adopción145 no equivale a integrar los cambios funcionales1750.
 - Orden expresa mantenida: **fortalezas, oleadas y F0 aplazadas**. No portar combate, cofres, guarnición, silueta orbital, reentrada, bancos de pruebas o bootstrap de esas ramas aunque estén corregidos en1750. S0 ordinaria sí permanece incluida.
 
@@ -112,3 +112,19 @@ Cierre único161 decide el resultado: no atribuir PASS antes de ejecutarlo.
 Siguiente: locker/contenido ordinario aún no integrado y auditoría de accesos;
 unificar sólo con diseño final confirmado, sin retirar Expediciones por sorpresa.
 Sin fortalezas/oleadas/F0, nuevo codec, jugable, ZIP o Drive.
+
+## Ronda162 — presentación audiovisual interior (sin modelo nuevo)
+Seis cues1750 completan las emisiones de combate; bucle room de2s, pasos metálicos
+por cruces de fase y señales de escudo/carga/impacto/estallido/caída/recibo. Cama
+con lease de180ms, priming sin historia y fences de contexto, generación, foco,
+pausa, modal, mute y reload. Banco69 y arrays96 con límite comprobado al precargar;
+callback sin síntesis/IO ni asignaciones. UI/alarma según tablas1750 y overlay
+explícito de eventos, con consumo duplicado bloqueado. La música de superficie
+no sustituye al ambiente de una sala. No toca State/App/owners/serialización,
+economía, recursos, RNG ni mecánica de armas/custodio. FX no promete raster global
+idéntico: burstInk sí compara comandos exactos; el resto es adaptación GL1.4.
+Plan y QA proporcional: `rounds/000162-interior-feedback.json`; cierre único
+`cierres/RONDA-162.md`. Sin matriz completa/i686/SDLsan ni hardware/audio/FPS reales.
+Siguiente: estudiar hábitat ordinario y almacenamiento por mundo antes del locker;
+original exige bunk, ownerAccess y proximidad, no acceso remoto/S0 inventado.
+Expediciones preservado; fortalezas/oleadas/F0 aplazados, sin distribución rutinaria.

@@ -1,0 +1,84 @@
+{
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.zip": "15cc87fe903d9e24060a2650f247f2572958b9f74d087d759cdac98a5188ddee",
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.md": "e0f69b1da03a4e603ba16c183f49ab480fd10c9e0961cee1a80c341fb28c1298",
+    "/home/user/mantenimiento/limpieza-post142/drive.json": "6a065ce22aa901088188be84f9d41f9cf23043f3b9fd0cb5a2a0fc4c44adff05",
+    "/home/user/mantenimiento/limpieza-post142/resultado.json": "a6a8be65682c0c239a375b206340a3cf47b5b24ed8171dad84de9121463c7c58",
+    "/home/user/voyager-native/bin/voyager-native-i686": "67976ac99af3b7869b29f4fc1cd40aabbd30f845be4836597e1bd87ec152d489",
+    "/home/user/entregas/voyager-native-0.159.0-i686-verificacion.json": "0fb4e14ec56c779e7ea9118c2e3be199ea30923de1d29d3406f3ff3d00d008d1"
+  },
+  "id": "162",
+  "tag": "ronda-162",
+  "closure": "cierres/RONDA-162.md",
+  "shared_owners": false,
+  "planning_note": "PLAN PREVIO162: completar presentacion interior L07/D12 sin tocar State/owners/economia/guardados ni control mecanico. Integrar siete cues ausentes pursuitServo/shieldHit/shieldBreak/suitHit/wall/toolReady y hatches1750 (reusar existentes donde iguales), clasificacionUI/alarma/overlay original, capacidadFoley acotada96 >63actual con comprobacion pre-callback. Observador interiorprivado de ticksaceptados, pasosmetalicos alternados y cama room1750 con lease y muestreo fijo, reset contexto/foco/pausa/modal/generacion/reload, sin RNGmodelo/punteros retenidos. FXlecturaRuntime: estallido robot_response/burstInk exacto, aviso marcado/carga/impacto, proyectil, escudo y recibo/dropphysical; no cambiar guard/drop/recursos. Original1750 oraclePCM/familiasUIalarm/bed/bursttraces/soundscape interior. QA enfocadaCPU original+regresion150, ASanUBSanLSan focal buffer/loop/FX, SDLHost actual y regresion161literal/humo F5reloadbyteexacto, resize/foco/pausa/mute/familias/callbacklease. No matriz de dueños por rutina; sin cambios App/State/Session/Flight ni politica guardado/economia. Locker depende de habitatexistente por mundo y se deja explicito pendiente, no almacenes falsos. Sin fortalezas/oleadas/F0/jugable/ZIP/Drive. AclaracionQA previa: añadir solo guardNO_MAIN al main SDL161 para reutilizar host161 literal desde162, sin editar ni omitir sus aserciones. Precision162: seis cues nuevos (la lista inicial decia siete), banco69/capacidad96; bootMetal pertenece life5, no field6. FixtureSDL recorre fisicamente de vuelta ax145 antes de disparar para no disparar por detras del robot. QA compara288rows/16PCM incluido room, y mantiene corpus150/host161. QA162-vrwsppzh: CPU/original/sanitizadoresPASS; SDL se detuvo sin cierre porque el test duplicados intentaba abrir segundo device SDLdummy simultaneo. Se mueve tras destruirHost, exige available y conserva igualdad+exactamente1inicio; no cambia producto ni debilita pruebas. SDLdev final1004PASS/GL0: recogida original exige13unidades y se llega caminando; tras resize se consume frame neutral obligatorio antes de D (sin alterar focus/input del producto). Test dedicado de replay usa un unico device disponible despuesHost, comprueba un inicio exacto y cero mutacion. Repetir cierre entero desde scratch nuevo. Revisionvisual recibo detecto claves heredadas scrapName/ironName/copperName: detener162-lxklto34 voluntariamente sin cierre/tag; traducir solo copia render a Chatarra/Hierro/Cobre (etiquetasES1750), mantener Runtime/oraculos mecanicos byteintactos. Añadir assert exacta CPU/san y real SDLantesdibujar; repetir cierre desde cero.",
+  "changed": "Presentacion L07/D12: cues1750 de dano/combate, ambiente interior con lease/pasos, prioridades y overlay; FX de aviso/impacto/estallido/escudo/restos y recibo. Sin modelo, economia ni formato nuevo; fuentes0.162.0/base1.7.50 parcial.",
+  "not_tested": "Matriz completa de dueños/i686 y SDL sanitizado (sin cambios de modelo/guardado/economia), App completo, hardware/FPS/audio/mando fisicos, pixelparity global, Web saves. Locker/habitat y fortalezas no integrados.",
+  "risks": "Audio y FX son proyecciones efimeras: reinician al suspender o recargar sin reemitir historia. SDLdummy/PCM no prueba altavoces ni FPS fisicos; escena nativa no promete raster global identico.",
+  "next": "Evaluar habitat ordinario y autoridad de almacenamiento por mundo antes de habilitar locker; preservar Expediciones, sin almacenes remotos provisionales ni fortalezas/oleadas/F0.",
+  "changes": [
+    "rounds/000162-interior-feedback.json",
+    "src/interior_audio_data.hpp",
+    "src/journey_interior_audio.hpp",
+    "src/journey_watch_fx.hpp",
+    "src/foley_audio.hpp",
+    "src/journey_audio.hpp",
+    "src/journey_room_art.hpp",
+    "src/build_identity.hpp",
+    "tests/interior162_tests.cpp",
+    "tests/interior162_audio_tests.cpp",
+    "tests/interior162_sdl_tests.cpp",
+    "tools/check-interior162.py",
+    "tools/oracle-interior162.cjs",
+    "reference/interior1750-162/oracle.jsonl.gz",
+    "reference/interior1750-162/pcm.gz",
+    "reference/interior1750-162/provenance.json",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.50.md",
+    "reference/active-version.json",
+    "package.json",
+    "package-lock.json",
+    "tests/gate161_sdl_tests.cpp"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "interior162-original-cpu-sanitizers",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-interior162.py",
+          "cpu",
+          "{scratch}"
+        ],
+        "expect": "INTERIOR162_CPU_PASS",
+        "timeout": 1800
+      },
+      {
+        "name": "interior162-sdl",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-interior162.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "INTERIOR162_SDL_PASS",
+        "timeout": 1800
+      }
+    ],
+    "humo": [
+      {
+        "name": "interior162-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-interior162.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "INTERIOR162_SMOKE_PASS",
+        "timeout": 600
+      }
+    ]
+  }
+}

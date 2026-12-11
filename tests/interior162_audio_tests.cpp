@@ -1,0 +1,15 @@
+#include "../src/journey_interior_audio.hpp"
+#include "../src/journey_watch_fx.hpp"
+#include <iostream>
+using namespace vy;using namespace vy::expedition;using namespace interior162;
+static int checks=0;void ck(bool b,const char*m){++checks;if(!b)throw std::runtime_error(m);}
+int main(){try{
+ ck(watchfx162::receipt("+2 scrapName  +1 ironName  +1 copperName")=="+2 Chatarra  +1 Hierro  +1 Cobre","162 receipt displays localized material names, not internal keys");
+ ck(foley::bank().size()==69&&foley::bank().size()<=foley::CUE_CAPACITY,"162 capacity");
+ for(size_t i=0;i<foley::bank().size();++i){foley::Mixer m;m.open=true;m.target.fill(1);m.levels.fill(1);ck(m.play(foley::bank()[i].id),"162 every bounded cue starts");ck(m.started[i]==1,"162 counter bounded");for(int k=0;k<200;++k){double l=0,r=0;m.sample(l,r,foley::RATE);ck(std::isfinite(l+r),"162 every PCM finite");}}
+ for(auto id:{"shieldBreak","suitHit","toolReady"}){foley::Mixer m;m.open=true;m.target.fill(1);ck(m.play(id),"162 alarm");ck(m.voices[0].rank==3&&m.voices[0].speed==1,"162 alarm stable pitch/high priority");m.open=false;m.clock+=1;ck(!m.play(id),"162 alarm not implicitly overlay");ck(m.play(id,1,0,1,true),"162 explicit overlay");m.target[foley::bank()[foley::index(id)].family]=0;m.clock+=1;ck(!m.play(id,1,0,1,true),"162 overlay respects family");}
+ Observer o;Sample s;s.seed=42;s.interior=true;s.site=1;s.walk=1;auto a=o.observe(s,1,1,true,true);ck(a.room&&!a.size,"162 prime no fake step");s.phase=3.2;s.clock=.1;a=o.observe(s,1,2,true,true);ck(a.size==1,"162 real step");ck(!o.observe(s,1,2,true,true).updated,"162 dedup tick");s.phase=6.4;s.clock=.2;ck(!o.observe(s,1,3,true,false).updated,"162 redraw inert");ck(!o.observe(s,2,1,true,true).size,"162 reload fence no step");o.reset();ck(!o.observe(s,2,1,true,true).size,"162 focus/resume prime");s.interior=false;s.clock=.3;ck(o.observe(s,3,1,false,true).size==1,"162 doorway admitted once");ck(!o.observe(s,3,1,false,true).updated,"162 doorway dedup");s.phase=std::numeric_limits<double>::infinity();ck(!o.observe(s,4,1,true,true).updated,"162 invalid phase safe");
+ (void)roomBank();Bed b;b.drive(true);double peak=0;for(int i=0;i<foley::RATE;++i){double l=0,r=0;b.sample(l,r,true,1,1);ck(std::isfinite(l+r),"162 room finite");peak=std::max(peak,std::abs(l)+std::abs(r));}ck(peak>0&&b.gain==0&&b.lease==0,"162 stalled producer lease expires");b.drive(true);b.clear();double l=0,r=0;b.sample(l,r,true,1,1);ck(l==0&&r==0,"162 modal clear immediate");
+ for(auto kind:{"lab","dome"}){auto g=watchroom::newWatch(kind);watchroom::Runtime z;z.kind=kind;z.x=watchroom::definition(kind).mount;int n=0;auto emit=[&](double x,double y,double w,double h,uint32_t){ck(std::isfinite(x+y+w+h)&&w>0&&h>0,"162 FX bounded finite");++n;};for(auto mode:{"scan","wind","rest"}){z.mode=mode;z.mark=160;z.left=.1;watchfx162::warning(g,z,emit);z.hitSuit=true;z.stung=.1;watchfx162::suit(100,z,emit);watchfx162::burst(100,-20,.2,emit);}ck(n>0,"162 visual commands");}
+ std::cout<<"INTERIOR162_AUDIO_CASES_PASS checks="<<checks<<"\n";return 0;
+ }catch(const std::exception&e){std::cerr<<e.what()<<'\n';return 1;}}

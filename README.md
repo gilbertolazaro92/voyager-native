@@ -1,3 +1,23 @@
+# Ronda162 — respuesta audiovisual de interiores
+
+Fuentes **0.162.0 / base1.7.50 parcial**. L-07 y D-12 incorporan ambiente
+interior, pasos metálicos alternados y sonidos de servo, escudo, traje, impacto y
+herramienta que ya emitía el combate. Los avisos de carga, pulsos/proyectiles,
+estallido, escudo, caída de restos y recibo de recogida leen el runtime existente;
+no crean daño, recursos ni tiempo de juego desde el render.
+El bucle ambiental caduca si deja de recibir ticks; foco, pausa, paneles, mute y
+recarga cortan/reinician su presentación sin reproducir historia. Se amplía el
+banco/counters de audio a96 plazas comprobadas (69 cues), manteniendo familias,
+prioridad de alarma y overlay explícito. No cambia ningún formato de guardado,
+cuenta, mochila ni propietario de mundo. El audio no necesita campos persistentes.
+Locker aplazado: requiere hábitat/bunk y almacenamiento legítimo por mundo; no
+se habilita un almacén remoto provisional. Expediciones se conserva. Fortalezas,
+oleadas y F0 siguen fuera; no se afirma paridad global ni audio/FPS/hardware físicos.
+QA declarada: original1750 (288 filas/16 PCM, estallido y pasos), regresión150,
+callback/observer con ASan+UBSan+LSan, Host SDL/GL y regresión161 literal, más humo
+real de carga/guardado/recarga. Resultado oficial en `cierres/RONDA-162.md` al cerrar.
+Sin ZIP, subida Drive ni jugable nuevo en esta ronda ordinaria.
+
 # Ronda161 — canal de custodios L-07 / D-12
 
 Fuentes **0.161.0 / base1.7.50 parcial**. Al entrar en una cámara con custodio

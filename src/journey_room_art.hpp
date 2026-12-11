@@ -4,6 +4,7 @@
 #include "startup_canvas.hpp"
 #include "return_ui.hpp"
 #include "tool_art.hpp"
+#include "journey_watch_fx.hpp"
 namespace vy::expedition {
 // GL1.4-compatible immediate spans. Mechanical coordinates/frame shared with
 // watch_pc; no browser canvas, world transform, mutable RNG or cached owner.
@@ -20,18 +21,22 @@ struct JourneyRoomArt {
   // Physical chests: L07 credits and D12 materials share the same range gate.
   for(double x:lab?std::array<double,2>{145,280}:std::array<double,2>{137,258}){R(x-12,-18,24,15,0x4b5657ff);R(x-12,-18,24,2,0x92a79aff);R(x-2,-16,4,7,0xa29574ff);text(lab?"E / CR":"E / COFRE",(x-fr.origin)*fr.sc-15,(fr.floor+20)*fr.sc,0x9aa5a3ff);}
   const watchroom::Runtime*z=v.roomRuntime()?&*v.roomRuntime():nullptr;auto b=watchroom::watchShape(g,z?std::optional<watchroom::RuntimeView>{{z->t,z->x}}:std::nullopt);const auto&def=watchroom::definition(q.kind);
+  if(z)watchfx162::warning(g,*z,R);
   if(def.rail){R(def.mount-47,-66,96,4,0x101c26ff);R(def.mount-45,-66,92,1,0x95b5aaff);R(b.x-3,-62,6,b.y+53,0x657f7aff);}
   uint32_t eye=g.hp?(z&&z->glow>0?0xffffffff:z&&z->mode=="wind"?0xffc180ff:0x92e0cbff):0x756954ff;
   R(b.x-(def.rail?16:18),b.y-10,def.rail?32:36,19,g.hp?0x58756fff:0x3e4746ff);R(b.x-10,b.y-12,20,3,0xa6b4a0ff);R(b.x-7,b.y-4,14,5,eye);R(b.x-4,b.y+2,8,6,0x172931ff);
   if(g.hp<def.max&&g.hp){R(b.x-10,b.y-19,21,3,0x0c1924ff);R(b.x-9,b.y-18,std::ceil(19.*g.hp/def.max),1,0xf1ca89ff);}
-  if(z&&(z->mode=="wind"||z->pulse||z->stung>0)){for(int side:{-1,1}){R(z->mark+side*def.radius-1,-8,2,7,0xffa77bff);}R(z->mark-def.radius,-3,def.radius*2,1,0xffd59cff);}
-  auto line=[&](double x,double y,double xx,double yy,uint32_t c){int n=int(std::ceil(std::max(std::abs(xx-x),std::abs(yy-y))));for(int k=0;k<=n;++k){double t=n?double(k)/n:0;R(x+(xx-x)*t,y+(yy-y)*t,1.5,1.5,c);}};
-  if(z){if(z->pulse){auto&p=*z->pulse;line(p.x-(p.toX-p.fromX)*.07,p.y-(p.toY-p.fromY)*.07,p.x,p.y,0xffd299ff);}for(auto&p:z->bolts)line(p.x-p.vx*.024,p.y-p.vy*.024,p.x,p.y,0xb2f3eeff);if(z->shot)R(z->shot->x-3,z->shot->y-3,6,6,0xffffffff);}
-  if(g.drop){R(g.drop->x-8,-7,17,5,0x9e8970ff);if(g.drop->iron)R(g.drop->x-5,-10,5,4,0xbbbbb5ff);if(g.drop->copper)R(g.drop->x+2,-10,5,4,0xcf956fff);}
+  if(z)watchfx162::projectiles(g,*z,R);
+  watchfx162::drop(g,z,R);
   for(auto&l:r.loads)if(l.site==a.site){auto emit=[&](double x,double y,double w,double h,const char*c){auto rgb=startup::rgb(c);R(x,y,w,h,uint32_t(rgb.r)<<24|uint32_t(rgb.g)<<16|uint32_t(rgb.b)<<8|255);};recovery::caseArt(l.x,0,emit);text("#"+std::to_string(l.id),(l.x-fr.origin)*fr.sc-5,(fr.floor-26)*fr.sc,0xffd79aff);}
   watchroom::pc::Deck deck{a.x,v.clock(),a.phase,a.walk,a.direction,true,false,lamp};auto pose=watchroom::pc::deckPose(deck,v.tool().fire);auto image=eva::scaled(pose,.74);
   auto rgba=[&](double x,double y,double w,double h,RGB c,double alpha){R(x,y,w,h,uint32_t(c.r)<<24|uint32_t(c.g)<<16|uint32_t(c.b)<<8|uint32_t(alpha*255));};combat::rgba(image.data.data(),image.w,image.h,watchroom::roundJS(a.x)-watchroom::roundJS(42*.74),-watchroom::roundJS(73*.74),1,rgba);
   if(v.tool().fire){auto hand=eva::grip(pose,watchroom::roundJS(a.x),0,.74);auto&frame=tool::weapon(v.tool().angle,v.tool().appearance(v.capabilities()));combat::rgba(frame.image.data.data(),frame.image.w,frame.image.h,watchroom::roundJS(hand[0])-24*a.direction,watchroom::roundJS(hand[1])-26,a.direction,rgba);}
+  if(z){watchfx162::suit(a.x,*z,R);if(z->receipt>0&&!z->gathered.empty()){
+   auto label=watchfx162::receipt(z->gathered);double y=-49-watchfx162::round((1.45-z->receipt)*4),w=double(label.size())*5+9;
+   R(a.x-w/2,y-3,w,13,0x14222cff);R(a.x-w/2,y-3,w,1,0x45565bff);
+   text(label,(a.x-fr.origin)*fr.sc-(w-9)*fr.sc/2,(fr.floor+y)*fr.sc,0x9ae2ceff);
+  }}
   text("HP "+std::to_string(int(v.vital().health))+"  ESC "+std::to_string(int(v.shield().value))+"  "+(v.tool().fire?"ARMA":"TALADRO"),18,104,0xe7e1c7ff);
   if(v.recovery().phase){rect(140,174,390,45,0x0c1829ee);text("SENAL PERDIDA / RESCATE EN CURSO",155,190,0xffcf9aff);}
  }

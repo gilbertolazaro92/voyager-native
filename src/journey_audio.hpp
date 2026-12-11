@@ -6,6 +6,7 @@
 #include "journey_music_synth.hpp"
 #include "journey_music_theme.hpp"
 #include "journey_soundscape.hpp"
+#include "journey_interior_audio.hpp"
 #include <SDL2/SDL.h>
 namespace vy::expedition {
 namespace audio84 {
@@ -88,9 +89,11 @@ struct Observer {
 class JourneyAudio {
  uint64_t pages_=0,logs_=0,servos_=0,lampTones_=0,materialTones_=0;double servoGain_=0,servoPan_=0,lampHz_=0;bool servoDeploy_=false;
  SDL_AudioDeviceID device_=0;audio84::Mixer mixer_;audio84::Observer observer_;
- bool previousWorld_=false;uint64_t generation_=0;foley::Mixer ground_;music134::Mixer music_;JourneySoundscape soundscape_;std::array<uint64_t,64>soundscapeStarts_{};
+ bool previousWorld_=false;uint64_t generation_=0;foley::Mixer ground_;music134::Mixer music_;JourneySoundscape soundscape_;std::array<uint64_t,foley::CUE_CAPACITY>soundscapeStarts_{};
+ bool roomEventValid_=false;uint64_t roomEventGen_=0,roomEventHash_=0;double roomEventClock_=0;
+ interior162::Observer interior_;interior162::Bed room_;std::array<uint64_t,foley::CUE_CAPACITY>roomStarts_{};
  void lock(){if(device_)SDL_LockAudioDevice(device_);}void unlock(){if(device_)SDL_UnlockAudioDevice(device_);}
- static void callback(void*user,Uint8*data,int length){std::memset(data,0,size_t(std::max(0,length)));if(length>0){auto*self=static_cast<JourneyAudio*>(user);auto*out=reinterpret_cast<float*>(data);size_t n=size_t(length)/(2*sizeof(float));self->mixer_.sample(out,n);for(size_t k=0;k<n;++k){double l=0,r=0;self->ground_.sample(l,r,foley::RATE);double music=self->music_.sample()*self->mixer_.master*self->mixer_.levels[0]*self->mixer_.levels[1];if(!self->mixer_.focused||self->mixer_.muted)music=0;out[k*2]=float(clamp(out[k*2]+l+music,-1.,1.));out[k*2+1]=float(clamp(out[k*2+1]+r+music,-1.,1.));}}}
+ static void callback(void*user,Uint8*data,int length){std::memset(data,0,size_t(std::max(0,length)));if(length>0){auto*self=static_cast<JourneyAudio*>(user);auto*out=reinterpret_cast<float*>(data);size_t n=size_t(length)/(2*sizeof(float));self->mixer_.sample(out,n);for(size_t k=0;k<n;++k){double l=0,r=0;self->ground_.sample(l,r,foley::RATE);self->room_.sample(l,r,self->mixer_.focused&&!self->mixer_.muted,self->mixer_.master*self->mixer_.levels[0],self->mixer_.levels[3]);double music=self->music_.sample()*self->mixer_.master*self->mixer_.levels[0]*self->mixer_.levels[1];if(!self->mixer_.focused||self->mixer_.muted)music=0;out[k*2]=float(clamp(out[k*2]+l+music,-1.,1.));out[k*2+1]=float(clamp(out[k*2+1]+r+music,-1.,1.));}}}
 public:
  static std::array<int,9> settingsLevels(){
   const char*x=std::getenv("XDG_CONFIG_HOME"),*home=std::getenv("HOME");
@@ -99,18 +102,18 @@ public:
   return loadConfig(root/"voyager-native-prototype/settings.txt").levels; // read only, never mkdir
  }
  struct Options {bool enabled=true,muted=false;int volume=100;};
- struct Stats {bool available,muted,world;int volume;uint64_t frames,dropped;std::array<uint64_t,audio84::COUNT>started;double left,right,lease;uint64_t groundStarts=0,pageTurns=0,logEntries=0;music134::Theme musicTheme=music134::None;uint64_t musicLanes=0,musicNotes=0,musicDropped=0;double musicGain=0,musicPeak=0;uint64_t servos=0,lampTones=0,materialTones=0;double servoGain=0,servoPan=0,lampHz=0;bool servoDeploy=false;std::array<uint64_t,64>soundscapeStarts{};uint64_t soundscapeSteps=0,jetGrains=0;double jetPower=0,jetLease=0;};
+ struct Stats {bool available,muted,world;int volume;uint64_t frames,dropped;std::array<uint64_t,audio84::COUNT>started;double left,right,lease;uint64_t groundStarts=0,pageTurns=0,logEntries=0;music134::Theme musicTheme=music134::None;uint64_t musicLanes=0,musicNotes=0,musicDropped=0;double musicGain=0,musicPeak=0;uint64_t servos=0,lampTones=0,materialTones=0;double servoGain=0,servoPan=0,lampHz=0;bool servoDeploy=false;std::array<uint64_t,foley::CUE_CAPACITY>soundscapeStarts{};std::array<uint64_t,foley::CUE_CAPACITY>roomStarts{};double roomGain=0,roomLease=0;uint64_t roomFrames=0,roomObservations=0;uint64_t soundscapeSteps=0,jetGrains=0;double jetPower=0,jetLease=0;};
  JourneyAudio()=default;JourneyAudio(const JourneyAudio&)=delete;JourneyAudio&operator=(const JourneyAudio&)=delete;
  ~JourneyAudio(){if(device_)SDL_CloseAudioDevice(device_);}
  void init(Options options,const std::array<int,9>&levels){
   if(device_)throw std::runtime_error("Audio already initialized");
   mixer_.muted=options.muted;mixer_.master=std::clamp(options.volume,0,100)/100.;for(size_t i=0;i<levels.size();++i)mixer_.levels[i]=std::clamp(levels[i],0,100)/100.;
   if(!options.enabled)return;
-  try{(void)audio84::bank();(void)foley::bank();(void)music134::tables();}catch(...){return;}
+  try{(void)audio84::bank();(void)foley::bank();(void)interior162::roomBank();(void)music134::tables();}catch(...){return;}
   if(SDL_InitSubSystem(SDL_INIT_AUDIO))return;SDL_AudioSpec want{},got{};want.freq=foley::RATE;want.format=AUDIO_F32SYS;want.channels=2;want.samples=512;want.callback=callback;want.userdata=this;device_=SDL_OpenAudioDevice(nullptr,0,&want,&got,0);
   if(device_)SDL_PauseAudioDevice(device_,0); // device failure is non-fatal, never a failed save
  }
- Stats stats(){lock();Stats out{device_!=0,mixer_.muted,mixer_.world,int(mixer_.master*100+.5),mixer_.frames,mixer_.dropped,mixer_.started,mixer_.motorLeft,mixer_.motorRight,mixer_.lease,ground_.starts,pages_,logs_};out.musicTheme=music_.sequencer.current<0?music134::None:music_.sequencer.lanes[music_.sequencer.current].theme;out.musicLanes=music_.sequencer.serial;out.musicNotes=music_.started;out.musicDropped=music_.dropped+music_.sequencer.droppedLanes;for(auto&lane:music_.sequencer.lanes)if(lane.used)out.musicGain+=lane.volume(music_.now);out.musicPeak=music_.peak;out.servos=servos_;out.lampTones=lampTones_;out.servoGain=servoGain_;out.servoPan=servoPan_;out.servoDeploy=servoDeploy_;out.lampHz=lampHz_;out.materialTones=materialTones_;out.soundscapeStarts=soundscapeStarts_;out.soundscapeSteps=soundscape_.steps;out.jetPower=ground_.power;out.jetLease=ground_.lease;out.jetGrains=ground_.grains;unlock();return out;}
+ Stats stats(){lock();Stats out{device_!=0,mixer_.muted,mixer_.world,int(mixer_.master*100+.5),mixer_.frames,mixer_.dropped,mixer_.started,mixer_.motorLeft,mixer_.motorRight,mixer_.lease,ground_.starts,pages_,logs_};out.musicTheme=music_.sequencer.current<0?music134::None:music_.sequencer.lanes[music_.sequencer.current].theme;out.musicLanes=music_.sequencer.serial;out.musicNotes=music_.started;out.musicDropped=music_.dropped+music_.sequencer.droppedLanes;for(auto&lane:music_.sequencer.lanes)if(lane.used)out.musicGain+=lane.volume(music_.now);out.musicPeak=music_.peak;out.servos=servos_;out.lampTones=lampTones_;out.servoGain=servoGain_;out.servoPan=servoPan_;out.servoDeploy=servoDeploy_;out.lampHz=lampHz_;out.materialTones=materialTones_;out.roomGain=room_.gain;out.roomLease=room_.lease;out.roomFrames=room_.frames;out.roomObservations=interior_.steps;out.roomStarts=roomStarts_;out.soundscapeStarts=soundscapeStarts_;out.soundscapeSteps=soundscape_.steps;out.jetPower=ground_.power;out.jetLease=ground_.lease;out.jetGrains=ground_.grains;unlock();return out;}
  // Main-thread commands only, admitted through the same synchronized world gate.
  void play(const char*cue,double gain,double pan){
   lock();if(device_&&mixer_.world){auto before=ground_.starts;ground_.play(cue,gain,pan);if(ground_.starts!=before){++servos_;servoGain_=gain;servoPan_=pan;servoDeploy_=std::strcmp(cue,"lampDeploy")==0;}}unlock();
@@ -124,8 +127,8 @@ public:
  void materialArrivals(size_t count){
   auto c=materialCue();lock();if(device_&&mixer_.world)for(size_t i=0;i<std::min(size_t(24),count);++i)if(ground_.tone(c.hz,c.seconds,c.triangle,c.volume,c.ui))++materialTones_;unlock();
  }
- void toggleMute(){lock();mixer_.muted=!mixer_.muted;mixer_.clear();ground_=foley::Mixer{};music_.clear();unlock();observer_.reset();soundscape_.reset();}
- void silence(){lock();mixer_.clear();ground_=foley::Mixer{};music_.clear();unlock();observer_.reset();soundscape_.reset();previousWorld_=false;}
+ void toggleMute(){lock();mixer_.muted=!mixer_.muted;mixer_.clear();ground_=foley::Mixer{};music_.clear();room_.clear();unlock();observer_.reset();soundscape_.reset();interior_.reset();}
+ void silence(){lock();mixer_.clear();ground_=foley::Mixer{};music_.clear();room_.clear();unlock();observer_.reset();soundscape_.reset();interior_.reset();previousWorld_=false;}
  void sync(const JourneyScene&scene,bool closing=false,const JourneyScene::Outcome*outcome=nullptr,double elapsed=0){
   auto p=scene.panel();auto v=p.state;
   bool audible=v.focused,active=audible&&!v.paused&&!v.blocked&&!closing&&!p.confirming&&!p.panelFocus&&!p.library.open&&!p.gear.open&&!p.atlas.open()&&!p.orbitMap.open()&&!p.cargoOpen&&p.modal.empty()&&!p.releaseRequired;
@@ -133,7 +136,7 @@ public:
   // array avoids any main-thread allocation while holding the device mutex.
   struct Commands {struct C{audio84::Cue cue;double gain,pan,speed;};std::array<C,16>items{};size_t n=0;void play(audio84::Cue cue,double g=1,double p=0,double s=1){if(n<items.size())items[n++]={cue,g,p,s};}} commands;
   if(active)observer_.update(scene.controller().journey(),v.generation,commands);else observer_.reset();
-  const auto selection=active?music134::observe(scene.controller().journey()):music134::Selection{};
+  const auto selection=active&&!p.roomInterior?music134::observe(scene.controller().journey()):music134::Selection{};
   // Main thread owns observation/RNG; callback sees only fixed mixer commands.
   // Consume only successful owner ticks, never a redraw, save or UI action.
   bool accepted=outcome&&outcome->kind==JourneyScene::Kind::Model&&outcome->result.code==JourneyController::Code::Applied;
@@ -141,18 +144,41 @@ public:
   bool soundOpen=active&&device_&&!mixer_.muted&&mixer_.master>0&&mixer_.levels[0]>0;
   if(!soundOpen||(outcome&&(outcome->result.code==JourneyController::Code::Reloaded||outcome->kind==JourneyScene::Kind::Failure)))soundscape_.reset();
   auto ambient=soundOpen?soundscape_.observe(scene.controller().journey(),v.generation,groundTick?&outcome->result.ground:nullptr,groundTick?outcome->result.ground.elapsed:elapsed,accepted):JourneySoundscape::Commands{};
+  bool interiorOpen=audible&&!v.paused&&!v.blocked&&!closing&&!p.confirming&&!p.panelFocus&&!p.library.open&&!p.gear.open&&!p.atlas.open()&&!p.orbitMap.open()&&!p.cargoOpen&&p.modal.empty();
+  interior162::Observation roomCommands;
+  if(!interiorOpen||!device_||mixer_.muted||mixer_.master<=0||mixer_.levels[0]<=0||outcome&&(outcome->result.code==JourneyController::Code::Reloaded||outcome->kind==JourneyScene::Kind::Failure))interior_.reset();
+  else if(accepted){const auto&j=scene.controller().journey();if(j.surfaceActive()){
+   auto view=j.surface();interior162::Sample s;s.seed=view.world().seed;s.phase=view.passenger().phase;s.clock=view.clock();
+   if(view.rooms()&&view.rooms()->inside&&!view.recovery().phase){const auto&a=*view.rooms()->inside;s.interior=true;s.site=a.site;s.phase=a.phase;s.walk=a.walk;}
+   roomCommands=interior_.observe(s,v.generation,groundTick?outcome->result.ground.sequence:0,groundTick,true);
+  }else interior_.reset();}
+  bool newRoomEvents=false;double eventClock=0;uint64_t eventHash=1469598103934665603ull;
+  if(outcome&&!outcome->result.roomEvents.empty()){
+   const auto&j=scene.controller().journey();if(j.surfaceActive())eventClock=j.surface().clock();
+   auto hash=[&](const std::string&s){for(unsigned char c:s){eventHash^=c;eventHash*=1099511628211ull;}};
+   for(const auto&e:outcome->result.roomEvents){hash(e.type);hash(e.id);hash(std::to_string(e.value));hash(std::to_string(e.pan));hash(std::to_string(e.duration));hash(std::to_string(e.pitch));hash(e.dialogue?"overlay":"world");}
+   newRoomEvents=!roomEventValid_||roomEventGen_!=v.generation||roomEventClock_!=eventClock||roomEventHash_!=eventHash;
+   roomEventValid_=true;roomEventGen_=v.generation;roomEventClock_=eventClock;roomEventHash_=eventHash;
+  }
   lock();
+  if(!interiorOpen||!device_||mixer_.muted||mixer_.master<=0||mixer_.levels[0]<=0||outcome&&outcome->result.code==JourneyController::Code::Reloaded)room_.clear();
+  if(outcome&&outcome->result.code==JourneyController::Code::Reloaded)roomEventValid_=false;
   if(!audible||!active&&previousWorld_||generation_&&generation_!=v.generation){mixer_.clear();ground_=foley::Mixer{};music_.clear();}
   if(!active||!device_||mixer_.muted||mixer_.master<=0||mixer_.levels[0]<=0||mixer_.levels[1]<=0)music_.clear();else music_.select(selection.theme,selection.seed);
   ground_.visible=audible;ground_.open=active&&device_!=0;ground_.muted=mixer_.muted;
   ground_.target=mixer_.levels;ground_.target[0]*=mixer_.master;
   mixer_.focused=audible;mixer_.world=active;generation_=v.generation;previousWorld_=active;
   if(active){auto&j=scene.controller().journey();if(j.phase()==Journey::Phase::Flight||(j.phase()==Journey::Phase::Return&&j.returning().arrived())){auto&s=(j.phase()==Journey::Phase::Flight?j.flight():j.returning().trajectory()).ship();mixer_.drive(s.leftPower,s.rightPower,s.inOrbit);}else mixer_.drive(0,0,false);for(size_t i=0;i<commands.n;++i){auto&c=commands.items[i];mixer_.play(c.cue,c.gain,c.pan,c.speed);}}
-  if(outcome&&outcome->result.code==JourneyController::Code::Applied&&audible&&!v.paused&&!v.blocked&&!closing&&device_&&!mixer_.muted&&mixer_.master>0&&mixer_.levels[0]>0){
+  if(newRoomEvents&&outcome&&outcome->result.code==JourneyController::Code::Applied&&audible&&!v.paused&&!v.blocked&&!closing&&device_&&!mixer_.muted&&mixer_.master>0&&mixer_.levels[0]>0){
    bool wasOpen=ground_.open;ground_.open=true;
-   for(auto&e:outcome->result.roomEvents){if(e.type=="play")ground_.play(e.id.c_str(),e.value,e.pan,e.pitch);else if(e.type=="tone")ground_.tone(e.value,e.duration,true,e.gain,false);}
+   for(auto&e:outcome->result.roomEvents){if(e.type=="play"){int k=foley::index(e.id);if(ground_.play(e.id,e.value,e.pan,e.pitch,e.dialogue)&&k>=0)++roomStarts_[size_t(k)];}else if(e.type=="tone")ground_.tone(e.value,e.duration,true,e.gain,false);}
    ground_.open=wasOpen;
    }
+  if(interiorOpen&&device_&&!mixer_.muted&&roomCommands.updated){
+   bool wasOpen=ground_.open;ground_.open=true;
+   for(size_t n=0;n<roomCommands.size;++n){const auto&c=roomCommands.cues[n];int k=foley::index(c.id);if(ground_.play(c.id,c.gain,c.pan,c.pitch)&&k>=0)++roomStarts_[size_t(k)];}
+   ground_.open=wasOpen;if(groundTick)room_.drive(roomCommands.room&&mixer_.levels[3]>0);
+  }
   if(soundOpen&&accepted){
    if(ambient.stop)ground_.clearFamily(2);
    for(size_t i=0;i<ambient.size;++i){auto&c=ambient.items[i];if(ground_.play(c.id,c.gain,c.pan,c.pitch)){int k=foley::index(c.id);if(k>=0)++soundscapeStarts_[size_t(k)];}}

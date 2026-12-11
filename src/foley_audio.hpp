@@ -4,12 +4,14 @@
 #include "recovery_audio_data.hpp"
 #include "core.hpp"
 #include "gate_audio_data.hpp"
+#include "interior_audio_data.hpp"
 #include "foley_data.hpp"
 #include "lighting_audio_data.hpp"
 #include "wind_audio.hpp"
 #include <array>
 namespace vy::foley {
 constexpr int RATE = 22050;
+inline constexpr size_t CUE_CAPACITY=96; //162 bounded callback indices, checked during main-thread bank warmup.
 constexpr double TAU = 6.283185307179586;
 struct Noise {
   uint32_t s = 16777619;
@@ -102,8 +104,10 @@ inline const std::vector<Sample> &bank() {
     for (auto &s : bookSpecs) a.push_back({s.id, s.family, synth(s)});
     for(auto&s:recoverySpecs)a.push_back({s.id,s.family,synth(s)});
     for(auto&s:gateSpecs)a.push_back({s.id,s.family,synth(s)});
+    for(auto&s:interiorSpecs)a.push_back({s.id,s.family,synth(s)});
     a.push_back({"jet", 4, jetPCM()});
     a.push_back({"windPass", 1, startup::windSamples()});
+    if(a.size()>CUE_CAPACITY)throw std::runtime_error("Foley bank exceeds fixed callback capacity");
     return a;
   }();
   return all;
@@ -124,7 +128,7 @@ struct Mixer {
     bool grain = false, burn = false;
   };
   std::array<Voice, 16> voices{};
-  std::array<double, 64> last{};
+  std::array<double, CUE_CAPACITY> last{};
   std::array<double, 9> levels{{1, .25, 1, 1, 1, 1, 1, 1, 1}}, target = levels;
   bool open = false, muted = false, command = false, visible = true;
   uint32_t serial = 0;
@@ -136,10 +140,9 @@ struct Mixer {
     bool triangle = false, ui = false;
   };
   std::array<Tone, 8> tones{};
-  std::array<uint64_t, 64> started{};
+  std::array<uint64_t, CUE_CAPACITY> started{};
   static bool uiCue(const std::string &id) {
-    return id == "packClose" || id == "stack" || id == "mark" || id == "send" || id == "receive" ||
-           id == "logEntry" || id == "pageTurn" || id == "partial" || id == "deny" || id == "detent" || id == "panel";
+    return interiorUICue(id);
   }
   void setVisible(bool value) {
     visible = value;
@@ -214,18 +217,19 @@ struct Mixer {
   bool usable(int family) const {
     return visible && open && !muted && target[0] > 0 && target[family] > 0;
   }
-  bool play(const std::string &id, double amp = 1, double pan = 0, double pitch = 1) {
+  bool play(const std::string &id, double amp = 1, double pan = 0, double pitch = 1,bool overlay = false) {
     int k = index(id);
     if (k < 0)
       return false;
     const auto &s = bank()[k];
-    bool ui = uiCue(id);
+    bool ui = uiCue(id)||overlay;
     double gap = id == "deny" ? .21 : id == "hoof" ? .075 : .028;
     if (!visible || (!open && !ui) || muted || target[0] <= 0 || target[s.family] <= 0 ||
         !std::isfinite(amp) || !std::isfinite(pan) || !std::isfinite(pitch) || amp <= .007 ||
         clock - last[k] < gap)
       return false;
     int rank = s.family == 2                                                  ? -1
+               : interiorAlarmCue(id) ? 3
                : ui                                                           ? 2
                : id.rfind("boot", 0) == 0 || id == "hoof" || id == "windPass" ? 0
                                                                               : 1;
@@ -249,7 +253,7 @@ struct Mixer {
     }
     if (s.family != 2)
       ++serial;
-    double variation = s.family == 2 || ui ? 1 : 1 + (int((serial * 7u) % 13u) - 6) * .004;
+    double variation = s.family == 2 || ui || interiorAlarmCue(id) ? 1 : 1 + (int((serial * 7u) % 13u) - 6) * .004;
     pan = clamp(pan, -1., 1.);
     voices[seat] = {k,
                     rank,
