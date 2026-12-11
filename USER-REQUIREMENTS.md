@@ -1,3 +1,25 @@
+# Ronda163 — replanteo N-01 consultivo
+
+Fuentes **0.163.0 / base1.7.50 parcial**. En EVA, sobre la superficie, el panel
+ofrece **Replanteo N-01 / solo consulta**. Flechas o stick desplazan el plano;
+los botones laterales lo mueven16unidades, dentro del rango original76..174.
+Se proyectan cuatro apoyos y el acceso sobre el terreno actual, con los motivos
+originales de rechazo: pendiente, suelo hueco, nave, EVA, estructuras, flora y filón.
+La consulta nativa funciona incluso sin maletín. Muestra kits EVA libres/protegidos
+pero NO los reserva ni consume: no es todavía `beginPlan/found` del original.
+**Verde no funda**. Fundación persistente, hábitat, interiores y armario siguen
+pendientes de la autoridad de almacenamiento por mundo y sus traspasos.
+El plano es efímero y no tiene colisión. Mientras está abierto no avanzan mundo,
+arma, clima ni recursos; foco, pausa y liberación de controles aíslan su entrada.
+F5 guarda la partida y conserva la vista; recargar la cierra. Enter predeterminado
+cancela. No se introduce ningún formato, saldo ni inventario alternativo.
+Las reservas son sólo las entidades nativas existentes: no se regenera fieldLayout
+ni se fingen edificios Web ausentes. Expediciones se conserva; fortalezas/oleadas/F0
+siguen aplazados. Sin promesa de paridad global o hardware/FPS físicos.
+QA declarada:771casos originales1750, ambos propietarios inicial/Return byteexactos,
+sanitizadores focales de geometría, SDL/GL con regresión162/161 y humo de guardado.
+Resultado oficial en `cierres/RONDA-163.md` al cerrar. Sin ZIP/Drive/jugable nuevo.
+
 # Ronda162 — respuesta audiovisual de interiores
 
 Fuentes **0.162.0 / base1.7.50 parcial**. L-07 y D-12 incorporan ambiente

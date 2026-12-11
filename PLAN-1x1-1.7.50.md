@@ -2,7 +2,7 @@
 
 ## Base y estado
 
-- Fuentes0.162.0, guía1.7.50 **parcial**. Base anterior137 e implementación heredada614 preservadas. Histórico de bloques hasta144: `PLAN-1x1-1.7.37.md`, cierres y contratos individuales; no reescribirlos como si usaran1750.
+- Fuentes0.163.0, guía1.7.50 **parcial**. Base anterior137 e implementación heredada614 preservadas. Histórico de bloques hasta144: `PLAN-1x1-1.7.37.md`, cierres y contratos individuales; no reescribirlos como si usaran1750.
 - Procedencia, inventario755archivos/delta137 y reconstrucción exacta: `reference/BASE-MIGRATION-1750-145.md` y `reference/BASE-1750-DELTA-145.json`. Adopción145 no equivale a integrar los cambios funcionales1750.
 - Orden expresa mantenida: **fortalezas, oleadas y F0 aplazadas**. No portar combate, cofres, guarnición, silueta orbital, reentrada, bancos de pruebas o bootstrap de esas ramas aunque estén corregidos en1750. S0 ordinaria sí permanece incluida.
 
@@ -128,3 +128,20 @@ Plan y QA proporcional: `rounds/000162-interior-feedback.json`; cierre único
 Siguiente: estudiar hábitat ordinario y almacenamiento por mundo antes del locker;
 original exige bunk, ownerAccess y proximidad, no acceso remoto/S0 inventado.
 Expediciones preservado; fortalezas/oleadas/F0 aplazados, sin distribución rutinaria.
+
+## Ronda163 — inspección funcional de emplazamientos N-01
+Consulta integrada en el panel de EVA superficial, no un módulo mecánico aislado.
+`habitat_survey.hpp` adapta footprint/rango/offset1750 con precedencia exacta y
+cuatro pies/HATCH; `journey_habitat_survey.hpp` consume terreno editado, suelo de
+actor/iceCaps, flora no cortada, filones aún presentes y reservas nativas reales.
+No invoca fieldLayout ni fabrica hábitat/puesto/baliza que no exista en el dueño.
+Scene mantiene exclusivamente apertura/offset; modal sin tick de owner incluso en
+neutral/foco/F5/resize. Plano encima de nave/vegetación, razón y kit libre/protegido;
+PC teclado/ratón/stick, pasos16 y límites76..174, defaultcancel, pausa y reload.
+El acceso sin kit es extensión CONSULTIVA explícita, no paridad con beginPlan/found
+Web. No funda, consume, reserva, renombra ni abre locker; verde sólo describe este
+snapshot. No serializa UI ni cambia State/Journey/Session/economía/modelo/App.
+Próximo consumidor: la fundación persistente deberá revalidar el mismo footprint
+en un candidato con kit libre y publicar hábitat+stock por mundo sin duplicar
+recursos en viajes/Return/S0. Esa unidad sí exige matriz completa; interior/locker
+después. QA163 proporcional y límites en plan/cierre163, sin distribución rutinaria.

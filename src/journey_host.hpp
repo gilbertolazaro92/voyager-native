@@ -344,13 +344,14 @@ public:
    glBegin(GL_QUADS);JourneyEnvironment::tint(backgroundClock,s.spaceBlend,rect);glEnd();
    surfaceFX_.draw(fluidLava,cx,cy,backgroundClock,s.spaceBlend,true,layout,width_,height_,dw,dh);
    lighting_.draw(w,crust,e,lightPose,s,backgroundClock,lamp_.on,camera,layout,width_,height_,dw,dh,daylight,rigTravel);glBegin(GL_QUADS);
-   if(j.surfaceActive()){
+   panel.survey.draw(j,cx,cy,rect); //163 readable above ship/trees, still no collision.
+   if(j.surfaceActive()&&!panel.survey.open){
     rect(430,100,234,28,0x14283ddd);text(lamp_.on?"LUZ AUTO ON / L / LB":"LUZ OFF / L / LB",438,109,0x99e3dbff);
     auto v=j.surface();rect(10,145,410,38,0x14283ddd);text("HP "+JourneyVisual::integer(v.vital().health)+"  JET "+JourneyVisual::integer(e.fuel)+"  "+(v.tool().fire?"ARMA":"TALADRO"),18,151,0xe7e1c7ff);
     text(v.recovery().phase?"RECUPERACION EN CURSO":"C / RB / click: herramienta  Q / B: cambiar",18,168,0x99e3dbff);
    }
-   rect(10,100,220,36,0x14283ddd);text("ALT "+JourneyVisual::integer(s.altitude)+"  VX "+JourneyVisual::integer(s.vx)+"  VY "+JourneyVisual::integer(s.vy),18,108,0xe7e1c7ff);
-   rect(18,124,100,4,0x365968ff);rect(18,124,s.fuel,4,s.fuel<15?0xff847aff:0x64d8b5ff);text("FUEL "+JourneyVisual::integer(s.fuel),128,121,0xe7e1c7ff);
+   if(!panel.survey.open){rect(10,100,220,36,0x14283ddd);text("ALT "+JourneyVisual::integer(s.altitude)+"  VX "+JourneyVisual::integer(s.vx)+"  VY "+JourneyVisual::integer(s.vy),18,108,0xe7e1c7ff);
+   rect(18,124,100,4,0x365968ff);rect(18,124,s.fuel,4,s.fuel<15?0xff847aff:0x64d8b5ff);text("FUEL "+JourneyVisual::integer(s.fuel),128,121,0xe7e1c7ff);}
   }else if(j.phase()==Journey::Phase::Station){
    const auto&v=j.station().session().yard().visit();auto cam=deck139::camera(v);double scale=cam.scale;
    bool exterior=station138::air(v);double progress=station138::progress(v),deckAlpha=station138::overlay(v);auto at=station138::poseAt(674,445,progress);
@@ -378,10 +379,10 @@ public:
    for(size_t i=0;i<v.actions().size();++i){auto action=v.actions()[i];text(action.key+": "+action.label+" "+action.to,16,129+i*18,0xf4cf82ff);}
    if(j.station().holding())text("Salida aceptada: reentrada desde panel",16,210,0xe7e1c7ff);
   }else{text(panel.title,150,180,0x99e3dbff);text(panel.location,150,210,0xe7e1c7ff);rect(100,280,450*panel.progress,8,0x64d8b5ff);text(j.phase()==Journey::Phase::Return?"Regreso local: espera la orbita de origen":"Guarda y acepta llegada desde panel",100,320,0xf4cf82ff);}
-  clip={10,6,650,84};rect(10,6,650,84,0x142435ee);text("EXPEDICION / VISTA EXPERIMENTAL",18,14,0x99e3dbff);auto audio=audio_.stats();rect(548,10,106,18,0x294b65ff);text(!audio.available?"AUDIO NO DISP.":audio.muted?"AUDIO OFF":"AUDIO ON",552,15,0xf4cf82ff);paragraph(JourneyVisual::guidance(j,panel),18,34,104,4,0xe7e1c7ff);
+  clip={10,6,650,84};rect(10,6,650,84,0x142435ee);text("EXPEDICION / VISTA EXPERIMENTAL",18,14,0x99e3dbff);auto audio=audio_.stats();rect(548,10,106,18,0x294b65ff);text(!audio.available?"AUDIO NO DISP.":audio.muted?"AUDIO OFF":"AUDIO ON",552,15,0xf4cf82ff);paragraph(panel.survey.open?"Replanteo N-01 consultivo. Mueve el plano; no se funda ni se gastan materiales.":JourneyVisual::guidance(j,panel),18,34,104,4,0xe7e1c7ff);
   clip={10,449,650,87};paragraph(notice_,16,452,106,3,0xf4cf82ff);text("WASD/ejes: mover / Espacio/A: primaria / E/X: contexto",16,496,0xd9e5efff);text("Tab/Back: panel / F5/Y: guardar / Esc/Start: pausa",16,511,0xd9e5efff);text("M / R3 / clic AUDIO: silencio - Cerrar: guardar / descartar",16,526,0xd9e5efff);
   for(const auto&paint:panel.paint()){clip=paint.rect;if(paint.kind==JourneyPanel::Paint::Kind::Fill)rect(clip.x,clip.y,clip.w,clip.h,paint.rgba);else text(paint.text,clip.x,clip.y,paint.rgba);}
-  if(j.surfaceActive()&&j.modal().empty()&&!panel.library.open&&!panel.gear.open&&!panel.returnBook.open()&&!panel.atlas.open()&&!panel.orbitMap.open()&&!panel.cargoOpen&&!panel.confirming&&!closing_&&(j.phase()==Journey::Phase::Flight||j.phase()==Journey::Phase::Return)){
+  if(!panel.survey.open&&j.surfaceActive()&&j.modal().empty()&&!panel.library.open&&!panel.gear.open&&!panel.returnBook.open()&&!panel.atlas.open()&&!panel.orbitMap.open()&&!panel.cargoOpen&&!panel.confirming&&!closing_&&(j.phase()==Journey::Phase::Flight||j.phase()==Journey::Phase::Return)){
    clip={0,0,674,445}; // Screen-space: above world exposure/HUD, never the side panel.
    text("SACO",362,151,0xf4cf82ff);rect(398,151,12,12,0x1d3548ff);rect(402,148,4,3,0xe7c995ff);rect(399,152,10,9,0xb5813fff);
    materials_.draw(404,156,rect);

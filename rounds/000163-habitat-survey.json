@@ -1,0 +1,82 @@
+{
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.zip": "15cc87fe903d9e24060a2650f247f2572958b9f74d087d759cdac98a5188ddee",
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.md": "e0f69b1da03a4e603ba16c183f49ab480fd10c9e0961cee1a80c341fb28c1298",
+    "/home/user/mantenimiento/limpieza-post142/drive.json": "6a065ce22aa901088188be84f9d41f9cf23043f3b9fd0cb5a2a0fc4c44adff05",
+    "/home/user/mantenimiento/limpieza-post142/resultado.json": "a6a8be65682c0c239a375b206340a3cf47b5b24ed8171dad84de9121463c7c58",
+    "/home/user/voyager-native/bin/voyager-native-i686": "67976ac99af3b7869b29f4fc1cd40aabbd30f845be4836597e1bd87ec152d489",
+    "/home/user/entregas/voyager-native-0.159.0-i686-verificacion.json": "0fb4e14ec56c779e7ea9118c2e3be199ea30923de1d29d3406f3ff3d00d008d1"
+  },
+  "id": "163",
+  "tag": "ronda-163",
+  "closure": "cierres/RONDA-163.md",
+  "shared_owners": false,
+  "planning_note": "PLAN PREVIO163: unidad funcional de replanteo N01 CONSULTIVO integrada ahora en JourneyPanel/Scene/Host, no modulo aislado ni fundacion falsa. Original1750 footprint/buildRange/previewX: geometria4pies/HATCH, 11rechazos ordenados, envoltura/rangos y tileactual/plantas/arboles/filones/reservas. Snapshotprestado kernel y adaptadorGroundSurfaceView vigente; sin fieldLayout nuevo, reservas soloentidades nativas ya integradas. Survey accesible en EVA superficial, incluso sin kit, extensionconsulta nativa explicita; NO equivale beginPlan/found original que requieren habkit. Desplazamiento teclas/stick y botones16px, rango76..174; ghost sin colision ni terraformar ni stock, motivo y kit libre/protegido solo informativos. Pausa/foco/neutral/device/stale aislados; F5 conserva presentacion, reload cierra; no persistir plan, no RNG. No fundar/locker/rename/monousuario fingido. Desbloquea proxima unidad fundacionpersistente/owners por mundo, requerida antes locker. QA original footprint geometria/razones/prioridad/boundaries y previewclamp en muchos snapshots1750, CPU scene inicial+Return+bytescomplete sinmutacion, ASanUBSanLSan focal, SDL teclado/raton/pad/foco/pausa/F5/reload/resize y regresion162literal+humo. No App/State/Journey/owners/codec/economia por tanto QA enfocada, sin matrizcostumbre. RespetarExpediciones/fortalezasaplazadas; sinjugable/ZIP/Drive. Revision163: neutral mientras survey no llama owner.frame (ni para armar), UI mueve sin state.armed y no ofrece otros modales. Ghost se dibuja DESPUES de nave/iluminacion para ver la reserva bloqueada; ocultar HUD de herramienta/altitud debajo de su banner. Testcabin usa embarque real, no phase ready incoherente. SDLdev992/GL0 y CPUdev5996PASS antes de pulido/render y aserciones flora.",
+  "changed": "Replanteo N01 consultivo integrado: geometria, restricciones1750 y vista previa sobre superficie actual; desplazamiento PC y motivos de rechazo. Sin fundar ni reservar/gastar kit, sin guardado/modelo/economia nuevos. Fuentes0.163.0/base1.7.50 parcial.",
+  "not_tested": "Fundacion persistente, habitat/interior/locker no integrados. Sin matriz completa/i686/SDLsan/App completo, hardware/FPS/audio/mando fisicos ni paridad global/Web. Consulta nativa no equivale a construir en original.",
+  "risks": "Replanteo es efimero y consultivo: verde no funda ni garantiza una obra futura; se debera revalidar al publicar. Reservas reflejan solo entidades nativas existentes, no edificios Web ausentes.",
+  "next": "Fundacion persistente por mundo: consumir habkit libre una vez y publicar hab con el unico stock en todos los owners/viajes; matriz completa antes de abrir interiores/locker.",
+  "changes": [
+    "rounds/000163-habitat-survey.json",
+    "src/habitat_survey.hpp",
+    "src/journey_habitat_survey.hpp",
+    "src/journey_panel.hpp",
+    "src/journey_scene.hpp",
+    "src/journey_host.hpp",
+    "src/build_identity.hpp",
+    "tests/survey163_tests.cpp",
+    "tests/survey163_kernel_tests.cpp",
+    "tests/survey163_sdl_tests.cpp",
+    "tests/interior162_sdl_tests.cpp",
+    "tools/check-survey163.py",
+    "tools/oracle-survey163.cjs",
+    "reference/survey1750-163/oracle.jsonl.gz",
+    "reference/survey1750-163/provenance.json",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.50.md",
+    "reference/active-version.json",
+    "package.json",
+    "package-lock.json"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "survey163-original-cpu-sanitizers",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-survey163.py",
+          "cpu",
+          "{scratch}"
+        ],
+        "expect": "SURVEY163_CPU_PASS",
+        "timeout": 1800
+      },
+      {
+        "name": "survey163-sdl",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-survey163.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "SURVEY163_SDL_PASS",
+        "timeout": 1800
+      }
+    ],
+    "humo": [
+      {
+        "name": "survey163-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-survey163.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "SURVEY163_SMOKE_PASS",
+        "timeout": 900
+      }
+    ]
+  }
+}
