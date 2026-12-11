@@ -8,7 +8,7 @@ struct JourneyHabitatSurvey {
  bool open=false,confirm=false;int slot=-1;double offset=0;
  static bool available(const Journey&j){
   if(!j.surfaceActive()||!j.modal().empty())return false;
-  auto v=j.surface();return v.access().free()&&v.passenger().onGround&&!v.recovery().phase&&v.vital().health>0&&!(v.rooms()&&v.rooms()->inside)&&std::abs(v.passenger().y-actorSurface(v.world(),v.passenger().x-v.passenger().w/2,v.passenger().x+v.passenger().w/2))<=2;
+  auto v=j.surface();return v.access().free()&&v.passenger().onGround&&!v.recovery().phase&&v.vital().health>0&&!v.interior()&&std::abs(v.passenger().y-actorSurface(v.world(),v.passenger().x-v.passenger().w/2,v.passenger().x+v.passenger().w/2))<=2;
  }
  void close()noexcept{open=false;offset=0;slot=-1;confirm=false;}
  bool show(const Journey&j,double width=674){if(!available(j)){close();return false;}slot=-1;confirm=false;offset=j.surface().passenger().facing*std::min(93.,habitat163::range(width));open=true;return true;}

@@ -1,0 +1,139 @@
+{
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.zip": "15cc87fe903d9e24060a2650f247f2572958b9f74d087d759cdac98a5188ddee",
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.md": "e0f69b1da03a4e603ba16c183f49ab480fd10c9e0961cee1a80c341fb28c1298",
+    "/home/user/mantenimiento/limpieza-post142/drive.json": "6a065ce22aa901088188be84f9d41f9cf23043f3b9fd0cb5a2a0fc4c44adff05",
+    "/home/user/mantenimiento/limpieza-post142/resultado.json": "a6a8be65682c0c239a375b206340a3cf47b5b24ed8171dad84de9121463c7c58",
+    "/home/user/voyager-native/bin/voyager-native-i686": "67976ac99af3b7869b29f4fc1cd40aabbd30f845be4836597e1bd87ec152d489",
+    "/home/user/entregas/voyager-native-0.159.0-i686-verificacion.json": "0fb4e14ec56c779e7ea9118c2e3be199ea30923de1d29d3406f3ff3d00d008d1"
+  },
+  "id": "165",
+  "tag": "ronda-165",
+  "closure": "cierres/RONDA-165.md",
+  "shared_owners": true,
+  "planning_note": "PLAN PREVIO165: bloque N01 esclusa/camarote, acceso original1750 t>=1 EVA libre suelo distancia horizontal/vertical estricta<25; dos salas266/340, transiciones229/36, flash.18/.24, walk100xfactor y clamps14; salir umbral real sin teletransporte a nave. Visita separada de vestigios y de Record ambiental; Native36 wrapper limitado a35, checksum/length, validacion tipada identidad/entrada unicamentehab completo+EVA libre+sinotra visita/rescate. Native1..35 sinvisita byteexactos. Captura/restaura por State; environments historicos/parking borran SOLO visita no puesto ni stockactual; coleccion exterior/tiro/mineria/despegue/survey bloqueados dentro. En interior solo enfriamiento marcas, no clima/fisica/servicio gratis; renderdos salas simplificado PCGL14 y HUD separado, musica/sonido exterior suspendidos. No locker/nombre/curacion/stocknuevo ni part::Sources.habitation. QA matriz completa por State/save/owners, oraculo independiente original1750 para atHab/walk/transiciones y regresion164 completa, typed corrupciones/CRC/IO/OOM, initial+returned y reload/context/control. Limpieza explicita trasQA: regenerables y binariosQA conservando logs/evidencia comprimida/fuentes/historicos/partidas/entregas/Git/operativos externos. Respaldo fuentes con bundleGit/referencias completas137+delta1750/manifiestoSHA, nojugable, subirDrive por ordenexpresa y unica consulta remota sizeMD5. No borrarDrive, no enmendar164. Precisado serializacion: environment/currentNative son tambien el Native persistente de la visita actual, con surrogate Access fuera y frame real validado syncGround/syncPhysical; SOLO parkedNative borra visita. Historial de nave y recursos no adquiere autoridad adicional. Archivo Journey existente estricto sin ensanchar formatos. Desarrollo165: nuevo limite36 actualizado en SurfaceFlight::Surface (ademas importador); guardas VY164_ENTRY/VY164_SDL_ENTRY son unica diferencia literal de suites164 comprobada contra tag164; sinasercionesrelajadas. Native36 serializa solo sala/x/direccion, reinicia fase/walk/flash en loader original1750, porloque F5 conserva posicion pero no animaciontransitoria. Devfocal165 PASS2212 nuevo (sin ejecutar main164 en ese smoke rapido; matriz oficial SI ejecuta164literal); SDLdev1418 GL0 incluye164/163/162/161. Capturas960y640 inspeccionadas: interiorlegible960, texto640 fragmentado por escalado preexistente, no acreditartipografia640. OOM de salida prepara flashreciencargado .2 ANTESdearmarfallos; no cambiaproductoparahacerloinstantaneo. Todaalloc conState/Session antescommit;6fallossalida porowner. Guía de respaldo actualizada1750 y referencia137 completa archivada incluyendo pyc como bytes, verificada contra dependencias de delta1750. Respaldo/limpieza se ejecutaran DESPUES cierre, no reclasificarcomo resultadosdeQA.",
+  "changed": "Interior N01: entrada, esclusa/camarote, movimiento/salida segura, visita persistente Native36 y controles/presentacion PC; fuentes0.165.0/base1.7.50 parcial. Limpieza y respaldo pedidos explicitamente.",
+  "not_tested": "Armario/renombrado/multiplayer no integrados. No App completo, SDLsan, hardware/FPS/audio/mando fisicos, paridad global ni partidasWeb; fortalezas/oleadas/F0 aplazadas.",
+  "risks": "Native36 requiere lector165. Interior visual simplificado; sin armario ni curacion. Mesa/mando virtual no equivalen a hardware fisico. Texto a640 fragmentado por escalado preexistente; no corregido en esta ronda.",
+  "next": "Almacenamiento propio por mundo y renombrado con autoridad unica, sin locker regional ni stock duplicado; conservar Expediciones.",
+  "changes": [
+    "rounds/000165-habitat-interior.json",
+    "src/habitat_visit.hpp",
+    "src/habitat_interior.hpp",
+    "src/journey_habitat_art.hpp",
+    "src/state.hpp",
+    "src/surface_state.hpp",
+    "src/surface_tick.hpp",
+    "src/vestige_room_tick.hpp",
+    "src/ground_surface_view.hpp",
+    "src/surface_flight_owner.hpp",
+    "src/return_flight.hpp",
+    "src/journey_habitat_survey.hpp",
+    "src/journey_panel.hpp",
+    "src/journey_host.hpp",
+    "src/journey_soundscape.hpp",
+    "src/journey_audio.hpp",
+    "src/journey_visual.hpp",
+    "src/build_identity.hpp",
+    "tests/interior165_tests.cpp",
+    "tests/interior165_sdl_tests.cpp",
+    "tests/interior165_legacy_tests.cpp",
+    "tools/check-interior165.py",
+    "tools/oracle-interior165.cjs",
+    "tools/pack_source_snapshot.py",
+    "reference/interior1750-165/oracle.jsonl.gz",
+    "reference/interior1750-165/provenance.json",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.50.md",
+    "reference/active-version.json",
+    "package.json",
+    "package-lock.json",
+    "src/journey.hpp",
+    "src/expedition_handoff.hpp",
+    "tests/foundation164_tests.cpp",
+    "tests/foundation164_sdl_tests.cpp",
+    "src/main.cpp"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "interior165-oracle",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-interior165.py",
+          "oracle",
+          "{scratch}"
+        ],
+        "expect": "INTERIOR165_ORACLE_PASS",
+        "timeout": 7200
+      }
+    ],
+    "normal": [
+      {
+        "name": "interior165-native",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-interior165.py",
+          "native",
+          "{scratch}"
+        ],
+        "expect": "INTERIOR165_NATIVE_PASS",
+        "timeout": 7200
+      }
+    ],
+    "i686": [
+      {
+        "name": "interior165-i686",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-interior165.py",
+          "i686",
+          "{scratch}"
+        ],
+        "expect": "INTERIOR165_I686_PASS",
+        "timeout": 7200
+      }
+    ],
+    "sanitizadores": [
+      {
+        "name": "interior165-sanitizers",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-interior165.py",
+          "sanitizers",
+          "{scratch}"
+        ],
+        "expect": "INTERIOR165_SANITIZERS_PASS",
+        "timeout": 7200
+      }
+    ],
+    "sdl_gl": [
+      {
+        "name": "interior165-sdl",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-interior165.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "INTERIOR165_SDL_PASS",
+        "timeout": 7200
+      }
+    ],
+    "humo": [
+      {
+        "name": "interior165-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-interior165.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "INTERIOR165_SMOKE_PASS",
+        "timeout": 7200
+      }
+    ]
+  }
+}

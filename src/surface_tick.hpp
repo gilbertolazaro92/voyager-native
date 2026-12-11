@@ -1,6 +1,7 @@
 #pragma once
 #include "surface_state.hpp"
 #include "vestige_room_tick.hpp"
+#include "habitat_interior.hpp"
 #include "vestige_gate.hpp"
 
 namespace vy::surface {
@@ -36,9 +37,10 @@ template<class ClimateAt>TickResult advance(State&s,const TickInput&i,ClimateAt 
  s.clock+=i.dt;s.played+=i.dt;if(s.habitat)s.habitat->t=habitat164::progress(s.habitat->t,i.dt);
  if(s.rescue.phase){
   out.recovering=true;out.recovery=rescue(b,i.dt);
-  if(out.recovery.restored){if(s.rooms)s.rooms->inside.reset();interruptRoom(s);s.cameraX=wrap(s.player.x-i.width/2,s.world.width());s.cameraY=s.player.y-i.followY;}
+  if(out.recovery.restored){s.habitatVisit.reset();if(s.rooms)s.rooms->inside.reset();interruptRoom(s);s.cameraX=wrap(s.player.x-i.width/2,s.world.width());s.cameraY=s.player.y-i.followY;}
   return out;
  }
+ if(s.habitatVisit){habitatTick(s,i.dt,i.drive,caps);return out;}
  if(insideRoom(s)){if(s.roomGeneration!=i.generation){if(s.roomRuntime){watchroom::cancelAim(*s.roomRuntime);s.roomRuntime->bolts.clear();}s.roomAim={};s.encounter.interrupt();s.roomGeneration=i.generation;}auto r=roomTick(s,i.dt,i.drive,i.fireHeld,i.pointer,i.pad,i.aim.x,i.aim.y,i.width,i.height,caps);out.roomEvents=std::move(r.events);out.vitals.sealed=r.sealed;return out;}
  service(b,i.dt);s.trail.step(s.world,i.dt);s.player.events={};
  if(!s.access.free()||(s.encounter.enabled&&s.encounter.unit.fire)){s.drillRun.reset();s.floraTool.reset();}

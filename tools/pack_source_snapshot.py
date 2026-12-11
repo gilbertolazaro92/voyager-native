@@ -9,13 +9,13 @@ import hashlib,json,os,subprocess,sys,tempfile,zipfile
 SKIP={'.git','.cache','.arena','.local','.npm','.venv','node_modules','__pycache__','bin','build','dist','out','target','coverage'}
 CREDENTIAL={'.env','.netrc','.git-credentials','credentials.json','token.json','tokens.json'}
 def sha(data):return hashlib.sha256(data).hexdigest()
-def files(root):
+def files(root,archival=False):
  for base,dirs,names in os.walk(root,followlinks=False):
-  dirs[:]=sorted(d for d in dirs if d not in SKIP)
+  dirs[:]=sorted(d for d in dirs if d not in (SKIP-({'__pycache__'} if archival else set())))
   for n in [*dirs,*names]:
    if (Path(base)/n).is_symlink():raise RuntimeError('Refuse symlink '+str(Path(base)/n))
   for n in sorted(names):
-   if n in CREDENTIAL or n.startswith('.env.') or n.endswith(('.pyc','.o','.a','.so')):continue
+   if n in CREDENTIAL or n.startswith('.env.') or (not archival and n.endswith(('.pyc','.o','.a','.so'))):continue
    p=Path(base)/n;yield p.relative_to(root).as_posix(),p
 
 def pack(root,dest,original=None):
@@ -31,7 +31,9 @@ def pack(root,dest,original=None):
  if original:
   original=original.resolve()
   if json.loads((original/'package.json').read_text())['version']!='1.7.37':raise RuntimeError('Not the complete1.7.37 reference')
-  for n,p in files(original):
+  for row in json.loads((root/'reference/BASE-1750-DELTA-145.json').read_text())['files']:
+   if row['old_sha256'] is not None and sha((original/row['path']).read_bytes())!=row['old_sha256']:raise RuntimeError('Original137 dependency mismatch '+row['path'])
+  for n,p in files(original,archival=True):
    key='reference/original-1.7.37/'+n
    if key in source:raise RuntimeError('Reference name collision')
    source[key]=p
@@ -40,14 +42,14 @@ def pack(root,dest,original=None):
   subprocess.run(['git','bundle','verify',str(bundle)],cwd=root,check=True,capture_output=True)
   source['VERSION-GIT.bundle']=bundle
   manifest={n:sha(p.read_bytes()) for n,p in sorted(source.items())}
-  info={'format':'VoyagerSourceSnapshot','version':version,'target_guide':'1.7.37','adoption':'PARTIAL_FROM_1.6.14','head':head,'tag':tag,'closure':closure,'playable_included':False,'reference137_complete':bool(original),'files_sha256':manifest}
-  readme=('FUENTES Voyager Native '+version+' / guia1.7.37 PARCIAL desde1.6.14\n'
+  info={'format':'VoyagerSourceSnapshot','version':version,'target_guide':'1.7.50','adoption':'PARTIAL_FROM_1.6.14','head':head,'tag':tag,'closure':closure,'playable_included':False,'reference137_complete':bool(original),'files_sha256':manifest}
+  readme=('FUENTES Voyager Native '+version+' / guia1.7.50 PARCIAL desde1.6.14\n'
     +'NO incluye jugable: las entregas ejecutables son paquetes separados. Las entregas historicas no se modifican.\n'
-    +'Fortalezas/oleadas/F0 aplazados. Ver '+closure+' y PLAN-1x1-1.7.37.md.\n'
+    +'Fortalezas/oleadas/F0 aplazados. Ver '+closure+' y PLAN-1x1-1.7.50.md.\n'
     +'MANIFEST-SNAPSHOT.json verifica todos los archivos conservados. VERSION-GIT.bundle contiene historia/etiquetas Git.\n'
     +'Para reconstruir repositorio: git clone VERSION-GIT.bundle proyecto-git; luego recuperar referencias/QA no versionadas de este ZIP si se requieren.\n'
     +'Para compilar/pruebas seguir README y tools de esta version; requiere entorno Linux de desarrollo SDL2/OpenGL/zlib, no runtimeJS al jugar.\n'
-    +'La referencia completa nueva esta en reference/original-1.7.37 si reference137_complete=true; source_complete_workspace de active-version es la procedencia local original, no una dependencia obligatoria del ZIP.\n'
+    +'La referencia137 completa de reconstruccion esta en reference/original-1.7.37; usar tools/restore-base1750.py con esa ruta y el delta1750 incluido. Original137 si reference137_complete=true; source_complete_workspace de active-version es la procedencia local original, no una dependencia obligatoria del ZIP.\n'
     +'Algunos corpus historicos ausentes NO se regeneran ni se declaran probados. No contiene binarios de juego, caches, .git ni operativos externos.\n')
   dest.parent.mkdir(parents=True,exist_ok=True)
   with zipfile.ZipFile(dest,'x',compression=zipfile.ZIP_DEFLATED,compresslevel=6) as z:

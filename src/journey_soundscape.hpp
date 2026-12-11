@@ -29,7 +29,7 @@ struct JourneySoundscape {
   if(!accepted||!std::isfinite(elapsed)||elapsed<=0||elapsed>1)return out;
   if((j.phase()!=Journey::Phase::Flight&&j.phase()!=Journey::Phase::Return)||(j.phase()==Journey::Phase::Return&&!j.returning().arrived())){reset();return out;}
   const auto&f=j.phase()==Journey::Phase::Flight?j.flight():j.returning().trajectory();const auto&s=f.ship();
-  if(j.surfaceActive()&&j.surface().rooms()&&j.surface().rooms()->inside){reset();out.stop=true;return out;}
+  if(j.surfaceActive()&&j.surface().interior()){reset();out.stop=true;return out;}
   bool active=j.surfaceActive();double now=ground&&ground->tick&&active?j.surface().clock():s.clock;
   bool prime=!valid||gen!=generation||phase!=j.phase()||seed!=f.world().seed||full!=active;
   if(prime){field.reset(f.world().seed);wildlife.reset();moon=f.retainedMeta().origin&&catalog::originBody(*f.retainedMeta().origin).kind=="luna";sequence=0;clock=-1;}

@@ -1,10 +1,11 @@
 #pragma once
 #include "surface_state.hpp"
 namespace vy::surface {
-inline bool insideRoom(const State&s){return s.rooms&&s.rooms->inside.has_value();}
+inline bool insideVestige(const State&s){return s.rooms&&s.rooms->inside.has_value();}
+inline bool insideRoom(const State&s){return bool(s.habitatVisit)||insideVestige(s);}
 inline void interruptRoom(State&s){s.roomChest=-1;s.roomGate={};s.roomRuntime.reset();s.roomAim={};s.encounter.interrupt();s.padFireAim.reset();s.drillRun.reset();s.floraTool.reset();}
 inline int nearChest(const State&s){
- if(!insideRoom(s)||!s.ruins||s.rescue.phase||!s.access.free())return -1;const auto&a=*s.rooms->inside;bool lab=s.ruins->sites.at(size_t(a.site)).kind=="lab";
+ if(!insideVestige(s)||s.habitatVisit||!s.ruins||s.rescue.phase||!s.access.free())return -1;const auto&a=*s.rooms->inside;bool lab=s.ruins->sites.at(size_t(a.site)).kind=="lab";
  for(int k=0;k<2;++k)if(std::abs(a.x-(lab?(k?280:145):(k?258:137)))<=25)return k;return -1;
 }
 inline int chestChange(State&s,int operation,int slot=0,int qty=1,std::optional<int64_t>account={}){
@@ -24,6 +25,7 @@ inline int chestChange(State&s,int operation,int slot=0,int qty=1,std::optional<
 }
 // Called only on an owner's staged candidate. All allocations precede commit.
 inline bool roomContext(State&s){
+ if(s.habitatVisit)return false;
  if(s.roomGate.modal||s.rescue.phase||!s.rescue.enabled||!s.vital.enabled||!s.encounter.enabled||!s.access.free()||!s.ruins)return false;
  if(insideRoom(s)){
   auto a=*s.rooms->inside;const auto&q=s.ruins->sites.at(size_t(a.site));double door=q.kind=="lab"?34:36;
@@ -36,6 +38,7 @@ inline bool roomContext(State&s){
  int k=int(q-s.ruins->sites.data());s.rooms->inside=rooms::Visit{k};interruptRoom(s);return true;
 }
 inline bool roomReach(const State&s,uint64_t id,bool exterior){
+ if(s.habitatVisit)return false;
  const auto*l=rooms::locator(s.rooms?&*s.rooms:nullptr,id);
  if(!insideRoom(s))return !l&&exterior;
  return l&&s.rooms->inside->site==l->site&&std::abs(s.rooms->inside->x-l->x)<=24;

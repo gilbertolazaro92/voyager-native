@@ -104,7 +104,7 @@ struct JourneyPanel {
    fill({16,100,642,83},0x10212bee);text({26,108,620,18},survey.confirm?"N-01 / CONFIRMAR CONSUMO DE UN KIT":"REPLANTEO N-01 / SELECCIONA KIT EVA",0xa6f6d2ff);
    text({26,130,620,18},habitat163::reason(surveyPlan->why),surveyPlan->why.empty()?0xa6f6d2ff:0xff956eff);
    text({26,151,620,18},"Maletin libre "+std::to_string(surveyKits.first)+" / protegido "+std::to_string(surveyKits.second)+". El plano no reserva stock.");
-   fill({16,385,642,47},0x10212bee);text({26,393,620,18},survey.confirm?"Confirmar consume 1 kit. Cancelar no gasta. Un puesto por mundo.":"Verde valida terreno. Elige kit y confirma aparte. Interior/armario pendientes.",0xf4cf82ff);
+   fill({16,385,642,47},0x10212bee);text({26,393,620,18},survey.confirm?"Confirmar consume 1 kit. Cancelar no gasta. Un puesto por mundo.":"Verde valida terreno. Elige kit y confirma aparte. Armario y placa pendientes.",0xf4cf82ff);
    text({26,412,620,18},"Flechas/stick mueven; botones +/-16. F5 guarda partida, no el plano.");
   }
   if(modal=="passcode"){
@@ -181,7 +181,7 @@ struct JourneyPanel {
    out.reactorReserve=s.reserve();auto reserve=*out.reactorReserve;out.reactorSummary=std::string(session.yard().state().core.installed?"Instalado":"No instalado")+" / Reserva "+std::to_string(reserve.charge)+"/100 / Bandas "+std::to_string(reserve.jumps)+"/5";
   }
   if(journey.surfaceActive()||out.state.phase==Journey::Phase::Return){
-   auto surface=journey.surface();out.roomInterior=surface.rooms()&&surface.rooms()->inside;if(out.roomInterior)out.location="CAMARA "+surface.ruins()->sites[size_t(surface.rooms()->inside->site)].kind+" / "+std::to_string(surface.rooms()->inside->site);const auto&ledger=surface.recovery();out.recoverySummary="Cargas selladas: "+std::to_string(ledger.rows.size());
+   auto surface=journey.surface();out.roomInterior=surface.interior();if(surface.habitatVisit())out.location=surface.habitatVisit()->bunk?"N01 / CAMAROTE":"N01 / ESCLUSA";if(surface.rooms()&&surface.rooms()->inside)out.location="CAMARA "+surface.ruins()->sites[size_t(surface.rooms()->inside->site)].kind+" / "+std::to_string(surface.rooms()->inside->site);const auto&ledger=surface.recovery();out.recoverySummary="Cargas selladas: "+std::to_string(ledger.rows.size());
    if(const auto*q=ledger.get(ledger.selected)){
     int amount=0;for(const auto&a:q->load)if(a)amount+=a.n;
     out.recoverySummary+=" / #"+std::to_string(q->id)+" / "+std::to_string(amount)+" uds";

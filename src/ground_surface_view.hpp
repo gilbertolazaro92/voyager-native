@@ -7,6 +7,8 @@ class GroundSurfaceView {
   const surface::State&s_;suit::Capabilities caps_;
   GroundSurfaceView(const surface::State&s,suit::Capabilities c):s_(s),caps_(c){}
  public:
+  const std::optional<habitat165::Visit>&habitatVisit()const{return s_.habitatVisit;}
+  bool interior()const{return bool(s_.habitatVisit)||(s_.rooms&&s_.rooms->inside);}
   const std::optional<habitat164::Record>&habitat()const{return s_.habitat;}
   const World&world()const{return s_.world;}
   const ship::Passenger&passenger()const{return s_.player;}

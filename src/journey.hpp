@@ -217,7 +217,7 @@ inline std::string Journey::bodyTravelReason(const std::string&destination)const
  return "";
 }
 inline std::string Journey::parkedNative(const SurfaceFlight&source){
- auto copy=source.freezeCurrent();auto&s=*copy->ground_;
+ auto copy=source.freezeCurrent();auto&s=*copy->ground_;s.habitatVisit.reset();
  if(s.credits)s.credits=0;
  s.inventory=Inventory(16);s.cargoHold=Inventory(32);s.fieldBook={};s.fieldBook.bind({},s.inventory,s.cargoHold);
  s.player.fuel=100;s.vital.health=100;s.encounter.shield={};s.encounter.unit={};
@@ -225,7 +225,7 @@ inline std::string Journey::parkedNative(const SurfaceFlight&source){
 }
 inline void Journey::validateParked(const std::string&raw,uint32_t seed,const std::string&id,const std::optional<catalog::StellarOrigin>&stellar){
  auto s=surface::State::open(raw);if(!s.catalogueOrigin||s.catalogueOrigin->systemSeed!=seed||s.catalogueOrigin->body!=id||s.catalogueOrigin->stellar!=stellar||
-  s.credits.value_or(0)||s.inventory.used()||s.cargoHold.used()||s.inventory.stockEpoch||s.cargoHold.stockEpoch||!s.fieldBook.data.known.empty()||!s.fieldBook.data.unread.empty()||
+  s.habitatVisit||s.credits.value_or(0)||s.inventory.used()||s.cargoHold.used()||s.inventory.stockEpoch||s.cargoHold.stockEpoch||!s.fieldBook.data.known.empty()||!s.fieldBook.data.unread.empty()||
   s.player.fuel!=100||s.vital.health!=100||s.rescue.phase||s.encounter.shield.value!=100||s.encounter.shield.delay||s.encounter.unit.fire||s.encounter.unit.heat||s.encounter.unit.lock||s.encounter.unit.delay)
   throw std::runtime_error("Invalid inert parked full environment");
  auto system=catalog::originSystem(seed,stellar);if(!system.find(id))throw std::runtime_error("Invalid parked natural identity");

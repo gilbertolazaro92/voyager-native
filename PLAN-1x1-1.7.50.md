@@ -2,7 +2,7 @@
 
 ## Base y estado
 
-- Fuentes0.164.0, guía1.7.50 **parcial**. Base anterior137 e implementación heredada614 preservadas. Histórico de bloques hasta144: `PLAN-1x1-1.7.37.md`, cierres y contratos individuales; no reescribirlos como si usaran1750.
+- Fuentes0.165.0, guía1.7.50 **parcial**. Base anterior137 e implementación heredada614 preservadas. Histórico de bloques hasta144: `PLAN-1x1-1.7.37.md`, cierres y contratos individuales; no reescribirlos como si usaran1750.
 - Procedencia, inventario755archivos/delta137 y reconstrucción exacta: `reference/BASE-MIGRATION-1750-145.md` y `reference/BASE-1750-DELTA-145.json`. Adopción145 no equivale a integrar los cambios funcionales1750.
 - Orden expresa mantenida: **fortalezas, oleadas y F0 aplazadas**. No portar combate, cofres, guarnición, silueta orbital, reentrada, bancos de pruebas o bootstrap de esas ramas aunque estén corregidos en1750. S0 ordinaria sí permanece incluida.
 
@@ -163,3 +163,10 @@ selección/confirmación/foco/pausa/stamps/F5/reload no pueden gastar implícita
 Matriz completa164 por guardado/owners/economía, con comparación JS1750, frozen163,
 OOM/IO y recorridoslocal/Gxx/S0. Próximo: autoridad de interior/almacén propio por
 mundo antes de abrir locker. Sin distribución ni retirada de Expediciones.
+
+
+## Ronda165 — interior N01, base1.7.50 parcial
+Acceso E / X (o ratón derecho) al N01 terminado, EVA libre en suelo a menos de25 del umbral. Esclusa266 y camarote340: recorrido100×factor de traje, puertas36/229, clamps14 y antirrebote. Salida física al terreno en la escotilla, no a la nave. Dentro se enfrían marcas; NO se ejecutan minería, tiro, física/clima exterior, recarga de combustible ni curación automática. Guardado de sala/x/dirección, con animación reiniciada al cargar como1750. Render nativo GL1.4 simplificado; armario y placa se muestran pendientes, sin inventario alternativo ni acceso al locker regional.
+Native36 contiene una visita actual sobre Native35; checksums/longitudes/tipos e identidad ambiental estrictos. Sin visita, Native1–35 y Journey1–9 conservan sus formatos/bytes. El Native ambiental de la visita actual viaja junto al frame físico validado y el único recibo Session; sólo el aparcado inerte elimina visita. No se porta habitation regional ni stock a otros mundos. State y ambos dueños publican candidato completo; controles/UI/audio distinguen hábitat de vestigio. Expediciones se mantiene y la demo antigua rechaza el nuevo Native antes de instalar mundo/GL.
+QA requerida por dueños/guardado: original1750 independiente662filas/1280pasos de caminar, corpus164/163 y regresiones literales164/163/161, Native35 y Journey frozen164, Native36 tipado/CRC/recursión/inyecciones, OOM/IO/CAS y DirectorySync incierto, inicial y retorno con kit ORBE pagado; SDL teclado/ratón/mando virtual, foco/pausa/F5/reload y humo. Resultado oficial sólo en `cierres/RONDA-165.md`, sin anticipar PASS. Los fixtures usan vistas físicas archivadas explícitas junto a escotilla; no acreditan travesía continua de kilómetros.
+No probado: juego principal completo, SDLsan, hardware/FPS/audio/mando físicos, paridad artística/global, partidasWeb, multiplayer, armario/renombrado. Fortalezas/oleadas/F0 aplazadas. Limpieza de regenerables y respaldo de fuentes en Drive autorizados expresamente en esta ronda; no distribución de jugable ni podas futuras/Drive autorizadas. Preservar fuentes/Git, logs/evidencia comprimida, referencias originales reconstruibles, históricos, entregas, partidas y protocolos externos; estos últimos fuera del respaldo.

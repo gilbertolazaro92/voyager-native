@@ -1,6 +1,7 @@
 #pragma once
 #include "station_archive.hpp"
 #include "surface_tick.hpp"
+#include "habitat_interior.hpp"
 namespace vy::expedition {
 class JourneyArchive;
 //090 The settled station owns ALL extended resources; trajectory owns ONLY
@@ -205,7 +206,7 @@ public:
  bool surfaceContext(){
   if(!arrived()||outbound_||systemsOpen_||surface_->rescue.phase||(!surfaceActive_&&!cabinReady()))return false;
   if((surface_->roomChest>=0||surface_->roomGate.modal))return false;
-  if(surfaceActive_){auto next=std::make_unique<surface::State>(*surface_);bool inside=surface::insideRoom(*next);if(surface::roomContext(*next)){auto frame=std::make_unique<SurfaceFlight::Frame>(*trajectory_->live_);frame->eva=next->player;commitSurface(std::move(next),std::move(frame));return true;}if(inside)return false;}
+  if(surfaceActive_){auto next=std::make_unique<surface::State>(*surface_);bool inside=surface::insideRoom(*next);if(surface::habitatContext(*next)||surface::roomContext(*next)){auto frame=std::make_unique<SurfaceFlight::Frame>(*trajectory_->live_);frame->eva=next->player;commitSurface(std::move(next),std::move(frame));return true;}if(inside)return false;}
   bool changed=physicalChange([&](SurfaceFlight::Frame&f){return f.ship.context(surface_->world,f.eva);});
   if(changed)surfaceActive_=true;return changed;
  }
@@ -216,6 +217,7 @@ public:
   auto frame=std::make_unique<SurfaceFlight::Frame>(*trajectory_->live_);commitSurface(std::move(next),std::move(frame));return true;
  }
  bool toggleSurfaceTool(){
+  if(surface_->habitatVisit)return false;
   if(!surfaceActive_||!arrived()||outbound_||systemsOpen_||(surface_->roomChest>=0||surface_->roomGate.modal)||surface_->rescue.phase||!surface_->access.free()||!resources().tool())return false;
   auto candidate=std::make_unique<surface::State>(*surface_);candidate->encounter.unit.toggle();candidate->drillRun.reset();candidate->floraTool.reset();candidate->padFireAim.reset();
   auto frame=std::make_unique<SurfaceFlight::Frame>(*trajectory_->live_);commitSurface(std::move(candidate),std::move(frame));return true;

@@ -1,0 +1,4 @@
+#define main voyager_legacy_entry164
+#include "../src/main.cpp"
+#undef main
+int main(){try{auto s=vy::surface::State::open(vy::surface::FreshOrigin{41,"P2"}.native());auto o=*s.catalogueOrigin;s.habitat=vy::habitat164::Record{o.systemSeed,o.body,1000,633,{640,640,640,640},640,1};s.access.phase="outside";s.habitatVisit=vy::habitat165::Visit{};auto r=vy::parsePrototype(s.save(true,1));App app;auto before=app.ground.world.tiles;bool rejected=false;try{app.restoreRecord(r);}catch(const std::exception&e){rejected=std::string(e.what()).find("Expediciones")!=std::string::npos;}if(!rejected||app.gameInitialized||app.ground.world.tiles!=before)throw std::runtime_error("Legacy App must reject35 before world/GL installation");std::cout<<"INTERIOR165_LEGACY_APP_GATE_PASS no_world_or_GL_install=1\n";return 0;}catch(const std::exception&e){std::cerr<<e.what()<<'\n';return 1;}}

@@ -2,6 +2,7 @@
 #include "habitat_art.hpp"
 #include "vestige_exterior_art.hpp"
 #include "journey_room_art.hpp"
+#include "journey_habitat_art.hpp"
 #include "hardware_report.hpp"
 #include "save_exchange.hpp"
 #include "build_identity.hpp"
@@ -264,7 +265,8 @@ public:
   glEnable(GL_BLEND);glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA);
   glBegin(GL_QUADS);rect(0,0,674,540,0x0c1b2aff);clip={0,0,674,445};
   const auto&j=scene_->controller().journey();
-  if(j.surfaceActive()&&j.surface().rooms()&&j.surface().rooms()->inside){JourneyRoomArt::draw(j.surface(),lamp_.on,rect,text);
+  if(j.surfaceActive()&&j.surface().habitatVisit()){JourneyHabitatArt::draw(j.surface(),lamp_.on,rect,text);
+  }else if(j.surfaceActive()&&j.surface().rooms()&&j.surface().rooms()->inside){JourneyRoomArt::draw(j.surface(),lamp_.on,rect,text);
   }else if(j.phase()==Journey::Phase::Flight||(j.phase()==Journey::Phase::Return&&j.returning().arrived())){
    const auto&f=j.phase()==Journey::Phase::Flight?j.flight():j.returning().trajectory();const auto&s=f.ship();const auto&w=j.surfaceActive()?j.surface().world():f.world();auto camera=j.surfaceActive()&&ship::accessPhase(s.phase)?JourneyVisual::camera(j.surface()):JourneyVisual::camera(f);auto at=camera.point(s.x,s.y);
    const auto&origin=f.retainedMeta().origin;const double daylight=origin?solar_.resolve(origin->systemSeed,origin->body,origin->stellar):1;
@@ -347,7 +349,7 @@ public:
    lighting_.draw(w,crust,e,lightPose,s,backgroundClock,lamp_.on,camera,layout,width_,height_,dw,dh,daylight,rigTravel);glBegin(GL_QUADS);
    if(j.surfaceActive()&&j.surface().habitat())habitat164::draw(j.surface().world(),*j.surface().habitat(),cx,cy,rect);
    panel.survey.draw(j,cx,cy,rect); //163 readable above ship/trees, still no collision.
-   if(j.surfaceActive()&&j.surface().habitat()&&!panel.survey.open){rect(16,385,642,32,0x10212bee);text(j.surface().habitat()->t>=1?"PUESTO N-01 LISTO / interior y armario pendientes":"PUESTO N-01 / construyendo...",26,395,0xa6f6d2ff);}
+   if(j.surfaceActive()&&j.surface().habitat()&&!panel.survey.open){rect(16,385,642,32,0x10212bee);text(j.surface().habitat()->t>=1?"N01 LISTO / E-X EN ESCOTILLA / ARMARIO PEND.":"PUESTO N-01 / construyendo...",26,395,0xa6f6d2ff);}
    if(j.surfaceActive()&&!panel.survey.open){
     rect(430,100,234,28,0x14283ddd);text(lamp_.on?"LUZ AUTO ON / L / LB":"LUZ OFF / L / LB",438,109,0x99e3dbff);
     auto v=j.surface();rect(10,145,410,38,0x14283ddd);text("HP "+JourneyVisual::integer(v.vital().health)+"  JET "+JourneyVisual::integer(e.fuel)+"  "+(v.tool().fire?"ARMA":"TALADRO"),18,151,0xe7e1c7ff);

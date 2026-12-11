@@ -150,6 +150,7 @@ public:
   else if(accepted){const auto&j=scene.controller().journey();if(j.surfaceActive()){
    auto view=j.surface();interior162::Sample s;s.seed=view.world().seed;s.phase=view.passenger().phase;s.clock=view.clock();
    if(view.rooms()&&view.rooms()->inside&&!view.recovery().phase){const auto&a=*view.rooms()->inside;s.interior=true;s.site=a.site;s.phase=a.phase;s.walk=a.walk;}
+   if(view.habitatVisit()&&!view.recovery().phase){const auto&a=*view.habitatVisit();s.interior=true;s.site=a.bunk?-3:-2;s.phase=a.phase;s.walk=a.walk;}
    roomCommands=interior_.observe(s,v.generation,groundTick?outcome->result.ground.sequence:0,groundTick,true);
   }else interior_.reset();}
   bool newRoomEvents=false;double eventClock=0;uint64_t eventHash=1469598103934665603ull;
