@@ -377,6 +377,15 @@ public:
    return {Kind::Interface};
   }
   if(pauseEdge)return perform({view.state.paused?Panel::Kind::Resume:Panel::Kind::Pause,"",true},Controller::Fault::None);
+  if(view.pauseSheet()){
+   // The paused canvas is a modal, including inventory/service backgrounds.
+   // Keep original native action indices, shortcut semantics and release fence.
+   if(saveEdge)return perform({Panel::Kind::Checkpoint,"",true},Controller::Fault::None);
+   if(click){auto hit=view.layout.hit(m.x,m.y,view.buttons.size());if(hit){selected_=*hit;if(view.buttons[*hit].enabled)return perform(view.buttons[*hit],Controller::Fault::None);}return {Kind::Interface};}
+   if(nav||m.wheel){moveSelection(nav-std::clamp(m.wheel,-64,64),view);return {Kind::Interface};}
+   if(choose&&!click&&view.selected<view.buttons.size()&&view.buttons[view.selected].enabled)return perform(view.buttons[view.selected],Controller::Fault::None);
+   return {Kind::Interface};
+  }
   if(view.tradeOpen||view.bench.open()){
    // Consume the whole canvas: a disabled control/drag must not reach EVA.
    if(tabEdge||backEdge){for(const auto&b:view.buttons)if(b.kind==Panel::Kind::Game&&(b.action==Controller::Action::ClosePanel||b.action==Controller::Action::CounterClose||b.action==Controller::Action::ExchangeClose||b.action==Controller::Action::SystemsClose)&&b.enabled)return perform(b,Controller::Fault::None);}

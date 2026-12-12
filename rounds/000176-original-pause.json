@@ -1,0 +1,69 @@
+{
+  "id": "176",
+  "tag": "ronda-176",
+  "closure": "cierres/RONDA-176.md",
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.zip": "15cc87fe903d9e24060a2650f247f2572958b9f74d087d759cdac98a5188ddee",
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.md": "e0f69b1da03a4e603ba16c183f49ab480fd10c9e0961cee1a80c341fb28c1298",
+    "/home/user/mantenimiento/limpieza-post142/drive.json": "6a065ce22aa901088188be84f9d41f9cf23043f3b9fd0cb5a2a0fc4c44adff05",
+    "/home/user/mantenimiento/limpieza-post142/resultado.json": "a6a8be65682c0c239a375b206340a3cf47b5b24ed8171dad84de9121463c7c58",
+    "/home/user/voyager-native/bin/voyager-native-i686": "67976ac99af3b7869b29f4fc1cd40aabbd30f845be4836597e1bd87ec152d489",
+    "/home/user/entregas/voyager-native-0.159.0-i686-verificacion.json": "0fb4e14ec56c779e7ea9118c2e3be199ea30923de1d29d3406f3ff3d00d008d1",
+    "/home/user/entregas/voyager-native-0.168.0-linux-i686.zip": "a489d2389cd569745484326b33341c3a9e6838b926c02c1f15ad38d49e3b027b",
+    "/home/user/entregas/voyager-native-0.168.0-linux-i686.json": "916406c317d09b3959e090444e5c74fd1eafc94095d1b44f6457ef47660f7eae",
+    "/home/user/entregas/voyager-native-0.169.0-linux-i686.zip": "ba21d1a406c83727109a9cbf5093475415a8fe2967417b60d448c1bd18afd19d",
+    "/home/user/entregas/voyager-native-0.169.0-linux-i686.json": "ab4c8e8fc012907f50a1f66f163f166fc1290a91338fc215dc4d46e552329210"
+  },
+  "shared_owners": false,
+  "planning_note": "PLANPREVIO176: tres composiciones UI originales1750: pausa VT02 renderPausehud (juego/vuelo/transito/S0/inventario/servicios, listadeaccionesnativasconservada,paginacion10, cotizacionesdeshabilitadas), confirmaciondescarterecargar con renderSlotConfirm (NO elimina partida), salidatresopciones con renderPause. Integrar renderer/layoutcompartidoPanel/Scene/Host. Conservar commands/buttons indices/autosave/finishClose/durability/inputrelease/foco/confirmcanceldefault. Nuevopausainputmodalconsumeviewport, no fallthrough. Noanadir settings/radar/multiplayer. Excluidos otroslibros/atlas/name/locker/chest/survey/passcode (retienen su pausa previa). Noowners/formatos/economia/App/guardado nuevos. JSoriginalindependiente geometrias/paleta, CPUproyeccion+comandos/SDLreal raton-teclado-pad/foco/resize/paginacion/disabled/guardarload/descarte/salidacancel-save-discard/hostnuevo. Regresion175SDLliteral+174SDLliteralincl171/172/173; QAenfocada+humo. Mantener prioridad terminarUI ydespues rendimiento169clasicoEM250<10FPS. AdaptacionPClienzooriginal480x236 para reservar34pxdepienativo, secomparaJSconesaaltura.",
+  "changed": "Pausa VT02, confirmacion de recuperacion y dialogo de salida originales1750 adaptados a comandos nativos; fuentes0.176.0.",
+  "not_tested": "EM250/GMA950/FPSclasico169, i686/sanitizadores/audio y mando fisicos/Appclasico/paridadglobal. Settings/radar/multijugador no añadidos; otros cuadernos y paneles siguen pendientes.",
+  "risks": "Pausa PC conserva lista nativa paginada10 y acciones deshabilitadas, no replica opciones web inexistentes. Descartar no elimina disco; guardar y salir exige durabilidad confirmada. No cambios de owners/economia/formatos.",
+  "next": "Continuar cuadernos/paneles UI restantes; una vez terminada interfaz, diagnosticar/resolver bajo rendimiento juego principal EM250. Sin jugable/ZIP/Drive rutinarios.",
+  "changes": [
+    "rounds/000176-original-pause.json",
+    "src/journey_pause_layout.hpp",
+    "src/journey_pause.hpp",
+    "src/journey_panel.hpp",
+    "src/journey_scene.hpp",
+    "src/journey_host.hpp",
+    "src/build_identity.hpp",
+    "reference/active-version.json",
+    "tests/pause176_tests.cpp",
+    "tests/pause176_sdl_tests.cpp",
+    "tools/pause176-oracle.mjs",
+    "tools/check-pause176.py",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.50.md"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "pause176-focused",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-pause176.py",
+          "focused",
+          "{scratch}"
+        ],
+        "expect": "PAUSE176_FOCUSED_PASS",
+        "timeout": 2400
+      }
+    ],
+    "humo": [
+      {
+        "name": "pause176-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-pause176.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "PAUSE176_SMOKE_PASS",
+        "timeout": 900
+      }
+    ]
+  }
+}

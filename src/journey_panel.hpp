@@ -1,6 +1,7 @@
 #pragma once
 #include "journey_controller.hpp"
 #include "journey_ink.hpp"
+#include "journey_pause_layout.hpp"
 #include "journey_pack_layout.hpp"
 #include "journey_trade_layout.hpp"
 #include "journey_bench_data.hpp"
@@ -94,11 +95,13 @@ struct JourneyPanel {
  bool hudControl(double x,double y)const{return hudBag().contains(x,y)||hudMenu().contains(x,y)||hudAudio().contains(x,y)||(surfaceView&&(hudLamp().contains(x,y)||hudTool().contains(x,y)));}
  std::vector<std::string>cargoRows;std::string cargoSummary,cargoPermission;
 
+ bool pauseSheet()const{return state.paused&&!confirming&&!library.open&&!gear.open&&!atlas.open()&&!orbitMap.open()&&!returnBook.open()&&!survey.open&&modal!="name"&&modal!="chest"&&modal!="locker"&&modal!="passcode";}
+
  // Logical 960x540 draw list. The future GL1.4 host applies layout's transform
  // and clips every text primitive to rect. No font/texture/GL allocation here.
  struct Paint {enum class Kind {Fill,Text};Kind kind;Rect rect;uint32_t rgba;std::string text;};
  std::vector<Paint>paint()const{
-  std::vector<Paint>out;if(!visible()||cargoOpen||tradeOpen||bench.open())return out;
+  std::vector<Paint>out;if(!visible()||pauseSheet()||confirming||cargoOpen||tradeOpen||bench.open())return out;
   auto fill=[&](Rect r,uint32_t color){out.push_back({Paint::Kind::Fill,r,color,{}});};
   auto text=[&](Rect r,const std::string&s,uint32_t color=0xd9e5efff){out.push_back({Paint::Kind::Text,r,color,s});};
   if(visible()){
@@ -502,6 +505,13 @@ struct JourneyPanel {
     }
     out.layout.targets[i]={r.x*2,r.y*2,r.w*2,r.h*2};
    }
+  }
+  if(out.pauseSheet()||out.confirming){
+   using L=JourneyPauseLayout;out.layout.pack=true;out.layout.targets.assign(out.buttons.size(),{});
+   bool disabled=false;size_t first=out.selected/L::rows*L::rows;
+   for(size_t i=first;i<std::min(first+L::rows,out.buttons.size());++i)disabled|=!out.buttons[i].enabled;
+   auto l=L::fit(out.buttons.size(),out.selected,disabled);
+   for(size_t i=0;i<out.buttons.size();++i){auto r=out.confirming?L::confirm(i):l.row(i);out.layout.targets[i]={r.x*2,r.y*2,r.w*2,r.h*2};}
   }
   return out;
  }

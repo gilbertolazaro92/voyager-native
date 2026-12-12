@@ -2,6 +2,7 @@
 #include "journey_text.hpp"
 #include "journey_hud.hpp"
 #include "journey_pack.hpp"
+#include "journey_pause.hpp"
 #include "journey_trade.hpp"
 #include "journey_bench.hpp"
 #include "habitat_art.hpp"
@@ -245,7 +246,7 @@ public:
    // Navigation is press-to-select, not an action repeat. Re-arm dialog after a
    // move so holding direction and confirm cannot choose a destructive row.
    if(k.up||k.down||pad.buttons[12]||pad.buttons[13]||std::abs(pad.axes[1])>.55){closeSelection_=std::clamp(closeSelection_+((k.down||pad.buttons[13]||pad.axes[1]>.55)?1:-1),0,2);closeReady_=false;return;}
-   if(click&&!previousClick_){auto p=scene_->panel().layout.point(mouse.x,mouse.y);if(p)for(int i=0;i<3;++i)if(JourneyPanel::Rect{200,220.+i*40,500,32}.contains(p->first,p->second)){finishClose(i);break;}}
+   if(click&&!previousClick_){auto p=scene_->panel().layout.point(mouse.x,mouse.y);if(p)for(int i=0;i<3;++i)if([&](){auto l=JourneyPauseLayout::fit(3,size_t(closeSelection_),false);auto a=l.row(size_t(i));return JourneyPanel::Rect{a.x*2,a.y*2,a.w*2,a.h*2}.contains(p->first,p->second);}()){finishClose(i);break;}}
    else if(enter&&!previousEnter_)finishClose(closeSelection_);
    previousEnter_=enter;previousClick_=click;return;
   }
@@ -413,7 +414,7 @@ public:
    double tx=(layout.offsetX+932*layout.scale-wl.offsetX)/wl.scale,ty=(layout.offsetY+76*layout.scale-wl.offsetY)/wl.scale;
    materials_.draw(tx,ty,[&](double x,double y,double w,double h,uint32_t c){rect(x*zoom+(wl.offsetX-layout.offsetX)/layout.scale,y*zoom+(wl.offsetY-layout.offsetY)/layout.scale,w*zoom,h*zoom,c);});
   }
-  if(panel.cargoOpen||panel.tradeOpen||panel.bench.open()){
+  if(!panel.pauseSheet()&&!panel.confirming&&(panel.cargoOpen||panel.tradeOpen||panel.bench.open())){
    clip={0,0,960,540};JourneyText packText(layout.scale*2,layout.offsetX,layout.offsetY,width_,height_,dw,dh);
    auto pr=[&](double x,double y,double w,double h,uint32_t c){rect(x*2,y*2,w*2,h*2,c);};
    auto pt=[&](const std::string&s,double x,double y,double w,uint32_t c){packText.draw(JourneyVisual::codepoints(s),x,y,{x,y,w,11},[&](double xx,double yy,double ww,double hh){pr(xx,yy,ww,hh,c);});};
@@ -439,7 +440,12 @@ public:
    bookSprite_.set(panel.library.render(j.surface().book(),devices_.preferred>=0).r);
    bookSprite_.draw(rect,0,JourneyBook::top,JourneyBook::scale);
   }
-  if(closing_){clip={180,170,550,220};JourneyInk::plate(rect,180,170,550,220);text("CERRAR EXPEDICION - CAMBIOS O DISCO SIN CONFIRMAR",200,188,0xf4cf82ff);const char*labels[]={"Guardar y salir (exige durabilidad confirmada)","Volver (predeterminado)","Descartar cambios locales y salir"};for(int i=0;i<3;++i){JourneyInk::action(rect,200,220+i*40,500,32,i==closeSelection_);text(labels[i],210,230+i*40,i==closeSelection_?JourneyInk::black:JourneyInk::type);}text(closeReady_?"Enter/A o clic para elegir":"Suelta botones/ejes para continuar",200,363,0xf4cf82ff);}
+  if(panel.pauseSheet()||panel.confirming||closing_){
+   clip={0,0,960,540};JourneyText pauseText(layout.scale*2,layout.offsetX,layout.offsetY,width_,height_,dw,dh);
+   auto pr=[&](double x,double y,double w,double h,uint32_t c){rect(x*2,y*2,w*2,h*2,c);};
+   auto pt=[&](const std::string&s,double x,double y,double w,uint32_t c){pauseText.draw(JourneyVisual::codepoints(s),x,y,{x,y,w,9},[&](double xx,double yy,double ww,double hh){pr(xx,yy,ww,hh,c);});};
+   if(closing_)JourneyPause::close(closeSelection_,closeReady_,pr,pt,notice_);else JourneyPause::panel(panel,pr,pt,notice_);
+  }
   glEnd();glDisable(GL_BLEND);
  }
 };
