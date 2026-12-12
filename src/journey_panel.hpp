@@ -16,7 +16,7 @@ namespace vy::expedition {
 // actual fixture remain authoritative. No resource owner or mutable world view.
 struct JourneyPanel {
  using Controller=JourneyController;
- enum class Kind {Checkpoint,Reload,AskDiscard,ConfirmDiscard,CancelDiscard,Pause,Resume,Game,CargoOpen,CargoClose,CargoContainer,CargoPrevious,CargoNext,CargoQuantity,BookOpen,BookClose,BodyPlan,BodyCancel,DeferredDestination,GearOpen,GearClose,GearRow,GearBack,GearPrevious,GearNext,AtlasOpen,AtlasClose,AtlasCommand,ExchangeBatch,OrbitOpen,OrbitClose,OrbitPrevious,OrbitNext,OrbitSelect,OrbitAccept,SignalsOpen,SignalsClose,SignalsPrevious,SignalsNext,SignalAtlas,SignalOrbit,SurveyOpen,SurveyClose,SurveyLeft,SurveyRight,SurveyKit,SurveyConfirm,SurveyFound};
+ enum class Kind {Checkpoint,Reload,AskDiscard,ConfirmDiscard,CancelDiscard,Pause,Resume,Game,CargoOpen,CargoClose,CargoContainer,CargoPrevious,CargoNext,CargoQuantity,BookOpen,BookClose,BodyPlan,BodyCancel,DeferredDestination,GearOpen,GearClose,GearRow,GearBack,GearPrevious,GearNext,AtlasOpen,AtlasClose,AtlasCommand,ExchangeBatch,OrbitOpen,OrbitClose,OrbitPrevious,OrbitNext,OrbitSelect,OrbitAccept,SignalsOpen,SignalsClose,SignalsPrevious,SignalsNext,SignalAtlas,SignalOrbit,SurveyOpen,SurveyClose,SurveyLeft,SurveyRight,SurveyKit,SurveyConfirm,SurveyFound,NameChar,NameDelete,NameSpace,NameApply,NameCancel};
  struct Stamp {uint64_t generation=0,revision=0;};
  struct Rect {
   double x=0,y=0,w=0,h=0;
@@ -54,6 +54,7 @@ struct JourneyPanel {
  Stamp stamp;Controller::View state;
  JourneyHabitatSurvey survey;std::optional<habitat163::Plan>surveyPlan;std::pair<int,int>surveyKits{};
  JourneyRecoveryBook returnBook;
+ std::string nameText,namePreview;
  std::string title,location,modal,storage,reactorSummary,recoverySummary,recoveryDetail,destinationSummary;
  bool roomInterior=false;
  std::optional<reactor::Reading>reactorReserve;
@@ -94,11 +95,15 @@ struct JourneyPanel {
    fill(r,i==selected?0x294b65ff:0x1b2d3eff);
    text({r.x+5,r.y+4,r.w-10,r.h-8},b.label,b.enabled?0xe5f2ffff:0x788996ff);
   }
-  text({690,462,254,18},survey.open?"Flechas/stick: plano / E-X: cerrar":modal=="passcode"?"1-2-3 / flechas + Enter-A":modal=="locker"?"Armario: Enter/A / E-X cierra":modal=="chest"?"Cofre: Enter/A toma / E-X cierra":confirming?"Descarte: confirmar o cancelar":panelFocus?"Panel: Enter/A / Tab-Back para salir":"Mundo: Tab-Back abre panel");
+  text({690,462,254,18},survey.open?"Flechas/stick: plano / E-X: cerrar":modal=="passcode"?"1-2-3 / flechas + Enter-A":modal=="name"?"Enter firma / Tab-X-B cancela":modal=="locker"?"Armario: Enter/A / E-X cierra":modal=="chest"?"Cofre: Enter/A toma / E-X cierra":confirming?"Descarte: confirmar o cancelar":panelFocus?"Panel: Enter/A / Tab-Back para salir":"Mundo: Tab-Back abre panel");
   text({690,484,254,18},releaseRequired?"Suelta botones y ejes para continuar":state.paused?"Pausa":!state.focused?"Sin foco":modal.empty()?"Sin servicio abierto":modal);
   text({690,506,254,18},"Acciones "+std::to_string(buttons.empty()?0:layout.first+1)+"-"+std::to_string(std::min(buttons.size(),layout.first+Layout::ROWS))+" / "+std::to_string(buttons.size()));
   if(state.phase==Journey::Phase::Transit||state.phase==Journey::Phase::Arrival){
    fill({690,531,254,4},0x294b65ff);fill({690,531,254*progress,4},0x64d8b5ff);
+  }
+  if(modal=="name"){
+   fill({16,326,642,90},0x10212bee);text({26,334,620,18},"PLACA / "+(namePreview.empty()?std::string("SIN NOMBRE VALIDO"):namePreview),0xa6f6d2ff);
+   text({26,357,620,18},"Escribe o usa letras del panel. Enter firma; Tab / X / B cancela.");text({26,380,620,18},"Backspace borra / "+std::to_string(nameText.size())+" de 256 bytes. F5 no firma el borrador.");
   }
   if(survey.open&&surveyPlan){
    fill({16,100,642,83},0x10212bee);text({26,108,620,18},survey.confirm?"N-01 / CONFIRMAR CONSUMO DE UN KIT":"REPLANTEO N-01 / SELECCIONA KIT EVA",0xa6f6d2ff);
@@ -148,7 +153,7 @@ struct JourneyPanel {
   }
   return out;
  }
- static JourneyPanel project(const Controller&c,uint64_t revision,bool ready,bool panelFocus,bool confirming,size_t selected,int width,int height,bool cargoOpen=false,bool cargoHold=false,size_t cargoSlot=0,int cargoQty=1,JourneyBook library={},const std::string&bodyTarget="",JourneyGearBook gear={},JourneyAtlas atlas={},bool exchangeOne=false,JourneyOrbitMap orbitMap={},JourneyRecoveryBook returnBook={},JourneyHabitatSurvey survey={}){
+ static JourneyPanel project(const Controller&c,uint64_t revision,bool ready,bool panelFocus,bool confirming,size_t selected,int width,int height,bool cargoOpen=false,bool cargoHold=false,size_t cargoSlot=0,int cargoQty=1,JourneyBook library={},const std::string&bodyTarget="",JourneyGearBook gear={},JourneyAtlas atlas={},bool exchangeOne=false,JourneyOrbitMap orbitMap={},JourneyRecoveryBook returnBook={},JourneyHabitatSurvey survey={},const std::string*nameDraft=nullptr){
   JourneyPanel out;out.returnBook=returnBook;out.orbitMap=orbitMap;out.library=library;out.gear=gear;out.atlas=atlas;out.state=c.view();out.stamp={out.state.generation,revision};
   out.cargoOpen=cargoOpen&&!confirming&&(c.journey().cargoPanelReady());out.cargoHold=cargoHold;
   out.cargoQty=cargoQty==10||cargoQty==64?cargoQty:1;
@@ -215,6 +220,12 @@ struct JourneyPanel {
   }else if(out.modal=="passcode"){
    const auto&d=*journey.surface().roomGate();out.title="CUSTODIO / "+d.model;out.location=!d.result.empty()?(d.result=="cleared"?"ACEPTADA / custodio desactivado":"DENEGADA / defensa activa"):d.age<gate::readyAt(d)?"Sincronizando canal...":"Una respuesta / sin reintento";
    for(int k=0;k<3;++k){command(std::to_string(k+1)+" / "+d.codes.labels[size_t(k)],Controller::Action::GateAnswer,d.armed&&d.result.empty()&&d.age>=gate::readyAt(d));out.buttons.back().cargoIndex=k;}
+  }else if(out.modal=="name"){
+   out.title="N01 / FIRMAR PLACA";out.nameText=nameDraft?*nameDraft:journey.surface().habitatName().value_or("");out.namePreview=habitat167::normalize(out.nameText);out.location="Solo este mundo / 18 caracteres";
+   add(Kind::NameCancel,"Cancelar / no cambia la placa",ui);add(Kind::NameApply,"FIRMAR: "+out.namePreview,game&&!out.namePreview.empty());
+   add(Kind::NameDelete,"Borrar ultimo caracter",game&&!out.nameText.empty());add(Kind::NameSpace,"Anadir espacio",game&&out.nameText.size()<256);
+   for(const auto&ch:habitat167::alphabet()){add(Kind::NameChar,"Escribir: "+ch,game&&out.nameText.size()+ch.size()<=256);out.buttons.back().id=ch;}
+   add(out.state.paused?Kind::Resume:Kind::Pause,out.state.paused?"Continuar":"Pausar",ui);add(Kind::Checkpoint,"F5 guarda solo placa firmada",ui);add(Kind::Reload,"Recargar / descartar borrador",ui&&!out.state.dirty&&!out.state.blocked);
   }else if(out.modal=="locker"){
    auto v=journey.surface();const auto&store=*v.habitatLocker();out.title="ARMARIO N01 / 8 HUECOS";out.location="LOCAL / "+std::to_string(store.used())+" de 8 / favoritas";
    command("Cerrar armario",Controller::Action::LockerClose,true);
@@ -398,11 +409,11 @@ struct JourneyPanel {
     }
    }
   }
-  if(!out.survey.open&&out.modal!="passcode"&&out.modal!="chest"&&out.modal!="locker"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen&&bodyTarget.empty())add(Kind::OrbitOpen,"Carta orbital local / destinos",game&&JourneyOrbitMap::available(journey));
-  if(!out.survey.open&&out.modal!="passcode"&&out.modal!="chest"&&out.modal!="locker"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen&&journey.surfaceActive())add(Kind::BookOpen,"Libro de campo / cabina",game&&journey.bookReason().empty()&&out.modal.empty());
-  if(!out.survey.open&&out.modal!="passcode"&&out.modal!="chest"&&out.modal!="locker"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen)add(Kind::GearOpen,"Cuaderno EVA / solo consulta",game&&JourneyGearBook::available(journey));
-  if(!out.survey.open&&out.modal!="passcode"&&out.modal!="chest"&&out.modal!="locker"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.atlas.open()&&!out.gear.open&&!out.library.open&&!confirming&&!out.cargoOpen)add(Kind::AtlasOpen,"Carta estelar / solo consulta",game&&JourneyAtlas::available(journey));
-  if(!out.survey.open&&out.modal!="passcode"&&out.modal!="chest"&&out.modal!="locker"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.atlas.open()&&!out.gear.open&&!out.library.open&&!confirming&&!out.cargoOpen&&bodyTarget.empty())add(Kind::SignalsOpen,"LR-01 / cargas de otros mundos",game&&JourneyRecoveryBook::available(journey));
+  if(!out.survey.open&&out.modal!="passcode"&&out.modal!="chest"&&out.modal!="locker"&&out.modal!="name"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen&&bodyTarget.empty())add(Kind::OrbitOpen,"Carta orbital local / destinos",game&&JourneyOrbitMap::available(journey));
+  if(!out.survey.open&&out.modal!="passcode"&&out.modal!="chest"&&out.modal!="locker"&&out.modal!="name"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen&&journey.surfaceActive())add(Kind::BookOpen,"Libro de campo / cabina",game&&journey.bookReason().empty()&&out.modal.empty());
+  if(!out.survey.open&&out.modal!="passcode"&&out.modal!="chest"&&out.modal!="locker"&&out.modal!="name"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen)add(Kind::GearOpen,"Cuaderno EVA / solo consulta",game&&JourneyGearBook::available(journey));
+  if(!out.survey.open&&out.modal!="passcode"&&out.modal!="chest"&&out.modal!="locker"&&out.modal!="name"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.atlas.open()&&!out.gear.open&&!out.library.open&&!confirming&&!out.cargoOpen)add(Kind::AtlasOpen,"Carta estelar / solo consulta",game&&JourneyAtlas::available(journey));
+  if(!out.survey.open&&out.modal!="passcode"&&out.modal!="chest"&&out.modal!="locker"&&out.modal!="name"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.atlas.open()&&!out.gear.open&&!out.library.open&&!confirming&&!out.cargoOpen&&bodyTarget.empty())add(Kind::SignalsOpen,"LR-01 / cargas de otros mundos",game&&JourneyRecoveryBook::available(journey));
   if(!out.survey.open&&out.modal.empty()&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen&&bodyTarget.empty()&&JourneyHabitatSurvey::available(journey))add(Kind::SurveyOpen,"Replanteo N-01 / fundar con kit",game);
   out.selected=out.buttons.empty()?0:std::min(selected,out.buttons.size()-1);
   out.layout=Layout::fit(width,height,out.selected);return out;

@@ -21,9 +21,10 @@ public:
  enum class Recovery {KeepLocal,DiscardLocal};
  enum class Action {Jump,BeginReturn,BeginTransit,CancelTransit,AcceptArrival,AcceptDeparture,DockAgain,
                     ClosePanel,ExchangeOpen,ExchangeClose,EnvironmentOpen,EnvironmentClose,
-                    VendKit,Recycle,Upgrade,Liner,Mill,BuyCore,CargoSend,CargoWithdraw,CargoMatch,CargoFavoriteEva,CargoFavoriteHold,SystemsOpen,SystemsClose,ReactorInstall,ReactorRecharge,RecoveryNext,RecoveryCollect,ActivateInitialSurface,BookRead,CounterOpen,CounterClose,BuyLot,BuyMetal,RecoverySelect,HabitatFound,GateAnswer,ChestOpen,ChestClose,ChestTake,LockerOpen,LockerClose,LockerTake,LockerPut,LockerFavorite,LockerFavoriteEva};
+                    VendKit,Recycle,Upgrade,Liner,Mill,BuyCore,CargoSend,CargoWithdraw,CargoMatch,CargoFavoriteEva,CargoFavoriteHold,SystemsOpen,SystemsClose,ReactorInstall,ReactorRecharge,RecoveryNext,RecoveryCollect,ActivateInitialSurface,BookRead,CounterOpen,CounterClose,BuyLot,BuyMetal,RecoverySelect,HabitatFound,GateAnswer,ChestOpen,ChestClose,ChestTake,LockerOpen,LockerClose,LockerTake,LockerPut,LockerFavorite,LockerFavoriteEva,NameOpen,NameClose,NameApply};
  using Fault=JourneyRepository::Fault;
  struct Command {
+  std::string habitatText; //167 bounded typed name only, never generic paths/JSON.
   double habitatOffset=0;
   Action action=Action::ClosePanel;uint64_t generation=0,serial=0;
   std::string id,batch="all";int soil=4;int cargoIndex=0,cargoQty=1;uint64_t recoveryId=0;int bookId=-1;std::optional<signals::Key>recoveryKey;
@@ -61,6 +62,7 @@ private:
   const auto p=live_->phase();
   if(a==Action::HabitatFound)return p==Journey::Phase::Flight||p==Journey::Phase::Return;
   if(a==Action::GateAnswer)return p==Journey::Phase::Flight||p==Journey::Phase::Return;
+  if(a==Action::NameOpen||a==Action::NameClose||a==Action::NameApply)return p==Journey::Phase::Flight||p==Journey::Phase::Return;
   if(a==Action::LockerOpen||a==Action::LockerClose||a==Action::LockerTake||a==Action::LockerPut||a==Action::LockerFavorite||a==Action::LockerFavoriteEva)return p==Journey::Phase::Flight||p==Journey::Phase::Return;
   if(a==Action::ChestOpen||a==Action::ChestClose||a==Action::ChestTake)return p==Journey::Phase::Flight||p==Journey::Phase::Return;
   if(a==Action::BookRead)return p==Journey::Phase::Flight||p==Journey::Phase::Return;
@@ -139,7 +141,7 @@ public:
   if(sample.kind!=JourneyInput::Kind::Ready)return status(Code::InputFenced);
   const auto phase=live_->phase();
   if(phase==Journey::Phase::Arrival)return status(dirty_?Code::NeedsCheckpoint:Code::AwaitingArrival);
-  if(live_->modal()=="systems"||live_->modal()=="chest"||live_->modal()=="locker")return status(Code::NoEffect);
+  if(live_->modal()=="systems"||live_->modal()=="chest"||live_->modal()=="locker"||live_->modal()=="name")return status(Code::NoEffect);
   if(phase==Journey::Phase::Station&&live_->station().holding())return status(Code::NoEffect);
 
   // Conservative dirty marking precedes any potentially allocating owner action.
@@ -187,11 +189,12 @@ public:
  }
  Result execute(const Command&c,Fault fault=Fault::None){
   // Bounded, typed UI payload. No arbitrary JSON/resources/path/token imports.
-  if(c.id.size()>64||c.batch.size()>32||c.soil<0||c.soil>8)return status(Code::Refused,"Invalid command payload");
+  if(c.habitatText.size()>256||c.id.size()>64||c.batch.size()>32||c.soil<0||c.soil>8)return status(Code::Refused,"Invalid command payload");
   switch(c.action){
    case Action::Jump:case Action::BeginReturn:case Action::BeginTransit:case Action::CancelTransit:case Action::AcceptArrival:case Action::AcceptDeparture:case Action::DockAgain:
    case Action::ClosePanel:case Action::ExchangeOpen:case Action::ExchangeClose:case Action::EnvironmentOpen:case Action::EnvironmentClose:
    case Action::CargoSend:case Action::CargoWithdraw:case Action::CargoMatch:case Action::CargoFavoriteEva:case Action::CargoFavoriteHold:
+   case Action::NameOpen:case Action::NameClose:case Action::NameApply:
    case Action::LockerOpen:case Action::LockerClose:case Action::LockerTake:case Action::LockerPut:case Action::LockerFavorite:case Action::LockerFavoriteEva:
    case Action::HabitatFound:case Action::GateAnswer:case Action::ChestOpen:case Action::ChestClose:case Action::ChestTake:
    case Action::BookRead:case Action::ActivateInitialSurface:case Action::RecoveryNext:case Action::RecoveryCollect:case Action::RecoverySelect:
@@ -220,6 +223,9 @@ public:
    dirty_=true;surface::TickInput i;i.dt=.000001;i.gateEnabled=true;i.gateInput.digits[size_t(c.cargoIndex)]=true;
    input_.fence();auto out=live_->stepSurface(i);Result r;r.code=Code::Applied;r.roomEvents=std::move(out.roomEvents);return r;
   }
+  bool nameAction=c.action==Action::NameOpen||c.action==Action::NameClose||c.action==Action::NameApply;
+  if(live_->modal()=="name"&&(!nameAction||c.action==Action::NameOpen))return status(Code::Refused,"Close N01 name editor first");
+  if(nameAction){if(c.habitatText.size()>256||(!live_->modal().empty()&&live_->modal()!="name"))return status(Code::Refused,"Invalid name command/modal");input_.fence();int op=c.action==Action::NameOpen?1:c.action==Action::NameClose?0:2;bool ok=live_->nameChange(op,c.habitatText);if(ok&&op==2)dirty_=true;return status(ok?Code::Applied:Code::Refused);}
   bool lockerAction=c.action==Action::LockerOpen||c.action==Action::LockerClose||c.action==Action::LockerTake||c.action==Action::LockerPut||c.action==Action::LockerFavorite||c.action==Action::LockerFavoriteEva;
   if(live_->modal()=="locker"&&(!lockerAction||c.action==Action::LockerOpen))return status(Code::Refused,"Close N01 locker first");
   if(lockerAction){

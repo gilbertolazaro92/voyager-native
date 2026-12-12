@@ -8,9 +8,9 @@ namespace vy::expedition {
 class JourneyScene {
 public:
  using Controller=JourneyController;using Panel=JourneyPanel;
- struct Keys {bool one=false,two=false,three=false;bool left=false,right=false,up=false,down=false,primary=false,context=false,enter=false,tab=false,pause=false,save=false,tool=false,toggle=false,book=false;};
+ struct Keys {bool one=false,two=false,three=false;bool left=false,right=false,up=false,down=false,primary=false,context=false,enter=false,tab=false,pause=false,save=false,tool=false,toggle=false,book=false;bool erase=false;};
  struct Pointer {bool present=false,left=false,right=false;double x=0,y=0;int wheel=0;};
- struct Frame {Panel::Stamp stamp;double dt=0;Keys keys;Pointer mouse;pc::Snapshot pad;};
+ struct Frame {Panel::Stamp stamp;double dt=0;Keys keys;Pointer mouse;pc::Snapshot pad;std::string text;};
  enum class Kind {Fenced,Rejected,Model,Interface,Failure};
  struct Outcome {Kind kind=Kind::Fenced;Controller::Result result;};
 private:
@@ -21,6 +21,7 @@ private:
  int64_t device_=-1;
  uint64_t revision_=1,observedGeneration_=0;
  size_t selected_=0;bool gateChoice_=false; //161 no implicit Enter/A answer before selecting.
+ bool nameWasOpen_=false;std::optional<std::string>nameDraft_; //167 UI draft only, never an owner or archive field.
  JourneyHabitatSurvey survey_;
  JourneyRecoveryBook returnBook_;JourneyBook library_;JourneyGearBook gear_;JourneyAtlas atlas_;JourneyOrbitMap orbitMap_;
  bool exchangeOne_=false; //146 UI only; owner/archive never stores a batch or stale quote.
@@ -32,6 +33,7 @@ private:
  void bump(){if(revision_==std::numeric_limits<uint64_t>::max())throw std::runtime_error("Journey scene revision exhausted");++revision_;}
  void release()noexcept{roomPointerKnown_=false;released_=false;previous_={};previousLeft_=false;controls_.requireRelease();}
  void sync()noexcept{
+  bool nameNow=controller_->journey().modal()=="name";if(nameNow&&!nameWasOpen_)selected_=0;nameWasOpen_=nameNow;if(!nameNow)nameDraft_.reset();
   if(controller_->journey().modal()!="passcode")gateChoice_=false;
   if(controller_->journey().modal()!="recycle")exchangeOne_=false;
   if(controller_->view().phase!=Journey::Phase::Flight&&controller_->view().phase!=Journey::Phase::Station&&controller_->view().phase!=Journey::Phase::Return)cargoOpen_=false;
@@ -45,11 +47,12 @@ private:
  }
  static bool neutral(const Frame&f){
   const auto&k=f.keys;
-  if(k.one||k.two||k.three||k.left||k.right||k.up||k.down||k.primary||k.context||k.enter||k.tab||k.pause||k.save||k.tool||k.toggle||k.book||f.mouse.left||f.mouse.right||f.mouse.wheel)return false;
+  if(!f.text.empty()||k.erase||k.one||k.two||k.three||k.left||k.right||k.up||k.down||k.primary||k.context||k.enter||k.tab||k.pause||k.save||k.tool||k.toggle||k.book||f.mouse.left||f.mouse.right||f.mouse.wheel)return false;
   if(f.pad.device>=0){for(bool b:f.pad.buttons)if(b)return false;for(double a:f.pad.axes)if(std::abs(a)>.18)return false;}
   return true;
  }
  static void validate(const Frame&f){
+  if(f.text.size()>256)throw std::runtime_error("Text input size limit");
   if(!std::isfinite(f.dt)||f.dt<=0||f.dt>1||f.mouse.wheel<-64||f.mouse.wheel>64||
      (f.mouse.present&&(!std::isfinite(f.mouse.x)||!std::isfinite(f.mouse.y))))throw std::runtime_error("Invalid PC scene frame");
   if(f.pad.device < -1)throw std::runtime_error("Invalid PC scene device identity");
@@ -61,6 +64,12 @@ private:
   try{
    Controller::Result result;
    switch(button.kind){
+    case Panel::Kind::NameChar:case Panel::Kind::NameSpace:case Panel::Kind::NameDelete:{
+     auto v=controller_->view();if(!acceptsText())break;auto draft=nameDraft_?*nameDraft_:controller_->journey().surface().habitatName().value_or("");if(button.kind==Panel::Kind::NameDelete)draft=habitat167::erased(draft);else{auto ch=button.kind==Panel::Kind::NameSpace?std::string(" "):button.id;if(draft.size()+ch.size()<=256)draft+=ch;}nameDraft_=std::move(draft);break;
+    }
+    case Panel::Kind::NameApply:case Panel::Kind::NameCancel:{
+     auto v=controller_->view();Controller::Command c;c.generation=v.generation;c.serial=v.lastCommand+1;c.action=button.kind==Panel::Kind::NameApply?Controller::Action::NameApply:Controller::Action::NameClose;if(button.kind==Panel::Kind::NameApply)c.habitatText=nameDraft_?*nameDraft_:controller_->journey().surface().habitatName().value_or("");result=controller_->execute(c,fault);break;
+    }
     case Panel::Kind::SurveyOpen:
      if(!survey_.open&&!orbitMap_.open()&&!atlas_.open()&&!gear_.open&&!library_.open&&!cargoOpen_&&!returnBook_.open()&&!confirming_&&bodyTarget_.empty()&&!controller_->view().paused&&!controller_->view().blocked&&survey_.show(controller_->journey()))panelFocus_=true;
      break;
@@ -143,7 +152,7 @@ private:
    // Writes/recovery/boundaries already fenced BEFORE publication in079. Only
    // non-publishing interface/service paths may need an additional input fence.
    if(controller_->view().generation==generation&&!result.published)controller_->releaseInput();
-   selected_=(button.kind==Panel::Kind::AskDiscard||button.kind==Panel::Kind::BodyPlan||button.kind==Panel::Kind::AtlasOpen||button.kind==Panel::Kind::AtlasCommand)?1:button.kind==Panel::Kind::CargoOpen?4:(cargoOpen_||controller_->journey().modal()=="passcode")?selected_:0; // cancel outside a persistent code selection
+   selected_=(button.kind==Panel::Kind::AskDiscard||button.kind==Panel::Kind::BodyPlan||button.kind==Panel::Kind::AtlasOpen||button.kind==Panel::Kind::AtlasCommand)?1:button.kind==Panel::Kind::CargoOpen?4:(cargoOpen_||controller_->journey().modal()=="passcode"||controller_->journey().modal()=="name")?selected_:0; // cancel outside a persistent code selection
    if(button.kind==Panel::Kind::OrbitPrevious||button.kind==Panel::Kind::OrbitNext||button.kind==Panel::Kind::OrbitSelect)selected_=3;
    if(result.code==Controller::Code::Reloaded){exchangeOne_=false;library_.close();gear_.close();atlas_.close();orbitMap_.close();returnBook_.close();survey_.close();panelFocus_=false;}
    sync();release();return {Kind::Interface,std::move(result)};
@@ -177,8 +186,9 @@ public:
   return std::unique_ptr<JourneyScene>(new JourneyScene(Controller::create(directory,native,fault)));
  }
  static std::unique_ptr<JourneyScene>resume(const std::string&directory){return std::unique_ptr<JourneyScene>(new JourneyScene(Controller::resume(directory)));}
+ bool acceptsText()const{auto v=controller_->view();return released_&&v.armed&&v.focused&&!v.paused&&!v.blocked&&controller_->journey().modal()=="name";}
  const Controller&controller()const{return *controller_;}
- Panel panel()const{auto out=Panel::project(*controller_,revision_,released_,panelFocus_,confirming_,selected_,width_,height_,cargoOpen_,cargoHold_,cargoSlot_,cargoQty_,library_,bodyTarget_,gear_,atlas_,exchangeOne_,orbitMap_,returnBook_,survey_);if(out.modal=="passcode"){const auto&d=*controller_->journey().surface().roomGate();if(!d.result.empty())out.selected=size_t(d.focus);else if(!gateChoice_)out.selected=out.buttons.size();}return out;}
+ Panel panel()const{auto out=Panel::project(*controller_,revision_,released_,panelFocus_,confirming_,selected_,width_,height_,cargoOpen_,cargoHold_,cargoSlot_,cargoQty_,library_,bodyTarget_,gear_,atlas_,exchangeOne_,orbitMap_,returnBook_,survey_,nameDraft_?&*nameDraft_:nullptr);if(out.modal=="passcode"){const auto&d=*controller_->journey().surface().roomGate();if(!d.result.empty())out.selected=size_t(d.focus);else if(!gateChoice_)out.selected=out.buttons.size();}return out;}
  // These are host events, not queued gameplay commands. No focus toggling hack
  // is used to handle a controller hotplug or a world/panel context switch.
  void focus(bool value){bump();if(controller_->view().focused==value)controller_->releaseInput();else controller_->focus(value);sync();release();}
@@ -239,6 +249,7 @@ public:
   int nav=(k.down&&!previous_.down?1:0)-(k.up&&!previous_.up?1:0);
   if(controls_.nav==2)++nav;else if(controls_.nav==-2)--nav;
   if(controls_.nav==1)++page;else if(controls_.nav==-1)--page;
+  bool eraseEdge=k.erase&&!previous_.erase,enterNameEdge=k.enter&&!previous_.enter,primaryNameEdge=k.primary&&!previous_.primary;
   previous_=k;previousLeft_=m.left;
   if(!view.state.focused)return {Kind::Fenced};
   if(survey_.open){
@@ -262,6 +273,21 @@ public:
    if(choose&&gateChoice_&&!view.buttons.empty()&&view.buttons[view.selected].enabled)return perform(view.buttons[view.selected],Controller::Fault::None);
    JourneyInput::Frame input{controller_->view().generation,f.dt,0,0,k.enter||k.primary||k.one||k.two||k.three||controls_.sample.buttons[0]||m.left,k.context||controls_.sample.buttons[2]};
    try{auto result=controller_->frame(input);sync();return {Kind::Model,std::move(result)};}catch(const std::exception&e){controller_->releaseInput();sync();release();Outcome out;out.kind=Kind::Failure;out.result.code=Controller::Code::Refused;out.result.message=e.what();return out;}
+  }
+  if(view.modal=="name"){
+   if(pauseEdge)return perform({view.state.paused?Panel::Kind::Resume:Panel::Kind::Pause,"",true},Controller::Fault::None);
+   if(tabEdge||controls_.edges[2]||controls_.edges[1])return perform({Panel::Kind::NameCancel,"",true},Controller::Fault::None);
+   if(saveEdge)return perform({Panel::Kind::Checkpoint,"",true},Controller::Fault::None);
+   if(view.state.paused||view.state.blocked)return {Kind::Fenced};
+   if(!f.text.empty()){
+    if(!acceptsText())return {Kind::Fenced};try{habitat167::decode(f.text);auto d=view.nameText;if(d.size()+f.text.size()>256)return {Kind::Rejected};d+=f.text;habitat167::decode(d);nameDraft_=std::move(d);return {Kind::Interface};}catch(const std::exception&e){Outcome out;out.kind=Kind::Failure;out.result.message=e.what();return out;}
+   }
+   if(eraseEdge)return perform({Panel::Kind::NameDelete,"",true},Controller::Fault::None);
+   if(enterNameEdge)return perform({Panel::Kind::NameApply,"",!view.namePreview.empty()},Controller::Fault::None);
+   if(nav||page||m.wheel){moveSelection(nav?nav:page?page:-m.wheel,view);return {Kind::Interface};}
+   if(click){auto hit=view.layout.hit(m.x,m.y,view.buttons.size());if(hit&&view.buttons[*hit].enabled)return perform(view.buttons[*hit],Controller::Fault::None);}
+   if((controls_.edges[0]||(primaryNameEdge))&&view.buttons[view.selected].enabled)return perform(view.buttons[view.selected],Controller::Fault::None);
+   return {Kind::Interface};
   }
   if(view.modal=="chest"||view.modal=="locker"){
    if(pauseEdge)return perform({view.state.paused?Panel::Kind::Resume:Panel::Kind::Pause,"",true},Controller::Fault::None);

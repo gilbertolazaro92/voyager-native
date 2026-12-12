@@ -1,6 +1,6 @@
 #pragma once
 // One source of displayed identity; archive/schema versions are independent.
-#define VY_PORT_VERSION "0.166.0"
+#define VY_PORT_VERSION "0.167.0"
 #define VY_BASE_VERSION "1.7.50"
 #define VY_INHERITED_BASE_VERSION "1.6.14"
 #define VY_BUILD_TITLE "Voyager Native " VY_PORT_VERSION " - base " VY_BASE_VERSION " (migracion parcial)"

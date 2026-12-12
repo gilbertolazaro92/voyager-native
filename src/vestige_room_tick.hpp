@@ -4,6 +4,13 @@ namespace vy::surface {
 inline bool insideVestige(const State&s){return s.rooms&&s.rooms->inside.has_value();}
 inline bool insideRoom(const State&s){return bool(s.habitatVisit)||insideVestige(s);}
 inline void interruptRoom(State&s){s.roomChest=-1;s.roomGate={};s.roomRuntime.reset();s.roomAim={};s.encounter.interrupt();s.padFireAim.reset();s.drillRun.reset();s.floraTool.reset();}
+inline bool nearName(const State&s){return s.habitat&&s.habitat->t==1&&s.vital.health>0&&!s.rescue.phase&&s.access.free()&&!s.roomGate.modal&&s.habitatVisit&&s.habitatVisit->bunk&&std::abs(s.habitatVisit->x-247)<=25;}
+inline bool nameChange(State&s,int operation,const std::string&text={}){
+ if(operation==0){if(s.roomChest!=habitat167::OPEN)return false;s.roomChest=-1;return true;}
+ if(!nearName(s))return false;
+ if(operation==1){if(s.roomChest>=0||s.habitatVisit->flash>0)return false;s.roomChest=habitat167::OPEN;s.encounter.interrupt();return true;}
+ if(operation!=2||s.roomChest!=habitat167::OPEN)return false;auto name=habitat167::normalize(text);if(name.empty())return false;s.habitatName=std::move(name);s.roomChest=-1;return true;
+}
 inline bool nearLocker(const State&s){return s.habitat&&s.habitat->t==1&&s.vital.health>0&&!s.roomGate.modal&&habitat166::near(s.habitatVisit?&*s.habitatVisit:nullptr,true,s.access.free(),bool(s.rescue.phase));}
 inline int lockerChange(State&s,int operation,int slot=0,int qty=1){
  if(operation==0){if(s.roomChest!=habitat166::OPEN)return -1;s.roomChest=-1;return 0;}
@@ -17,7 +24,7 @@ inline int nearChest(const State&s){
  for(int k=0;k<2;++k)if(std::abs(a.x-(lab?(k?280:145):(k?258:137)))<=25)return k;return -1;
 }
 inline int chestChange(State&s,int operation,int slot=0,int qty=1,std::optional<int64_t>account={}){
- if(s.roomGate.modal||s.roomChest==habitat166::OPEN)return -1;
+ if(s.roomGate.modal||s.roomChest>=habitat166::OPEN)return -1;
  if(operation==0){if(s.roomChest<0)return -1;s.roomChest=-1;return 0;}
  int box=nearChest(s);if(box<0)return -1;
  bool lab=s.ruins->sites[size_t(s.rooms->inside->site)].kind=="lab";

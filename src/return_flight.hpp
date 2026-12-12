@@ -198,6 +198,9 @@ public:
  bool surfaceActive()const{return surfaceActive_;}
  //110 Explicit model API, NOT connected to the old UI B/context action yet.
  // No raw State/token/pose/resource import. Exit and boarding use actual physics.
+ bool nameChange(int operation,const std::string&text={}){
+  if(!surfaceActive_||!arrived()||outbound_||systemsOpen_||!surface_||!ship::accessPhase(trajectory_->ship().phase))return false;auto next=std::make_unique<surface::State>(*surface_);if(!surface::nameChange(*next,operation,text))return false;auto frame=std::make_unique<SurfaceFlight::Frame>(*trajectory_->live_);commitSurface(std::move(next),std::move(frame));return true;
+ }
  int lockerChange(int operation,int slot=0,int qty=1){
   if(!surfaceActive_||!arrived()||outbound_||systemsOpen_||!surface_||!ship::accessPhase(trajectory_->ship().phase))return -1;
   auto next=std::make_unique<surface::State>(*surface_);int n=surface::lockerChange(*next,operation,slot,qty);if(n<0)return -1;
@@ -211,7 +214,7 @@ public:
  bool surfaceContext(){
   if(!arrived()||outbound_||systemsOpen_||surface_->rescue.phase||(!surfaceActive_&&!cabinReady()))return false;
   if((surface_->roomChest>=0||surface_->roomGate.modal))return false;
-  if(surfaceActive_){auto next=std::make_unique<surface::State>(*surface_);bool inside=surface::insideRoom(*next);if((surface::nearLocker(*next)&&surface::lockerChange(*next,1)>=0)||surface::habitatContext(*next)||surface::roomContext(*next)){auto frame=std::make_unique<SurfaceFlight::Frame>(*trajectory_->live_);frame->eva=next->player;commitSurface(std::move(next),std::move(frame));return true;}if(inside)return false;}
+  if(surfaceActive_){auto next=std::make_unique<surface::State>(*surface_);bool inside=surface::insideRoom(*next);if((surface::nearName(*next)&&surface::nameChange(*next,1))||(surface::nearLocker(*next)&&surface::lockerChange(*next,1)>=0)||surface::habitatContext(*next)||surface::roomContext(*next)){auto frame=std::make_unique<SurfaceFlight::Frame>(*trajectory_->live_);frame->eva=next->player;commitSurface(std::move(next),std::move(frame));return true;}if(inside)return false;}
   bool changed=physicalChange([&](SurfaceFlight::Frame&f){return f.ship.context(surface_->world,f.eva);});
   if(changed)surfaceActive_=true;return changed;
  }

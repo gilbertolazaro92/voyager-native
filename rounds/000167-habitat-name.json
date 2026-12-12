@@ -1,0 +1,139 @@
+{
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.zip": "15cc87fe903d9e24060a2650f247f2572958b9f74d087d759cdac98a5188ddee",
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.md": "e0f69b1da03a4e603ba16c183f49ab480fd10c9e0961cee1a80c341fb28c1298",
+    "/home/user/mantenimiento/limpieza-post142/drive.json": "6a065ce22aa901088188be84f9d41f9cf23043f3b9fd0cb5a2a0fc4c44adff05",
+    "/home/user/mantenimiento/limpieza-post142/resultado.json": "a6a8be65682c0c239a375b206340a3cf47b5b24ed8171dad84de9121463c7c58",
+    "/home/user/voyager-native/bin/voyager-native-i686": "67976ac99af3b7869b29f4fc1cd40aabbd30f845be4836597e1bd87ec152d489",
+    "/home/user/entregas/voyager-native-0.159.0-i686-verificacion.json": "0fb4e14ec56c779e7ea9118c2e3be199ea30923de1d29d3406f3ff3d00d008d1"
+  },
+  "id": "167",
+  "tag": "ronda-167",
+  "closure": "cierres/RONDA-167.md",
+  "shared_owners": true,
+  "planning_note": "PLAN PREVIO167 antesproducto: unidad completa renombrado N01 ambiental por mundo, placa camarote247+-25/EVAfree/hab1/health/sinrescue/flash0. Name optional SaveMeta/State separado, Native38 SOLO35/36/37, FNV64/length y nombre canonico no vacio <=18, sin opt-in no ensancha historicos. nameChange staged ambosowners como locker; roomChest3 discriminanteefimero name, todosguards>=0 congelan y bloquean; cofres rechazan >=2. Aplicar validaalcance/modaloportunidad, normalizaNFC->upper->allowAZSpanish09space.- ->trim/collapse ->slice18 original1750, no vacio, sin gasto/curacion. No stock portable ni regional. Nameoptional conservado parking/local/Gxx/S0. Unicode15.1 generado stdlibPython enheader canonDecomposition/CCC/composition/uppercase, algoritmoNFC estrictoUTF8, sin ICU/runtimeJS/dependencias distribucion. Prueba original1750 todas las escalaresUnicode via checksum, vectorescombinacion/fuzz y acceso. PCdraft SOLOScene, no State ni guardado. SDL_TEXTINPUT acotado256bytes, backspaceporcodepoint, Enteraplica, teclado virtual letras/numeros/acentos/space/delete/firmar/cancel con raton/mando; sin gameplayfallthroughporletras WASD/E/Q/K/Space; cerrarTab/X/B/cancel; E al escribir letra nunca cierra. Defaultcancel. Pausa/foco/device/resize/neutral/stamps/F5/reload, texto cola descartado trasboundary y sinfoco, IMEpreedit no aplica hasta TEXTINPUT. F5guarda nombreconfirmado y conserva draft actual, reload cierra sin aplicar. Pintarnombre actual afuera y camarote; draft ypreviewsoloeditor. Corregir avisoexterior ARMARIOPEND obsoleto en166; no tocar escalado640 global. QA matrizCOMPLETA nuevaunidad167 normal/i686/ASanUBSanLSan +SDLGL14/humo, OOM/IO/CAS/dirsync ambosowners con armariopreservado y viajeslocal/Gxx/S0; regresion166main LITERAL ennormal ySDL/humo, NO repetir wholeCPU166 ini686/sanitizadores porcostumbre: SI frozen166Native35/36/37 yJourney verificados en TODASarquitecturas mas nuevos38wrappers35/36/37/layout/tamper/UTF8 ystock. Exportadoreshistoricos x64 SOLOnormal, SHAfixtures inmutables reutilizados en32/san con inputsnormalverificados. Ninguna asercionhistorica se relaja; main166soloENTRYaditivo. No standalonegate161/survey163, ni nuevas podas/ZIP/Drive/jugables. Base1750parcial, Expedicionesconservado y fortalezas/oleadas/F0/claimmulti aplazados. UnicodeData15.1 oficial fijadoSHA2fc713e6a31a87c4850a37fe2caffa4218180fadb5de86b43a143ddb4581fb86 y licencia incorporados; no depender de unicodedata.decomposition del contenedor (reportaNFDexpandido), usar tablascanónicas crudas oficiales y str.upper15.1 contrastado exhaustivamente.",
+  "changed": "Renombrado N01 propio del mundo: placa, editor PC/SDL y teclado virtual, normalizacion UnicodeNFC original1750, Native38 validado y commit atomico ambosowners. Nombre visible/persistente sin alterar almacen ni recursos. Fuentes0.167.0/base1.7.50 parcial.",
+  "not_tested": "Multiplayer/claim, App completo, SDLsan, hardware/FPS/audio/mando/IME fisicos, paridadglobal/Websaves. WholeCPU166 solo normal (no i686/san); SI167 y frozen166 en cada arquitectura y regresionSDL166. No standalonegate161/survey163. Fortalezas/oleadas/F0 aplazados.",
+  "risks": "Native38 requiere lector167; entradaUTF8 PC acotada256bytes y firmar normaliza/trunca18 como original. Unicode15.1 fijado y contrastado con original JS. Arte simplificado, texto640 fragmentado preexistente no corregido.",
+  "next": "Cerrar siguientes diferencias normales1750; valorar reparacion focal del escalado de texto640 sin mezclar con economia/codec. Mantener Expediciones y exclusiones acordadas.",
+  "changes": [
+    "rounds/000167-habitat-name.json",
+    "src/habitat_name.hpp",
+    "src/unicode_name_data.hpp",
+    "src/state.hpp",
+    "src/surface_state.hpp",
+    "src/ground_surface_view.hpp",
+    "src/vestige_room_tick.hpp",
+    "src/surface_flight_owner.hpp",
+    "src/return_flight.hpp",
+    "src/journey.hpp",
+    "src/expedition_handoff.hpp",
+    "src/journey_controller.hpp",
+    "src/journey_scene.hpp",
+    "src/journey_panel.hpp",
+    "src/journey_host.hpp",
+    "src/journey_habitat_art.hpp",
+    "src/journey_visual.hpp",
+    "src/build_identity.hpp",
+    "src/main.cpp",
+    "tests/locker166_tests.cpp",
+    "tests/locker166_sdl_tests.cpp",
+    "tests/name167_tests.cpp",
+    "tests/name167_sdl_tests.cpp",
+    "tests/name167_legacy_tests.cpp",
+    "tools/check-name167.py",
+    "tools/oracle-name167.cjs",
+    "tools/generate-name167-unicode.py",
+    "reference/name1750-167/oracle.jsonl.gz",
+    "reference/name1750-167/provenance.json",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.50.md",
+    "reference/active-version.json",
+    "package.json",
+    "package-lock.json",
+    "reference/name1750-167/UnicodeData-15.1.0.txt",
+    "reference/name1750-167/UNICODE-LICENSE.txt"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "name167-oracle",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-name167.py",
+          "oracle",
+          "{scratch}"
+        ],
+        "expect": "NAME167_ORACLE_PASS",
+        "timeout": 7200
+      }
+    ],
+    "normal": [
+      {
+        "name": "name167-native",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-name167.py",
+          "native",
+          "{scratch}"
+        ],
+        "expect": "NAME167_NATIVE_PASS",
+        "timeout": 7200
+      }
+    ],
+    "i686": [
+      {
+        "name": "name167-i686",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-name167.py",
+          "i686",
+          "{scratch}"
+        ],
+        "expect": "NAME167_I686_PASS",
+        "timeout": 7200
+      }
+    ],
+    "sanitizadores": [
+      {
+        "name": "name167-sanitizers",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-name167.py",
+          "sanitizers",
+          "{scratch}"
+        ],
+        "expect": "NAME167_SANITIZERS_PASS",
+        "timeout": 7200
+      }
+    ],
+    "sdl_gl": [
+      {
+        "name": "name167-sdl",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-name167.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "NAME167_SDL_PASS",
+        "timeout": 7200
+      }
+    ],
+    "humo": [
+      {
+        "name": "name167-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-name167.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "NAME167_SMOKE_PASS",
+        "timeout": 7200
+      }
+    ]
+  }
+}

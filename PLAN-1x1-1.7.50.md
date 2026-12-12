@@ -2,7 +2,7 @@
 
 ## Base y estado
 
-- Fuentes0.166.0, guía1.7.50 **parcial**. Base anterior137 e implementación heredada614 preservadas. Histórico de bloques hasta144: `PLAN-1x1-1.7.37.md`, cierres y contratos individuales; no reescribirlos como si usaran1750.
+- Fuentes0.167.0, guía1.7.50 **parcial**. Base anterior137 e implementación heredada614 preservadas. Histórico de bloques hasta144: `PLAN-1x1-1.7.37.md`, cierres y contratos individuales; no reescribirlos como si usaran1750.
 - Procedencia, inventario755archivos/delta137 y reconstrucción exacta: `reference/BASE-MIGRATION-1750-145.md` y `reference/BASE-1750-DELTA-145.json`. Adopción145 no equivale a integrar los cambios funcionales1750.
 - Orden expresa mantenida: **fortalezas, oleadas y F0 aplazadas**. No portar combate, cofres, guarnición, silueta orbital, reentrada, bancos de pruebas o bootstrap de esas ramas aunque estén corregidos en1750. S0 ordinaria sí permanece incluida.
 
@@ -173,4 +173,8 @@ No probado: juego principal completo, SDLsan, hardware/FPS/audio/mando físicos,
 
 ## Ronda 166 — Armario N01 por mundo
 
-Expediciones conserva un armario ambiental de ocho huecos junto a x186 del camarote (E/X a distancia ≤25, construcción terminada y EVA libre). Ofrece depósito/retirada de una unidad o pila y protección explícita de favoritas EVA/armario; respeta capacidad y pilas receptoras protegidas. No es el armario regional, no viaja como recurso portable y no concede acceso remoto en S0. Native37 envuelve exactamente Native35/36 con longitud/checksum FNV-1a64 y validación tipada; cargando se cierra el modal sin tocar su contenido. Ambos dueños preparan stock y recibo antes de publicar. Fuentes0.166.0; base1.7.50 parcial. Renombrado/placa, fortalezas/oleadas/F0 siguen pendientes. Sin distribución, nueva limpieza ni respaldo Drive en esta ronda.
+Expediciones conserva un armario ambiental de ocho huecos junto a x186 del camarote (E/X a distancia ≤25, construcción terminada y EVA libre). Ofrece depósito/retirada de una unidad o pila y protección explícita de favoritas EVA/armario; respeta capacidad y pilas receptoras protegidas. No es el armario regional, no viaja como recurso portable y no concede acceso remoto en S0. Native37 envuelve exactamente Native35/36 con longitud/checksum FNV-1a64 y validación tipada; cargando se cierra el modal sin tocar su contenido. Ambos dueños preparan stock y recibo antes de publicar. Fuentes0.167.0; base1.7.50 parcial. Renombrado/placa, fortalezas/oleadas/F0 siguen pendientes. Sin distribución, nueva limpieza ni respaldo Drive en esta ronda.
+
+## Ronda 167 — Placa y renombrado N01
+
+Placa del camarote en x247±25: E/X abre editor local, sin mover stock ni consumir recursos. Texto SDL/UTF8 y teclado virtual de letras/números/acentos, ratón y mando; Enter firma, Tab/X/B cancela. NFC Unicode15.1 → mayúsculas → A-Z/ÁÉÍÓÚÜÑ/0-9/espacio/punto/guion, recorta espacios y limita a18 como1.7.50. Entrada PC/paste acotada256bytes, sin ICU ni JS en ejecución. El borrador vive solo en Scene: F5 guarda únicamente nombre firmado y conserva borrador, recargar lo descarta. Native38 opt-in sobre35/36/37, checksum FNV64/longitud/validación tipada; nombre propio por mundo conservado en parking/local/Gxx/S0 junto al armario ambiental, nunca título global ni permiso regional. UnicodeData15.1 y licencia en reference/name1750-167; generación reproducible. Fuentes0.167.0/base1.7.50 parcial; sin reclamar paridad global ni multiplayer/claim/fortalezas/oleadas/F0. Sin nuevo jugable, ZIP, Drive ni limpieza. Escalado de texto640 preexistente pendiente.

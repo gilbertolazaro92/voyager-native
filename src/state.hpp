@@ -4,6 +4,7 @@
 #include "habitat_record.hpp"
 #include "habitat_visit.hpp"
 #include "habitat_locker.hpp"
+#include "habitat_name.hpp"
 #include "cultivation.hpp"
 #include "ecology.hpp"
 #include "field_book.hpp"
@@ -201,6 +202,7 @@ inline void saveConfig(const Config &c) {
 // continuation. v12 natural relief stamp. v11 finite boot marks. v8 access; v9 generated flora; v10
 // planted trees with exact growth time.
 struct SaveMeta {
+  std::optional<std::string> habitatName; //167 per-world, not player/region identity.
   std::optional<Inventory> habitatLocker; //166 environmental stock, not portable Session storage.
   std::optional<habitat165::Visit> habitatVisit;
   std::optional<habitat164::Record> habitat; //164 environmental, never portable stock.
@@ -237,6 +239,7 @@ struct SaveMeta {
 };
 struct SaveRecord {
   int version = 1, cols = 0, rows = 0;
+  int habitatNameLayout = 0; //38 wraps only35/36/37.
   int habitatLockerLayout = 0; //37 inner exactly35 or36.
   bool habitatVisitLayout = false; //36 requires exactly35 inside, never recursive36.
   int habitatLayout = 0; //35 only: outer layout25..34; nativeLayout still belongs exclusively to34.
@@ -256,6 +259,7 @@ inline uint64_t saveChecksum(const std::string &s) {
   }
   return h;
 }
+inline void validateHabitatName(const SaveMeta&m){if(m.habitatName&&(!m.habitat||m.habitat->t!=1||!habitat167::canonical(*m.habitatName)))throw std::runtime_error("Invalid per-world N01 name");}
 inline void validateHabitatLocker(const SaveMeta&m){
  if(!m.habitatLocker)return;habitat166::validate(*m.habitatLocker);
  if(!m.habitat||m.habitat->t!=1)throw std::runtime_error("Locker without completed N01");
@@ -267,6 +271,13 @@ inline void validateHabitatVisit(const SaveMeta&m){
 inline SaveRecord parsePrototype(const std::string &raw) {
   if (raw.size() > 4 * 1024 * 1024)
     throw std::runtime_error("Save too large");
+  if(raw.rfind("VOYAGER-NATIVE-PROTOTYPE 38\n",0)==0){
+    auto end=raw.find("\nNATIVE_BYTES ");if(end==std::string::npos)throw std::runtime_error("Missing name payload");std::istringstream ext(raw.substr(28,end-28));std::string tag,name;int rev;
+    if(!(ext>>tag>>rev>>std::quoted(name))||tag!="HABNAME38"||rev!=1||!habitat167::canonical(name))throw std::runtime_error("Invalid name row");ext>>std::ws;if(!ext.eof())throw std::runtime_error("Trailing name fields");
+    auto line=raw.find('\n',end+1);if(line==std::string::npos)throw std::runtime_error("Missing name bytes");std::istringstream head(raw.substr(end+1,line-end-1));size_t bytes;uint64_t checksum;
+    if(!(head>>tag>>bytes>>checksum)||tag!="NATIVE_BYTES"||!bytes||bytes!=raw.size()-line-1)throw std::runtime_error("Invalid name size");head>>std::ws;if(!head.eof())throw std::runtime_error("Trailing name header");auto inner=raw.substr(line+1);
+    if((inner.rfind("VOYAGER-NATIVE-PROTOTYPE 35\n",0)!=0&&inner.rfind("VOYAGER-NATIVE-PROTOTYPE 36\n",0)!=0&&inner.rfind("VOYAGER-NATIVE-PROTOTYPE 37\n",0)!=0)||saveChecksum(raw.substr(0,end)+"\n"+inner)!=checksum)throw std::runtime_error("Invalid name inner/checksum");auto r=parsePrototype(inner);r.meta.habitatName=std::move(name);validateHabitatName(r.meta);r.habitatNameLayout=r.version;r.version=38;return r;
+  }
   if(raw.rfind("VOYAGER-NATIVE-PROTOTYPE 37\n",0)==0){
     auto end=raw.find("\nNATIVE_BYTES ");if(end==std::string::npos)throw std::runtime_error("Missing locker payload");
     std::istringstream ext(raw.substr(28,end-28));std::string tag;int rev;Inventory locker(8);
@@ -638,6 +649,9 @@ inline SaveRecord readPrototype(const std::filesystem::path &path) {
 }
 inline std::string serializePrototype(const World &w, const Player &p, const int *bag,
                                       const SaveMeta *metadata = nullptr) {
+  if(metadata&&metadata->habitatName){
+    validateHabitatName(*metadata);auto old=*metadata;old.habitatName.reset();auto inner=serializePrototype(w,p,bag,&old);int v=parsePrototype(inner).version;if(v<35||v>37)throw std::runtime_error("Name requires Native35/36/37");std::ostringstream head;head<<"VOYAGER-NATIVE-PROTOTYPE 38\nHABNAME38 1 "<<std::quoted(*metadata->habitatName)<<'\n';auto prefix=head.str();auto out=prefix+"NATIVE_BYTES "+std::to_string(inner.size())+" "+std::to_string(saveChecksum(prefix+inner))+"\n"+inner;if(out.size()>4*1024*1024)throw std::runtime_error("Name size limit");return out;
+  }
   if(metadata&&metadata->habitatLocker){
     validateHabitatLocker(*metadata);auto old=*metadata;old.habitatLocker.reset();auto inner=serializePrototype(w,p,bag,&old);int v=parsePrototype(inner).version;if(v!=35&&v!=36)throw std::runtime_error("Locker requires Native35/36");
     std::ostringstream head;head<<"VOYAGER-NATIVE-PROTOTYPE 37\nHABLOCKER37 1\n";for(const auto&a:metadata->habitatLocker->slots)head<<a.id<<' '<<a.n<<' '<<int(a.favorite)<<'\n';auto prefix=head.str();auto out=prefix+"NATIVE_BYTES "+std::to_string(inner.size())+" "+std::to_string(saveChecksum(prefix+inner))+"\n"+inner;if(out.size()>4*1024*1024)throw std::runtime_error("Locker size limit");return out;
@@ -930,6 +944,8 @@ inline void savePrototype(const std::filesystem::path &path, const World &w, con
 inline void applyPrototype(SaveRecord r, World &w, Player &p, int *bag,
                            SaveMeta *metadata = nullptr) {
   rooms::validateCash(r.meta.credits,r.meta.rooms?&*r.meta.rooms:nullptr,r.meta.ruins?&*r.meta.ruins:nullptr,r.meta.origin?std::optional<uint32_t>{catalog::originBody(*r.meta.origin).seed}:std::nullopt);
+  if(r.version==38){if(!metadata||!r.meta.habitatName||r.habitatNameLayout<35||r.habitatNameLayout>37)throw std::runtime_error("Invalid typed name owner");validateHabitatName(r.meta);r.version=r.habitatNameLayout;}
+  else if(r.meta.habitatName||r.habitatNameLayout)throw std::runtime_error("Unexpected name extension");
   if(r.version==37){if(!metadata||!r.meta.habitatLocker||(r.habitatLockerLayout!=35&&r.habitatLockerLayout!=36))throw std::runtime_error("Invalid typed locker owner");validateHabitatLocker(r.meta);r.version=r.habitatLockerLayout;}
   else if(r.meta.habitatLocker||r.habitatLockerLayout)throw std::runtime_error("Unexpected locker extension");
   if(r.version==36){if(!metadata||!r.habitatVisitLayout||!r.meta.habitatVisit)throw std::runtime_error("Invalid typed habitat visit");validateHabitatVisit(r.meta);r.version=35;}
