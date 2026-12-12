@@ -4,7 +4,11 @@ No Drive operations, no historical overwrite, no workspace cleanup.
 """
 from pathlib import Path
 import os,sys,json,hashlib,subprocess,time,shutil,zipfile,tarfile,re
-R=Path(__file__).resolve().parents[1];NAME='voyager-native-0.168.0-linux-i686'
+R=Path(__file__).resolve().parents[1]
+ROUND=os.environ.get('VOYAGER_DELIVERY_ROUND','168')
+assert ROUND in ('168','169'), 'Only explicitly requested delivery rounds'
+VERSION='0.'+ROUND+'.0';TAG='ronda-'+ROUND;STAGING='playable'+ROUND
+NAME='voyager-native-'+VERSION+'-linux-i686'
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def environment():
  e=os.environ.copy();e.update(PKG_CONFIG_LIBDIR='/usr/lib/i386-linux-gnu/pkgconfig:/usr/share/pkgconfig',SDL_VIDEODRIVER='x11',SDL_AUDIODRIVER='dummy',LIBGL_ALWAYS_SOFTWARE='1',MESA_GL_VERSION_OVERRIDE='1.4',MESA_SHADER_CACHE_DISABLE='true');return e
@@ -17,7 +21,7 @@ def run(S,name,args,marker=None,cwd=None,env=None,limit=3600):
  return p.stdout
 
 def prepare(base):
- S=base/'playable168';S.mkdir();T=S/NAME;T.mkdir();(T/'bin').mkdir()
+ S=base/STAGING;S.mkdir();T=S/NAME;T.mkdir();(T/'bin').mkdir()
  inputs={str(p.relative_to(R)):sha(p) for folder in ('src','assets') for p in (R/folder).rglob('*') if p.is_file()}
  (S/'inputs.json').write_text(json.dumps(inputs,indent=2)+'\n')
  for folder in ('src','assets'):shutil.copytree(R/folder,T/folder)
@@ -81,14 +85,14 @@ guardar/continuar/cargar y gestor; Xvfb/MesaGL1.4/audio dummy. NO prueba física
 Atom/GMA950/FPS/audio/mando, ni promesa de rendimiento. VERSION.json y
 VERIFICACION.json describen la verificación; los resultados de CPU de ajustes
 64/32 y sanitizadores están en el cierre de fuentes168.
-''')
- v={'version':'0.168.0','base':'1.7.50','scope':'partial','architecture':'ELF32 i686 SSE2','binary_sha256':sha(B),'binary_bytes':B.stat().st_size,'ELF':elf.strip(),'ABI':versions,'build_flags':flags,'dependencies_build_environment':deps,'physical_hardware_tested':False,'only_game_architecture':32}
+'''.replace('0.168.0',VERSION).replace('hasta168','hasta'+ROUND).replace('fuentes168','fuentes'+ROUND) + ('\nCorrección169: la imagen se ajusta continuamente a la ventana/maximizado, sin subir el raster interno. Mantiene proporciones16:9.\n' if ROUND=='169' else ''))
+ v={'version':VERSION,'base':'1.7.50','scope':'partial','architecture':'ELF32 i686 SSE2','binary_sha256':sha(B),'binary_bytes':B.stat().st_size,'ELF':elf.strip(),'ABI':versions,'build_flags':flags,'dependencies_build_environment':deps,'physical_hardware_tested':False,'only_game_architecture':32}
  (T/'VERSION.json').write_text(json.dumps(v,indent=2)+'\n')
  assert inputs=={str(p.relative_to(R)):sha(p) for folder in ('src','assets')for p in(R/folder).rglob('*')if p.is_file()}
  return T
 
 def menu(base,T,label):
- S=base/'playable168';helper=S/'normal-menu-test.py'
+ S=base/STAGING;helper=S/'normal-menu-test.py'
  if not helper.exists():
   with tarfile.open(R/'qa/playable122-dual/build-methods.tar.xz')as t:helper.write_bytes(t.extractfile('normal-menu-test.py').read())
  Q=S/label
@@ -97,8 +101,8 @@ def menu(base,T,label):
  return v
 
 def smoke(base,T,label,comprehensive=True):
- S=base/'playable168';B=T/'bin/voyager-native-i686';assert B.read_bytes()[:5]==b'\x7fELF\x01'
- assert '0.168.0' in run(S,label+'-help',[T/'jugar-i686.sh','--help'])
+ S=base/STAGING;B=T/'bin/voyager-native-i686';assert B.read_bytes()[:5]==b'\x7fELF\x01'
+ assert VERSION in run(S,label+'-help',[T/'jugar-i686.sh','--help'])
  modes=[('title',['--start-page','title']),('intro',['--start-page','intro']),('settings',['--show-settings']),('surface',['--game'])]
  if comprehensive:modes += [('surface-'+kind,['--game','--planet-type',kind,'--planet-seed','27'])for kind in ('garden','desert','barren','scorched','frozen','regolith')]
  for kind,args in modes:
@@ -113,13 +117,13 @@ def smoke(base,T,label,comprehensive=True):
  return menu(base,T,label+'-normal-menu')
 
 def pack(base,destination):
- S=base/'playable168';T=S/NAME;Z=destination
+ S=base/STAGING;T=S/NAME;Z=destination
  assert Z.is_absolute() and not Z.exists() and not Z.is_relative_to(R)
- head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=R,text=True).strip();assert head==subprocess.check_output(['git','rev-parse','ronda-168'],cwd=R,text=True).strip()
+ head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=R,text=True).strip();assert head==subprocess.check_output(['git','rev-parse',TAG],cwd=R,text=True).strip()
  assert not subprocess.check_output(['git','status','--porcelain','--untracked-files=no'],cwd=R,text=True).strip()
  inputs=json.loads((S/'inputs.json').read_text())
  for n,h in inputs.items():assert sha(R/n)==h==sha(T/n),n
- v=json.loads((T/'VERSION.json').read_text());assert sha(T/'bin/voyager-native-i686')==v['binary_sha256'];v.update(commit=head,tag='ronda-168');(T/'VERSION.json').write_text(json.dumps(v,indent=2)+'\n')
+ v=json.loads((T/'VERSION.json').read_text());assert sha(T/'bin/voyager-native-i686')==v['binary_sha256'];v.update(commit=head,tag=TAG);(T/'VERSION.json').write_text(json.dumps(v,indent=2)+'\n')
  # Test the exact ZIP-extracted binary and launcher from another working directory.
  candidate=S/'candidate.zip'
  def archive(path):
@@ -144,12 +148,12 @@ def pack(base,destination):
   assert z.testzip() is None
   for p in T.rglob('*'):
    if p.is_file():assert hashlib.sha256(z.read(NAME+'/'+p.relative_to(T).as_posix())).hexdigest()==sha(p)
- report={'status':'PASS','path':str(Z),'bytes':Z.stat().st_size,'sha256':sha(Z),'binary_sha256':v['binary_sha256'],'ABI':v['ABI'],'commit':head,'tag':'ronda-168','all_members_sha_verified':True,'extracted_launcher_tested':True,'bits':32,'drive_uploaded':False}
- Z.with_suffix('.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report,indent=2));print('PLAYABLE168_PACK_PASS')
+ report={'status':'PASS','path':str(Z),'bytes':Z.stat().st_size,'sha256':sha(Z),'binary_sha256':v['binary_sha256'],'ABI':v['ABI'],'commit':head,'tag':TAG,'all_members_sha_verified':True,'extracted_launcher_tested':True,'bits':32,'drive_uploaded':False}
+ Z.with_suffix('.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report,indent=2));print('PLAYABLE'+ROUND+'_PACK_PASS')
 
 if __name__=='__main__':
  mode=sys.argv[1];base=Path(sys.argv[2]).resolve();assert not base.is_relative_to(R)
  if mode=='prepare':prepare(base)
- elif mode=='smoke':smoke(base,base/'playable168'/NAME,'stage')
+ elif mode=='smoke':smoke(base,base/STAGING/NAME,'stage')
  elif mode=='pack':pack(base,Path(sys.argv[3]).resolve())
  else:raise ValueError(mode)

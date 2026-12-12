@@ -1,0 +1,117 @@
+{
+  "id": "169",
+  "tag": "ronda-169",
+  "closure": "cierres/RONDA-169.md",
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.zip": "15cc87fe903d9e24060a2650f247f2572958b9f74d087d759cdac98a5188ddee",
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.md": "e0f69b1da03a4e603ba16c183f49ab480fd10c9e0961cee1a80c341fb28c1298",
+    "/home/user/mantenimiento/limpieza-post142/drive.json": "6a065ce22aa901088188be84f9d41f9cf23043f3b9fd0cb5a2a0fc4c44adff05",
+    "/home/user/mantenimiento/limpieza-post142/resultado.json": "a6a8be65682c0c239a375b206340a3cf47b5b24ed8171dad84de9121463c7c58",
+    "/home/user/voyager-native/bin/voyager-native-i686": "67976ac99af3b7869b29f4fc1cd40aabbd30f845be4836597e1bd87ec152d489",
+    "/home/user/entregas/voyager-native-0.159.0-i686-verificacion.json": "0fb4e14ec56c779e7ea9118c2e3be199ea30923de1d29d3406f3ff3d00d008d1",
+    "/home/user/entregas/voyager-native-0.168.0-linux-i686.zip": "a489d2389cd569745484326b33341c3a9e6838b926c02c1f15ad38d49e3b027b",
+    "/home/user/entregas/voyager-native-0.168.0-linux-i686.json": "916406c317d09b3959e090444e5c74fd1eafc94095d1b44f6457ef47660f7eae"
+  },
+  "shared_owners": true,
+  "planning_note": "PLAN PREVIO producto. Peticion reparar imagen que no crece al maximizar EM250 y limpiarworkspaceprescindible. Reemplazar escaladoentero por viewport maximo aspectfit16:9, centrado, overflowseguro, SIN aumentar rasterinterno ni cambiarGL14/filtrado. InputusaYAviewX/Y/W/H, verificar inversa y descartarbarras/resizefences. No owners/model/save/economia. TestsCPU64/32/sanhelper frenteformulaindependiente, SDLrealPainterinclApp readback yraton conrasterconstante960->1024x600/1024x568/1366x768/portrait/HiDPIformula. Selector168regresion con mapeofraccional. SmokeAppmenu/intro/game/normalcrear/F5/continuar/cargar; compilai686 Appparaarnes ycorrecciondebuild168reportada porusuario. Reutilizarhelperdistribucion168 parametrizado sin duplicarlometodos; defaults168conservados. Entregacorrectiva169separada/postcommit no sobrescribe168. Limpieza explicita postQA: caches/buildtemp; comprimir/verificarantesretirarSOLOregistros/snapshotsQA cerradossinconsumidoractual, NO originales ni corpus activos/partidas/Git/entregas/protocolos. NadaDrive. MantenerExpediciones/base1750parcial/fortalezasoleadasF0aplazados.",
+  "changed": "Escalado continuo aspectfit del renderclasico al redimensionar/maximizar, sin cambiar resolucion interna; fuentes0.169.0. Limpieza y correccioni686 de entrega168 separadas postcierre.",
+  "not_tested": "EM250/GMA950 fisicos, FPS/audio/mando fisicos, SDLsan, paridadglobal/Web. Economia y Native/Journey sin cambio. Fortalezas/oleadas/F0 aplazados.",
+  "risks": "Mantiene16:9 con barras solo por proporcion; escaladofraccional nearest puede mostrar pixeles de ancho desigual. ABI32 de distribucion previa. No arregla textofragmentado preexistente en renderJourney640.",
+  "next": "Confirmar escalado enEM250 y consolidar pendientes1750; preservarExpediciones/alcanceparcial.",
+  "changes": [
+    "rounds/000169-window-fit.json",
+    "src/presentation_view.hpp",
+    "src/main.cpp",
+    "src/build_identity.hpp",
+    "reference/active-version.json",
+    "tests/window169_tests.cpp",
+    "tests/window169_sdl_tests.cpp",
+    "tests/window169_interactive.py",
+    "tools/check-window169.py",
+    "tools/deliver-playable168.py",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.50.md"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "window169-audit",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-window169.py",
+          "audit",
+          "{scratch}"
+        ],
+        "expect": "WINDOW169_AUDIT_PASS",
+        "timeout": 5400
+      }
+    ],
+    "normal": [
+      {
+        "name": "window169-native",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-window169.py",
+          "native",
+          "{scratch}"
+        ],
+        "expect": "WINDOW169_NATIVE_PASS",
+        "timeout": 5400
+      }
+    ],
+    "i686": [
+      {
+        "name": "window169-i686",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-window169.py",
+          "i686",
+          "{scratch}"
+        ],
+        "expect": "WINDOW169_I686_PASS",
+        "timeout": 5400
+      }
+    ],
+    "sanitizadores": [
+      {
+        "name": "window169-sanitizers",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-window169.py",
+          "sanitizers",
+          "{scratch}"
+        ],
+        "expect": "WINDOW169_SANITIZERS_PASS",
+        "timeout": 5400
+      }
+    ],
+    "sdl_gl": [
+      {
+        "name": "window169-sdl",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-window169.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "WINDOW169_SDL_PASS",
+        "timeout": 5400
+      }
+    ],
+    "humo": [
+      {
+        "name": "window169-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-window169.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "WINDOW169_SMOKE_PASS",
+        "timeout": 5400
+      }
+    ]
+  }
+}

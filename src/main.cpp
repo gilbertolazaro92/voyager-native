@@ -1,4 +1,5 @@
 #include "build_identity.hpp"
+#include "presentation_view.hpp"
 #include "hardware_report.hpp"
 #include "assets.hpp"
 #include "catalog_json.hpp"
@@ -203,17 +204,11 @@ struct Painter {
     end();
     int dw, dh;
     SDL_GL_GetDrawableSize(win, &dw, &dh);
-    int scale = std::min(dw / W, dh / H);
-    if (scale >= 1) {
-      viewW = W * scale;
-      viewH = H * scale;
-    } else {
-      double f = std::min(double(dw) / W, double(dh) / H);
-      viewW = int(W * f);
-      viewH = int(H * f);
-    }
-    viewX = (dw - viewW) / 2;
-    viewY = (dh - viewH) / 2;
+    const auto viewport = presentation::fit(dw, dh);
+    viewW = viewport.w;
+    viewH = viewport.h;
+    viewX = viewport.x;
+    viewY = viewport.y;
     glViewport(0, 0, dw, dh);
     glClearColor(.02f, .03f, .05f, 1);
     glClear(GL_COLOR_BUFFER_BIT);
@@ -1690,6 +1685,8 @@ int voyagerAppEntry(int argc, char **argv, bool returnTitle=false, std::string*f
     }
     std::cout << "INTERNAL_RESOLUTION=" << app.ink.internalWidth << "x" << app.ink.internalHeight
               << " REQUESTED=" << app.ink.requestedWidth << "x" << app.ink.requestedHeight
+              << " VIEWPORT=" << app.ink.viewW << "x" << app.ink.viewH
+              << " VIEW_OFFSET=" << app.ink.viewX << "," << app.ink.viewY
               << " PANORAMA_UPLOADS=" << app.art.panoramaUploads
               << " HORIZON_BANDS=" << app.art.horizonPictures.size() << "\n";
     if (app.gameInitialized)

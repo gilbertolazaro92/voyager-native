@@ -637,3 +637,7 @@ Placa del camarote en x247±25: E/X abre editor local, sin mover stock ni consum
 
 ## Ronda168 — mínimo de resolución y jugable i686 solicitado
 Selector: **480×272, 640×360, 800×450 y 960×540**. Se retiran240×135,320×180,400×225 y480×270; las preferencias antiguas inferiores migran al mínimo y las superiores conservan su tamaño. IDs del archivo de ajustes estables; no cambia Native/Journey ni partidas. Fuentes0.168.0/base1.7.50 parcial, Expediciones preservado. Build i686 y limpieza solicitadas expresamente: paquete y verificación aparte después del cierre, sin subida/podaDrive. Conservar originales, partidas, historia, evidencias y respaldos únicos. No se atribuye corrección global de texto640 ni hardware/FPS.
+
+
+## Ronda169 — ajuste de imagen al tamaño de ventana
+El render clásico usa ajuste continuo16:9 al área dibujable, también al maximizar: no espera al siguiente múltiplo entero. Por ejemplo,1024×600 presenta1024×576 centrado, no960×540. No estira ni recorta; conserva solo las franjas necesarias por proporción. El raster interno480×272/640×360/800×450/960×540 no aumenta automáticamente. Ratón e inventario usan el mismo viewport; no se cambian partidas ni economía. Fuentes0.169.0/base1.7.50 parcial; Expediciones y exclusiones se mantienen. Corrección de entrega i686168 reportada en EM250 y limpieza explícita del workspace, sin borrar originales/historia/partidas ni Drive. Hardware físico pendiente de confirmación.
