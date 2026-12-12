@@ -2,6 +2,7 @@
 #include "journey_controller.hpp"
 #include "journey_ink.hpp"
 #include "journey_pack_layout.hpp"
+#include "journey_trade_layout.hpp"
 #include "journey_book.hpp"
 #include "journey_destination_scope.hpp"
 #include "journey_service_panel.hpp"
@@ -18,7 +19,7 @@ namespace vy::expedition {
 // actual fixture remain authoritative. No resource owner or mutable world view.
 struct JourneyPanel {
  using Controller=JourneyController;
- enum class Kind {Checkpoint,Reload,AskDiscard,ConfirmDiscard,CancelDiscard,Pause,Resume,Game,CargoOpen,CargoClose,CargoContainer,CargoPrevious,CargoNext,CargoQuantity,BookOpen,BookClose,BodyPlan,BodyCancel,DeferredDestination,GearOpen,GearClose,GearRow,GearBack,GearPrevious,GearNext,AtlasOpen,AtlasClose,AtlasCommand,ExchangeBatch,OrbitOpen,OrbitClose,OrbitPrevious,OrbitNext,OrbitSelect,OrbitAccept,SignalsOpen,SignalsClose,SignalsPrevious,SignalsNext,SignalAtlas,SignalOrbit,SurveyOpen,SurveyClose,SurveyLeft,SurveyRight,SurveyKit,SurveyConfirm,SurveyFound,NameChar,NameDelete,NameSpace,NameApply,NameCancel,CargoTab,CargoPage,CargoAmount};
+ enum class Kind {Checkpoint,Reload,AskDiscard,ConfirmDiscard,CancelDiscard,Pause,Resume,Game,CargoOpen,CargoClose,CargoContainer,CargoPrevious,CargoNext,CargoQuantity,BookOpen,BookClose,BodyPlan,BodyCancel,DeferredDestination,GearOpen,GearClose,GearRow,GearBack,GearPrevious,GearNext,AtlasOpen,AtlasClose,AtlasCommand,ExchangeBatch,OrbitOpen,OrbitClose,OrbitPrevious,OrbitNext,OrbitSelect,OrbitAccept,SignalsOpen,SignalsClose,SignalsPrevious,SignalsNext,SignalAtlas,SignalOrbit,SurveyOpen,SurveyClose,SurveyLeft,SurveyRight,SurveyKit,SurveyConfirm,SurveyFound,NameChar,NameDelete,NameSpace,NameApply,NameCancel,CargoTab,CargoPage,CargoAmount,TradeRow};
  struct Stamp {uint64_t generation=0,revision=0;};
  struct Rect {
   double x=0,y=0,w=0,h=0;
@@ -74,6 +75,8 @@ struct JourneyPanel {
  std::vector<Button>buttons;
  size_t selected=0;bool panelFocus=false,confirming=false,releaseRequired=true;
  Layout layout;
+ struct TradeOffer {std::string id;int item=-1,rate=0,free=0,lots=0,remainder=0;};
+ bool tradeOpen=false;size_t tradeRow=0;std::vector<TradeOffer>tradeRows;int tradeIolite=0,tradeTX=0;bool tradeReceipt=false;
  bool cargoOpen=false,cargoHold=false,cargoActions=false;std::vector<ItemStack>cargoItems;size_t cargoSlot=0;int cargoQty=1;
  static Rect cargoRow(size_t i){auto r=JourneyPackLayout::slot(i);return {r.x*2,r.y*2,r.w*2,r.h*2};}
  std::optional<size_t>cargoHit(double x,double y)const{
@@ -93,7 +96,7 @@ struct JourneyPanel {
  // and clips every text primitive to rect. No font/texture/GL allocation here.
  struct Paint {enum class Kind {Fill,Text};Kind kind;Rect rect;uint32_t rgba;std::string text;};
  std::vector<Paint>paint()const{
-  std::vector<Paint>out;if(!visible()||cargoOpen)return out;
+  std::vector<Paint>out;if(!visible()||cargoOpen||tradeOpen)return out;
   auto fill=[&](Rect r,uint32_t color){out.push_back({Paint::Kind::Fill,r,color,{}});};
   auto text=[&](Rect r,const std::string&s,uint32_t color=0xd9e5efff){out.push_back({Paint::Kind::Text,r,color,s});};
   if(visible()){
@@ -160,7 +163,7 @@ struct JourneyPanel {
 
   return out;
  }
- static JourneyPanel project(const Controller&c,uint64_t revision,bool ready,bool panelFocus,bool confirming,size_t selected,int width,int height,bool cargoOpen=false,bool cargoHold=false,size_t cargoSlot=0,int cargoQty=1,JourneyBook library={},const std::string&bodyTarget="",JourneyGearBook gear={},JourneyAtlas atlas={},bool exchangeOne=false,JourneyOrbitMap orbitMap={},JourneyRecoveryBook returnBook={},JourneyHabitatSurvey survey={},const std::string*nameDraft=nullptr,bool cargoActions=false){
+ static JourneyPanel project(const Controller&c,uint64_t revision,bool ready,bool panelFocus,bool confirming,size_t selected,int width,int height,bool cargoOpen=false,bool cargoHold=false,size_t cargoSlot=0,int cargoQty=1,JourneyBook library={},const std::string&bodyTarget="",JourneyGearBook gear={},JourneyAtlas atlas={},bool exchangeOne=false,JourneyOrbitMap orbitMap={},JourneyRecoveryBook returnBook={},JourneyHabitatSurvey survey={},const std::string*nameDraft=nullptr,bool cargoActions=false,size_t tradeRow=0){
   JourneyPanel out;out.returnBook=returnBook;out.orbitMap=orbitMap;out.library=library;out.gear=gear;out.atlas=atlas;out.state=c.view();out.stamp={out.state.generation,revision};
   out.cargoOpen=cargoOpen&&!confirming&&(c.journey().cargoPanelReady());out.cargoHold=cargoHold;out.cargoActions=cargoActions;
   out.cargoQty=cargoQty==10||cargoQty==64?cargoQty:1;
@@ -328,6 +331,27 @@ struct JourneyPanel {
     add(Kind::CargoAmount,"Pila",ui);out.buttons.back().cargoQty=64;
     add(Kind::CargoAmount,"Una",ui);out.buttons.back().cargoQty=1;
 
+   }else if(JourneyTradeLayout::accepts(out.modal)&&out.state.phase==Journey::Phase::Station){
+    //173 Advisory copies only. The existing owner revalidates every command.
+    out.tradeOpen=true;const auto&s=journey.station();const auto&yard=s.session().yard();const auto&stock=yard.state();double sale=yard.visit().saleTime;
+    out.tradeIolite=reactor::spendable(stock.eva,4);out.tradeTX=stock.eva.count(2);out.tradeReceipt=yard.page()=="receipt";
+    if(out.modal=="shop"){
+     command("SALIR",Controller::Action::ClosePanel,true);
+     auto q=JourneyServicePanel::kit(stock,sale);command("N-01",Controller::Action::VendKit,q.enabled);
+     command("CANJE",Controller::Action::ExchangeOpen,true);command("TX x20",Controller::Action::CounterOpen,true,"ore");command("COBRE / HIERRO",Controller::Action::CounterOpen,true,"metals");
+     out.engineeringLines={q.label};
+    }else if(out.modal=="orbeOre"){
+     command("VOLVER",Controller::Action::CounterClose,true);auto q=JourneyServicePanel::lot(stock,sale,out.tradeReceipt);command("COMPRAR 20 TX",Controller::Action::BuyLot,q.enabled);out.engineeringLines={q.label};
+    }else{
+     if(out.modal=="recycle")for(const auto&i:supply::EXCHANGE_ITEMS){auto q=*supply::exchangeQuote(stock.eva,i.id);out.tradeRows.push_back({i.id,i.item,q.cost,q.free,q.lots,q.remainder});}
+     else for(auto id:{"copper","iron"}){auto q=*supply::metalQuote(stock,id);out.tradeRows.push_back({id,q.item,q.price,q.free,0,0});}
+     out.tradeRow=std::min(tradeRow,out.tradeRows.size()-1);
+     for(size_t k=0;k<out.tradeRows.size();++k){add(Kind::TradeRow,out.tradeRows[k].id,ui);out.buttons.back().cargoIndex=int(k);out.buttons.back().id=out.tradeRows[k].id;}
+     const auto&id=out.tradeRows[out.tradeRow].id;
+     command("VOLVER",out.modal=="recycle"?Controller::Action::ExchangeClose:Controller::Action::CounterClose,true);
+     if(out.modal=="recycle")for(auto batch:{"one","all"}){auto q=JourneyServicePanel::exchange(stock,id,sale,batch);command(batch==std::string("one")?"UN LOTE":"TODOS",Controller::Action::Recycle,q.enabled,id);out.buttons.back().batch=batch;out.engineeringLines.push_back(q.label);}
+     else{auto q=JourneyServicePanel::metal(stock,id,sale);command("COMPRAR UNA",Controller::Action::BuyMetal,q.enabled,id);out.engineeringLines={q.label};}
+    }
    }else if(out.state.phase==Journey::Phase::Flight){
     if(journey.surfaceActive()){auto v=journey.surface();if(v.rooms()&&v.rooms()->inside&&v.ruins()->sites[size_t(v.rooms()->inside->site)].kind=="dome"&&std::min(std::abs(v.rooms()->inside->x-137),std::abs(v.rooms()->inside->x-258))<=25)command("Abrir cofre D-12 / E-X",Controller::Action::ChestOpen,true);}
     auto presence=journey.flight().orbit();
@@ -420,12 +444,12 @@ struct JourneyPanel {
     }
    }
   }
-  if(!out.survey.open&&out.modal!="passcode"&&out.modal!="chest"&&out.modal!="locker"&&out.modal!="name"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen&&bodyTarget.empty())add(Kind::OrbitOpen,"Carta orbital local / destinos",game&&JourneyOrbitMap::available(journey));
-  if(!out.survey.open&&out.modal!="passcode"&&out.modal!="chest"&&out.modal!="locker"&&out.modal!="name"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen&&journey.surfaceActive())add(Kind::BookOpen,"Libro de campo / cabina",game&&journey.bookReason().empty()&&out.modal.empty());
-  if(!out.survey.open&&out.modal!="passcode"&&out.modal!="chest"&&out.modal!="locker"&&out.modal!="name"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen)add(Kind::GearOpen,"Cuaderno EVA / solo consulta",game&&JourneyGearBook::available(journey));
-  if(!out.survey.open&&out.modal!="passcode"&&out.modal!="chest"&&out.modal!="locker"&&out.modal!="name"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.atlas.open()&&!out.gear.open&&!out.library.open&&!confirming&&!out.cargoOpen)add(Kind::AtlasOpen,"Carta estelar / solo consulta",game&&JourneyAtlas::available(journey));
-  if(!out.survey.open&&out.modal!="passcode"&&out.modal!="chest"&&out.modal!="locker"&&out.modal!="name"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.atlas.open()&&!out.gear.open&&!out.library.open&&!confirming&&!out.cargoOpen&&bodyTarget.empty())add(Kind::SignalsOpen,"LR-01 / cargas de otros mundos",game&&JourneyRecoveryBook::available(journey));
-  if(!out.survey.open&&out.modal.empty()&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen&&bodyTarget.empty()&&JourneyHabitatSurvey::available(journey))add(Kind::SurveyOpen,"Replanteo N-01 / fundar con kit",game);
+  if(!out.tradeOpen&&!out.survey.open&&out.modal!="passcode"&&out.modal!="chest"&&out.modal!="locker"&&out.modal!="name"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen&&bodyTarget.empty())add(Kind::OrbitOpen,"Carta orbital local / destinos",game&&JourneyOrbitMap::available(journey));
+  if(!out.tradeOpen&&!out.survey.open&&out.modal!="passcode"&&out.modal!="chest"&&out.modal!="locker"&&out.modal!="name"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen&&journey.surfaceActive())add(Kind::BookOpen,"Libro de campo / cabina",game&&journey.bookReason().empty()&&out.modal.empty());
+  if(!out.tradeOpen&&!out.survey.open&&out.modal!="passcode"&&out.modal!="chest"&&out.modal!="locker"&&out.modal!="name"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen)add(Kind::GearOpen,"Cuaderno EVA / solo consulta",game&&JourneyGearBook::available(journey));
+  if(!out.tradeOpen&&!out.survey.open&&out.modal!="passcode"&&out.modal!="chest"&&out.modal!="locker"&&out.modal!="name"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.atlas.open()&&!out.gear.open&&!out.library.open&&!confirming&&!out.cargoOpen)add(Kind::AtlasOpen,"Carta estelar / solo consulta",game&&JourneyAtlas::available(journey));
+  if(!out.tradeOpen&&!out.survey.open&&out.modal!="passcode"&&out.modal!="chest"&&out.modal!="locker"&&out.modal!="name"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.atlas.open()&&!out.gear.open&&!out.library.open&&!confirming&&!out.cargoOpen&&bodyTarget.empty())add(Kind::SignalsOpen,"LR-01 / cargas de otros mundos",game&&JourneyRecoveryBook::available(journey));
+  if(!out.tradeOpen&&!out.survey.open&&out.modal.empty()&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen&&bodyTarget.empty()&&JourneyHabitatSurvey::available(journey))add(Kind::SurveyOpen,"Replanteo N-01 / fundar con kit",game);
   out.selected=out.buttons.empty()?0:std::min(selected,out.buttons.size()-1);
   out.layout=Layout::fit(width,height,out.selected);
   if(out.cargoOpen){
@@ -439,6 +463,17 @@ struct JourneyPanel {
      case Kind::CargoQuantity:r=L::amount(1);break;case Kind::CargoAmount:r=L::amount(b.cargoQty==64?0:2);break;
      case Kind::Game:if(b.action==Controller::Action::CargoSend||b.action==Controller::Action::CargoWithdraw)r=L::action(0);else if(b.action==Controller::Action::CargoFavoriteEva||b.action==Controller::Action::CargoFavoriteHold)r=L::action(1);else if(b.action==Controller::Action::CargoMatch)r=L::action(2);else if(b.action==Controller::Action::ReactorInstall)r=L::action(3);break;
      default:break;
+    }
+    out.layout.targets[i]={r.x*2,r.y*2,r.w*2,r.h*2};
+   }
+  }
+  if(out.tradeOpen){
+   using L=JourneyTradeLayout;out.layout.pack=true;out.layout.targets.resize(out.buttons.size());
+   for(size_t i=0;i<out.buttons.size();++i){const auto&b=out.buttons[i];L::Rect r;
+    if(b.kind==Kind::Checkpoint)r=L::system(0);else if(b.kind==Kind::Reload)r=L::system(1);else if(b.kind==Kind::AskDiscard)r=L::system(2);else if(b.kind==Kind::Pause||b.kind==Kind::Resume)r=L::system(3);
+    else if(b.kind==Kind::TradeRow)r=L::row(out.modal,size_t(b.cargoIndex));
+    else if(b.kind==Kind::Game){std::string key;
+     switch(b.action){case Controller::Action::ClosePanel:case Controller::Action::CounterClose:case Controller::Action::ExchangeClose:key="back";break;case Controller::Action::VendKit:key="buy";break;case Controller::Action::ExchangeOpen:key="recycle";break;case Controller::Action::CounterOpen:key=b.id=="ore"?"oreLots":"metals";break;case Controller::Action::BuyLot:key="lotBuy";break;case Controller::Action::BuyMetal:key="metalBuy";break;case Controller::Action::Recycle:key=b.batch=="one"?"lot":"trade";break;default:break;}r=L::target(out.modal,key);
     }
     out.layout.targets[i]={r.x*2,r.y*2,r.w*2,r.h*2};
    }

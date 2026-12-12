@@ -24,6 +24,7 @@ private:
  bool nameWasOpen_=false;std::optional<std::string>nameDraft_; //167 UI draft only, never an owner or archive field.
  JourneyHabitatSurvey survey_;
  JourneyRecoveryBook returnBook_;JourneyBook library_;JourneyGearBook gear_;JourneyAtlas atlas_;JourneyOrbitMap orbitMap_;
+ size_t tradeRow_=0;int tradeModal_=0; //173 UI selection only, not an order or saved quote.
  bool exchangeOne_=false; //146 UI only; owner/archive never stores a batch or stale quote.
  std::string bodyTarget_; //118 ephemeral confirmation only, never travel authority
  bool cargoOpen_=false,cargoHold_=false,cargoActions_=false;size_t cargoSlot_=0;int cargoQty_=1;
@@ -33,6 +34,7 @@ private:
  void bump(){if(revision_==std::numeric_limits<uint64_t>::max())throw std::runtime_error("Journey scene revision exhausted");++revision_;}
  void release()noexcept{roomPointerKnown_=false;released_=false;previous_={};previousLeft_=false;controls_.requireRelease();}
  void sync()noexcept{
+  const auto&m=controller_->journey().modal();int trade= m=="shop"?1:m=="recycle"?2:m=="orbeOre"?3:m=="orbeMetals"?4:0;if(trade!=tradeModal_){tradeRow_=0;if(trade)selected_=4;tradeModal_=trade;}
   bool nameNow=controller_->journey().modal()=="name";if(nameNow&&!nameWasOpen_)selected_=0;nameWasOpen_=nameNow;if(!nameNow)nameDraft_.reset();
   if(controller_->journey().modal()!="passcode")gateChoice_=false;
   if(controller_->journey().modal()!="recycle")exchangeOne_=false;
@@ -124,6 +126,7 @@ private:
      if(orbitMap_.open()||!controller_->journey().bookReason().empty()||cargoOpen_||confirming_||controller_->view().paused||controller_->view().blocked)break;
      library_.show(controller_->journey().surface().book());panelFocus_=false;break;
     case Panel::Kind::BookClose:library_.close();panelFocus_=false;break;
+    case Panel::Kind::TradeRow:tradeRow_=size_t(std::max(0,button.cargoIndex));selected_=controller_->journey().modal()=="recycle"?12:7;break;
     case Panel::Kind::CargoOpen:cargoActions_=false;cargoOpen_=true;cargoHold_=false;cargoSlot_=0;cargoQty_=1;panelFocus_=true;break;
     case Panel::Kind::CargoClose:cargoOpen_=false;panelFocus_=false;cargoActions_=false;break;
     case Panel::Kind::CargoContainer:cargoHold_=!cargoHold_;cargoSlot_=0;break;
@@ -155,9 +158,9 @@ private:
    // Writes/recovery/boundaries already fenced BEFORE publication in079. Only
    // non-publishing interface/service paths may need an additional input fence.
    if(controller_->view().generation==generation&&!result.published)controller_->releaseInput();
-   selected_=(button.kind==Panel::Kind::AskDiscard||button.kind==Panel::Kind::BodyPlan||button.kind==Panel::Kind::AtlasOpen||button.kind==Panel::Kind::AtlasCommand)?1:button.kind==Panel::Kind::CargoOpen?4:(cargoOpen_||controller_->journey().modal()=="passcode"||controller_->journey().modal()=="name")?selected_:0; // cancel outside a persistent code selection
+   selected_=(button.kind==Panel::Kind::AskDiscard||button.kind==Panel::Kind::BodyPlan||button.kind==Panel::Kind::AtlasOpen||button.kind==Panel::Kind::AtlasCommand)?1:button.kind==Panel::Kind::CargoOpen?4:(cargoOpen_||JourneyTradeLayout::accepts(controller_->journey().modal())||controller_->journey().modal()=="passcode"||controller_->journey().modal()=="name")?selected_:0; // cancel outside a persistent code selection
    if(button.kind==Panel::Kind::OrbitPrevious||button.kind==Panel::Kind::OrbitNext||button.kind==Panel::Kind::OrbitSelect)selected_=3;
-   if(result.code==Controller::Code::Reloaded){exchangeOne_=false;library_.close();gear_.close();atlas_.close();orbitMap_.close();returnBook_.close();survey_.close();panelFocus_=false;}
+   if(result.code==Controller::Code::Reloaded){tradeRow_=0;if(JourneyTradeLayout::accepts(controller_->journey().modal()))selected_=4;exchangeOne_=false;library_.close();gear_.close();atlas_.close();orbitMap_.close();returnBook_.close();survey_.close();panelFocus_=false;}
    sync();release();return {Kind::Interface,std::move(result)};
   }catch(const std::exception&e){
    if(controller_->view().generation==generation)controller_->releaseInput();
@@ -191,7 +194,7 @@ public:
  static std::unique_ptr<JourneyScene>resume(const std::string&directory){return std::unique_ptr<JourneyScene>(new JourneyScene(Controller::resume(directory)));}
  bool acceptsText()const{auto v=controller_->view();return released_&&v.armed&&v.focused&&!v.paused&&!v.blocked&&controller_->journey().modal()=="name";}
  const Controller&controller()const{return *controller_;}
- Panel panel()const{auto out=Panel::project(*controller_,revision_,released_,panelFocus_,confirming_,selected_,width_,height_,cargoOpen_,cargoHold_,cargoSlot_,cargoQty_,library_,bodyTarget_,gear_,atlas_,exchangeOne_,orbitMap_,returnBook_,survey_,nameDraft_?&*nameDraft_:nullptr,cargoActions_);if(out.modal=="passcode"){const auto&d=*controller_->journey().surface().roomGate();if(!d.result.empty())out.selected=size_t(d.focus);else if(!gateChoice_)out.selected=out.buttons.size();}return out;}
+ Panel panel()const{auto out=Panel::project(*controller_,revision_,released_,panelFocus_,confirming_,selected_,width_,height_,cargoOpen_,cargoHold_,cargoSlot_,cargoQty_,library_,bodyTarget_,gear_,atlas_,exchangeOne_,orbitMap_,returnBook_,survey_,nameDraft_?&*nameDraft_:nullptr,cargoActions_,tradeRow_);if(out.modal=="passcode"){const auto&d=*controller_->journey().surface().roomGate();if(!d.result.empty())out.selected=size_t(d.focus);else if(!gateChoice_)out.selected=out.buttons.size();}return out;}
  // These are host events, not queued gameplay commands. No focus toggling hack
  // is used to handle a controller hotplug or a world/panel context switch.
  void focus(bool value){bump();if(controller_->view().focused==value)controller_->releaseInput();else controller_->focus(value);sync();release();}
@@ -361,6 +364,16 @@ public:
    return {Kind::Interface};
   }
   if(pauseEdge)return perform({view.state.paused?Panel::Kind::Resume:Panel::Kind::Pause,"",true},Controller::Fault::None);
+  if(view.tradeOpen){
+   // Consume the whole canvas: a disabled control/drag must not reach EVA.
+   if(tabEdge||backEdge){for(const auto&b:view.buttons)if(b.kind==Panel::Kind::Game&&(b.action==Controller::Action::ClosePanel||b.action==Controller::Action::CounterClose||b.action==Controller::Action::ExchangeClose)&&b.enabled)return perform(b,Controller::Fault::None);}
+   if(saveEdge)return perform({Panel::Kind::Checkpoint,"",true},Controller::Fault::None);
+   if(click){auto hit=view.layout.hit(m.x,m.y,view.buttons.size());if(hit){selected_=*hit;if(view.buttons[*hit].enabled)return perform(view.buttons[*hit],Controller::Fault::None);}controller_->releaseInput();sync();release();return {Kind::Interface};}
+   if(m.left||m.right){controller_->releaseInput();sync();release();return {Kind::Interface};}
+   if(nav||page||m.wheel){moveSelection(nav?nav:page?page:-m.wheel,view);controller_->releaseInput();sync();release();return {Kind::Interface};}
+   if(choose&&view.selected<view.buttons.size()&&view.buttons[view.selected].enabled)return perform(view.buttons[view.selected],Controller::Fault::None);
+   return {Kind::Interface};
+  }
   if(cargoOpen_){
    if(packEdge||tabEdge||controls_.edges[1])return perform({Panel::Kind::CargoClose,"",true},Controller::Fault::None);
    if(saveEdge)return perform({Panel::Kind::Checkpoint,"",true},Controller::Fault::None);

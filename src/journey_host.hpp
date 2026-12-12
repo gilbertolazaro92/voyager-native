@@ -2,6 +2,7 @@
 #include "journey_text.hpp"
 #include "journey_hud.hpp"
 #include "journey_pack.hpp"
+#include "journey_trade.hpp"
 #include "habitat_art.hpp"
 #include "vestige_exterior_art.hpp"
 #include "journey_room_art.hpp"
@@ -411,11 +412,11 @@ public:
    double tx=(layout.offsetX+932*layout.scale-wl.offsetX)/wl.scale,ty=(layout.offsetY+76*layout.scale-wl.offsetY)/wl.scale;
    materials_.draw(tx,ty,[&](double x,double y,double w,double h,uint32_t c){rect(x*zoom+(wl.offsetX-layout.offsetX)/layout.scale,y*zoom+(wl.offsetY-layout.offsetY)/layout.scale,w*zoom,h*zoom,c);});
   }
-  if(panel.cargoOpen){
+  if(panel.cargoOpen||panel.tradeOpen){
    clip={0,0,960,540};JourneyText packText(layout.scale*2,layout.offsetX,layout.offsetY,width_,height_,dw,dh);
    auto pr=[&](double x,double y,double w,double h,uint32_t c){rect(x*2,y*2,w*2,h*2,c);};
    auto pt=[&](const std::string&s,double x,double y,double w,uint32_t c){packText.draw(JourneyVisual::codepoints(s),x,y,{x,y,w,11},[&](double xx,double yy,double ww,double hh){pr(xx,yy,ww,hh,c);});};
-   JourneyPack::draw(panel,pr,pt);
+   if(panel.cargoOpen)JourneyPack::draw(panel,pr,pt);else JourneyTrade::draw(panel,pr,pt);
   }
   for(const auto&paint:panel.paint()){clip=paint.rect;if(paint.kind==JourneyPanel::Paint::Kind::Fill)rect(clip.x,clip.y,clip.w,clip.h,paint.rgba);else text(paint.text,clip.x,clip.y,paint.rgba);}
   if(panel.orbitMap.open()){
