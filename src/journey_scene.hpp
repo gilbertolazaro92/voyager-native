@@ -263,9 +263,9 @@ public:
    JourneyInput::Frame input{controller_->view().generation,f.dt,0,0,k.enter||k.primary||k.one||k.two||k.three||controls_.sample.buttons[0]||m.left,k.context||controls_.sample.buttons[2]};
    try{auto result=controller_->frame(input);sync();return {Kind::Model,std::move(result)};}catch(const std::exception&e){controller_->releaseInput();sync();release();Outcome out;out.kind=Kind::Failure;out.result.code=Controller::Code::Refused;out.result.message=e.what();return out;}
   }
-  if(view.modal=="chest"){
+  if(view.modal=="chest"||view.modal=="locker"){
    if(pauseEdge)return perform({view.state.paused?Panel::Kind::Resume:Panel::Kind::Pause,"",true},Controller::Fault::None);
-   if(backEdge||tabEdge||controls_.edges[2])return perform({Panel::Kind::Game,"",true,Controller::Action::ChestClose},Controller::Fault::None);
+   if(backEdge||tabEdge||controls_.edges[2])return perform({Panel::Kind::Game,"",true,view.modal=="locker"?Controller::Action::LockerClose:Controller::Action::ChestClose},Controller::Fault::None);
    if(saveEdge)return perform({Panel::Kind::Checkpoint,"",true},Controller::Fault::None);
    if(nav){moveSelection(nav,view);return {Kind::Interface};}
    if(click){auto hit=view.layout.hit(m.x,m.y,view.buttons.size());if(hit&&view.buttons[*hit].enabled)return perform(view.buttons[*hit],Controller::Fault::None);}

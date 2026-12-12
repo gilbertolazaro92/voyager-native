@@ -23,7 +23,7 @@ class SurfaceFlight {
   std::string raw,name;World world;SaveMeta meta;Player player;surface::Habitat habitat;surface::Systems systems;
   explicit Surface(const std::string&bytes):raw(bytes){
    auto record=parsePrototype(bytes);
-   if(record.version<24||record.version>36||!record.meta.access||!record.meta.inventory||!record.meta.cargoHold)throw std::runtime_error("Surface flight requires complete native24to36");
+   if(record.version<24||record.version>37||!record.meta.access||!record.meta.inventory||!record.meta.cargoHold)throw std::runtime_error("Surface flight requires complete native24to37");
    auto staged=surface::restore(record);name=staged.natural.name;world=std::move(staged.world);meta=std::move(staged.meta);player=staged.player;habitat=std::move(staged.habitat);systems=std::move(staged.systems);
   }
  };
@@ -145,6 +145,11 @@ public:
   // Pre-cargo trajectory checkpoints cannot roll back/duplicate resource changes.
   return result;
  }
+ int lockerChange(int operation,int slot=0,int qty=1){
+  if(!ground_||!ship::accessPhase(ship().phase))return -1;
+  auto next=std::make_unique<surface::State>(*ground_);int n=surface::lockerChange(*next,operation,slot,qty);if(n<0)return -1;
+  Quiet quiet;next->fieldBook.step(next->inventory,next->cargoHold,0,false,quiet);auto frame=std::make_unique<Frame>(*live_);commitGround(std::move(next),std::move(frame));return n;
+ }
  int chestChange(int operation,int slot=0,int qty=1){
   if(!ground_||!ship::accessPhase(ship().phase))return -1;
   auto next=std::make_unique<surface::State>(*ground_);int n=surface::chestChange(*next,operation,slot,qty,ground_->credits.value_or(0));if(n<0)return -1;
@@ -153,7 +158,7 @@ public:
  bool context(){
   if(!ground_)return transact([&](Frame&f){return f.ship.context(surface_->world,f.eva);});
   if(ground_->rescue.phase||(ground_->roomChest>=0||ground_->roomGate.modal))return false;
-  {auto next=std::make_unique<surface::State>(*ground_);bool inside=surface::insideRoom(*next);if(surface::habitatContext(*next)||surface::roomContext(*next)){auto frame=std::make_unique<Frame>(*live_);frame->eva=next->player;commitGround(std::move(next),std::move(frame));return true;}if(inside)return false;}
+  {auto next=std::make_unique<surface::State>(*ground_);bool inside=surface::insideRoom(*next);if((surface::nearLocker(*next)&&surface::lockerChange(*next,1)>=0)||surface::habitatContext(*next)||surface::roomContext(*next)){auto frame=std::make_unique<Frame>(*live_);frame->eva=next->player;commitGround(std::move(next),std::move(frame));return true;}if(inside)return false;}
   auto frame=std::make_unique<Frame>(*live_);bool changed=frame->ship.context(world(),frame->eva);if(!changed)return false;
   auto next=std::make_unique<surface::State>(*ground_);syncGround(*next,*frame);commitGround(std::move(next),std::move(frame));return true;
  }

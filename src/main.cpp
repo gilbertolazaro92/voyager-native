@@ -310,7 +310,7 @@ struct App {
   std::string&planetName=ground.planetName;
   void installPlanet(const generation::Planet &planet, World next, Player eva, const int *items,
                      const SaveMeta &meta, std::optional<surface::Habitat> restoredHabitat={},std::optional<surface::Systems> restoredSystems={}) {
-    if(meta.rooms||meta.credits||meta.habitat)throw std::runtime_error("Native32/33/34/35/36: importa esta partida desde Expediciones; la demo no representa interiores ni puestos");
+    if(meta.rooms||meta.credits||meta.habitat)throw std::runtime_error("Native32/33/34/35/36/37: importa esta partida desde Expediciones; la demo no representa interiores ni puestos");
     if(meta.origin)catalog::validateOrigin(*meta.origin,identify(planet));
     auto habitat=restoredHabitat?std::move(*restoredHabitat):surface::Habitat::build(planet,next,meta);
     auto systems=restoredSystems?std::move(*restoredSystems):surface::Systems(planet,next,eva,items,meta,habitat);

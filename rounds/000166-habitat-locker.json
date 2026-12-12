@@ -1,0 +1,134 @@
+{
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.zip": "15cc87fe903d9e24060a2650f247f2572958b9f74d087d759cdac98a5188ddee",
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.md": "e0f69b1da03a4e603ba16c183f49ab480fd10c9e0961cee1a80c341fb28c1298",
+    "/home/user/mantenimiento/limpieza-post142/drive.json": "6a065ce22aa901088188be84f9d41f9cf23043f3b9fd0cb5a2a0fc4c44adff05",
+    "/home/user/mantenimiento/limpieza-post142/resultado.json": "a6a8be65682c0c239a375b206340a3cf47b5b24ed8171dad84de9121463c7c58",
+    "/home/user/voyager-native/bin/voyager-native-i686": "67976ac99af3b7869b29f4fc1cd40aabbd30f845be4836597e1bd87ec152d489",
+    "/home/user/entregas/voyager-native-0.159.0-i686-verificacion.json": "0fb4e14ec56c779e7ea9118c2e3be199ea30923de1d29d3406f3ff3d00d008d1"
+  },
+  "id": "166",
+  "tag": "ronda-166",
+  "closure": "cierres/RONDA-166.md",
+  "shared_owners": true,
+  "planning_note": "PLAN PREVIO166: unidad completa armario N01 por mundo: ocho huecos, retirar/depositar1/pila y favoritas en ambos lados. Alcance solo camarote x186+-25, EVA libre, hab terminado, visita valida, sin rescate, flash terminado para abrir. Inventario separado SaveMeta/State habitatLocker opcional: NO part::Sources ni yard locker, NO mochila portable alternativa. Native37 wrapper SOLO35/36, checksumFNV64/longitud y tipado independiente, condicionhabcompleto, Inventory8 valida epoch0 yfavoritas; sinabrir noensanchahistoricos. Usar roomChest2 como discriminante EFIMERO reservado (0/1 cofres); todosguards previos congelan ybloqueanacciones, modal locker distinguido anteschest, loadercierra. Transferencia Inventory::transferAt protege origen/destino favoritos ycapacidad, incrementaepochEVA solorecepcion yalmacenreset0. Accion en candidato State, copy/frame y Session prepareReturnedSurface antescommit, recibo solo refleja EVA/cargo, locker sigue EN entornoactual/inert/parking delmundo. Nativeenvironment vacia SOLOportable EVA/cargo, no locker; Journeycarry no copiaalmacen a destino. No habilitar locker regional. UI comandos distintos open/close/take/put/favoriteambos, mismafencegeneracion/serial/stamps/neutral/foco/pausa/save/reload, E-Xlocalinteractua; sinAPIsetterpublico de almacen. Original1750oracle openBox/chestView/moveBox/favorite concontexts yarrays8/16 reales. QA completa normal/i686/ASanUBSanLSan delnuevo166+main165 literal sinrelajar (inclreg164 ykernel163), SDLmain165literal+nuevo/humo; frozen165Native35/36yJourney, nuevos37wrappers/inyecciones/checksum/OOM/IO/CAS/dirsync, ambosowners, compraORBEpagada, viajeslocal/Gxx/S0 ycancelacion con deposito/retirada sinclon. NO repetirstandaloneCPUgate161337k/survey1636076 porcostumbre: sin cambiosalcanalcustodio/blueprint, susasercionesprevias NOsemodifican yregresion165/SDLsi lasincluye. Renombrado requiere editortexto/normalizacion propios, seaplaza tras fijar este ledger; no incluirUIparcial ni nombreprovisional. Base1750parcial,fortalezas/oleadas/F0 aplazados, conservarExpediciones. NoZIP/Drive/jugable/limpieza solicitados en166. Entorno regenerable se restaura por QA sin podarhistoricos. QA optimizacion166 antescierre: exportershistoricos163/164/165 originales siemprex64 secompilan SOLO ennormal; suspartidas/archivos seSHAmanifiestan completos yseconsumen literal otravez eni686/ASan, exigiendosnapshotinputs exitosonormal inmutable, minimo30y35/36Native+Journeyobligatorios. NOreducirlas aserciones ni producirnuevosesperados actuales.",
+  "changed": "Armario N01 propio de cada mundo: deposito/retirada1 o pila, favoritas, capacidad y acceso local; Native37 y transaccion unica EVA+almacen en inicial/Return, controles/UI/guardado PC. Fuentes0.166.0/base1.7.50 parcial.",
+  "not_tested": "Renombrado, multiplayer, App completo, SDLsan, hardware/FPS/audio/mando fisicos, paridad global y partidasWeb. No standaloneCPUgate161/survey163 completo; regresion165literal ySDL previas si. Fortalezas/oleadas/F0 aplazados.",
+  "risks": "Native37 requiere lector166. El almacen pertenece al mundo y no se ofrece remotamente ni en S0. Visual simplificado y texto640 fragmentado preexistente.",
+  "next": "Renombrado N01 con editor PC y normalizacion original; luego siguientes diferencias normales1750, sin retirar Expediciones.",
+  "changes": [
+    "rounds/000166-habitat-locker.json",
+    "src/habitat_locker.hpp",
+    "src/state.hpp",
+    "src/surface_state.hpp",
+    "src/ground_surface_view.hpp",
+    "src/vestige_room_tick.hpp",
+    "src/surface_flight_owner.hpp",
+    "src/return_flight.hpp",
+    "src/journey.hpp",
+    "src/expedition_handoff.hpp",
+    "src/journey_controller.hpp",
+    "src/journey_scene.hpp",
+    "src/journey_panel.hpp",
+    "src/journey_habitat_art.hpp",
+    "src/journey_visual.hpp",
+    "src/build_identity.hpp",
+    "src/main.cpp",
+    "tests/interior165_tests.cpp",
+    "tests/interior165_sdl_tests.cpp",
+    "tests/locker166_tests.cpp",
+    "tests/locker166_sdl_tests.cpp",
+    "tests/locker166_legacy_tests.cpp",
+    "tools/check-locker166.py",
+    "tools/oracle-locker166.cjs",
+    "reference/locker1750-166/oracle.jsonl.gz",
+    "reference/locker1750-166/provenance.json",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.50.md",
+    "reference/active-version.json",
+    "package.json",
+    "package-lock.json"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "locker166-oracle",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-locker166.py",
+          "oracle",
+          "{scratch}"
+        ],
+        "expect": "LOCKER166_ORACLE_PASS",
+        "timeout": 7200
+      }
+    ],
+    "normal": [
+      {
+        "name": "locker166-native",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-locker166.py",
+          "native",
+          "{scratch}"
+        ],
+        "expect": "LOCKER166_NATIVE_PASS",
+        "timeout": 7200
+      }
+    ],
+    "i686": [
+      {
+        "name": "locker166-i686",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-locker166.py",
+          "i686",
+          "{scratch}"
+        ],
+        "expect": "LOCKER166_I686_PASS",
+        "timeout": 7200
+      }
+    ],
+    "sanitizadores": [
+      {
+        "name": "locker166-sanitizers",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-locker166.py",
+          "sanitizers",
+          "{scratch}"
+        ],
+        "expect": "LOCKER166_SANITIZERS_PASS",
+        "timeout": 7200
+      }
+    ],
+    "sdl_gl": [
+      {
+        "name": "locker166-sdl",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-locker166.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "LOCKER166_SDL_PASS",
+        "timeout": 7200
+      }
+    ],
+    "humo": [
+      {
+        "name": "locker166-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-locker166.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "LOCKER166_SMOKE_PASS",
+        "timeout": 7200
+      }
+    ]
+  }
+}

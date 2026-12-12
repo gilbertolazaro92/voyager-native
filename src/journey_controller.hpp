@@ -21,7 +21,7 @@ public:
  enum class Recovery {KeepLocal,DiscardLocal};
  enum class Action {Jump,BeginReturn,BeginTransit,CancelTransit,AcceptArrival,AcceptDeparture,DockAgain,
                     ClosePanel,ExchangeOpen,ExchangeClose,EnvironmentOpen,EnvironmentClose,
-                    VendKit,Recycle,Upgrade,Liner,Mill,BuyCore,CargoSend,CargoWithdraw,CargoMatch,CargoFavoriteEva,CargoFavoriteHold,SystemsOpen,SystemsClose,ReactorInstall,ReactorRecharge,RecoveryNext,RecoveryCollect,ActivateInitialSurface,BookRead,CounterOpen,CounterClose,BuyLot,BuyMetal,RecoverySelect,HabitatFound,GateAnswer,ChestOpen,ChestClose,ChestTake};
+                    VendKit,Recycle,Upgrade,Liner,Mill,BuyCore,CargoSend,CargoWithdraw,CargoMatch,CargoFavoriteEva,CargoFavoriteHold,SystemsOpen,SystemsClose,ReactorInstall,ReactorRecharge,RecoveryNext,RecoveryCollect,ActivateInitialSurface,BookRead,CounterOpen,CounterClose,BuyLot,BuyMetal,RecoverySelect,HabitatFound,GateAnswer,ChestOpen,ChestClose,ChestTake,LockerOpen,LockerClose,LockerTake,LockerPut,LockerFavorite,LockerFavoriteEva};
  using Fault=JourneyRepository::Fault;
  struct Command {
   double habitatOffset=0;
@@ -61,6 +61,7 @@ private:
   const auto p=live_->phase();
   if(a==Action::HabitatFound)return p==Journey::Phase::Flight||p==Journey::Phase::Return;
   if(a==Action::GateAnswer)return p==Journey::Phase::Flight||p==Journey::Phase::Return;
+  if(a==Action::LockerOpen||a==Action::LockerClose||a==Action::LockerTake||a==Action::LockerPut||a==Action::LockerFavorite||a==Action::LockerFavoriteEva)return p==Journey::Phase::Flight||p==Journey::Phase::Return;
   if(a==Action::ChestOpen||a==Action::ChestClose||a==Action::ChestTake)return p==Journey::Phase::Flight||p==Journey::Phase::Return;
   if(a==Action::BookRead)return p==Journey::Phase::Flight||p==Journey::Phase::Return;
   if(a==Action::ActivateInitialSurface)return p==Journey::Phase::Flight;
@@ -138,7 +139,7 @@ public:
   if(sample.kind!=JourneyInput::Kind::Ready)return status(Code::InputFenced);
   const auto phase=live_->phase();
   if(phase==Journey::Phase::Arrival)return status(dirty_?Code::NeedsCheckpoint:Code::AwaitingArrival);
-  if(live_->modal()=="systems"||live_->modal()=="chest")return status(Code::NoEffect);
+  if(live_->modal()=="systems"||live_->modal()=="chest"||live_->modal()=="locker")return status(Code::NoEffect);
   if(phase==Journey::Phase::Station&&live_->station().holding())return status(Code::NoEffect);
 
   // Conservative dirty marking precedes any potentially allocating owner action.
@@ -191,6 +192,7 @@ public:
    case Action::Jump:case Action::BeginReturn:case Action::BeginTransit:case Action::CancelTransit:case Action::AcceptArrival:case Action::AcceptDeparture:case Action::DockAgain:
    case Action::ClosePanel:case Action::ExchangeOpen:case Action::ExchangeClose:case Action::EnvironmentOpen:case Action::EnvironmentClose:
    case Action::CargoSend:case Action::CargoWithdraw:case Action::CargoMatch:case Action::CargoFavoriteEva:case Action::CargoFavoriteHold:
+   case Action::LockerOpen:case Action::LockerClose:case Action::LockerTake:case Action::LockerPut:case Action::LockerFavorite:case Action::LockerFavoriteEva:
    case Action::HabitatFound:case Action::GateAnswer:case Action::ChestOpen:case Action::ChestClose:case Action::ChestTake:
    case Action::BookRead:case Action::ActivateInitialSurface:case Action::RecoveryNext:case Action::RecoveryCollect:case Action::RecoverySelect:
    case Action::SystemsOpen:case Action::SystemsClose:case Action::ReactorInstall:case Action::ReactorRecharge:
@@ -217,6 +219,14 @@ public:
    const auto&d=*live_->surface().roomGate();if(!d.armed||!d.result.empty()||d.age<gate::readyAt(d))return status(Code::Refused,"Channel not armed");
    dirty_=true;surface::TickInput i;i.dt=.000001;i.gateEnabled=true;i.gateInput.digits[size_t(c.cargoIndex)]=true;
    input_.fence();auto out=live_->stepSurface(i);Result r;r.code=Code::Applied;r.roomEvents=std::move(out.roomEvents);return r;
+  }
+  bool lockerAction=c.action==Action::LockerOpen||c.action==Action::LockerClose||c.action==Action::LockerTake||c.action==Action::LockerPut||c.action==Action::LockerFavorite||c.action==Action::LockerFavoriteEva;
+  if(live_->modal()=="locker"&&(!lockerAction||c.action==Action::LockerOpen))return status(Code::Refused,"Close N01 locker first");
+  if(lockerAction){
+   if(!live_->modal().empty()&&live_->modal()!="locker")return status(Code::Refused,"Close other modal first");
+   int op=c.action==Action::LockerOpen?1:c.action==Action::LockerClose?0:c.action==Action::LockerTake?2:c.action==Action::LockerPut?3:c.action==Action::LockerFavorite?4:5;
+   if(c.cargoIndex<0||c.cargoIndex>=16||c.cargoQty<1||c.cargoQty>64)return status(Code::Refused,"Invalid locker command");
+   input_.fence();int n=live_->lockerChange(op,c.cargoIndex,c.cargoQty);Result r;r.code=n<0?Code::Refused:Code::Applied;r.amount=std::max(0,n);if(n>=0&&op!=0)dirty_=true;return r; // Closing only changes the ephemeral modal.
   }
   if(live_->modal()=="chest"&&c.action!=Action::ChestClose&&c.action!=Action::ChestTake)return status(Code::Refused,"Close chest first");
   if(c.action==Action::ChestOpen||c.action==Action::ChestClose||c.action==Action::ChestTake){

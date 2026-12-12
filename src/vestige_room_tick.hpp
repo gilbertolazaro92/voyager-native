@@ -4,12 +4,20 @@ namespace vy::surface {
 inline bool insideVestige(const State&s){return s.rooms&&s.rooms->inside.has_value();}
 inline bool insideRoom(const State&s){return bool(s.habitatVisit)||insideVestige(s);}
 inline void interruptRoom(State&s){s.roomChest=-1;s.roomGate={};s.roomRuntime.reset();s.roomAim={};s.encounter.interrupt();s.padFireAim.reset();s.drillRun.reset();s.floraTool.reset();}
+inline bool nearLocker(const State&s){return s.habitat&&s.habitat->t==1&&s.vital.health>0&&!s.roomGate.modal&&habitat166::near(s.habitatVisit?&*s.habitatVisit:nullptr,true,s.access.free(),bool(s.rescue.phase));}
+inline int lockerChange(State&s,int operation,int slot=0,int qty=1){
+ if(operation==0){if(s.roomChest!=habitat166::OPEN)return -1;s.roomChest=-1;return 0;}
+ if(!nearLocker(s))return -1;
+ if(operation==1){if(s.roomChest>=0||s.habitatVisit->flash>0)return -1;if(!s.habitatLocker)s.habitatLocker.emplace(8);s.roomChest=habitat166::OPEN;s.encounter.interrupt();return 0;}
+ if(s.roomChest!=habitat166::OPEN||!s.habitatLocker)return -1;
+ return habitat166::change(s.inventory,*s.habitatLocker,operation,slot,qty);
+}
 inline int nearChest(const State&s){
  if(!insideVestige(s)||s.habitatVisit||!s.ruins||s.rescue.phase||!s.access.free())return -1;const auto&a=*s.rooms->inside;bool lab=s.ruins->sites.at(size_t(a.site)).kind=="lab";
  for(int k=0;k<2;++k)if(std::abs(a.x-(lab?(k?280:145):(k?258:137)))<=25)return k;return -1;
 }
 inline int chestChange(State&s,int operation,int slot=0,int qty=1,std::optional<int64_t>account={}){
- if(s.roomGate.modal)return -1;
+ if(s.roomGate.modal||s.roomChest==habitat166::OPEN)return -1;
  if(operation==0){if(s.roomChest<0)return -1;s.roomChest=-1;return 0;}
  int box=nearChest(s);if(box<0)return -1;
  bool lab=s.ruins->sites[size_t(s.rooms->inside->site)].kind=="lab";

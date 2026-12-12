@@ -15,7 +15,7 @@ struct JourneyHabitatArt {
   auto label=[&](const std::string&s,double x,double y,uint32_t c){text(s,(x-fr.origin)*fr.sc,(fr.floor+y)*fr.sc,c);};
   label(a.bunk?"N01 / CAMAROTE":"N01 / ESCLUSA",W/2-48,-106,0xb7ded6ff);
   label(a.bunk?"E / ESCLUSA":"E / SALIR",18,21,0xc6d4bdff);if(!a.bunk)label("E / CAMAROTE",191,21,0xc6d4bdff);
-  if(a.bunk){label("ARMARIO PEND.",151,47,0xb1a385ff);label("PLACA PEND.",225,62,0xb1a385ff);}
+  if(a.bunk){label("E / ARMARIO",151,47,0xb1d9c6ff);label("PLACA PEND.",225,62,0xb1a385ff);}
   watchroom::pc::Deck deck{a.x,v.clock(),a.phase,a.walk,a.direction,true,false,lamp};auto pose=watchroom::pc::deckPose(deck,false);auto image=eva::scaled(pose,.74);
   auto rgba=[&](double x,double y,double w,double h,RGB c,double alpha){R(x,y,w,h,uint32_t(c.r)<<24|uint32_t(c.g)<<16|uint32_t(c.b)<<8|uint32_t(alpha*255));};combat::rgba(image.data.data(),image.w,image.h,watchroom::roundJS(a.x)-watchroom::roundJS(42*.74),-watchroom::roundJS(73*.74),1,rgba);
   text("HP "+std::to_string(int(v.vital().health))+" / N01 SIN CURACION AUTOMATICA",18,104,0xe4dfc6ff);

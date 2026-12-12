@@ -1,6 +1,6 @@
 # Ronda164 — fundación persistente N-01
 
-Fuentes **0.165.0 / base1.7.50 parcial**. En Expediciones, sobre suelo libre,
+Fuentes **0.166.0 / base1.7.50 parcial**. En Expediciones, sobre suelo libre,
 abre **Replanteo N-01 / fundar con kit**, elige una pila EVA no favorita y revisa
 la confirmación separada. **Verde sólo valida el terreno; no funda por sí solo**.
 Confirmar revalida el footprint actual y consume exactamente un maletín de esa
@@ -552,3 +552,7 @@ Acceso E / X (o ratón derecho) al N01 terminado, EVA libre en suelo a menos de2
 Native36 contiene una visita actual sobre Native35; checksums/longitudes/tipos e identidad ambiental estrictos. Sin visita, Native1–35 y Journey1–9 conservan sus formatos/bytes. El Native ambiental de la visita actual viaja junto al frame físico validado y el único recibo Session; sólo el aparcado inerte elimina visita. No se porta habitation regional ni stock a otros mundos. State y ambos dueños publican candidato completo; controles/UI/audio distinguen hábitat de vestigio. Expediciones se mantiene y la demo antigua rechaza el nuevo Native antes de instalar mundo/GL.
 QA requerida por dueños/guardado: original1750 independiente662filas/1280pasos de caminar, corpus164/163 y regresiones literales164/163/161, Native35 y Journey frozen164, Native36 tipado/CRC/recursión/inyecciones, OOM/IO/CAS y DirectorySync incierto, inicial y retorno con kit ORBE pagado; SDL teclado/ratón/mando virtual, foco/pausa/F5/reload y humo. Resultado oficial sólo en `cierres/RONDA-165.md`, sin anticipar PASS. Los fixtures usan vistas físicas archivadas explícitas junto a escotilla; no acreditan travesía continua de kilómetros.
 No probado: juego principal completo, SDLsan, hardware/FPS/audio/mando físicos, paridad artística/global, partidasWeb, multiplayer, armario/renombrado. Fortalezas/oleadas/F0 aplazadas. Limpieza de regenerables y respaldo de fuentes en Drive autorizados expresamente en esta ronda; no distribución de jugable ni podas futuras/Drive autorizadas. Preservar fuentes/Git, logs/evidencia comprimida, referencias originales reconstruibles, históricos, entregas, partidas y protocolos externos; estos últimos fuera del respaldo.
+
+## Ronda 166 — Armario N01 por mundo
+
+Expediciones conserva un armario ambiental de ocho huecos junto a x186 del camarote (E/X a distancia ≤25, construcción terminada y EVA libre). Ofrece depósito/retirada de una unidad o pila y protección explícita de favoritas EVA/armario; respeta capacidad y pilas receptoras protegidas. No es el armario regional, no viaja como recurso portable y no concede acceso remoto en S0. Native37 envuelve exactamente Native35/36 con longitud/checksum FNV-1a64 y validación tipada; cargando se cierra el modal sin tocar su contenido. Ambos dueños preparan stock y recibo antes de publicar. Fuentes0.166.0; base1.7.50 parcial. Renombrado/placa, fortalezas/oleadas/F0 siguen pendientes. Sin distribución, nueva limpieza ni respaldo Drive en esta ronda.
