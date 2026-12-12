@@ -2,10 +2,11 @@
 #include "build_identity.hpp"
 #include "journey_host.hpp"
 #include "journey_slots.hpp"
+#include "journey_desk.hpp"
 namespace vy::expedition {
 class JourneyManager {
 public:
- enum class Page {Slots,Browse,Entries,Confirm,ExportBrowse,ExportConfirm,NewSetup,NewBodies,NewConfirm,NewStars};
+ using Page=JourneyDesk::Page;
  struct Entry {std::filesystem::path path;bool directory;std::string label;};
  struct Input {bool up=false,down=false,accept=false,back=false,refresh=false,copy=false,click=false;double x=0,y=0;bool local=false,fresh=false,left=false,right=false;bool neutral()const{return !up&&!down&&!accept&&!back&&!refresh&&!copy&&!click&&!local&&!fresh&&!left&&!right;}};
 private:
@@ -104,6 +105,7 @@ private:
   if(selected_==1){preview_.reset();bundle_.reset();page_=Page::Slots;selected_=target_;fence();return;}
   auto result=slots_.import(target_,*preview_);notice_=result.message;preview_.reset();bundle_.reset();page_=Page::Slots;selected_=target_;refresh();fence();
  }
+ static JourneyPanel::Rect deskRect(int i){auto r=JourneyDeskLayout::tool(i);return {r.x,r.y,r.w,r.h};}
  void hostFocus(){SDL_Event e{};e.type=SDL_WINDOWEVENT;e.window.windowID=SDL_GetWindowID(window_);e.window.event=focused_?SDL_WINDOWEVENT_FOCUS_GAINED:SDL_WINDOWEVENT_FOCUS_LOST;host_->event(e);}
 public:
  JourneyManager(SDL_Window*w,const std::string&root,const std::filesystem::path&browseStart,JourneyAudio::Options sound=JourneyAudio::Options{}):slots_(root),window_(w),sound_(sound),levels_(JourneyAudio::settingsLevels()),directory_(browseStart){SDL_GetWindowSize(w,&width_,&height_);focused_=bool(SDL_GetWindowFlags(w)&SDL_WINDOW_INPUT_FOCUS);devices_.init();refresh();}
@@ -147,39 +149,40 @@ public:
    if(in.copy){prepareExport();return;}
    if(in.up||in.down){selected_=(selected_+(in.down?1:count()-1))%count();return;}
    if(in.refresh){if(page_==Page::Browse||page_==Page::ExportBrowse)browse(directory_,page_==Page::ExportBrowse);else refresh();return;}
-   if(in.click){auto pt=JourneyPanel::Layout::fit(width_,height_,0).point(in.x,in.y);if(!pt)return;if((page_==Page::Slots||page_==Page::Browse||page_==Page::Entries)&&JourneyPanel::Rect{28,102,300,20}.contains(pt->first,pt->second)){localSources();return;}if(page_==Page::Slots&&JourneyPanel::Rect{348,102,390,20}.contains(pt->first,pt->second)){newExpedition();return;}if(page_==Page::Slots&&JourneyPanel::Rect{780,102,152,20}.contains(pt->first,pt->second)){prepareExport();return;}int first=(selected_/8)*8;for(int i=first;i<std::min(first+8,count());++i)if(JourneyPanel::Rect{28,126.+(i-first)*36,904,30}.contains(pt->first,pt->second)){selected_=i;activate();break;}return;}
+   if(in.click){auto pt=JourneyPanel::Layout::fit(width_,height_,0).point(in.x,in.y);if(!pt)return;if((page_==Page::Slots||page_==Page::Browse||page_==Page::Entries)&&deskRect(0).contains(pt->first,pt->second)){localSources();return;}if(page_==Page::Slots&&deskRect(1).contains(pt->first,pt->second)){newExpedition();return;}if(page_==Page::Slots&&deskRect(2).contains(pt->first,pt->second)){prepareExport();return;}if(auto hit=JourneyDeskLayout::hit(pt->first,pt->second,selected_,count())){selected_=*hit;activate();}return;}
    if(in.accept)activate();
   }catch(const std::exception&e){if(page_==Page::ExportConfirm){export_.reset();page_=Page::Slots;selected_=target_;}notice_=e.what();refresh();fence();}
  }
- void draw(){
-  if(host_){host_->draw();return;}int dw,dh;SDL_GL_GetDrawableSize(window_,&dw,&dh);glViewport(0,0,dw,dh);glMatrixMode(GL_PROJECTION);glLoadIdentity();glOrtho(0,width_,height_,0,-1,1);glMatrixMode(GL_MODELVIEW);glLoadIdentity();glDisable(GL_DEPTH_TEST);glDisable(GL_TEXTURE_2D);glDisable(GL_SCISSOR_TEST);glDisable(GL_BLEND);glClearColor(.025f,.04f,.065f,1);glClear(GL_COLOR_BUFFER_BIT);
-  auto layout=JourneyPanel::Layout::fit(width_,height_,0);auto rect=[&](double x,double y,double w,double h,uint32_t c){glColor4ub(c>>24,c>>16,c>>8,c);x=layout.offsetX+x*layout.scale;y=layout.offsetY+y*layout.scale;w*=layout.scale;h*=layout.scale;glVertex2d(x,y);glVertex2d(x+w,y);glVertex2d(x+w,y+h);glVertex2d(x,y+h);};
-  JourneyText textRaster(layout.scale,layout.offsetX,layout.offsetY,width_,height_,dw,dh);
-  auto text=[&](const std::string&s,double x,double y,uint32_t color,size_t cols=146,size_t rows=1){
-   cols=std::min(cols,textRaster.columns(932-x));auto lines=JourneyVisual::lines(s,cols,rows);
-   const double lineStep=std::max(12.,textRaster.valid()?8./textRaster.sy:12.);
-   for(size_t line=0;line<lines.size();++line)textRaster.draw(lines[line],x,y+line*lineStep,{28,0,904,540},[&](double xx,double yy,double w,double h){rect(xx,yy,w,h,color);});
-  };
-  glBegin(GL_QUADS);rect(12,12,936,86,0x142c3fff);text("VOYAGER / GESTOR DE EXPEDICIONES EXPERIMENTALES",28,28,0x99e3dbff);text(page_==Page::NewConfirm?newSummary_:page_==Page::NewSetup?"NUEVA EXPEDICION / semilla reproducible / ranura "+std::to_string(target_+1):page_==Page::NewStars?"GALAXIA "+seedText_+" / CREAR RAMA PERFILADA / no viaje":page_==Page::NewBodies?"ORIGENES DEL SISTEMA "+std::to_string(fresh_.seed):page_==Page::Slots?slots_.rootPath():(page_==Page::Browse||page_==Page::ExportBrowse)?directory_.string():page_==Page::ExportConfirm&&export_?export_->summary:page_==Page::Entries?bundle_->path:preview_?preview_->summary:"",28,48,0xe7e1c7ff,146,2);text(page_==Page::NewSetup?"SEMILLA: seleccionar fila, escribir digitos/borrar o izq/der; Enter: +1":page_==Page::NewStars?"Elegir perfil crea partida independiente; no salta ni adopta una ubicacion desde la carta":page_==Page::NewBodies?"No es un viaje: el origen elegido crea otra partida independiente":page_==Page::NewConfirm?"CREAR EXPEDICION COMPLETA / cancelar predeterminado":page_==Page::Slots?"VACIA: importar / partida: reanudar / F6-X o clic COPIAR: respaldo":page_==Page::ExportBrowse?"Exportar: elige carpeta y GUARDAR AQUI / nunca reemplaza":page_==Page::ExportConfirm?"CONFIRMA COPIA COMPLETA / cancelar predeterminado":page_==Page::Browse?"Explorador de solo lectura / max256entradas / sin enlaces simbolicos":page_==Page::Entries?"BANCO NATIVO: seleccion explicita, originales intactos":"CONFIRMAR COPIA: el original no se modifica ni se mueve",28,80,0xf4cf82ff);
-  int first=(selected_/8)*8;for(int i=first;i<std::min(first+8,count());++i){rect(28,126+(i-first)*36,904,30,i==selected_?0x365968ff:0x182c3fff);std::string label;uint32_t color=0xe7e1c7ff;
+ JourneyDesk desk()const{
+  JourneyDesk d;d.page=page_;d.selected=selected_;d.total=count();d.armed=armed_;d.notice=notice_;
+  d.title=page_==Page::Slots?"PARTIDAS / EXPEDICIONES":page_==Page::Browse?"IMPORTAR / ELEGIR ARCHIVO":page_==Page::Entries?"IMPORTAR / ENTRADA DEL BANCO":page_==Page::Confirm?"CONFIRMAR IMPORTACION":page_==Page::ExportBrowse?"EXPORTAR / ELEGIR CARPETA":page_==Page::ExportConfirm?"CONFIRMAR COPIA COMPLETA":page_==Page::NewSetup?"NUEVA EXPEDICION / SEMILLA":page_==Page::NewBodies?"NUEVA EXPEDICION / ORIGEN":page_==Page::NewStars?"NUEVA EXPEDICION / ESTRELLA":"CONFIRMAR NUEVA EXPEDICION";
+  d.subtitle=page_==Page::NewConfirm?newSummary_:page_==Page::NewSetup?"SEMILLA "+seedText_+" / RANURA "+std::to_string(target_+1):page_==Page::NewStars?"GALAXIA "+seedText_+" / RAMA INDEPENDIENTE":page_==Page::NewBodies?"SISTEMA "+std::to_string(fresh_.seed):page_==Page::Slots?slots_.rootPath():(page_==Page::Browse||page_==Page::ExportBrowse)?directory_.string():page_==Page::ExportConfirm&&export_?export_->summary:page_==Page::Entries?bundle_->path:preview_?preview_->summary:"";
+  d.lead=page_==Page::NewSetup?"SEMILLA: DIGITOS/BORRAR / IZQ-DER / ENTER +1":page_==Page::NewStars?"CREA OTRA PARTIDA; NO ES UN SALTO":page_==Page::NewBodies?"ORIGEN REAL / NO TRANSFIERE RECURSOS":page_==Page::NewConfirm?"SE GENERA SOLO AL CONFIRMAR":page_==Page::Slots?"VACIA: IMPORTAR / VALIDA: REANUDAR":page_==Page::ExportBrowse?"GUARDAR AQUI / NUNCA REEMPLAZA":page_==Page::ExportConfirm?"COPIA INDEPENDIENTE / ORIGINAL INTACTO":page_==Page::Browse?"SOLO LECTURA / SIN ENLACES SIMBOLICOS":page_==Page::Entries?"ELIGE UNA ENTRADA / ORIGINAL INTACTO":"RANURA VACIA / ORIGINAL INTACTO";
+  int first=(selected_/8)*8;for(int i=first;i<std::min(first+8,count());++i){std::string label;bool bad=false;
    if(page_==Page::NewSetup)label=i==0?"SEMILLA "+seedText_+" / IZQ-DER: -1 / +1":i==1?"ELEGIR PLANETA O LUNA (RECETA HISTORICA)":i==2?"CANCELAR (predeterminado)":"ELEGIR ESTRELLA / PERFIL REAL (NUEVA RAMA)";
    else if(page_==Page::NewStars){if(i==32)label="VOLVER (predeterminado)";else{uint32_t seed=0;parseNewSeed(seed);auto star=galaxy::makeGalaxy(seed).stars.at(size_t(i));label=star.id+" / "+star.name+" / "+std::string(1,"KGA"[star.spec])+" / "+(star.port?"CON S0":"SIN S0")+" / semilla "+std::to_string(star.seed);}}
    else if(page_==Page::NewBodies){if(i==int(bodyChoices_.size()))label="VOLVER (predeterminado)";else{surface::FreshOrigin o{fresh_.seed,bodyChoices_[i],fresh_.stellar,bool(fresh_.stellar),bool(fresh_.stellar)};label=(i==0?"RECOMENDADO / ":"")+o.summary();}}
    else if(page_==Page::NewConfirm)label=i==0?"CREAR EN RANURA "+std::to_string(target_+1)+" (sin reemplazo)":"VOLVER (predeterminado)";
-   else if(page_==Page::Slots){if(i<JourneySlots::COUNT){label="RANURA "+std::to_string(i+1)+" / "+view_[i].title;if(view_[i].status==JourneySlots::Status::Invalid)color=0xff9990ff;}else label=i==JourneySlots::COUNT?"ACTUALIZAR LISTADO":"SALIR DEL GESTOR";}
+   else if(page_==Page::Slots){if(i<JourneySlots::COUNT){label="RANURA "+std::to_string(i+1)+" / "+view_[i].title;if(view_[i].status==JourneySlots::Status::Invalid)bad=true;}else label=i==JourneySlots::COUNT?"ACTUALIZAR LISTADO":"SALIR DEL GESTOR";}
    else if(page_==Page::ExportBrowse)label=i==int(entries_.size())?"GUARDAR AQUI / "+directory_.string():i==int(entries_.size())+1?"CANCELAR (predeterminado)":entries_[i].label;
    else if(page_==Page::ExportConfirm)label=i==0?"EXPORTAR JOURNEY COMPLETO (sin reemplazo)":"CANCELAR (predeterminado)";
    else if(page_==Page::Browse)label=i==int(entries_.size())?"VOLVER A RANURAS":entries_[i].label;
-   else if(page_==Page::Entries){label=i==int(bundle_->rows.size())?"VOLVER (predeterminado)":"ENTRADA "+std::to_string(i+1)+" / "+bundle_->rows[i].summary;if(i<int(bundle_->rows.size())&&!bundle_->rows[i].error.empty())color=0xff9990ff;}
+   else if(page_==Page::Entries){label=i==int(bundle_->rows.size())?"VOLVER (predeterminado)":"ENTRADA "+std::to_string(i+1)+" / "+bundle_->rows[i].summary;if(i<int(bundle_->rows.size())&&!bundle_->rows[i].error.empty())bad=true;}
    else label=i==0?"IMPORTAR A RANURA "+std::to_string(target_+1)+" (sin reemplazo)":"CANCELAR (predeterminado)";
-   text(label,38,137+(i-first)*36,color,146);
+
+   if(i==selected_)d.detail=label;d.rows.push_back({i,std::move(label),bad});
   }
-  if(page_==Page::Slots||page_==Page::Browse||page_==Page::Entries){rect(28,102,300,20,0x365968ff);text("PARTIDAS LOCALES F7 / LB",34,106,0xe7e1c7ff);}
-  if(page_==Page::Slots){rect(348,102,390,20,0x365968ff);text("NUEVA EXPEDICION F8 / RB",354,106,0xe7e1c7ff);rect(780,102,152,20,0x365968ff);text("COPIAR F6 / X",786,106,0xe7e1c7ff);}
-  if(page_==Page::ExportConfirm)text(directory_.string(),28,231,0xe7e1c7ff,146,3);
-  if(page_==Page::Confirm&&preview_)text(preview_->path,28,231,0xe7e1c7ff,146,3);
-  text(notice_,28,432,0xf4cf82ff,146,3);text(armed_?"Arriba/abajo/eje: elegir / Enter-A-clic: abrir / Esc-B: volver / F5-Y: refrescar":"Suelta teclas, botones y ejes antes de continuar",28,485,0x99e3dbff);text("Native24-30: EVA completa desde el inicio. Journey1-5: copia exacta. Ramas independientes.",28,509,0xb4c6d0ff);glEnd();
+  if(page_==Page::ExportConfirm)d.detail=directory_.string();if(page_==Page::Confirm&&preview_)d.detail=preview_->path;
+  return d;
  }
+ void draw(){
+  if(host_){host_->draw();return;}int dw,dh;SDL_GL_GetDrawableSize(window_,&dw,&dh);glViewport(0,0,dw,dh);glMatrixMode(GL_PROJECTION);glLoadIdentity();glOrtho(0,width_,height_,0,-1,1);glMatrixMode(GL_MODELVIEW);glLoadIdentity();glDisable(GL_DEPTH_TEST);glDisable(GL_TEXTURE_2D);glDisable(GL_SCISSOR_TEST);glDisable(GL_BLEND);glClearColor(.025f,.04f,.065f,1);glClear(GL_COLOR_BUFFER_BIT);
+  auto layout=JourneyPanel::Layout::fit(width_,height_,0);auto rect=[&](double x,double y,double w,double h,uint32_t c){glColor4ub(c>>24,c>>16,c>>8,c);x=layout.offsetX+x*2*layout.scale;y=layout.offsetY+y*2*layout.scale;w*=2*layout.scale;h*=2*layout.scale;glVertex2d(x,y);glVertex2d(x+w,y);glVertex2d(x+w,y+h);glVertex2d(x,y+h);};
+  JourneyText raster(layout.scale*2,layout.offsetX,layout.offsetY,width_,height_,dw,dh);
+  auto text=[&](const std::string&s,double x,double y,double w,uint32_t c){raster.draw(JourneyVisual::codepoints(s),x,y,{x,y,w,9},[&](double xx,double yy,double ww,double hh){rect(xx,yy,ww,hh,c);});};
+  auto model=desk();glBegin(GL_QUADS);JourneyDesk::draw(model,rect,text);glEnd();
+ }
+
 };
 inline int journeyMenuEntry(int argc,char**argv){
  SDL_Window*window=nullptr;SDL_GLContext gl=nullptr;int result=0;

@@ -2,7 +2,7 @@
 
 ## Base y estado
 
-- Fuentes0.174.0, guía1.7.50 **parcial**. Base anterior137 e implementación heredada614 preservadas. Histórico de bloques hasta144: `PLAN-1x1-1.7.37.md`, cierres y contratos individuales; no reescribirlos como si usaran1750.
+- Fuentes0.175.0, guía1.7.50 **parcial**. Base anterior137 e implementación heredada614 preservadas. Histórico de bloques hasta144: `PLAN-1x1-1.7.37.md`, cierres y contratos individuales; no reescribirlos como si usaran1750.
 - Procedencia, inventario755archivos/delta137 y reconstrucción exacta: `reference/BASE-MIGRATION-1750-145.md` y `reference/BASE-1750-DELTA-145.json`. Adopción145 no equivale a integrar los cambios funcionales1750.
 - Orden expresa mantenida: **fortalezas, oleadas y F0 aplazadas**. No portar combate, cofres, guarnición, silueta orbital, reentrada, bancos de pruebas o bootstrap de esas ramas aunque estén corregidos en1750. S0 ordinaria sí permanece incluida.
 
@@ -223,3 +223,11 @@ Se amplía la unidad de interfaz a **cinco vistas**: taller EVA (siete ramas, in
 Los comandos existentes conservan saldo, precios, favoritas, capacidad, cabina y demora: adquirir el núcleo entrega una pieza, no lo instala ni recarga; la instalación sigue en inventario de cabina y la recarga usa sólo termoxita EVA libre. Persisten recursos pagados y mejoras, no selección/mezcla/recibo ni modal. FranjaPC conserva F5, recarga, descarte confirmado y pausa. Alcaudón figura pendiente y **no tiene acción**. Sin cambios de economía, dueños o formatos; no es toda laUI original terminada.
 
 Fuentes0.174.0/base1.7.50 parcial. Pausa, gestor y otros cuadernos quedan para las siguientes unidades. El informe169 de menos de10FPS en el juego principalEM250 sigue pendiente, por prioridadUI explícita; ninguna afirmación de mejora de rendimiento. Sin jugable/ZIP/subidaDrive de esta ronda.
+
+## Ronda175 — gestor/bitácora original adaptado a PC
+
+Diez páginas del gestor usan composición de bitácora1750: ranuras, exploración de archivos, entradas de banco, confirmación de importación, destino de exportación, confirmación de copia, semilla, cuerpos, confirmación de creación y estrellas. Paleta extraída del CSS original `SaveDesk` y estructura cabecera/cuerpo/estado/pie; **adaptación nativa, no copia píxel a píxel del diálogo web**. Se conserva el flujo PC de seis ranuras, los objetivos existentes y el acceso a Expediciones: no se sustituye por los bancos ni el formatoWeb1750.
+
+Proyección de presentación de solo lectura; renderer separado de operaciones. Filas, barra de acciones y ratón comparten geometría. Fuente original a480×270, selección visible y rutas largas abreviadas mostrando también el final en el detalle. Teclado/mando, semilla editable, F5/F6/F7/F8, cancelar predeterminado, rechazo de corruptos, copiar sin reemplazar y apertura del Host mantienen sus operaciones anteriores. No cambia JourneySlots, archivos, guardado, recursos ni el juego principal.
+
+**Orden vigente confirmado:** terminar la interfaz y **después diagnosticar y resolver el mal rendimiento del juego principal en EM250** (informe169: menos de10FPS). Rendimiento todavía pendiente; no atribuir causa ni corrección a esta ronda. Pausa y cuadernos restantes aún no terminados. Fuentes0.175.0/base1.7.50 parcial; sin nuevo jugable/ZIP/subidaDrive.

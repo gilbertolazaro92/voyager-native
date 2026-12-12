@@ -4,7 +4,7 @@
   "technical_notes": "reference/BASE-MIGRATION-1750-145.md",
   "previous_version": "1.7.37",
   "previous_directory": "reference/base137-source126",
-  "port_source_version": "0.174.0",
+  "port_source_version": "0.175.0",
   "scope": "GUIDE_1_7_50_REFERENCE_ADOPTED_145_NATIVE_IMPLEMENTATION_INHERITED_THROUGH_144_NO_NEW_GAMEPLAY_FORTRESSES_WAVES_F0_DEFERRED",
   "source_drive_id": "10x_WwacT3yig1SOJwcsZ9AFCG3xPQGon",
   "source_archive": "VOYAGER_1.7.50_proyecto.zip",
@@ -279,5 +279,7 @@
     "authority": "EXISTING_JOURNEY_COMMANDS_NO_ECONOMY_OR_FORMAT_CHANGES",
     "selection_and_receipt": "EPHEMERAL_UI_CONFIRMATION_SEPARATE",
     "alcaudon": "UNAVAILABLE_TAB_NO_ACTION"
-  }
+  },
+  "original_manager175": "TEN_NATIVE_PAGES_SAVEDESK1750_PALETTE_AND_COMPOSITION_ADAPTED_PC_NOT_PIXEL_EXACT_WEB_WORKFLOW; SAME_SLOT_OPERATIONS_DEFAULT_CANCEL_SHARED_INPUT_TARGETS; NO_WEB_FORMAT",
+  "next_priority_after_original_ui": "DIAGNOSE_AND_FIX_CLASSIC_GAME_LOW_FPS_EM250_REPORTED_169_UNRESOLVED"
 }

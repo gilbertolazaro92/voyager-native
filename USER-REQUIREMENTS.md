@@ -1,3 +1,7 @@
+# Siguiente objetivo tras terminar la interfaz — confirmado después174
+
+El usuario ordena continuar la interfaz y, cuando esté terminada, resolver el mal rendimiento. Mantener ese orden y el informe169 del juego principalEM250<10FPS como problema abierto, sin declarar la UI completa prematuramente.
+
 # Prioridad confirmada después de probar169 en EM250
 
 El usuario reporta **menos de10FPS en el juego principal169**, NO en Expediciones, y confirma que desea **continuar la interfaz** antes de priorizar rendimiento. Registrar como fallo físico reportado, sin inventar causa, ajustes o corrección y sin extrapolar las pruebas Mesa a esa máquina. No distribuir otro jugable por rutina.
@@ -613,3 +617,11 @@ Se amplía la unidad de interfaz a **cinco vistas**: taller EVA (siete ramas, in
 Los comandos existentes conservan saldo, precios, favoritas, capacidad, cabina y demora: adquirir el núcleo entrega una pieza, no lo instala ni recarga; la instalación sigue en inventario de cabina y la recarga usa sólo termoxita EVA libre. Persisten recursos pagados y mejoras, no selección/mezcla/recibo ni modal. FranjaPC conserva F5, recarga, descarte confirmado y pausa. Alcaudón figura pendiente y **no tiene acción**. Sin cambios de economía, dueños o formatos; no es toda laUI original terminada.
 
 Fuentes0.174.0/base1.7.50 parcial. Pausa, gestor y otros cuadernos quedan para las siguientes unidades. El informe169 de menos de10FPS en el juego principalEM250 sigue pendiente, por prioridadUI explícita; ninguna afirmación de mejora de rendimiento. Sin jugable/ZIP/subidaDrive de esta ronda.
+
+## Ronda175 — gestor/bitácora original adaptado a PC
+
+Diez páginas del gestor usan composición de bitácora1750: ranuras, exploración de archivos, entradas de banco, confirmación de importación, destino de exportación, confirmación de copia, semilla, cuerpos, confirmación de creación y estrellas. Paleta extraída del CSS original `SaveDesk` y estructura cabecera/cuerpo/estado/pie; **adaptación nativa, no copia píxel a píxel del diálogo web**. Se conserva el flujo PC de seis ranuras, los objetivos existentes y el acceso a Expediciones: no se sustituye por los bancos ni el formatoWeb1750.
+
+Proyección de presentación de solo lectura; renderer separado de operaciones. Filas, barra de acciones y ratón comparten geometría. Fuente original a480×270, selección visible y rutas largas abreviadas mostrando también el final en el detalle. Teclado/mando, semilla editable, F5/F6/F7/F8, cancelar predeterminado, rechazo de corruptos, copiar sin reemplazar y apertura del Host mantienen sus operaciones anteriores. No cambia JourneySlots, archivos, guardado, recursos ni el juego principal.
+
+**Orden vigente confirmado:** terminar la interfaz y **después diagnosticar y resolver el mal rendimiento del juego principal en EM250** (informe169: menos de10FPS). Rendimiento todavía pendiente; no atribuir causa ni corrección a esta ronda. Pausa y cuadernos restantes aún no terminados. Fuentes0.175.0/base1.7.50 parcial; sin nuevo jugable/ZIP/subidaDrive.
