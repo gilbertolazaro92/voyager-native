@@ -57,13 +57,14 @@ inline constexpr std::array<int, 9> mixDefaults{{100, 25, 100, 100, 100, 100, 10
 inline int percent(double v, int fallback = 100) {
   return std::isfinite(v) ? int(std::floor(clamp(v, 0., 100.) + .5)) : fallback;
 }
-// Internal raster sizes; never SDL window sizes. Aspect ratio and logical UI remain 16:9.
+// Internal raster sizes; never SDL window sizes. Logical UI remains 16:9.
+// Legacy on-disk IDs stay stable: 0..3 -> minimum; 4/5/6 -> 640/800/960.
 struct InternalResolution {
   int w, h;
 };
-inline constexpr std::array<InternalResolution, 7> internalResolutions{
-    {{240, 135}, {320, 180}, {400, 225}, {480, 270}, {640, 360}, {800, 450}, {960, 540}}};
-inline constexpr int defaultResolution = 3;
+inline constexpr std::array<InternalResolution, 4> internalResolutions{
+    {{480, 272}, {640, 360}, {800, 450}, {960, 540}}};
+inline constexpr int defaultResolution = 0;
 struct Config {
   uint32_t seed = 12345;
   std::string planetType = "normal";
@@ -120,8 +121,8 @@ inline Config loadConfig(const std::filesystem::path &path) {
     else if (key == "fps")
       c.fps = v == 60 ? 60 : 30;
     else if (key == "internalResolution") {
-      if (v == std::floor(v) && v >= 0 && v < double(internalResolutions.size()))
-        c.resolution = int(v);
+      if (v == std::floor(v) && v >= 0 && v <= 6)
+        c.resolution = std::max(0, int(v) - 3);
     } else if (key == "zoom")
       c.zoom = int(std::floor(clamp(v, 75., 180.) + .5));
     else
@@ -174,7 +175,7 @@ inline void atomicWrite(const std::filesystem::path &path, const std::string &te
 inline void saveConfig(const Config &c, const std::filesystem::path &path) {
   std::ostringstream out;
   out << "quality " << c.quality << "\nfps " << c.fps << "\nzoom " << c.zoom << '\n';
-  out << "internalResolution " << clamp(c.resolution, 0, int(internalResolutions.size()) - 1)
+  out << "internalResolution " << (clamp(c.resolution, 0, int(internalResolutions.size()) - 1) + 3)
       << '\n';
   if (!validPlanetType(c.planetType))
     throw std::runtime_error("Invalid planet recipe");

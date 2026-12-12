@@ -1,0 +1,113 @@
+{
+  "id": "168",
+  "tag": "ronda-168",
+  "closure": "cierres/RONDA-168.md",
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.zip": "15cc87fe903d9e24060a2650f247f2572958b9f74d087d759cdac98a5188ddee",
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.md": "e0f69b1da03a4e603ba16c183f49ab480fd10c9e0961cee1a80c341fb28c1298",
+    "/home/user/mantenimiento/limpieza-post142/drive.json": "6a065ce22aa901088188be84f9d41f9cf23043f3b9fd0cb5a2a0fc4c44adff05",
+    "/home/user/mantenimiento/limpieza-post142/resultado.json": "a6a8be65682c0c239a375b206340a3cf47b5b24ed8171dad84de9121463c7c58",
+    "/home/user/voyager-native/bin/voyager-native-i686": "67976ac99af3b7869b29f4fc1cd40aabbd30f845be4836597e1bd87ec152d489",
+    "/home/user/entregas/voyager-native-0.159.0-i686-verificacion.json": "0fb4e14ec56c779e7ea9118c2e3be199ea30923de1d29d3406f3ff3d00d008d1"
+  },
+  "shared_owners": false,
+  "planning_note": "PLAN PREVIO producto: peticion expresa selector minimo480x272, limpieza workspace prescindible y jugablei686. Sustituir lista por480x272/640x360/800x450/960x540. Preservar IDs archivo legacy internalResolution:0..3 migran alminimo,4..6 conservan640/800/960. Guardar indice interno+3 para estabilidad sin nuevo formato/mundo. Minimo exacto pedido (480x270 tambien se retira), interfaz logica16:9 sin cambio. QA proporcional completa por state.hpp SOLOpreferencias: settingsliteral64/32/san, tests migracion/range/roundtrip/no-save mutation, SDL selector real y buildAppi686, humo menu/intro/game/Expediciones crear-guardar-recargar. No matrices de economia que no cambia. Binarioshistoricos protegidos, build externo nuevo. Limpieza postentrega de temporales/regenerables verificados y fuentespaquete extraidas duplicadas; conservar fuentes/historia/partidas/originales/respaldosunicos/QAevidencia/protocolos externos. No Drive, ni borrado Git. Oraculossettings/windgeneradoshistoricos ausentes traslimpiezaprevia: regenerar en scratch SOLOcontraoriginal1.6.7 conservado conexport_settings.cjs literal (sin resultado nativo), no cambiarcorpus ni tests historicos. Verificar archivoexportadomanifestado.",
+  "changed": "Selector minimo480x272 con cuatro opciones, migracion estable de preferencias antiguas y fuentes0.168.0; build jugable i686 solicitada se entrega por separado despues del cierre.",
+  "not_tested": "HardwareAtom/GMA950, FPS/audio/mando fisicos, SDLsan, paridadglobal/Web. No repetir economia/Native38 sin cambios. Fortalezas/oleadas/F0 aplazados.",
+  "risks": "ELF32 dinamico requiere SDL2/GL/zlib/libstdc++ y ABI del host; i686 con SSE2. 480x272 es raster, UIlogica sigue16:9. Arte/fragmentacion640 preexistentes no se reparan aqui.",
+  "next": "Inventario consolidado de diferencias pendientes1750 y priorizacion; preservarExpediciones y alcanceparcial.",
+  "changes": [
+    "rounds/000168-resolution-floor.json",
+    "src/state.hpp",
+    "src/build_identity.hpp",
+    "reference/active-version.json",
+    "tests/resolution168_tests.cpp",
+    "tests/resolution168_interactive.py",
+    "tools/check-resolution168.py",
+    "tools/deliver-playable168.py",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.50.md"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "resolution168-audit",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-resolution168.py",
+          "audit",
+          "{scratch}"
+        ],
+        "expect": "RESOLUTION168_AUDIT_PASS",
+        "timeout": 5400
+      }
+    ],
+    "normal": [
+      {
+        "name": "resolution168-native",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-resolution168.py",
+          "native",
+          "{scratch}"
+        ],
+        "expect": "RESOLUTION168_NATIVE_PASS",
+        "timeout": 5400
+      }
+    ],
+    "i686": [
+      {
+        "name": "resolution168-i686",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-resolution168.py",
+          "i686",
+          "{scratch}"
+        ],
+        "expect": "RESOLUTION168_I686_PASS",
+        "timeout": 5400
+      }
+    ],
+    "sanitizadores": [
+      {
+        "name": "resolution168-sanitizers",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-resolution168.py",
+          "sanitizers",
+          "{scratch}"
+        ],
+        "expect": "RESOLUTION168_SANITIZERS_PASS",
+        "timeout": 5400
+      }
+    ],
+    "sdl_gl": [
+      {
+        "name": "resolution168-sdl",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-resolution168.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "RESOLUTION168_SDL_PASS",
+        "timeout": 5400
+      }
+    ],
+    "humo": [
+      {
+        "name": "resolution168-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-resolution168.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "RESOLUTION168_SMOKE_PASS",
+        "timeout": 5400
+      }
+    ]
+  }
+}
