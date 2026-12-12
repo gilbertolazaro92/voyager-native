@@ -2,7 +2,7 @@
 
 ## Base y estado
 
-- Fuentes0.167.0, guía1.7.50 **parcial**. Base anterior137 e implementación heredada614 preservadas. Histórico de bloques hasta144: `PLAN-1x1-1.7.37.md`, cierres y contratos individuales; no reescribirlos como si usaran1750.
+- Fuentes0.170.0, guía1.7.50 **parcial**. Base anterior137 e implementación heredada614 preservadas. Histórico de bloques hasta144: `PLAN-1x1-1.7.37.md`, cierres y contratos individuales; no reescribirlos como si usaran1750.
 - Procedencia, inventario755archivos/delta137 y reconstrucción exacta: `reference/BASE-MIGRATION-1750-145.md` y `reference/BASE-1750-DELTA-145.json`. Adopción145 no equivale a integrar los cambios funcionales1750.
 - Orden expresa mantenida: **fortalezas, oleadas y F0 aplazadas**. No portar combate, cofres, guarnición, silueta orbital, reentrada, bancos de pruebas o bootstrap de esas ramas aunque estén corregidos en1750. S0 ordinaria sí permanece incluida.
 
@@ -17,7 +17,7 @@
 
 Ritmo alto con bloques coherentes y verificables. Plan nuevo ANTES de producto. QA enfocadaCPU/SDL+humo en presentación/referencia; completa si toca dueños compartidos/guardado/economía o si el usuario pide hito. Un cierre≤15líneas por ronda mediante tools/round_close.py, commit/tag nuevos. Sin amendar/reetiquetar ni restaurar históricos para aparentar archivos presentes. Sin informes/recibos/manifiestos/TARQA auxiliares de cierre; conservar sólo logs de diagnóstico locales.
 
-No jugable/ZIP/subidaDrive por rutina. Última distribución solicitada159; las fuentes posteriores no implican nueva entrega. LimpiezaPOST142 completada, no repetirla al implementar. Original137, delta1750, Git, partidas, QA y entregas necesarias preservados; operativos externos fueraZIP/Drive.
+No jugable/ZIP/subidaDrive por rutina. Última distribución correctiva solicitada169 (i686); las fuentes170 no implican nueva entrega. Limpieza169 completada; no repetirla al implementar. Original137, delta1750, Git, partidas, QA y entregas necesarias preservados; operativos externos fueraZIP/Drive.
 
 ObjetivoLinuxi686/SDL2/OpenGL1.4/AtomN270/2GB/GMA950, sin afirmar rendimiento por Mesa/Xvfb; ni navegador/JSruntime/shadersFBO/multijugador/táctil. No equivalencia de partidasWeb ni paridad global por actualizar el número de referencia. Última estimación orientativa del alcance previo~70%(65–75%)/14–22rondas: revisar por familias contra1750 sólo autorizado, sin cuenta atrás por rondas o archivos.
 
@@ -186,3 +186,7 @@ Selector: **480×272, 640×360, 800×450 y 960×540**. Se retiran240×135,320×1
 
 ## Ronda169 — ajuste de imagen al tamaño de ventana
 El render clásico usa ajuste continuo16:9 al área dibujable, también al maximizar: no espera al siguiente múltiplo entero. Por ejemplo,1024×600 presenta1024×576 centrado, no960×540. No estira ni recorta; conserva solo las franjas necesarias por proporción. El raster interno480×272/640×360/800×450/960×540 no aumenta automáticamente. Ratón e inventario usan el mismo viewport; no se cambian partidas ni economía. Fuentes0.169.0/base1.7.50 parcial; Expediciones y exclusiones se mantienen. Corrección de entrega i686168 reportada en EM250 y limpieza explícita del workspace, sin borrar originales/historia/partidas ni Drive. Hardware físico pendiente de confirmación.
+
+
+## Ronda170 — legibilidad vectorial en ventanas pequeñas
+HUD y etiquetas del panel/gestor de Expediciones usan fuente compacta3×5 de píxeles físicos enteros si la fuente original quedaría por debajo de1px por celda. Avance mínimo4px, acentos españoles y fallback, truncación visible y ajuste de párrafos por ancho disponible. En tamaño nativo o mayor se conserva la fuente original5×7. No cambia geometría de botones, ratón, mandos, estado, economía ni guardados. Fuentes0.170.0/base1.7.50 parcial. Textos ya rasterizados en Canvas/libros no se rediseñan en este bloque; no se afirma legibilidad global. Escalado169/selector168/Expediciones y exclusiones se conservan. Sin nuevo jugable, ZIP, Drive ni nueva poda rutinaria.

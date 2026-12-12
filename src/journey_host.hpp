@@ -1,4 +1,5 @@
 #pragma once
+#include "journey_text.hpp"
 #include "habitat_art.hpp"
 #include "vestige_exterior_art.hpp"
 #include "journey_room_art.hpp"
@@ -266,15 +267,18 @@ public:
    l=layout.offsetX+l*layout.scale;r=layout.offsetX+r*layout.scale;t=layout.offsetY+t*layout.scale;b=layout.offsetY+b*layout.scale;
    glVertex2d(l,t);glVertex2d(r,t);glVertex2d(r,b);glVertex2d(l,b);
   };
+  JourneyText textRaster(layout.scale,layout.offsetX,layout.offsetY,width_,height_,dw,dh);
   auto glyphs=[&](const std::vector<uint32_t>&chars,double x,double y,uint32_t color){
-   // Reserve three rows INSIDE each text clip for Spanish accents; keep one baseline.
-   if(std::any_of(chars.begin(),chars.end(),[](uint32_t c){return c==0xc1||c==0xc9||c==0xcd||c==0xd3||c==0xda||c==0xdc||c==0xd1;}))y+=3;
-   for(auto ch:chars){uint32_t base=ch;switch(ch){case 0xc1:base='A';break;case 0xc9:base='E';break;case 0xcd:base='I';break;case 0xd3:base='O';break;case 0xda:case 0xdc:base='U';break;case 0xd1:base='N';break;}
-    if(base!=ch){if(ch==0xdc){rect(x+1,y-2,1,1,color);rect(x+3,y-2,1,1,color);}else if(ch==0xd1){rect(x+1,y-2,1,1,color);rect(x+2,y-3,2,1,color);rect(x+4,y-2,1,1,color);}else{rect(x+2,y-2,1,1,color);rect(x+3,y-3,1,1,color);}}
-    auto*g=JourneyVisual::glyph(base);if(g)for(int i=0;i<g->count;++i){auto span=startup::uiSpans[g->offset+i];rect(x+span.x,y+span.y,span.w,1,color);}x+=6;if(x>=clip.x+clip.w)break;}
+   textRaster.draw(chars,x,y,{clip.x,clip.y,clip.w,clip.h},[&](double xx,double yy,double w,double h){rect(xx,yy,w,h,color);});
   };
   auto text=[&](const std::string&s,double x,double y,uint32_t color){glyphs(JourneyVisual::codepoints(s),x,y,color);};
-  auto paragraph=[&](const std::string&s,double x,double y,size_t cols,size_t rows,uint32_t color){auto lines=JourneyVisual::lines(s,cols,rows);for(size_t i=0;i<lines.size();++i)glyphs(lines[i],x,y+i*12,color);};
+  auto paragraph=[&](const std::string&s,double x,double y,size_t cols,size_t rows,uint32_t color){
+   cols=std::min(cols,textRaster.columns(clip.x+clip.w-x));
+   const double lineStep=std::max(12.,textRaster.valid()?8./textRaster.sy:12.);
+   if(clip.y+clip.h<=y)return;
+   rows=std::min(rows,size_t(std::max(1.,std::floor((clip.y+clip.h-y)/lineStep))));
+   auto lines=JourneyVisual::lines(s,cols,rows);for(size_t i=0;i<lines.size();++i)glyphs(lines[i],x,y+i*lineStep,color);
+  };
   glEnable(GL_BLEND);glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA);
   glBegin(GL_QUADS);rect(0,0,674,540,0x0c1b2aff);clip={0,0,674,445};
   const auto&j=scene_->controller().journey();

@@ -4,7 +4,7 @@
   "technical_notes": "reference/BASE-MIGRATION-1750-145.md",
   "previous_version": "1.7.37",
   "previous_directory": "reference/base137-source126",
-  "port_source_version": "0.169.0",
+  "port_source_version": "0.170.0",
   "scope": "GUIDE_1_7_50_REFERENCE_ADOPTED_145_NATIVE_IMPLEMENTATION_INHERITED_THROUGH_144_NO_NEW_GAMEPLAY_FORTRESSES_WAVES_F0_DEFERRED",
   "source_drive_id": "10x_WwacT3yig1SOJwcsZ9AFCG3xPQGon",
   "source_archive": "VOYAGER_1.7.50_proyecto.zip",

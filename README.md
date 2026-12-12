@@ -1,6 +1,8 @@
-# Ronda164 — fundación persistente N-01
+# Voyager Native — estado de fuentes0.170.0
 
-Fuentes **0.167.0 / base1.7.50 parcial**. En Expediciones, sobre suelo libre,
+Fuentes **0.170.0 / base1.7.50 parcial**. La ronda170 mejora texto vectorial de Expediciones y gestor en ventanas pequeñas; los bloques siguientes describen funciones ya integradas. Último jugable solicitado169, no incluye170.
+
+En la fundación N-01: En Expediciones, sobre suelo libre,
 abre **Replanteo N-01 / fundar con kit**, elige una pila EVA no favorita y revisa
 la confirmación separada. **Verde sólo valida el terreno; no funda por sí solo**.
 Confirmar revalida el footprint actual y consume exactamente un maletín de esa
@@ -652,3 +654,7 @@ Selector: **480×272, 640×360, 800×450 y 960×540**. Se retiran240×135,320×1
 
 ## Ronda169 — ajuste de imagen al tamaño de ventana
 El render clásico usa ajuste continuo16:9 al área dibujable, también al maximizar: no espera al siguiente múltiplo entero. Por ejemplo,1024×600 presenta1024×576 centrado, no960×540. No estira ni recorta; conserva solo las franjas necesarias por proporción. El raster interno480×272/640×360/800×450/960×540 no aumenta automáticamente. Ratón e inventario usan el mismo viewport; no se cambian partidas ni economía. Fuentes0.169.0/base1.7.50 parcial; Expediciones y exclusiones se mantienen. Corrección de entrega i686168 reportada en EM250 y limpieza explícita del workspace, sin borrar originales/historia/partidas ni Drive. Hardware físico pendiente de confirmación.
+
+
+## Ronda170 — legibilidad vectorial en ventanas pequeñas
+HUD y etiquetas del panel/gestor de Expediciones usan fuente compacta3×5 de píxeles físicos enteros si la fuente original quedaría por debajo de1px por celda. Avance mínimo4px, acentos españoles y fallback, truncación visible y ajuste de párrafos por ancho disponible. En tamaño nativo o mayor se conserva la fuente original5×7. No cambia geometría de botones, ratón, mandos, estado, economía ni guardados. Fuentes0.170.0/base1.7.50 parcial. Textos ya rasterizados en Canvas/libros no se rediseñan en este bloque; no se afirma legibilidad global. Escalado169/selector168/Expediciones y exclusiones se conservan. Sin nuevo jugable, ZIP, Drive ni nueva poda rutinaria.
