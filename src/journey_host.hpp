@@ -1,6 +1,7 @@
 #pragma once
 #include "journey_text.hpp"
 #include "journey_hud.hpp"
+#include "journey_pack.hpp"
 #include "habitat_art.hpp"
 #include "vestige_exterior_art.hpp"
 #include "journey_room_art.hpp"
@@ -59,14 +60,14 @@ class JourneyHost {
   JourneyScene::Keys k;
   k.left=key(keys_,SDL_SCANCODE_A,SDL_SCANCODE_LEFT);k.right=key(keys_,SDL_SCANCODE_D,SDL_SCANCODE_RIGHT);
   k.up=key(keys_,SDL_SCANCODE_W,SDL_SCANCODE_UP);k.down=key(keys_,SDL_SCANCODE_S,SDL_SCANCODE_DOWN);
-  k.pack=keys_[SDL_SCANCODE_I];k.tool=keys_[SDL_SCANCODE_C];k.toggle=keys_[SDL_SCANCODE_Q];k.primary=keys_[SDL_SCANCODE_SPACE];k.context=keys_[SDL_SCANCODE_E];k.enter=keys_[SDL_SCANCODE_RETURN];
+  k.actions=keys_[SDL_SCANCODE_F];k.pack=keys_[SDL_SCANCODE_I];k.tool=keys_[SDL_SCANCODE_C];k.toggle=keys_[SDL_SCANCODE_Q];k.primary=keys_[SDL_SCANCODE_SPACE];k.context=keys_[SDL_SCANCODE_E];k.enter=keys_[SDL_SCANCODE_RETURN];
   k.one=keys_[SDL_SCANCODE_1];k.two=keys_[SDL_SCANCODE_2];k.three=keys_[SDL_SCANCODE_3];k.book=keys_[SDL_SCANCODE_K];k.tab=keys_[SDL_SCANCODE_TAB];k.pause=keys_[SDL_SCANCODE_ESCAPE];k.save=keys_[SDL_SCANCODE_F5];
   if(scene_->controller().journey().modal()=="name"){
-   k.left=keys_[SDL_SCANCODE_LEFT];k.right=keys_[SDL_SCANCODE_RIGHT];k.up=keys_[SDL_SCANCODE_UP];k.down=keys_[SDL_SCANCODE_DOWN];k.context=k.primary=k.tool=k.toggle=k.book=k.pack=k.one=k.two=k.three=false;k.erase=keys_[SDL_SCANCODE_BACKSPACE]||keys_[SDL_SCANCODE_DELETE];
+   k.left=keys_[SDL_SCANCODE_LEFT];k.right=keys_[SDL_SCANCODE_RIGHT];k.up=keys_[SDL_SCANCODE_UP];k.down=keys_[SDL_SCANCODE_DOWN];k.context=k.primary=k.tool=k.toggle=k.book=k.pack=k.actions=k.one=k.two=k.three=false;k.erase=keys_[SDL_SCANCODE_BACKSPACE]||keys_[SDL_SCANCODE_DELETE];
   }return k;
  }
  static bool neutral(const JourneyScene::Keys&k,const JourneyScene::Pointer&m,const pc::Snapshot&p){
-  if(k.erase||k.one||k.two||k.three||k.left||k.right||k.up||k.down||k.primary||k.context||k.enter||k.tab||k.pause||k.save||k.tool||k.toggle||k.book||k.pack||m.left||m.right||m.wheel)return false;
+  if(k.erase||k.one||k.two||k.three||k.left||k.right||k.up||k.down||k.primary||k.context||k.enter||k.tab||k.pause||k.save||k.tool||k.toggle||k.book||k.pack||k.actions||m.left||m.right||m.wheel)return false;
   for(bool b:p.buttons)if(b)return false;for(double a:p.axes)if(std::abs(a)>.18)return false;return true;
  }
  void stepWorkRig(double dt){
@@ -409,6 +410,12 @@ public:
    const double zoom=960./674.;auto wl=layout.world();
    double tx=(layout.offsetX+932*layout.scale-wl.offsetX)/wl.scale,ty=(layout.offsetY+76*layout.scale-wl.offsetY)/wl.scale;
    materials_.draw(tx,ty,[&](double x,double y,double w,double h,uint32_t c){rect(x*zoom+(wl.offsetX-layout.offsetX)/layout.scale,y*zoom+(wl.offsetY-layout.offsetY)/layout.scale,w*zoom,h*zoom,c);});
+  }
+  if(panel.cargoOpen){
+   clip={0,0,960,540};JourneyText packText(layout.scale*2,layout.offsetX,layout.offsetY,width_,height_,dw,dh);
+   auto pr=[&](double x,double y,double w,double h,uint32_t c){rect(x*2,y*2,w*2,h*2,c);};
+   auto pt=[&](const std::string&s,double x,double y,double w,uint32_t c){packText.draw(JourneyVisual::codepoints(s),x,y,{x,y,w,11},[&](double xx,double yy,double ww,double hh){pr(xx,yy,ww,hh,c);});};
+   JourneyPack::draw(panel,pr,pt);
   }
   for(const auto&paint:panel.paint()){clip=paint.rect;if(paint.kind==JourneyPanel::Paint::Kind::Fill)rect(clip.x,clip.y,clip.w,clip.h,paint.rgba);else text(paint.text,clip.x,clip.y,paint.rgba);}
   if(panel.orbitMap.open()){

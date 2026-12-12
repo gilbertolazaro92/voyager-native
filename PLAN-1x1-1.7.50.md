@@ -2,7 +2,7 @@
 
 ## Base y estado
 
-- Fuentes0.171.0, guía1.7.50 **parcial**. Base anterior137 e implementación heredada614 preservadas. Histórico de bloques hasta144: `PLAN-1x1-1.7.37.md`, cierres y contratos individuales; no reescribirlos como si usaran1750.
+- Fuentes0.172.0, guía1.7.50 **parcial**. Base anterior137 e implementación heredada614 preservadas. Histórico de bloques hasta144: `PLAN-1x1-1.7.37.md`, cierres y contratos individuales; no reescribirlos como si usaran1750.
 - Procedencia, inventario755archivos/delta137 y reconstrucción exacta: `reference/BASE-MIGRATION-1750-145.md` y `reference/BASE-1750-DELTA-145.json`. Adopción145 no equivale a integrar los cambios funcionales1750.
 - Orden expresa mantenida: **fortalezas, oleadas y F0 aplazadas**. No portar combate, cofres, guarnición, silueta orbital, reentrada, bancos de pruebas o bootstrap de esas ramas aunque estén corregidos en1750. S0 ordinaria sí permanece incluida.
 
@@ -197,3 +197,12 @@ HUD y etiquetas del panel/gestor de Expediciones usan fuente compacta3×5 de pí
 Se retiran el encabezado «VISTA EXPERIMENTAL», las bandas técnicas y la columna permanente. El mundo ocupa el ancho completo con zoom uniforme y recorte vertical centrado; no hay estiramiento ni framebuffer nuevo. Puntería y límites de ratón usan la inversa del mismo encuadre. El visor480×270 superpuesto presenta ubicación/reloj, vida/escudo, propulsión, herramienta, bolsa y rumbo con placas, indicadores e iconos de1.7.50. Tab/Back o MENU abre las acciones; I o la bolsa abre inventario; Esc/Start mantiene pausa, L/LB luz, M/R3 silencio y F5/Y guardado. Los controles consumen el clic antes de usar herramientas. Los voladores de materiales confirmados siguen llegando a la bolsa.
 
 Los paneles de acciones y cierre incorporan las piezas de esmalte originales. **Esto inicia, no termina, la sustitución completa de menús**: inventario, servicios y cuadernos conservan sus operaciones y composiciones nativas previas; falta portar sus distribuciones originales, iconografía completa y gestor. No se presenta un recolor como paridad global. No cambian partidas, economía ni exclusiones de fortalezas/oleadas/F0. Fuentes0.171.0/base1.7.50 parcial; sin nuevo jugable, ZIP ni Drive. Última distribución169 no incluye170/171.
+
+
+## Ronda172 — inventario original integrado en Expediciones
+
+La lista de carga y su columna de acciones se sustituyen por la ventana de inventario412×214 del original1.7.50, sobre lienzo480×270: rejilla4×4, selección, iconos originales de los19objetos, cantidades/favoritas, detalle y pestañas EVA/ALONDRA. La bodega de32huecos tiene dos páginas reales; el clic sólo selecciona huecos de la página visible. Ratón y render usan los mismos rectángulos. Flechas/stick recorren la rejilla; F/X o Enter/A pasan a acciones; I/Tab/B o X de la ventana cierran sin usar la herramienta del mundo. F5 y los controles de guardar/recargar/descarte/pausa siguen accesibles en una franja PC.
+
+Se mantienen los comandos existentes de enviar/retirar/proteger/coincidencias e instalación RI-01 cuando corresponde, las cantidades nativas1/10/64 y las restricciones reales de cabina, enlace y favoritas. Ver la bodega no concede permiso de retirada. **Adaptación de presentación, no implementación completa de pack_ops**: no se ofrecen mover/ordenar/mitad ni cantidad exacta arbitraria, que requieren otro bloque funcional. Servicios, gestor y otros menús aún conservan composiciones anteriores. No cambian dueños, formatos ni economía. Fuentes0.172.0/base1.7.50 parcial; sin jugable/ZIP/Drive nuevo.
+
+**Informe físico del usuario:** la169 da menos de10FPS en el **juego principal** de una EM250. No es una medición de Expediciones171/172 ni diagnóstico de la causa. El usuario eligió continuar la interfaz antes de investigar rendimiento. El problema queda abierto, no corregido ni atribuido al nuevo HUD; no se conocen aún resolución, ajustes ni perfil de tiempos de esa prueba.

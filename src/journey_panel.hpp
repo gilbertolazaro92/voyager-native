@@ -1,6 +1,7 @@
 #pragma once
 #include "journey_controller.hpp"
 #include "journey_ink.hpp"
+#include "journey_pack_layout.hpp"
 #include "journey_book.hpp"
 #include "journey_destination_scope.hpp"
 #include "journey_service_panel.hpp"
@@ -17,7 +18,7 @@ namespace vy::expedition {
 // actual fixture remain authoritative. No resource owner or mutable world view.
 struct JourneyPanel {
  using Controller=JourneyController;
- enum class Kind {Checkpoint,Reload,AskDiscard,ConfirmDiscard,CancelDiscard,Pause,Resume,Game,CargoOpen,CargoClose,CargoContainer,CargoPrevious,CargoNext,CargoQuantity,BookOpen,BookClose,BodyPlan,BodyCancel,DeferredDestination,GearOpen,GearClose,GearRow,GearBack,GearPrevious,GearNext,AtlasOpen,AtlasClose,AtlasCommand,ExchangeBatch,OrbitOpen,OrbitClose,OrbitPrevious,OrbitNext,OrbitSelect,OrbitAccept,SignalsOpen,SignalsClose,SignalsPrevious,SignalsNext,SignalAtlas,SignalOrbit,SurveyOpen,SurveyClose,SurveyLeft,SurveyRight,SurveyKit,SurveyConfirm,SurveyFound,NameChar,NameDelete,NameSpace,NameApply,NameCancel};
+ enum class Kind {Checkpoint,Reload,AskDiscard,ConfirmDiscard,CancelDiscard,Pause,Resume,Game,CargoOpen,CargoClose,CargoContainer,CargoPrevious,CargoNext,CargoQuantity,BookOpen,BookClose,BodyPlan,BodyCancel,DeferredDestination,GearOpen,GearClose,GearRow,GearBack,GearPrevious,GearNext,AtlasOpen,AtlasClose,AtlasCommand,ExchangeBatch,OrbitOpen,OrbitClose,OrbitPrevious,OrbitNext,OrbitSelect,OrbitAccept,SignalsOpen,SignalsClose,SignalsPrevious,SignalsNext,SignalAtlas,SignalOrbit,SurveyOpen,SurveyClose,SurveyLeft,SurveyRight,SurveyKit,SurveyConfirm,SurveyFound,NameChar,NameDelete,NameSpace,NameApply,NameCancel,CargoTab,CargoPage,CargoAmount};
  struct Stamp {uint64_t generation=0,revision=0;};
  struct Rect {
   double x=0,y=0,w=0,h=0;
@@ -29,7 +30,7 @@ struct JourneyPanel {
   std::string id;int soil=4;int cargoIndex=0,cargoQty=1;uint64_t recoveryId=0;std::string batch="all";std::optional<signals::Key>recoveryKey;
  };
  struct Layout {
-  double scale=1,offsetX=0,offsetY=0;size_t first=0;
+  double scale=1,offsetX=0,offsetY=0;size_t first=0;bool pack=false;std::vector<Rect>targets;
   static constexpr size_t ROWS=10;
   static Layout fit(int w,int h,size_t selected){
    if(w<320||h<180||w>16384||h>16384)throw std::runtime_error("Invalid journey viewport");
@@ -48,9 +49,10 @@ struct JourneyPanel {
    if(!point(x,y))return {};auto v=world();return std::pair<double,double>{(x-v.offsetX)/v.scale,(y-v.offsetY)/v.scale};
   }
   static Rect row(size_t visible){return {690,138+double(visible)*32,254,28};}
-  bool panel(double x,double y)const{auto p=point(x,y);return p&&Rect{674,0,286,540}.contains(p->first,p->second);}
+  bool panel(double x,double y)const{auto p=point(x,y);return p&&(pack?Rect{0,0,960,540}:Rect{674,0,286,540}).contains(p->first,p->second);}
   std::optional<size_t>hit(double x,double y,size_t count)const{
    auto p=point(x,y);if(!p)return {};
+   if(pack){for(size_t i=0;i<targets.size()&&i<count;++i)if(targets[i].contains(p->first,p->second))return i;return {};}
    for(size_t i=0;i<ROWS&&first+i<count;++i)if(row(i).contains(p->first,p->second))return first+i;
    return {};
   }
@@ -72,11 +74,11 @@ struct JourneyPanel {
  std::vector<Button>buttons;
  size_t selected=0;bool panelFocus=false,confirming=false,releaseRequired=true;
  Layout layout;
- bool cargoOpen=false,cargoHold=false;size_t cargoSlot=0;int cargoQty=1;
- static Rect cargoRow(size_t i){return {13+double(i/16)*328,84+double(i%16)*21,320,20};}
+ bool cargoOpen=false,cargoHold=false,cargoActions=false;std::vector<ItemStack>cargoItems;size_t cargoSlot=0;int cargoQty=1;
+ static Rect cargoRow(size_t i){auto r=JourneyPackLayout::slot(i);return {r.x*2,r.y*2,r.w*2,r.h*2};}
  std::optional<size_t>cargoHit(double x,double y)const{
   if(!cargoOpen)return {};auto p=layout.point(x,y);if(!p)return {};
-  for(size_t i=0;i<cargoRows.size();++i)if(cargoRow(i).contains(p->first,p->second))return i;return {};
+  for(size_t i=(cargoSlot/16)*16;i<std::min(cargoRows.size(),(cargoSlot/16+1)*16);++i)if(cargoRow(i).contains(p->first,p->second))return i;return {};
  }
  bool visible()const{return panelFocus||confirming||cargoOpen||library.open||gear.open||atlas.open()||orbitMap.open()||returnBook.open()||survey.open||!modal.empty()||state.paused||state.blocked||state.phase==Journey::Phase::Transit||state.phase==Journey::Phase::Arrival;}
  static Rect hudTool(){return {8,104,264,46};}
@@ -91,7 +93,7 @@ struct JourneyPanel {
  // and clips every text primitive to rect. No font/texture/GL allocation here.
  struct Paint {enum class Kind {Fill,Text};Kind kind;Rect rect;uint32_t rgba;std::string text;};
  std::vector<Paint>paint()const{
-  std::vector<Paint>out;if(!visible())return out;
+  std::vector<Paint>out;if(!visible()||cargoOpen)return out;
   auto fill=[&](Rect r,uint32_t color){out.push_back({Paint::Kind::Fill,r,color,{}});};
   auto text=[&](Rect r,const std::string&s,uint32_t color=0xd9e5efff){out.push_back({Paint::Kind::Text,r,color,s});};
   if(visible()){
@@ -155,22 +157,12 @@ struct JourneyPanel {
    fill({0,top,674,444-top},0x101e28ff);
    for(size_t i=0;i<engineeringLines.size();++i)text({20,top+12+double(i)*(sys?28:46),630,24},engineeringLines[i],i==0?0xf4cf82ff:0xd9e5efff);
   }
-  if(cargoOpen){
-   fill({0,0,674,444},0x101e28ff);
-   text({16,12,642,22},cargoHold?"BODEGA / 32 RANURAS":"MOCHILA / 16 RANURAS");
-   text({16,36,642,20},cargoSummary,0xf4cf82ff);
-   text({16,58,642,20},cargoPermission,0x91c5b5ff);
-   for(size_t i=0;i<cargoRows.size();++i){double x=16+double(i/16)*328,y=86+double(i%16)*21;
-    if(i==cargoSlot)fill(cargoRow(i),0x294b65ff);
-    text({x,y,314,18},cargoRows[i],i==cargoSlot?0xffffffff:0xc6d8e5ff);
-   }
-   text({16,426,642,16},"[P] protegida / cantidad 1,10,64 / sin paso de mundo en esta vista",0xf4cf82ff);
-  }
+
   return out;
  }
- static JourneyPanel project(const Controller&c,uint64_t revision,bool ready,bool panelFocus,bool confirming,size_t selected,int width,int height,bool cargoOpen=false,bool cargoHold=false,size_t cargoSlot=0,int cargoQty=1,JourneyBook library={},const std::string&bodyTarget="",JourneyGearBook gear={},JourneyAtlas atlas={},bool exchangeOne=false,JourneyOrbitMap orbitMap={},JourneyRecoveryBook returnBook={},JourneyHabitatSurvey survey={},const std::string*nameDraft=nullptr){
+ static JourneyPanel project(const Controller&c,uint64_t revision,bool ready,bool panelFocus,bool confirming,size_t selected,int width,int height,bool cargoOpen=false,bool cargoHold=false,size_t cargoSlot=0,int cargoQty=1,JourneyBook library={},const std::string&bodyTarget="",JourneyGearBook gear={},JourneyAtlas atlas={},bool exchangeOne=false,JourneyOrbitMap orbitMap={},JourneyRecoveryBook returnBook={},JourneyHabitatSurvey survey={},const std::string*nameDraft=nullptr,bool cargoActions=false){
   JourneyPanel out;out.returnBook=returnBook;out.orbitMap=orbitMap;out.library=library;out.gear=gear;out.atlas=atlas;out.state=c.view();out.stamp={out.state.generation,revision};
-  out.cargoOpen=cargoOpen&&!confirming&&(c.journey().cargoPanelReady());out.cargoHold=cargoHold;
+  out.cargoOpen=cargoOpen&&!confirming&&(c.journey().cargoPanelReady());out.cargoHold=cargoHold;out.cargoActions=cargoActions;
   out.cargoQty=cargoQty==10||cargoQty==64?cargoQty:1;
   out.panelFocus=panelFocus;out.confirming=confirming;out.releaseRequired=!ready;
   out.storage=out.state.blocked?"Guardado bloqueado: reintentar o recuperar":out.state.dirty?"Cambios sin guardar":out.state.durability==Controller::Durability::Uncertain?"Publicado: durabilidad incierta":out.state.durability==Controller::Durability::Unknown?"Cargado: durabilidad no confirmada":"Guardado confirmado";
@@ -312,25 +304,29 @@ struct JourneyPanel {
    add(out.state.paused?Kind::Resume:Kind::Pause,out.state.paused?"Continuar":"Pausar",ui);
    if(out.cargoOpen){
     const auto&f=journey;const auto&e=f.evaStock();const auto&h=f.holdStock();const auto&v=cargoHold?h:e;
-    out.cargoSlot=std::min(cargoSlot,v.slots.size()-1);
+    out.cargoSlot=std::min(cargoSlot,v.slots.size()-1);out.cargoItems=v.slots;
     out.cargoSummary="Mochila "+std::to_string(e.used())+"/16 ("+std::to_string(e.total())+") / Bodega "+std::to_string(h.used())+"/32 ("+std::to_string(h.total())+")";
     auto link=cargo::link(f.cargoContext());out.cargoPermission="Enlace: "+link.kind+" / retiro solo con enlace de cabina";
     for(size_t i=0;i<v.slots.size();++i){const auto&a=v.slots[i];out.cargoRows.push_back(std::to_string(i+1)+" / "+(a?std::string(items::catalog[a.id].id)+" x"+std::to_string(a.n)+(a.favorite?" [P]":""):"--"));}
-    add(Kind::CargoClose,"Cerrar mochila / bodega",ui);
-    add(Kind::CargoContainer,cargoHold?"Ver MOCHILA":"Ver BODEGA",ui);
-    add(Kind::CargoPrevious,"Pila anterior",ui);add(Kind::CargoNext,"Pila siguiente",ui);
-    add(Kind::CargoQuantity,"Cantidad: "+std::to_string(out.cargoQty)+" (cambiar)",ui);
+    add(Kind::CargoClose,"X",ui);
+    add(Kind::CargoContainer,cargoHold?"EVA":"ALONDRA",ui);
+    add(Kind::CargoPrevious,"< HUECO",ui);add(Kind::CargoNext,"HUECO >",ui);
+    add(Kind::CargoQuantity,"10",ui);
     using Op=SurfaceFlight::CargoOp;auto op=cargoHold?Op::Withdraw:Op::Send;auto favorite=cargoHold?Op::FavoriteHold:Op::FavoriteEva;
     auto transferWhy=f.cargoReason(op,int(out.cargoSlot),out.cargoQty);auto favoriteWhy=f.cargoReason(favorite,int(out.cargoSlot),out.cargoQty);
     auto cargoCommand=[&](std::string label,Controller::Action action,const std::string&why){
      command(label+(why.empty()?"":" / "+why),action,why.empty());out.buttons.back().cargoIndex=int(out.cargoSlot);out.buttons.back().cargoQty=out.cargoQty;
     };
     cargoCommand(cargoHold?"Retirar a mochila":"Enviar a bodega",cargoHold?Controller::Action::CargoWithdraw:Controller::Action::CargoSend,transferWhy);
-    cargoCommand("Proteger / liberar pila",cargoHold?Controller::Action::CargoFavoriteHold:Controller::Action::CargoFavoriteEva,favoriteWhy);
+    cargoCommand(v.slots[out.cargoSlot].favorite?"Desmarcar":"Favorito",cargoHold?Controller::Action::CargoFavoriteHold:Controller::Action::CargoFavoriteEva,favoriteWhy);
     auto match=f.cargoReason(Op::Match,0);command("Enviar coincidentes libres"+(match.empty()?std::string{}:" / "+match),Controller::Action::CargoMatch,match.empty());
     if((out.state.phase==Journey::Phase::Station||out.state.phase==Journey::Phase::Return)&&!cargoHold&&v.slots[out.cargoSlot]&&v.slots[out.cargoSlot].id==reactor::CORE_ITEM){
      auto why=journey.installReason(int(out.cargoSlot));cargoCommand("Instalar RI-01 (consume 1)",Controller::Action::ReactorInstall,why.empty()?"":"ver aviso");if(!why.empty())out.cargoPermission=engineering148::text(why);
     }
+    add(Kind::CargoTab,cargoHold?"ALONDRA":"EVA",ui);
+    if(cargoHold)add(Kind::CargoPage,std::to_string(out.cargoSlot/16+1)+" / 2 >",ui);
+    add(Kind::CargoAmount,"Pila",ui);out.buttons.back().cargoQty=64;
+    add(Kind::CargoAmount,"Una",ui);out.buttons.back().cargoQty=1;
 
    }else if(out.state.phase==Journey::Phase::Flight){
     if(journey.surfaceActive()){auto v=journey.surface();if(v.rooms()&&v.rooms()->inside&&v.ruins()->sites[size_t(v.rooms()->inside->site)].kind=="dome"&&std::min(std::abs(v.rooms()->inside->x-137),std::abs(v.rooms()->inside->x-258))<=25)command("Abrir cofre D-12 / E-X",Controller::Action::ChestOpen,true);}
@@ -431,7 +427,23 @@ struct JourneyPanel {
   if(!out.survey.open&&out.modal!="passcode"&&out.modal!="chest"&&out.modal!="locker"&&out.modal!="name"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.atlas.open()&&!out.gear.open&&!out.library.open&&!confirming&&!out.cargoOpen&&bodyTarget.empty())add(Kind::SignalsOpen,"LR-01 / cargas de otros mundos",game&&JourneyRecoveryBook::available(journey));
   if(!out.survey.open&&out.modal.empty()&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen&&bodyTarget.empty()&&JourneyHabitatSurvey::available(journey))add(Kind::SurveyOpen,"Replanteo N-01 / fundar con kit",game);
   out.selected=out.buttons.empty()?0:std::min(selected,out.buttons.size()-1);
-  out.layout=Layout::fit(width,height,out.selected);return out;
+  out.layout=Layout::fit(width,height,out.selected);
+  if(out.cargoOpen){
+   out.layout.pack=true;out.layout.targets.resize(out.buttons.size());
+   using L=JourneyPackLayout;
+   for(size_t i=0;i<out.buttons.size();++i){const auto&b=out.buttons[i];L::Rect r;
+    switch(b.kind){
+     case Kind::Checkpoint:r=L::system(0);break;case Kind::Reload:r=L::system(1);break;case Kind::AskDiscard:r=L::system(2);break;case Kind::Pause:case Kind::Resume:r=L::system(3);break;
+     case Kind::CargoClose:r=L::close;break;case Kind::CargoContainer:r=cargoHold?L::eva:L::hold;break;case Kind::CargoTab:r=cargoHold?L::hold:L::eva;break;case Kind::CargoPage:r=L::page;break;
+     case Kind::CargoPrevious:r={43,202,62,13};break;case Kind::CargoNext:r={111,202,62,13};break;
+     case Kind::CargoQuantity:r=L::amount(1);break;case Kind::CargoAmount:r=L::amount(b.cargoQty==64?0:2);break;
+     case Kind::Game:if(b.action==Controller::Action::CargoSend||b.action==Controller::Action::CargoWithdraw)r=L::action(0);else if(b.action==Controller::Action::CargoFavoriteEva||b.action==Controller::Action::CargoFavoriteHold)r=L::action(1);else if(b.action==Controller::Action::CargoMatch)r=L::action(2);else if(b.action==Controller::Action::ReactorInstall)r=L::action(3);break;
+     default:break;
+    }
+    out.layout.targets[i]={r.x*2,r.y*2,r.w*2,r.h*2};
+   }
+  }
+  return out;
  }
 };
 } // namespace vy::expedition
