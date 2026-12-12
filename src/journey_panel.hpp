@@ -1,5 +1,6 @@
 #pragma once
 #include "journey_controller.hpp"
+#include "journey_ink.hpp"
 #include "journey_book.hpp"
 #include "journey_destination_scope.hpp"
 #include "journey_service_panel.hpp"
@@ -41,6 +42,11 @@ struct JourneyPanel {
    if(x<0||x>=960||y<0||y>=540)return {};
    return std::pair<double,double>{x,y};
   }
+  // Uniform full-width world view; only vertical excess is clipped.
+  Layout world()const{auto v=*this;v.scale*=960./674.;v.offsetY+=(540*scale-445*v.scale)/2;return v;}
+  std::optional<std::pair<double,double>>worldPoint(double x,double y)const{
+   if(!point(x,y))return {};auto v=world();return std::pair<double,double>{(x-v.offsetX)/v.scale,(y-v.offsetY)/v.scale};
+  }
   static Rect row(size_t visible){return {690,138+double(visible)*32,254,28};}
   bool panel(double x,double y)const{auto p=point(x,y);return p&&Rect{674,0,286,540}.contains(p->first,p->second);}
   std::optional<size_t>hit(double x,double y,size_t count)const{
@@ -56,7 +62,7 @@ struct JourneyPanel {
  JourneyRecoveryBook returnBook;
  std::string nameText,namePreview;
  std::string title,location,modal,storage,reactorSummary,recoverySummary,recoveryDetail,destinationSummary;
- bool roomInterior=false;
+ bool roomInterior=false,surfaceView=false;
  std::optional<reactor::Reading>reactorReserve;
  std::vector<std::string>engineeringLines;
  double shipFuel=0,jetFuel=0,progress=0;
@@ -72,16 +78,24 @@ struct JourneyPanel {
   if(!cargoOpen)return {};auto p=layout.point(x,y);if(!p)return {};
   for(size_t i=0;i<cargoRows.size();++i)if(cargoRow(i).contains(p->first,p->second))return i;return {};
  }
+ bool visible()const{return panelFocus||confirming||cargoOpen||library.open||gear.open||atlas.open()||orbitMap.open()||returnBook.open()||survey.open||!modal.empty()||state.paused||state.blocked||state.phase==Journey::Phase::Transit||state.phase==Journey::Phase::Arrival;}
+ static Rect hudTool(){return {8,104,264,46};}
+ static Rect hudBag(){return {880,60,72,32};}
+ static Rect hudMenu(){return {704,100,120,32};}
+ static Rect hudAudio(){return {832,100,120,32};}
+ static Rect hudLamp(){return {704,138,248,26};}
+ bool hudControl(double x,double y)const{return hudBag().contains(x,y)||hudMenu().contains(x,y)||hudAudio().contains(x,y)||(surfaceView&&(hudLamp().contains(x,y)||hudTool().contains(x,y)));}
  std::vector<std::string>cargoRows;std::string cargoSummary,cargoPermission;
 
  // Logical 960x540 draw list. The future GL1.4 host applies layout's transform
  // and clips every text primitive to rect. No font/texture/GL allocation here.
  struct Paint {enum class Kind {Fill,Text};Kind kind;Rect rect;uint32_t rgba;std::string text;};
  std::vector<Paint>paint()const{
-  std::vector<Paint>out;
+  std::vector<Paint>out;if(!visible())return out;
   auto fill=[&](Rect r,uint32_t color){out.push_back({Paint::Kind::Fill,r,color,{}});};
   auto text=[&](Rect r,const std::string&s,uint32_t color=0xd9e5efff){out.push_back({Paint::Kind::Text,r,color,s});};
-  fill({674,0,286,540},0x111e2bff);
+  if(visible()){
+  JourneyInk::plate([&](double x,double y,double w,double h,uint32_t c){fill({x,y,w,h},c);},674,0,286,540);
   text({690,12,254,22},title);
   text({690,36,254,20},location);
   text({690,60,254,20},storage,state.blocked?0xff847aff:0xf4cf82ff);
@@ -92,8 +106,8 @@ struct JourneyPanel {
   text({690,106,254,20},suit);
   for(size_t row=0;row<Layout::ROWS&&layout.first+row<buttons.size();++row){
    size_t i=layout.first+row;auto r=Layout::row(row);const auto&b=buttons[i];
-   fill(r,i==selected?0x294b65ff:0x1b2d3eff);
-   text({r.x+5,r.y+4,r.w-10,r.h-8},b.label,b.enabled?0xe5f2ffff:0x788996ff);
+   JourneyInk::action([&](double x,double y,double w,double h,uint32_t c){fill({x,y,w,h},c);},r.x,r.y,r.w,r.h,i==selected);
+   text({r.x+10,r.y+8,r.w-18,r.h-12},b.label,b.enabled?(i==selected?JourneyInk::black:JourneyInk::type):JourneyInk::dim);
   }
   text({690,462,254,18},survey.open?"Flechas/stick: plano / E-X: cerrar":modal=="passcode"?"1-2-3 / flechas + Enter-A":modal=="name"?"Enter firma / Tab-X-B cancela":modal=="locker"?"Armario: Enter/A / E-X cierra":modal=="chest"?"Cofre: Enter/A toma / E-X cierra":confirming?"Descarte: confirmar o cancelar":panelFocus?"Panel: Enter/A / Tab-Back para salir":"Mundo: Tab-Back abre panel");
   text({690,484,254,18},releaseRequired?"Suelta botones y ejes para continuar":state.paused?"Pausa":!state.focused?"Sin foco":modal.empty()?"Sin servicio abierto":modal);
@@ -101,6 +115,7 @@ struct JourneyPanel {
   if(state.phase==Journey::Phase::Transit||state.phase==Journey::Phase::Arrival){
    fill({690,531,254,4},0x294b65ff);fill({690,531,254*progress,4},0x64d8b5ff);
   }
+  } // contextual panel, never a permanent world column
   if(modal=="name"){
    fill({16,326,642,90},0x10212bee);text({26,334,620,18},"PLACA / "+(namePreview.empty()?std::string("SIN NOMBRE VALIDO"):namePreview),0xa6f6d2ff);
    text({26,357,620,18},"Escribe o usa letras del panel. Enter firma; Tab / X / B cancela.");text({26,380,620,18},"Backspace borra / "+std::to_string(nameText.size())+" de 256 bytes. F5 no firma el borrador.");
@@ -163,7 +178,7 @@ struct JourneyPanel {
   const bool game=ui&&!out.state.paused&&!out.state.blocked&&out.state.armed;
   auto add=[&](Kind kind,const std::string&label,bool enabled){out.buttons.push_back({kind,label,enabled});};
   auto command=[&](const std::string&label,Controller::Action action,bool available,const std::string&id="",int soil=4){out.buttons.push_back({Kind::Game,label,game&&available,action,id,soil});};
-  const auto&journey=c.journey();out.capabilities=journey.capabilities();
+  const auto&journey=c.journey();out.surfaceView=journey.surfaceActive();out.capabilities=journey.capabilities();
   if(out.state.phase==Journey::Phase::Flight){
    const auto&f=journey.flight();out.title="Superficie / vuelo: "+f.ship().phase;
    out.shipFuel=f.ship().fuel;out.jetFuel=f.passenger().fuel;

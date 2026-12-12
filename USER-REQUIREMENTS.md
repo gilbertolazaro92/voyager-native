@@ -1,3 +1,7 @@
+# Interfaz original — alcance aprobado
+
+El usuario pide reemplazar la presentación actual de Expediciones por la del original1.7.50 y eligió expresamente **también menús y paneles**, no sólo HUD. Conservar modo Expediciones, partidas, acciones y exclusiones; la presentación experimental no está protegida como requisito. Integración por bloques funcionales verificados:171 inicia marco/HUD/controles superpuestos; aún pendientes composiciones originales de inventario, servicios y gestor. No declarar terminada toda la interfaz por cambiar colores.
+
 # Ronda164 — fundación persistente N-01
 
 Fuentes **0.167.0 / base1.7.50 parcial**. En Expediciones, sobre suelo libre,
@@ -572,3 +576,10 @@ El render clásico usa ajuste continuo16:9 al área dibujable, también al maxim
 
 ## Ronda170 — legibilidad vectorial en ventanas pequeñas
 HUD y etiquetas del panel/gestor de Expediciones usan fuente compacta3×5 de píxeles físicos enteros si la fuente original quedaría por debajo de1px por celda. Avance mínimo4px, acentos españoles y fallback, truncación visible y ajuste de párrafos por ancho disponible. En tamaño nativo o mayor se conserva la fuente original5×7. No cambia geometría de botones, ratón, mandos, estado, economía ni guardados. Fuentes0.170.0/base1.7.50 parcial. Textos ya rasterizados en Canvas/libros no se rediseñan en este bloque; no se afirma legibilidad global. Escalado169/selector168/Expediciones y exclusiones se conservan. Sin nuevo jugable, ZIP, Drive ni nueva poda rutinaria.
+
+
+## Ronda171 — visor original1750, primer bloque de interfaz
+
+Se retiran el encabezado «VISTA EXPERIMENTAL», las bandas técnicas y la columna permanente. El mundo ocupa el ancho completo con zoom uniforme y recorte vertical centrado; no hay estiramiento ni framebuffer nuevo. Puntería y límites de ratón usan la inversa del mismo encuadre. El visor480×270 superpuesto presenta ubicación/reloj, vida/escudo, propulsión, herramienta, bolsa y rumbo con placas, indicadores e iconos de1.7.50. Tab/Back o MENU abre las acciones; I o la bolsa abre inventario; Esc/Start mantiene pausa, L/LB luz, M/R3 silencio y F5/Y guardado. Los controles consumen el clic antes de usar herramientas. Los voladores de materiales confirmados siguen llegando a la bolsa.
+
+Los paneles de acciones y cierre incorporan las piezas de esmalte originales. **Esto inicia, no termina, la sustitución completa de menús**: inventario, servicios y cuadernos conservan sus operaciones y composiciones nativas previas; falta portar sus distribuciones originales, iconografía completa y gestor. No se presenta un recolor como paridad global. No cambian partidas, economía ni exclusiones de fortalezas/oleadas/F0. Fuentes0.171.0/base1.7.50 parcial; sin nuevo jugable, ZIP ni Drive. Última distribución169 no incluye170/171.

@@ -8,7 +8,7 @@ namespace vy::expedition {
 class JourneyScene {
 public:
  using Controller=JourneyController;using Panel=JourneyPanel;
- struct Keys {bool one=false,two=false,three=false;bool left=false,right=false,up=false,down=false,primary=false,context=false,enter=false,tab=false,pause=false,save=false,tool=false,toggle=false,book=false;bool erase=false;};
+ struct Keys {bool one=false,two=false,three=false;bool left=false,right=false,up=false,down=false,primary=false,context=false,enter=false,tab=false,pause=false,save=false,tool=false,toggle=false,book=false;bool erase=false,pack=false;};
  struct Pointer {bool present=false,left=false,right=false;double x=0,y=0;int wheel=0;};
  struct Frame {Panel::Stamp stamp;double dt=0;Keys keys;Pointer mouse;pc::Snapshot pad;std::string text;};
  enum class Kind {Fenced,Rejected,Model,Interface,Failure};
@@ -47,7 +47,7 @@ private:
  }
  static bool neutral(const Frame&f){
   const auto&k=f.keys;
-  if(!f.text.empty()||k.erase||k.one||k.two||k.three||k.left||k.right||k.up||k.down||k.primary||k.context||k.enter||k.tab||k.pause||k.save||k.tool||k.toggle||k.book||f.mouse.left||f.mouse.right||f.mouse.wheel)return false;
+  if(!f.text.empty()||k.erase||k.one||k.two||k.three||k.left||k.right||k.up||k.down||k.primary||k.context||k.enter||k.tab||k.pause||k.save||k.tool||k.toggle||k.book||k.pack||f.mouse.left||f.mouse.right||f.mouse.wheel)return false;
   if(f.pad.device>=0){for(bool b:f.pad.buttons)if(b)return false;for(double a:f.pad.axes)if(std::abs(a)>.18)return false;}
   return true;
  }
@@ -240,6 +240,7 @@ public:
   roomPointerKnown_=m.present;roomPointerX_=m.x;roomPointerY_=m.y;
   bool pauseEdge=(k.pause&&!previous_.pause)||controls_.edges[9];
   bool tabEdge=(k.tab&&!previous_.tab)||controls_.edges[8];
+  bool packEdge=k.pack&&!previous_.pack;
   bool bookEdge=(k.book&&!previous_.book)||controls_.edges[10];
   bool backEdge=(k.context&&!previous_.context)||(k.toggle&&!previous_.toggle)||controls_.edges[1];
   int page=(k.right&&!previous_.right?1:0)-(k.left&&!previous_.left?1:0);
@@ -356,11 +357,25 @@ public:
    return {Kind::Interface};
   }
   if(pauseEdge)return perform({view.state.paused?Panel::Kind::Resume:Panel::Kind::Pause,"",true},Controller::Fault::None);
+  if(packEdge&&cargoOpen_){cargoOpen_=false;panelFocus_=false;selected_=0;controller_->releaseInput();sync();release();return {Kind::Interface};}
+  if(packEdge&&!view.visible()){for(const auto&b:view.buttons)if(b.kind==Panel::Kind::CargoOpen&&b.enabled)return perform(b,Controller::Fault::None);}
+  auto hudPoint=m.present?view.layout.point(m.x,m.y):std::optional<std::pair<double,double>>{};
+  if(!view.visible()&&hudPoint&&view.hudControl(hudPoint->first,hudPoint->second)&&(m.left||m.right||m.wheel)){
+   if(click&&view.surfaceView&&Panel::hudTool().contains(hudPoint->first,hudPoint->second)){
+    try{JourneyInput::Frame input;input.generation=controller_->view().generation;input.dt=f.dt;input.toggle=true;auto result=controller_->frame(input);sync();release();return {Kind::Model,std::move(result)};}
+    catch(const std::exception&e){controller_->releaseInput();sync();release();Outcome out;out.kind=Kind::Failure;out.result.code=Controller::Code::Refused;out.result.message=e.what();return out;}
+   }
+   if(click&&Panel::hudMenu().contains(hudPoint->first,hudPoint->second))tabEdge=true;
+   else if(click&&Panel::hudBag().contains(hudPoint->first,hudPoint->second)){
+    for(const auto&b:view.buttons)if(b.kind==Panel::Kind::CargoOpen&&b.enabled)return perform(b,Controller::Fault::None);
+    controller_->releaseInput();sync();release();return {Kind::Interface};
+   }else{controller_->releaseInput();sync();release();return {Kind::Interface};}
+  }
   if(tabEdge&&view.modal=="systems")return perform({Panel::Kind::Game,"",true,Controller::Action::SystemsClose},Controller::Fault::None);
   if(tabEdge){controller_->releaseInput();if(cargoOpen_){cargoOpen_=false;panelFocus_=true;}else panelFocus_=!panelFocus_;selected_=0;sync();release();return {Kind::Interface};}
   if(saveEdge)return perform({Panel::Kind::Checkpoint,"",true},Controller::Fault::None);
   if(cargoOpen_&&click){auto slot=view.cargoHit(m.x,m.y);if(slot){cargoSlot_=*slot;selected_=4;controller_->releaseInput();sync();release();return {Kind::Interface};}}
-  const bool overPanel=m.present&&view.layout.panel(m.x,m.y);
+  const bool overPanel=view.visible()&&m.present&&view.layout.panel(m.x,m.y);
   if(overPanel&&(m.left||m.right||m.wheel)){
    if(m.wheel)moveSelection(-m.wheel,view);
    if(click){auto hit=view.layout.hit(m.x,m.y,view.buttons.size());if(hit){selected_=*hit;if(view.buttons[*hit].enabled)return perform(view.buttons[*hit],Controller::Fault::None);}}
@@ -379,8 +394,8 @@ public:
   if(controls_.sample.device>=0){double axis=controls_.sample.axes[1];if(std::abs(axis)>.28)y+=axis;y+=controls_.sample.buttons[13]-controls_.sample.buttons[12];}
   y=std::clamp(y,-1.,1.);
   // Mouse primary/context work only over the letterboxed world rectangle.
-  auto point=m.present?view.layout.point(m.x,m.y):std::optional<std::pair<double,double>>{};
-  const bool worldPointer=point&&point->first<674&&point->second<445;
+  auto point=m.present?view.layout.worldPoint(m.x,m.y):std::optional<std::pair<double,double>>{};
+  const bool worldPointer=point&&point->first>=0&&point->first<674&&point->second>=0&&point->second<445;
   bool a=k.primary||controls_.sample.buttons[0]||(worldPointer&&m.left);
   bool b=k.context||controls_.sample.buttons[2]||(worldPointer&&m.right);
   JourneyInput::Frame input{controller_->view().generation,f.dt,x,y,a,b};

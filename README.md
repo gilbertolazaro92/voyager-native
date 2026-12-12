@@ -1,6 +1,6 @@
-# Voyager Native — estado de fuentes0.170.0
+# Voyager Native — estado de fuentes0.171.0
 
-Fuentes **0.170.0 / base1.7.50 parcial**. La ronda170 mejora texto vectorial de Expediciones y gestor en ventanas pequeñas; los bloques siguientes describen funciones ya integradas. Último jugable solicitado169, no incluye170.
+Fuentes **0.171.0 / base1.7.50 parcial**. Primer bloque de sustitución del HUD experimental por el visor original; menús completos en migración. Último jugable solicitado169, no incluye170/171.
 
 En la fundación N-01: En Expediciones, sobre suelo libre,
 abre **Replanteo N-01 / fundar con kit**, elige una pila EVA no favorita y revisa
@@ -658,3 +658,10 @@ El render clásico usa ajuste continuo16:9 al área dibujable, también al maxim
 
 ## Ronda170 — legibilidad vectorial en ventanas pequeñas
 HUD y etiquetas del panel/gestor de Expediciones usan fuente compacta3×5 de píxeles físicos enteros si la fuente original quedaría por debajo de1px por celda. Avance mínimo4px, acentos españoles y fallback, truncación visible y ajuste de párrafos por ancho disponible. En tamaño nativo o mayor se conserva la fuente original5×7. No cambia geometría de botones, ratón, mandos, estado, economía ni guardados. Fuentes0.170.0/base1.7.50 parcial. Textos ya rasterizados en Canvas/libros no se rediseñan en este bloque; no se afirma legibilidad global. Escalado169/selector168/Expediciones y exclusiones se conservan. Sin nuevo jugable, ZIP, Drive ni nueva poda rutinaria.
+
+
+## Ronda171 — visor original1750, primer bloque de interfaz
+
+Se retiran el encabezado «VISTA EXPERIMENTAL», las bandas técnicas y la columna permanente. El mundo ocupa el ancho completo con zoom uniforme y recorte vertical centrado; no hay estiramiento ni framebuffer nuevo. Puntería y límites de ratón usan la inversa del mismo encuadre. El visor480×270 superpuesto presenta ubicación/reloj, vida/escudo, propulsión, herramienta, bolsa y rumbo con placas, indicadores e iconos de1.7.50. Tab/Back o MENU abre las acciones; I o la bolsa abre inventario; Esc/Start mantiene pausa, L/LB luz, M/R3 silencio y F5/Y guardado. Los controles consumen el clic antes de usar herramientas. Los voladores de materiales confirmados siguen llegando a la bolsa.
+
+Los paneles de acciones y cierre incorporan las piezas de esmalte originales. **Esto inicia, no termina, la sustitución completa de menús**: inventario, servicios y cuadernos conservan sus operaciones y composiciones nativas previas; falta portar sus distribuciones originales, iconografía completa y gestor. No se presenta un recolor como paridad global. No cambian partidas, economía ni exclusiones de fortalezas/oleadas/F0. Fuentes0.171.0/base1.7.50 parcial; sin nuevo jugable, ZIP ni Drive. Última distribución169 no incluye170/171.

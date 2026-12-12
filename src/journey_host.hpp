@@ -1,5 +1,6 @@
 #pragma once
 #include "journey_text.hpp"
+#include "journey_hud.hpp"
 #include "habitat_art.hpp"
 #include "vestige_exterior_art.hpp"
 #include "journey_room_art.hpp"
@@ -52,20 +53,20 @@ class JourneyHost {
  int64_t dialogDevice_=-2;
  std::string textInput_;bool textActive_=false,textReady_=false;uint64_t textGeneration_=0;
  void syncText(){auto generation=scene_->controller().view().generation;if(generation!=textGeneration_){textGeneration_=generation;textReady_=false;}if(!textReady_&&scene_->acceptsText()&&!pointer_.left&&!pointer_.right&&std::none_of(keys_.begin(),keys_.end(),[](bool k){return k;}))textReady_=true;bool enabled=textReady_&&!closing_&&scene_->acceptsText();if(enabled!=textActive_){textActive_=enabled;if(enabled)SDL_StartTextInput();else SDL_StopTextInput();}if(!enabled)textInput_.clear();}
- std::string notice_="Expedicion experimental: F5 guarda / Tab panel / Esc pausa";
+ std::string notice_;
  static bool key(const std::array<bool,SDL_NUM_SCANCODES>&k,SDL_Scancode a,SDL_Scancode b){return k[a]||k[b];}
  JourneyScene::Keys semantic()const{
   JourneyScene::Keys k;
   k.left=key(keys_,SDL_SCANCODE_A,SDL_SCANCODE_LEFT);k.right=key(keys_,SDL_SCANCODE_D,SDL_SCANCODE_RIGHT);
   k.up=key(keys_,SDL_SCANCODE_W,SDL_SCANCODE_UP);k.down=key(keys_,SDL_SCANCODE_S,SDL_SCANCODE_DOWN);
-  k.tool=keys_[SDL_SCANCODE_C];k.toggle=keys_[SDL_SCANCODE_Q];k.primary=keys_[SDL_SCANCODE_SPACE];k.context=keys_[SDL_SCANCODE_E];k.enter=keys_[SDL_SCANCODE_RETURN];
+  k.pack=keys_[SDL_SCANCODE_I];k.tool=keys_[SDL_SCANCODE_C];k.toggle=keys_[SDL_SCANCODE_Q];k.primary=keys_[SDL_SCANCODE_SPACE];k.context=keys_[SDL_SCANCODE_E];k.enter=keys_[SDL_SCANCODE_RETURN];
   k.one=keys_[SDL_SCANCODE_1];k.two=keys_[SDL_SCANCODE_2];k.three=keys_[SDL_SCANCODE_3];k.book=keys_[SDL_SCANCODE_K];k.tab=keys_[SDL_SCANCODE_TAB];k.pause=keys_[SDL_SCANCODE_ESCAPE];k.save=keys_[SDL_SCANCODE_F5];
   if(scene_->controller().journey().modal()=="name"){
-   k.left=keys_[SDL_SCANCODE_LEFT];k.right=keys_[SDL_SCANCODE_RIGHT];k.up=keys_[SDL_SCANCODE_UP];k.down=keys_[SDL_SCANCODE_DOWN];k.context=k.primary=k.tool=k.toggle=k.book=k.one=k.two=k.three=false;k.erase=keys_[SDL_SCANCODE_BACKSPACE]||keys_[SDL_SCANCODE_DELETE];
+   k.left=keys_[SDL_SCANCODE_LEFT];k.right=keys_[SDL_SCANCODE_RIGHT];k.up=keys_[SDL_SCANCODE_UP];k.down=keys_[SDL_SCANCODE_DOWN];k.context=k.primary=k.tool=k.toggle=k.book=k.pack=k.one=k.two=k.three=false;k.erase=keys_[SDL_SCANCODE_BACKSPACE]||keys_[SDL_SCANCODE_DELETE];
   }return k;
  }
  static bool neutral(const JourneyScene::Keys&k,const JourneyScene::Pointer&m,const pc::Snapshot&p){
-  if(k.erase||k.one||k.two||k.three||k.left||k.right||k.up||k.down||k.primary||k.context||k.enter||k.tab||k.pause||k.save||k.tool||k.toggle||k.book||m.left||m.right||m.wheel)return false;
+  if(k.erase||k.one||k.two||k.three||k.left||k.right||k.up||k.down||k.primary||k.context||k.enter||k.tab||k.pause||k.save||k.tool||k.toggle||k.book||k.pack||m.left||m.right||m.wheel)return false;
   for(bool b:p.buttons)if(b)return false;for(double a:p.axes)if(std::abs(a)>.18)return false;return true;
  }
  void stepWorkRig(double dt){
@@ -214,7 +215,7 @@ public:
   auto k=semantic();auto pad=devices_.read();auto mouse=pointer_;pointer_.wheel=0;
   auto panel=scene_->panel();
   auto lampPoint=mouse.present?panel.layout.point(mouse.x,mouse.y):std::optional<std::pair<double,double>>{};
-  bool lampClick=mouse.left&&lampPoint&&JourneyPanel::Rect{430,100,234,28}.contains(lampPoint->first,lampPoint->second);
+  bool lampClick=mouse.left&&lampPoint&&JourneyPanel::hudLamp().contains(lampPoint->first,lampPoint->second);
   bool lampEligible=panel.state.focused&&!panel.state.paused&&!panel.releaseRequired&&!closing_&&!panel.confirming&&!panel.panelFocus&&!panel.cargoOpen&&!panel.library.open&&!panel.gear.open&&!panel.returnBook.open()&&!panel.atlas.open()&&!panel.orbitMap.open()&&panel.modal.empty()&&scene_->controller().journey().surfaceActive();
   bool oldLamp=lamp_.on;lamp_.sample(keys_[SDL_SCANCODE_L]||pad.buttons[4]||lampClick,lampEligible,pad.device);
   if(oldLamp!=lamp_.on){audio_.sync(*scene_,closing_);audio_.lampTone(lamp_.on);}
@@ -224,7 +225,7 @@ public:
   bool mute=(panel.modal!="name"&&keys_[SDL_SCANCODE_M])||pad.buttons[11];
   if(mute&&!muteHeld_&&panel.state.focused&&!panel.releaseRequired)audio_.toggleMute();muteHeld_=mute;
   if(!closing_&&panel.state.focused){auto pt=mouse.present?panel.layout.point(mouse.x,mouse.y):std::optional<std::pair<double,double>>{};
-   if(!panel.cargoOpen&&panel.modal!="systems"&&!audioGesture_&&mouse.left&&pt&&JourneyPanel::Rect{548,10,106,18}.contains(pt->first,pt->second)){audioGesture_=true;audio_.toggleMute();scene_->focus(panel.state.focused);}
+   if(!panel.visible()&&!audioGesture_&&mouse.left&&pt&&JourneyPanel::hudAudio().contains(pt->first,pt->second)){audioGesture_=true;audio_.toggleMute();scene_->focus(panel.state.focused);}
    if(audioGesture_){if(!mouse.left&&!mouse.right)audioGesture_=false;audio_.sync(*scene_,closing_);stepWorkRig(0);return;}
   }
   // Refresh an expiring motor lease only from the host tick, never from draw.
@@ -257,7 +258,7 @@ public:
   int dw=0,dh=0;SDL_GL_GetDrawableSize(window_,&dw,&dh);if(dw<=0||dh<=0)return;
   glViewport(0,0,dw,dh);glMatrixMode(GL_PROJECTION);glLoadIdentity();glOrtho(0,width_,height_,0,-1,1);glMatrixMode(GL_MODELVIEW);glLoadIdentity();
   glDisable(GL_DEPTH_TEST);glDisable(GL_TEXTURE_2D);glDisable(GL_SCISSOR_TEST);glDisable(GL_BLEND);glClearColor(.02f,.03f,.05f,1);glClear(GL_COLOR_BUFFER_BIT);
-  auto panel=scene_->panel();auto layout=panel.layout;
+  auto panel=scene_->panel();auto layout=panel.layout.world();
   JourneyPanel::Rect clip{0,0,960,540};
   double presentationAlpha=1;
   auto rect=[&](double x,double y,double w,double h,uint32_t c){
@@ -280,6 +281,11 @@ public:
    auto lines=JourneyVisual::lines(s,cols,rows);for(size_t i=0;i<lines.size();++i)glyphs(lines[i],x,y+i*lineStep,color);
   };
   glEnable(GL_BLEND);glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA);
+  // Eye-space clipping survives nested scissor/matrix passes and keeps the
+  // full-width uniform world zoom inside the UI's letterbox (GL1.4, no FBO).
+  const auto ui=panel.layout;double left=ui.offsetX,right=left+960*ui.scale,top=ui.offsetY,bottom=top+540*ui.scale;
+  const GLdouble planes[4][4]={{1,0,0,-left},{-1,0,0,right},{0,1,0,-top},{0,-1,0,bottom}};
+  for(int n=0;n<4;++n){glClipPlane(GL_CLIP_PLANE0+n,planes[n]);glEnable(GL_CLIP_PLANE0+n);}
   glBegin(GL_QUADS);rect(0,0,674,540,0x0c1b2aff);clip={0,0,674,445};
   const auto&j=scene_->controller().journey();
   if(j.surfaceActive()&&j.surface().habitatVisit()){JourneyHabitatArt::draw(j.surface(),lamp_.on,rect,text);
@@ -366,14 +372,7 @@ public:
    lighting_.draw(w,crust,e,lightPose,s,backgroundClock,lamp_.on,camera,layout,width_,height_,dw,dh,daylight,rigTravel);glBegin(GL_QUADS);
    if(j.surfaceActive()&&j.surface().habitat())habitat164::draw(j.surface().world(),*j.surface().habitat(),cx,cy,rect);
    panel.survey.draw(j,cx,cy,rect); //163 readable above ship/trees, still no collision.
-   if(j.surfaceActive()&&j.surface().habitat()&&!panel.survey.open){rect(16,385,642,32,0x10212bee);text(j.surface().habitat()->t>=1?j.surface().habitatName().value_or("N01 LISTO / E-X EN ESCOTILLA / ARMARIO EN CAMAROTE"):"PUESTO N-01 / construyendo...",26,395,0xa6f6d2ff);}
-   if(j.surfaceActive()&&!panel.survey.open){
-    rect(430,100,234,28,0x14283ddd);text(lamp_.on?"LUZ AUTO ON / L / LB":"LUZ OFF / L / LB",438,109,0x99e3dbff);
-    auto v=j.surface();rect(10,145,410,38,0x14283ddd);text("HP "+JourneyVisual::integer(v.vital().health)+"  JET "+JourneyVisual::integer(e.fuel)+"  "+(v.tool().fire?"ARMA":"TALADRO"),18,151,0xe7e1c7ff);
-    text(v.recovery().phase?"RECUPERACION EN CURSO":"C / RB / click: herramienta  Q / B: cambiar",18,168,0x99e3dbff);
-   }
-   if(!panel.survey.open){rect(10,100,220,36,0x14283ddd);text("ALT "+JourneyVisual::integer(s.altitude)+"  VX "+JourneyVisual::integer(s.vx)+"  VY "+JourneyVisual::integer(s.vy),18,108,0xe7e1c7ff);
-   rect(18,124,100,4,0x365968ff);rect(18,124,s.fuel,4,s.fuel<15?0xff847aff:0x64d8b5ff);text("FUEL "+JourneyVisual::integer(s.fuel),128,121,0xe7e1c7ff);}
+
   }else if(j.phase()==Journey::Phase::Station){
    const auto&v=j.station().session().yard().visit();auto cam=deck139::camera(v);double scale=cam.scale;
    bool exterior=station138::air(v);double progress=station138::progress(v),deckAlpha=station138::overlay(v);auto at=station138::poseAt(674,445,progress);
@@ -396,19 +395,22 @@ public:
    if(v.walk()||(v.stage=="exit"&&v.progress()>.31)||(v.stage=="board"&&v.progress()<.69)){eva::Pose pose;pose.time=v.clock;pose.walk=v.eva.walk;pose.phase=v.eva.phase;pose.direction=v.eva.facing;visual_.evaImage(pose);double es=.7*scale;visual_.actor.draw(rect,cam.x(v.eva.x)-42*es,cam.y(v.eva.y)-73*es,es);}
    deckGL_.dust(v,cam,rect);
    }presentationAlpha=1;
-   rect(10,100,230,28+v.actions().size()*18,0x142435ee);
-   text("ESTACION / "+v.node+" / "+v.stage,16,105,0x99e3dbff);
-   for(size_t i=0;i<v.actions().size();++i){auto action=v.actions()[i];text(action.key+": "+action.label+" "+action.to,16,129+i*18,0xf4cf82ff);}
-   if(j.station().holding())text("Salida aceptada: reentrada desde panel",16,210,0xe7e1c7ff);
+
   }else{text(panel.title,150,180,0x99e3dbff);text(panel.location,150,210,0xe7e1c7ff);rect(100,280,450*panel.progress,8,0x64d8b5ff);text(j.phase()==Journey::Phase::Return?"Regreso local: espera la orbita de origen":"Guarda y acepta llegada desde panel",100,320,0xf4cf82ff);}
-  clip={10,6,650,84};rect(10,6,650,84,0x142435ee);text("EXPEDICION / VISTA EXPERIMENTAL",18,14,0x99e3dbff);auto audio=audio_.stats();rect(548,10,106,18,0x294b65ff);text(!audio.available?"AUDIO NO DISP.":audio.muted?"AUDIO OFF":"AUDIO ON",552,15,0xf4cf82ff);paragraph(panel.survey.open?"Replanteo N-01. Elige una pila EVA libre y confirma para consumir un kit. Cerrar no gasta.":JourneyVisual::guidance(j,panel),18,34,104,4,0xe7e1c7ff);
-  clip={10,449,650,87};paragraph(notice_,16,452,106,3,0xf4cf82ff);text("WASD/ejes: mover / Espacio/A: primaria / E/X: contexto",16,496,0xd9e5efff);text("Tab/Back: panel / F5/Y: guardar / Esc/Start: pausa",16,511,0xd9e5efff);text("M / R3 / clic AUDIO: silencio - Cerrar: guardar / descartar",16,526,0xd9e5efff);
-  for(const auto&paint:panel.paint()){clip=paint.rect;if(paint.kind==JourneyPanel::Paint::Kind::Fill)rect(clip.x,clip.y,clip.w,clip.h,paint.rgba);else text(paint.text,clip.x,clip.y,paint.rgba);}
-  if(!panel.survey.open&&j.surfaceActive()&&j.modal().empty()&&!panel.library.open&&!panel.gear.open&&!panel.returnBook.open()&&!panel.atlas.open()&&!panel.orbitMap.open()&&!panel.cargoOpen&&!panel.confirming&&!closing_&&(j.phase()==Journey::Phase::Flight||j.phase()==Journey::Phase::Return)){
-   clip={0,0,674,445}; // Screen-space: above world exposure/HUD, never the side panel.
-   text("SACO",362,151,0xf4cf82ff);rect(398,151,12,12,0x1d3548ff);rect(402,148,4,3,0xe7c995ff);rect(399,152,10,9,0xb5813fff);
-   materials_.draw(404,156,rect);
+  glEnd();for(int n=0;n<4;++n)glDisable(GL_CLIP_PLANE0+n);
+  layout=panel.layout;textRaster=JourneyText(layout.scale,layout.offsetX,layout.offsetY,width_,height_,dw,dh);clip={0,0,960,540};glBegin(GL_QUADS);
+  if(!panel.visible()&&!closing_){
+   JourneyText hudText(layout.scale*2,layout.offsetX,layout.offsetY,width_,height_,dw,dh);
+   auto hr=[&](double x,double y,double w,double h,uint32_t c){rect(x*2,y*2,w*2,h*2,c);};
+   auto ht=[&](const std::string&s,double x,double y,uint32_t c){hudText.draw(JourneyVisual::codepoints(s),x,y,{0,0,480,270},[&](double xx,double yy,double w,double h){hr(xx,yy,w,h,c);});};
+   auto audio=audio_.stats();JourneyHUD::draw(j,panel,lamp_.on,audio.muted,audio.available,notice_,hr,ht);
+   // Preserve confirmed material flyers: their origins are historic world-view
+   // coordinates; their new destination is the real bag control, not SACO text.
+   const double zoom=960./674.;auto wl=layout.world();
+   double tx=(layout.offsetX+932*layout.scale-wl.offsetX)/wl.scale,ty=(layout.offsetY+76*layout.scale-wl.offsetY)/wl.scale;
+   materials_.draw(tx,ty,[&](double x,double y,double w,double h,uint32_t c){rect(x*zoom+(wl.offsetX-layout.offsetX)/layout.scale,y*zoom+(wl.offsetY-layout.offsetY)/layout.scale,w*zoom,h*zoom,c);});
   }
+  for(const auto&paint:panel.paint()){clip=paint.rect;if(paint.kind==JourneyPanel::Paint::Kind::Fill)rect(clip.x,clip.y,clip.w,clip.h,paint.rgba);else text(paint.text,clip.x,clip.y,paint.rgba);}
   if(panel.orbitMap.open()){
    clip={0,0,674,445};rect(0,0,674,445,0x091722ff);orbitSprite_.set(panel.orbitMap.render(j,panel.orbitNotice).r);orbitSprite_.draw(rect,0,JourneyBook::top,JourneyBook::scale);
   }
@@ -428,7 +430,7 @@ public:
    bookSprite_.set(panel.library.render(j.surface().book(),devices_.preferred>=0).r);
    bookSprite_.draw(rect,0,JourneyBook::top,JourneyBook::scale);
   }
-  if(closing_){clip={180,170,550,220};rect(180,170,550,220,0x182f40ff);text("CERRAR EXPEDICION - CAMBIOS O DISCO SIN CONFIRMAR",200,188,0xf4cf82ff);const char*labels[]={"Guardar y salir (exige durabilidad confirmada)","Volver (predeterminado)","Descartar cambios locales y salir"};for(int i=0;i<3;++i){rect(200,220+i*40,500,32,i==closeSelection_?0x365968ff:0x203748ff);text(labels[i],210,230+i*40,0xe7e1c7ff);}text(closeReady_?"Enter/A o clic para elegir":"Suelta botones/ejes para continuar",200,363,0xf4cf82ff);}
+  if(closing_){clip={180,170,550,220};JourneyInk::plate(rect,180,170,550,220);text("CERRAR EXPEDICION - CAMBIOS O DISCO SIN CONFIRMAR",200,188,0xf4cf82ff);const char*labels[]={"Guardar y salir (exige durabilidad confirmada)","Volver (predeterminado)","Descartar cambios locales y salir"};for(int i=0;i<3;++i){JourneyInk::action(rect,200,220+i*40,500,32,i==closeSelection_);text(labels[i],210,230+i*40,i==closeSelection_?JourneyInk::black:JourneyInk::type);}text(closeReady_?"Enter/A o clic para elegir":"Suelta botones/ejes para continuar",200,363,0xf4cf82ff);}
   glEnd();glDisable(GL_BLEND);
  }
 };

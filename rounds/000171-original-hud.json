@@ -1,0 +1,68 @@
+{
+  "id": "171",
+  "tag": "ronda-171",
+  "closure": "cierres/RONDA-171.md",
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.zip": "15cc87fe903d9e24060a2650f247f2572958b9f74d087d759cdac98a5188ddee",
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.md": "e0f69b1da03a4e603ba16c183f49ab480fd10c9e0961cee1a80c341fb28c1298",
+    "/home/user/mantenimiento/limpieza-post142/drive.json": "6a065ce22aa901088188be84f9d41f9cf23043f3b9fd0cb5a2a0fc4c44adff05",
+    "/home/user/mantenimiento/limpieza-post142/resultado.json": "a6a8be65682c0c239a375b206340a3cf47b5b24ed8171dad84de9121463c7c58",
+    "/home/user/voyager-native/bin/voyager-native-i686": "67976ac99af3b7869b29f4fc1cd40aabbd30f845be4836597e1bd87ec152d489",
+    "/home/user/entregas/voyager-native-0.159.0-i686-verificacion.json": "0fb4e14ec56c779e7ea9118c2e3be199ea30923de1d29d3406f3ff3d00d008d1",
+    "/home/user/entregas/voyager-native-0.168.0-linux-i686.zip": "a489d2389cd569745484326b33341c3a9e6838b926c02c1f15ad38d49e3b027b",
+    "/home/user/entregas/voyager-native-0.168.0-linux-i686.json": "916406c317d09b3959e090444e5c74fd1eafc94095d1b44f6457ef47660f7eae",
+    "/home/user/entregas/voyager-native-0.169.0-linux-i686.zip": "ba21d1a406c83727109a9cbf5093475415a8fe2967417b60d448c1bd18afd19d",
+    "/home/user/entregas/voyager-native-0.169.0-linux-i686.json": "ab4c8e8fc012907f50a1f66f163f166fc1290a91338fc215dc4d46e552329210"
+  },
+  "shared_owners": false,
+  "planning_note": "PLAN PREVIO: interfaz original1750 primer bloque integrado. Quitar HUD experimental y panel permanente, placas originales en lienzo480x270 (2xUI960), cut/plate/gauge/actionKey portadas de panel_ink con colores originales. Mundo a ancho completo mediante zoom UNIFORME960/674 y recorte vertical centrado, sin FBO/stretch; planosclip GL14 para respetar letterbox aun en pasadas con scissor propio. Transformacion inversa unica punteria y limitesUI. Paneles originales cromatica/geometria de controles compartida; conservar contenido/hitboxes de servicios/inventario/cuadernos mientras se integran sus composiciones originales por bloques posteriores. Acciones/pausa/modal/confirmacion siguen disponibles bajo Tab y auto-apertura contextual; botones HUD bolsa/menu/luz sin fallthrough. No owners/save/economia/App. Pruebas enfocadas CPU geometria/ink y SDL real raton/teclado/pad/foco/redraw/F5/reload/resize con regresion nombre167. No afirmar paridad de todos menus ni inventario original terminado.",
+  "changed": "Visor1750: placas compactas y mundo a ancho completo, HUD experimental retirado; panel de acciones solo al abrir y controles esmalte originales. Primer bloque de migracion de menus, no paridad global. Fuentes0.171.0.",
+  "not_tested": "Hardware EM250/GMA950/FPS/audio/mando fisicos, i686/sanitizadores/Appclasico. Composicion original completa inventario/servicios/gestor y paridad global aun pendientes.",
+  "risks": "Zoom uniforme recorta verticalmente el viewport historico sin alterar simulacion; HUD usa atajosPC existentes. Paneles especializados conservan composicion anterior con nuevo marco.",
+  "next": "Portar composicion original inventario y servicios/menus restantes manteniendo sus acciones y QA.",
+  "changes": [
+    "rounds/000171-original-hud.json",
+    "src/journey_ink.hpp",
+    "src/journey_hud.hpp",
+    "src/journey_panel.hpp",
+    "src/journey_scene.hpp",
+    "src/journey_host.hpp",
+    "src/build_identity.hpp",
+    "reference/active-version.json",
+    "tests/hud171_tests.cpp",
+    "tests/hud171_sdl_tests.cpp",
+    "tools/check-hud171.py",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.50.md"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "hud171-focused",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-hud171.py",
+          "focused",
+          "{scratch}"
+        ],
+        "expect": "HUD171_FOCUSED_PASS",
+        "timeout": 2400
+      }
+    ],
+    "humo": [
+      {
+        "name": "hud171-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-hud171.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "HUD171_SMOKE_PASS",
+        "timeout": 600
+      }
+    ]
+  }
+}
