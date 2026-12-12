@@ -2,7 +2,7 @@
 
 ## Base y estado
 
-- Fuentes0.173.0, guía1.7.50 **parcial**. Base anterior137 e implementación heredada614 preservadas. Histórico de bloques hasta144: `PLAN-1x1-1.7.37.md`, cierres y contratos individuales; no reescribirlos como si usaran1750.
+- Fuentes0.174.0, guía1.7.50 **parcial**. Base anterior137 e implementación heredada614 preservadas. Histórico de bloques hasta144: `PLAN-1x1-1.7.37.md`, cierres y contratos individuales; no reescribirlos como si usaran1750.
 - Procedencia, inventario755archivos/delta137 y reconstrucción exacta: `reference/BASE-MIGRATION-1750-145.md` y `reference/BASE-1750-DELTA-145.json`. Adopción145 no equivale a integrar los cambios funcionales1750.
 - Orden expresa mantenida: **fortalezas, oleadas y F0 aplazadas**. No portar combate, cofres, guarnición, silueta orbital, reentrada, bancos de pruebas o bootstrap de esas ramas aunque estén corregidos en1750. S0 ordinaria sí permanece incluida.
 
@@ -215,3 +215,11 @@ En Expediciones, ORBE A-01 sustituye la columna comercial por las cuatro ventana
 Flechas/stick recorren controles; Enter/A selecciona o confirma el control enfocado. Ratón usa los objetivos visibles. Tab/E/Q/B vuelve a tienda o cierra el servicio; Esc/Start conserva pausa. Una franjaPC mantiene guardarF5, recargar, descarte con confirmación y pausa. Eventos de modal, clic vacío, controles deshabilitados y confirmación mantenida no llegan a herramientas ni movimiento. Los límites reales de saldo/espacio/favoritas/bodega/demora se conservan. La selección, los paneles y el recibo de vista son efímeros: cargar conserva los recursos pagados, cierra la vista y exige reabrir físicamente el servicio; no se cambia el formato de partida.
 
 Alcance de esta unidad: presentación e input de esos cuatro paneles, no toda laUI ni nuevas compras. TallerEVA, ingeniería/molino, pausa, gestor y otros cuadernos aún requieren composición original. Sin investigar ni declarar corregido el informe169<10FPS del juego principalEM250; continúa la prioridadUI indicada por el usuario. Fuentes0.173.0/base1.7.50 parcial; sin nuevo jugable/ZIP/Drive.
+
+## Ronda174 — cinco vistas originales de taller e ingeniería
+
+Se amplía la unidad de interfaz a **cinco vistas**: taller EVA (siete ramas, incluida minería), protección ambiental (tres filtros), adquisición RI-01, sistemas RI-01 (vacío/instalado) y recicladora RC-08. Geometría480×270 de1750 y diez sprites de mejora/filtro generados del original; bobina/molino reutilizan el arte nativo original. Ratón, flechas/Enter y stick/A comparten selección y confirmación separadas. Elegir fila o mezcla no consume recursos. El recibo de reciclado exige «OTRO LOTE» antes de confirmar de nuevo.
+
+Los comandos existentes conservan saldo, precios, favoritas, capacidad, cabina y demora: adquirir el núcleo entrega una pieza, no lo instala ni recarga; la instalación sigue en inventario de cabina y la recarga usa sólo termoxita EVA libre. Persisten recursos pagados y mejoras, no selección/mezcla/recibo ni modal. FranjaPC conserva F5, recarga, descarte confirmado y pausa. Alcaudón figura pendiente y **no tiene acción**. Sin cambios de economía, dueños o formatos; no es toda laUI original terminada.
+
+Fuentes0.174.0/base1.7.50 parcial. Pausa, gestor y otros cuadernos quedan para las siguientes unidades. El informe169 de menos de10FPS en el juego principalEM250 sigue pendiente, por prioridadUI explícita; ninguna afirmación de mejora de rendimiento. Sin jugable/ZIP/subidaDrive de esta ronda.
