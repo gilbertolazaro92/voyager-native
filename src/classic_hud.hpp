@@ -7,6 +7,7 @@ namespace vy::startup {
 // Read-only compositor for the old terrestrial App. No Journey, model copy,
 // timer, authority, IO or new input path. Native legacy hotspots stay literal.
 struct ClassicHUD {
+ static constexpr bool recoveryLayer(bool game,bool help,bool settings){return game&&!help&&!settings;}
  using U=expedition::JourneyInk;using H=expedition::JourneyHUD;using L=expedition::JourneyHUDLayout;using C=StartupConsole;
  // Emit the same UI font as the panels, decoding UTF-8 once per line.
  // App::Ink::text is intentionally left untouched for historical views.

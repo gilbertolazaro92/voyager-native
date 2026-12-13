@@ -1,0 +1,115 @@
+{
+  "id": "191",
+  "tag": "ronda-191",
+  "closure": "cierres/RONDA-191.md",
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.169.0-linux-i686.zip": "ba21d1a406c83727109a9cbf5093475415a8fe2967417b60d448c1bd18afd19d",
+    "/home/user/entregas/voyager-native-0.169.0-linux-i686.json": "ab4c8e8fc012907f50a1f66f163f166fc1290a91338fc215dc4d46e552329210",
+    "/home/user/voyager-native/bin/voyager-native-i686": "67976ac99af3b7869b29f4fc1cd40aabbd30f845be4836597e1bd87ec152d489"
+  },
+  "shared_owners": false,
+  "planning_note": "PLAN PREVIO191: revisiónintegrada de menús/paneles/transiciones tras190. Inspección detecta drawReturnHUD invocado otra vez DESPUES de ayuda/ajustes cuando pack abierto; badgeLRquedaencimadeoverlayenvezcubierto. Correcciónsólopresentación: policyClassicHUD::recoveryLayer(game,help,settings) alprimerretorno dedrawReturnHUD; helperspurosinmundo,nuevosestadosnihandlers. Resto main literal190 por reversiónexacta incluso render entero; añadirsólopolicyguard. FooterTitle/PlaytodavíaFLECHASconmando apesaroriginal1750g.controls.usingPad: menuHintdinámico originaltexts menuKeys/menuPad másbacknativo; conservaropeningPadefímero190,ignorar mousemotion0paranofingirmodeyresetearleyendaaticktrasdetachsinacción/tiemponuevo. TodoFrontendliteral190trasrevertirsustitucionesexactas;restosrc/testsliteralesexceptClassicHUD/StartupConsole/identidad/MainUIguard. QAantesfix: GLcropReferenceoverlayhelperparaShowGuide/Settingsconpack+LRdetectalatebadgeen(318,7)defueraopaque panel; se exigeRED con190 yGREEN sinrelajar. CPUtruth tablepolicy,footerbounds/fresh1750labels+UTF8 fromoriginalmanifest; matrizCPU64/i686AtomSSE2/ASanUBSanLSanporMaingatetoolsproporcional no fullSDL32san. SDLAppintegradosameprofileTitle→experimentalSeed→Game→F5→pack→F1guide/ajustesoverlaycropes640960→LR→close→carta/atlas→pause→F9byteexact→F10Title, keymouse/mappedpad/footer/zeroMotion/detach+shortskipfocus; reg190actualcold/startupNativeconassertsliteralesexpectedidentityscratch,regguide+classic187modal/historicpointer yHostconsole182normalrutas checkpoint/reload parafronteranormal. UsarfixturesgenuinosNative072SHAparaApplegacyreadonlysiaplicable,nogenerarhistory. Fuentesoriginal1750restaurado190755SHAverificado; fonts/logo/arteya190noreexportar. Informeactualconsumerinventoryclasico/normal/pendingremainreducedmotionsemanticPCrequierealcancefuncional,nocontrolesinertes,noafirmarparidadfullniUIcertificada. MantenerUIprioridad,EM250despuéscausaaúndesconocida. Crearplanantesproducto, completagatemaindebe6grupos,noZIPDrivejugablepoda niinfrachange. Duranteintegración delpie:cachedFilmMenu dependíaanteslang+savedperoahoramenufrozendependetambiénopeningPad;incluirboolenclave paraevitarcorteB→ESCincoherentealterminarbarrido. NuevaassertRGBAcompletadelmenúcached==title(true) antesydespuésdetachent31.8sinNavfinish. Arnésdebe respetarF2consumidopormochila:probarrechazo, cerrarmochilayabrirajustesporrutaexistente;NOcambiargamehandlerparacrearrutainexistente. AtlasESCcierradirecto,nopáginaanidada: respetarantesabrirpausa. FixtureLRdebecontenerselladoválido no vacio, usando14x7favoritade187.",
+  "changed": "Revisión integrada: avisos LR no atraviesan ayuda/ajustes; pie de menú indica teclado o mando y vuelve al desconectar. Pruebas de transiciones y conservación de partidas.",
+  "not_tested": "EM250/FPS/hardware, AppSDL i686/sanitizado, audio-mando físicos, campaña completa, paridadpíxel global ni accesibilidadPortal/DOM.",
+  "risks": "Cambios limitados a presentación; UI nativa mantiene adaptaciones de flujo y arte respecto a Web. La revisión no certifica campaña ni rendimientoEM250.",
+  "next": "Resolver los pendientes concretos de la revisión y delimitar cierre de interfaz; rendimiento EM250 después, sin causa aún acreditada.",
+  "changes": [
+    "rounds/000191-integrated-interface.json",
+    "src/main.cpp",
+    "src/classic_hud.hpp",
+    "src/startup_console.hpp",
+    "src/frontend.hpp",
+    "src/build_identity.hpp",
+    "reference/active-version.json",
+    "tests/interface191_tests.cpp",
+    "tests/interface191_sdl_tests.cpp",
+    "tools/interface191-oracle.mjs",
+    "tools/check-interface191.py",
+    "reference/INTERFACE-AUDIT-191.md",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.50.md"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "interface191-focused",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-interface191.py",
+          "focused",
+          "{scratch}"
+        ],
+        "expect": "INTERFACE191_FOCUSED_PASS",
+        "timeout": 2400
+      }
+    ],
+    "normal": [
+      {
+        "name": "interface191-native",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-interface191.py",
+          "native",
+          "{scratch}"
+        ],
+        "expect": "INTERFACE191_NATIVE_PASS",
+        "timeout": 2400
+      }
+    ],
+    "i686": [
+      {
+        "name": "interface191-i686",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-interface191.py",
+          "i686",
+          "{scratch}"
+        ],
+        "expect": "INTERFACE191_I686_PASS",
+        "timeout": 2400
+      }
+    ],
+    "sanitizadores": [
+      {
+        "name": "interface191-sanitizers",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-interface191.py",
+          "sanitizers",
+          "{scratch}"
+        ],
+        "expect": "INTERFACE191_SANITIZERS_PASS",
+        "timeout": 2400
+      }
+    ],
+    "sdl_gl": [
+      {
+        "name": "interface191-sdl",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-interface191.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "INTERFACE191_SDL_PASS",
+        "timeout": 2400
+      }
+    ],
+    "humo": [
+      {
+        "name": "interface191-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-interface191.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "INTERFACE191_SMOKE_PASS",
+        "timeout": 2400
+      }
+    ]
+  },
+  "qa_reason": "main.cpp requires complete six groups, despite exact render-only early-return change. CPU native/i686Atom/ASanUBSanLSan plus actual x64App and normal HostSDL; no gameplay/owners/formats modified."
+}

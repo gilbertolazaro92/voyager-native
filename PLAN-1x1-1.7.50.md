@@ -2,7 +2,7 @@
 
 ## Base y estado
 
-- Fuentes0.175.0, guía1.7.50 **parcial**. Base anterior137 e implementación heredada614 preservadas. Histórico de bloques hasta144: `PLAN-1x1-1.7.37.md`, cierres y contratos individuales; no reescribirlos como si usaran1750.
+- Fuentes0.191.0, guía1.7.50 **parcial**. Base anterior137 e implementación heredada614 preservadas. Histórico de bloques hasta144: `PLAN-1x1-1.7.37.md`, cierres y contratos individuales; no reescribirlos como si usaran1750.
 - Procedencia, inventario755archivos/delta137 y reconstrucción exacta: `reference/BASE-MIGRATION-1750-145.md` y `reference/BASE-1750-DELTA-145.json`. Adopción145 no equivale a integrar los cambios funcionales1750.
 - Orden expresa mantenida: **fortalezas, oleadas y F0 aplazadas**. No portar combate, cofres, guarnición, silueta orbital, reentrada, bancos de pruebas o bootstrap de esas ramas aunque estén corregidos en1750. S0 ordinaria sí permanece incluida.
 
@@ -365,3 +365,11 @@ Fuentes0.190.0/base1.7.50 parcial. `reference/INTERFACE-AUDIT-190.md` registra e
 Todos los propietarios/modelos/formatos y `main.cpp` literales189. Frontend sólo incorpora estado efímero de leyenda y usa targetscompartidos; resto deacciones/eventos/IO literal189. Film sólo sustituyeFilmKeys, preserva dibujos/montaje/máscara/menúposterior; activosbinarios y pruebasanteriores intactos. QA incluye oráculofresco, CPU, startuphistórico con vectores1750 etiquetados enscratch, AppSDL/GL14 real conES/EN/coldresume/mando/foco/640960, NativeF5/F9byteexacto y regresiones185+119/188. Resultados oficiales: `cierres/RONDA-190.md`.
 
 **PendienteUIactual:** revisiónintegrada final de menús/paneles/transiciones, correcciones que descubra y límites dearteeditorial/adaptaciónPC. Apertura ya no es bloqueentero pendiente, tampoco185–189. No se declara UIcompleta ni paridadglobal; estimación10–15%eraorientativaantes189, no se recalcula mecánicamente. Reducciónmovimiento/alternativasemántica necesitan consumidorPCfuncional, sin controlesinertes. DespuésUI: diagnosticar yresolverEM250<10FPS, aún sin causa ni mejoramedida. Sin i686/sanitizadores, hardware/FPS/audio-mando físicos/campañacompleta, nuevojugable/ZIP/Drive/poda; entregas169/respaldo183 conservados.
+
+## Ronda191 — revisión integrada de capas y transiciones
+
+Fuentes0.191.0/base1.7.50 parcial. La revisión integrada ya se ejecutó: **no queda pendiente entera por repetición del inventario anterior**. `reference/INTERFACE-AUDIT-191.md` distingue los consumidoresAppclásico/Hostnormal y los límites reales. Se reprodujoRED el avisoL:LLAVES que volvía a pintarse encima de la guía abierta sobre mochila; un guardread-only evita la pinturaLR con ayuda/ajustes delante. El pieTitle/Play usa las cadenas1750 de teclado/mando con vueltaESC/B; ignora mousemotion0, elimina leyendaB aldesconectar y actualiza lacaché tras elbarridoFilm por dispositivo. Acciones, guardado, simulación, formatos y propietarios literales190; enmain sólo cambia esa condición de pintura.
+
+QA oficial en `cierres/RONDA-191.md`: seis grupos por gate de main, CPU64/i686AtomSSE2/ASanUBSanLSan conregresiónCPU186literal, AppSDL/GL14 real ES/EN640960 y ruta mochila→guía→ajustes→LR→carta/atlas→pausa→F5/F9byteexacto→F10→Title/coldboot. Regresiones190/185/119/188/guíaPC/187/puntero y Host182 normal(rutas/arribos/checkpoint/reload/falloIO) preservan aserciones; adaptaciones de identidad/main sólo en scratch. No AppSDL32/sanitizado ni hardware/FPS por compilarCPU32.
+
+**Pendientes delimitados:** presentaciónaccesiblePC (movimientoreducido/señaleditorial y equivalente noDOM con consumidorreal), delimitación de diferenciaseditoriales/adaptacionesPC antes de afirmarUIglobalterminada. No controlesinertes ni unificaciónfinal que retireelaccesoexperimentalsinconsentimiento. No repetirfamilias185–190 ni la revisiónintegrada como bloquesenteros pendientes. Laestimación10–15%eraorientativaantes189, sinporcentajenuevo. EM250<10FPSdespuésUI, aún sincausa/mejoramedida; fortalezas/oleadas/F0aplazadas,S0ordinariaconservada. Sinjugable/ZIP/Drive/poda;entregas169yrespaldo183intactos.

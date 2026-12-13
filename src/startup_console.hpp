@@ -64,6 +64,7 @@ struct StartupConsole {
   static const char*playEn[]={"NEW GAME / ALONDRA","CONTINUE / LAST SAVE","LOAD GAME","EXPORT LEGACY SURFACES","IMPORT LEGACY SURFACES","BACK"};
   return play?(es?playEs[index]:playEn[index]):(es?rootEs[index]:rootEn[index]);
  }
+ static std::string menuHint(bool es,bool pad){return std::string(pad?(es?"CRUCETA / A":"D-PAD / A"):(es?"FLECHAS / ENTER":"ARROWS / ENTER"))+(pad?" / B":" / ESC");}
  static const char*id(bool play,int index){static const char*a[]={"play","seed","lang","settings","controls","credits","controls"};static const char*b[]={"new","continue","load","save","load","back"};return play?b[index]:a[index];}
  static void menu(Canvas&c,bool play,int selected,bool es){
   auto f=fit(480,270,play?6:7);auto r=rects(c);Ink::plate(r,f.cab.x,f.cab.y,f.cab.w,f.cab.h,Ink::caseInk,0xa7b2aaff);

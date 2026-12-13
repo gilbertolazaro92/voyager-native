@@ -859,7 +859,7 @@ struct Frontend {
   }
   template <class App> bool event(App &a, const SDL_Event &e) {
     if(e.type==SDL_CONTROLLERBUTTONDOWN)openingPad=true;
-    else if((e.type==SDL_KEYDOWN&&!e.key.repeat)||e.type==SDL_MOUSEMOTION||e.type==SDL_MOUSEBUTTONDOWN)openingPad=false;
+    else if((e.type==SDL_KEYDOWN&&!e.key.repeat)||(e.type==SDL_MOUSEMOTION&&(e.motion.xrel||e.motion.yrel))||e.type==SDL_MOUSEBUTTONDOWN)openingPad=false;
     else if(e.type==SDL_CONTROLLERDEVICEREMOVED)openingPad=false;
     if((nav.page==Page::FullSlots||nav.page==Page::FullConfirm)&&
        ((e.type==SDL_WINDOWEVENT&&(e.window.event==SDL_WINDOWEVENT_FOCUS_LOST||e.window.event==SDL_WINDOWEVENT_FOCUS_GAINED||e.window.event==SDL_WINDOWEVENT_MINIMIZED||e.window.event==SDL_WINDOWEVENT_RESTORED||e.window.event==SDL_WINDOWEVENT_SIZE_CHANGED))||e.type==SDL_CONTROLLERDEVICEADDED||e.type==SDL_CONTROLLERDEVICEREMOVED)){
@@ -1085,6 +1085,7 @@ struct Frontend {
     return true;
   }
   void tick(double dt) {
+    if(openingPad&&pads.handles.empty())openingPad=false;
     if(journeyReturnFence&&nav.visible){
       int n=0;auto*k=SDL_GetKeyboardState(&n);bool neutral=SDL_GetMouseState(nullptr,nullptr)==0;
       for(int i=0;i<n;++i)neutral=neutral&&!k[i];auto p=pads.read();for(bool b:p.buttons)neutral=neutral&&!b;for(double a:p.axes)neutral=neutral&&std::abs(a)<=.18;
@@ -1131,7 +1132,7 @@ struct Frontend {
     uiText(c,nav.es()?"NAVE DE EXPEDICION":"EXPEDITION SHIP",f.m+1,238,"#bfd0c4");
     c.R(0,254,480,16,"#122128");c.R(0,254,480,1,"#5c706e");
     uiText(c,VY_PORT_VERSION,f.m,260,"#bfd0c4");
-    uiText(c,nav.es()?"FLECHAS / ENTER / ESC":"ARROWS / ENTER / ESC",240,260,"#f7ecd1",1);
+    uiText(c,StartupConsole::menuHint(nav.es(),openingPad),240,260,"#f7ecd1",1);
     uiText(c,"BASE " VY_BASE_VERSION,480-f.m,260,"#a5e6cf",2);
     if (!frozen && seedNoticeLife > 0)
       uiText(c, seedNotice, 240, 250, "#ffcf6b", 1);
@@ -1201,7 +1202,7 @@ struct Frontend {
       return c;
     }
     if (nav.page == Page::Film) {
-      std::string key = lang + std::to_string(int(saved));
+      std::string key = lang + std::to_string(int(saved)) + std::to_string(int(openingPad));
       if (key != cachedFilmMenuKey) {
         cachedFilmMenu = title(true);
         cachedFilmMenuKey = key;

@@ -1,6 +1,10 @@
-# Voyager Native — estado de fuentes0.190.0
+# Voyager Native — estado de fuentes0.191.0
 
-Fuentes **0.190.0 / base1.7.50 parcial**. Menús y paneles de Expediciones171–184, entrada/ajustes185, HUD y pausa clásicos186, carga/cuadernos/LR187, formularios secundarios188, carta consultiva clásica189 y auditoría de apertura/intro190 integrados. Cabinas/logo originales conservados tras cotejoRGBA; teclasFilm dinámicas con leyendaB/ESC y opacidad/progreso originales. Pendiente: revisión integrada final de diferencias y límites de arte/adaptacionesPC; no se declara paridadglobal de interfaz. Último jugable169, sin estos cambios; rendimiento EM250 pendiente de diagnóstico después de completarUI.
+Fuentes **0.191.0 / base1.7.50 parcial**. Familias de interfaz171–190 integradas y revisión transversal191 ejecutada: guía/ajustes no reciben pinturaLR tardía, pie de portada/Jugar coherente con teclado/mando y caché del menú trasFilm actualizada al cambiar dispositivo. Se conservan guardados, operaciones y accesoexperimental. Quedan por delimitar accesibilidad de presentaciónPC y diferenciaseditoriales declaradas; no paridadvisualglobal ni campaña completa. EM250<10FPS continúa después deUI, sin causa ni mejora medidas. Último jugable169, sin estos cambios.
+
+## Historial de integración
+
+Los apartados siguientes conservan el alcance en la fecha de cada bloque; sus pendientes se actualizan en el resumen vigente y en `reference/INTERFACE-AUDIT-191.md`.
 
 En la fundación N-01: En Expediciones, sobre suelo libre,
 abre **Replanteo N-01 / fundar con kit**, elige una pila EVA no favorita y revisa
@@ -822,3 +826,11 @@ Fuentes0.190.0/base1.7.50 parcial. `reference/INTERFACE-AUDIT-190.md` registra e
 Todos los propietarios/modelos/formatos y `main.cpp` literales189. Frontend sólo incorpora estado efímero de leyenda y usa targetscompartidos; resto deacciones/eventos/IO literal189. Film sólo sustituyeFilmKeys, preserva dibujos/montaje/máscara/menúposterior; activosbinarios y pruebasanteriores intactos. QA incluye oráculofresco, CPU, startuphistórico con vectores1750 etiquetados enscratch, AppSDL/GL14 real conES/EN/coldresume/mando/foco/640960, NativeF5/F9byteexacto y regresiones185+119/188. Resultados oficiales: `cierres/RONDA-190.md`.
 
 **PendienteUIactual:** revisiónintegrada final de menús/paneles/transiciones, correcciones que descubra y límites dearteeditorial/adaptaciónPC. Apertura ya no es bloqueentero pendiente, tampoco185–189. No se declara UIcompleta ni paridadglobal; estimación10–15%eraorientativaantes189, no se recalcula mecánicamente. Reducciónmovimiento/alternativasemántica necesitan consumidorPCfuncional, sin controlesinertes. DespuésUI: diagnosticar yresolverEM250<10FPS, aún sin causa ni mejoramedida. Sin i686/sanitizadores, hardware/FPS/audio-mando físicos/campañacompleta, nuevojugable/ZIP/Drive/poda; entregas169/respaldo183 conservados.
+
+## Ronda191 — revisión integrada de capas y transiciones
+
+Fuentes0.191.0/base1.7.50 parcial. La revisión integrada ya se ejecutó: **no queda pendiente entera por repetición del inventario anterior**. `reference/INTERFACE-AUDIT-191.md` distingue los consumidoresAppclásico/Hostnormal y los límites reales. Se reprodujoRED el avisoL:LLAVES que volvía a pintarse encima de la guía abierta sobre mochila; un guardread-only evita la pinturaLR con ayuda/ajustes delante. El pieTitle/Play usa las cadenas1750 de teclado/mando con vueltaESC/B; ignora mousemotion0, elimina leyendaB aldesconectar y actualiza lacaché tras elbarridoFilm por dispositivo. Acciones, guardado, simulación, formatos y propietarios literales190; enmain sólo cambia esa condición de pintura.
+
+QA oficial en `cierres/RONDA-191.md`: seis grupos por gate de main, CPU64/i686AtomSSE2/ASanUBSanLSan conregresiónCPU186literal, AppSDL/GL14 real ES/EN640960 y ruta mochila→guía→ajustes→LR→carta/atlas→pausa→F5/F9byteexacto→F10→Title/coldboot. Regresiones190/185/119/188/guíaPC/187/puntero y Host182 normal(rutas/arribos/checkpoint/reload/falloIO) preservan aserciones; adaptaciones de identidad/main sólo en scratch. No AppSDL32/sanitizado ni hardware/FPS por compilarCPU32.
+
+**Pendientes delimitados:** presentaciónaccesiblePC (movimientoreducido/señaleditorial y equivalente noDOM con consumidorreal), delimitación de diferenciaseditoriales/adaptacionesPC antes de afirmarUIglobalterminada. No controlesinertes ni unificaciónfinal que retireelaccesoexperimentalsinconsentimiento. No repetirfamilias185–190 ni la revisiónintegrada como bloquesenteros pendientes. Laestimación10–15%eraorientativaantes189, sinporcentajenuevo. EM250<10FPSdespuésUI, aún sincausa/mejoramedida; fortalezas/oleadas/F0aplazadas,S0ordinariaconservada. Sinjugable/ZIP/Drive/poda;entregas169yrespaldo183intactos.
