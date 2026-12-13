@@ -45,6 +45,7 @@ struct SettingsUI {
       r.push_back({7, {22, 154, 436, 25}, true, 75, 180});
       r.push_back({9, {22, 187, 294, 20}});
       r.push_back({8, {326, 223, 132, 20}});
+      r.push_back({10, {22, 223, 294, 20}});
     }
     return r;
   }
@@ -100,7 +101,7 @@ struct SettingsUI {
     outline(c, b, on ? "#7ee7ef" : chosen ? "#9bd6be" : "#47605c", on ? 1 : .8);
     uiText(c, StartupConsole::shorten(label,b.w-12), b.x + b.w / 2, b.y + (b.h - 7) / 2, on ? "#ffffff" : "#cfe3ff", 1);
   }
-  Canvas render(const Config &cfg, bool muted, bool es) const {
+  Canvas render(const Config &cfg, bool muted, bool es, bool reducedTitle = false) const {
     Canvas c(480, 270);
     c.R(0, 0, 480, 270, "#05070f");
     c.R(8, 8, 464, 254, "#101d24");
@@ -164,8 +165,10 @@ struct SettingsUI {
              focus == 9);
       uiText(c, tr(es, "F11: completa; límite de la ventana", "F11: fullscreen; capped by window"),
              22, 212, "#7f8db0");
-      uiText(c, tr(es, "Base 480x270; no cambia la ventana", "480x270 base; window size unchanged"),
-             22, 229, "#7f8db0");
+      button(c, control(10).box,
+             reducedTitle ? tr(es, "Portada: reducida", "Title motion: reduced")
+                          : tr(es, "Portada: animada", "Title motion: animated"),
+             focus == 10, reducedTitle);
       button(c, control(8).box, std::to_string(cfg.fps) + " FPS", focus == 8);
     }
     std::string foot = status.empty() ? tr(es, "Los cambios se aplican al instante.",

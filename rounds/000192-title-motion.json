@@ -1,0 +1,66 @@
+{
+  "id": "192",
+  "tag": "ronda-192",
+  "closure": "cierres/RONDA-192.md",
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.169.0-linux-i686.zip": "ba21d1a406c83727109a9cbf5093475415a8fe2967417b60d448c1bd18afd19d",
+    "/home/user/entregas/voyager-native-0.169.0-linux-i686.json": "ab4c8e8fc012907f50a1f66f163f166fc1290a91338fc215dc4d46e552329210",
+    "/home/user/voyager-native/bin/voyager-native-i686": "67976ac99af3b7869b29f4fc1cd40aabbd30f845be4836597e1bd87ec152d489"
+  },
+  "shared_owners": false,
+  "planning_note": "PLAN PREVIO192: preferencia PC explicita SOLO portada, predeterminado animado compatible191. Nuevo presentation_preferences.hpp con carga/guardado atomico de presentation.txt independiente de slots/opening/config. Settings Graphics boton10 comparte geometria de input y dibujo en22,223,294,20, FPS8 conservado. Sustituye nota base redundante, no retira controles. Nuevo consumidor title reduce despliegue/franjas al modelo original/ac segun title_signal1750 y suprime vaiven segun flight_console1750; relojes signal/title/nav no se alteran, ac editorial no comando. Film intacto; menu congelado static ya independiente de preferencia por t=0. No modo automaticoOS sin detector, no lector pantalla simulado, no portal consumidor ajeno. Preferencia sobrevive init y falloIO visible sin rollback del efecto en sesion. Pruebas Node originales1750 modelo/senal reducida (sin dibujar arte modificado), CPU persistencia default/malformados/IO, controles y limites, historicos Settings literales scratch; SDL App real F2 tab clic pad muestreado y coldboot, RGBA regiones nave/placa por fases, relojes/slots byteexactos, Film y humo Native guarda/carga. Invariantes todos src/tests anteriores literales191 excepto Frontend/SettingsUI/identidad con sustituciones exactas revertidas. QA proporcional enfocada incluyeSDL por input/pintura; humo real separado reusa arnes. Sin dueños compartidos ni matriz global por costumbre. Auditoria delimita arte y carencia semanticaOS, no declara UI terminada; EM250 aun desconocido despuesUI. Plan antes producto, no ZIP Drive jugable poda. QAdev detecto goldensSettingshistoricosausentes: usar generador185 original1750 en scratch como185, sin restaurar167 ni relajar aserciones. Status distingue activado/reducido y restaurado/animado. ExtrasQA: togglestrasNativeguardado no cambian slots/mundo;IOfallidoconservapreferenciadiscoanterior. Guardia literalporreversionexacta completa, no regex amplia.",
+  "changed": "Preferencia persistente de portada con movimiento reducido: sin despliegue, franjas ni vaivén; acceso por ajustes y límites editoriales/accesibilidad documentados.",
+  "not_tested": "EM250/FPS/hardware, i686/sanitizadores, lectores de pantalla/AT-SPI/UIA, detección OS, audio-mando físicos, campaña completa, paridad global ni reducción de Film/portal/juego.",
+  "risks": "Alcance sólo portada Title/Play; no accesibilidad global ni alternativa semántica de sistema. Partidas y accesos conservados.",
+  "next": "Resolver la alternativa semántica PC real sin retirar accesos; no repetir revisión191. EM250 después de UI; causa aún no medida.",
+  "changes": [
+    "rounds/000192-title-motion.json",
+    "src/presentation_preferences.hpp",
+    "src/settings_ui.hpp",
+    "src/frontend.hpp",
+    "src/build_identity.hpp",
+    "reference/active-version.json",
+    "tests/presentation192_tests.cpp",
+    "tests/presentation192_sdl_tests.cpp",
+    "tools/presentation192-oracle.mjs",
+    "tools/check-presentation192.py",
+    "reference/INTERFACE-AUDIT-192.md",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.50.md"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "presentation192-focused",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-presentation192.py",
+          "focused",
+          "{scratch}"
+        ],
+        "expect": "PRESENTATION192_FOCUSED_PASS",
+        "timeout": 2400
+      }
+    ],
+    "normal": [],
+    "i686": [],
+    "sanitizadores": [],
+    "sdl_gl": [],
+    "humo": [
+      {
+        "name": "presentation192-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-presentation192.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "PRESENTATION192_SMOKE_PASS",
+        "timeout": 2400
+      }
+    ]
+  },
+  "qa_reason": "Sólo Frontend/SettingsUI y preferencia de presentación nueva; enfocada CPU+SDL real por controles y rendering, humo arranque carga guarda, sin shared owners."
+}

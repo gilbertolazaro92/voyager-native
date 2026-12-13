@@ -2,7 +2,7 @@
 
 ## Base y estado
 
-- Fuentes0.191.0, guía1.7.50 **parcial**. Base anterior137 e implementación heredada614 preservadas. Histórico de bloques hasta144: `PLAN-1x1-1.7.37.md`, cierres y contratos individuales; no reescribirlos como si usaran1750.
+- Fuentes0.192.0, guía1.7.50 **parcial**. Base anterior137 e implementación heredada614 preservadas. Histórico de bloques hasta144: `PLAN-1x1-1.7.37.md`, cierres y contratos individuales; no reescribirlos como si usaran1750.
 - Procedencia, inventario755archivos/delta137 y reconstrucción exacta: `reference/BASE-MIGRATION-1750-145.md` y `reference/BASE-1750-DELTA-145.json`. Adopción145 no equivale a integrar los cambios funcionales1750.
 - Orden expresa mantenida: **fortalezas, oleadas y F0 aplazadas**. No portar combate, cofres, guarnición, silueta orbital, reentrada, bancos de pruebas o bootstrap de esas ramas aunque estén corregidos en1750. S0 ordinaria sí permanece incluida.
 
@@ -373,3 +373,11 @@ Fuentes0.191.0/base1.7.50 parcial. La revisión integrada ya se ejecutó: **no q
 QA oficial en `cierres/RONDA-191.md`: seis grupos por gate de main, CPU64/i686AtomSSE2/ASanUBSanLSan conregresiónCPU186literal, AppSDL/GL14 real ES/EN640960 y ruta mochila→guía→ajustes→LR→carta/atlas→pausa→F5/F9byteexacto→F10→Title/coldboot. Regresiones190/185/119/188/guíaPC/187/puntero y Host182 normal(rutas/arribos/checkpoint/reload/falloIO) preservan aserciones; adaptaciones de identidad/main sólo en scratch. No AppSDL32/sanitizado ni hardware/FPS por compilarCPU32.
 
 **Pendientes delimitados:** presentaciónaccesiblePC (movimientoreducido/señaleditorial y equivalente noDOM con consumidorreal), delimitación de diferenciaseditoriales/adaptacionesPC antes de afirmarUIglobalterminada. No controlesinertes ni unificaciónfinal que retireelaccesoexperimentalsinconsentimiento. No repetirfamilias185–190 ni la revisiónintegrada como bloquesenteros pendientes. Laestimación10–15%eraorientativaantes189, sinporcentajenuevo. EM250<10FPSdespuésUI, aún sincausa/mejoramedida; fortalezas/oleadas/F0aplazadas,S0ordinariaconservada. Sinjugable/ZIP/Drive/poda;entregas169yrespaldo183intactos.
+
+## Ronda192 — movimiento reducido de portada, alcance explícito
+
+Fuentes0.192.0/base1.7.50 parcial. En **Ajustes → Gráficos → Portada** se alterna animada/reducida; preferencia persistente independiente de partidas/config/opening. Reduce despliegue, franjas y vaivén enTitle/Play según1750, conservando el reloj editorial y todos los accesos. No alteraFilm, sus tiempos, audio o salto, ni juego/portal. ErrorIO visible, efecto de sesión conservado. No se presenta como modo global ni como soluciónFPS.
+
+QA y límites: `cierres/RONDA-192.md` y `reference/INTERFACE-AUDIT-192.md`. Oráculo12929tiempos, CPU26007, settings histórico literal790 con vectores1750 frescos, AppSDL177+reg190130 y humo85, GL0; teclado/ratón/mando virtual, ES/EN640960, coldboot/IO, conservación de estado y discoF5/F9. Sin i686/sanitizadores/hardwareFPS/audio-mando físicos/campaña completa/lectores de pantalla/detectorOS. NoZIP/Drive/jugable/poda.
+
+**Pendiente concreto:** alternativa semánticaPC para asistencia real (AT-SPI/UIA u otro consumidor funcional), no satisfecha por dibujar foco o imprimir texto. La auditoría delimita las diferencias de arte/flujoPC; no declara UIglobal terminada. Revisiones185–190 y transversal191 ya hechas, no repetirlas enteras. EM250<10FPS sigue después deUI, sin causa ni mejora medidas. Accesoexperimental conservado; no unificación final sin consentimiento; fortalezas/oleadas/F0aplazadas, S0ordinaria incluida.

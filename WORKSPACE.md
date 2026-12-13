@@ -1,10 +1,10 @@
-# Voyager Native — estado de fuentes0.191.0
+# Voyager Native — estado de fuentes0.192.0
 
-Fuentes **0.191.0 / base1.7.50 parcial**. Familias de interfaz171–190 integradas y revisión transversal191 ejecutada: guía/ajustes no reciben pinturaLR tardía, pie de portada/Jugar coherente con teclado/mando y caché del menú trasFilm actualizada al cambiar dispositivo. Se conservan guardados, operaciones y accesoexperimental. Quedan por delimitar accesibilidad de presentaciónPC y diferenciaseditoriales declaradas; no paridadvisualglobal ni campaña completa. EM250<10FPS continúa después deUI, sin causa ni mejora medidas. Último jugable169, sin estos cambios.
+Fuentes **0.192.0 / base1.7.50 parcial**. Familias de interfaz171–190 integradas y revisión transversal191 ejecutada.192 añade **Ajustes → Gráficos → Portada: reducida**: preferencia persistente que elimina despliegue, franjas y vaivén sólo en portada/Jugar. No cambia Film ni partidas, y conserva todos los accesos. La alternativa semántica para lectores de pantalla sigue pendiente; no se declara accesibilidad global ni UI terminada. Diferencias de arte/adaptaciónPC delimitadas en `reference/INTERFACE-AUDIT-192.md`. EM250<10FPS continúa después deUI, sin causa ni mejora medidas. Último jugable169, sin estos cambios.
 
 ## Historial de integración
 
-Los apartados siguientes conservan el alcance en la fecha de cada bloque; sus pendientes se actualizan en el resumen vigente y en `reference/INTERFACE-AUDIT-191.md`.
+Los apartados siguientes conservan el alcance en la fecha de cada bloque; sus pendientes se actualizan en el resumen vigente y en `reference/INTERFACE-AUDIT-192.md`.
 
 En la fundación N-01: En Expediciones, sobre suelo libre,
 abre **Replanteo N-01 / fundar con kit**, elige una pila EVA no favorita y revisa
@@ -834,3 +834,11 @@ Fuentes0.191.0/base1.7.50 parcial. La revisión integrada ya se ejecutó: **no q
 QA oficial en `cierres/RONDA-191.md`: seis grupos por gate de main, CPU64/i686AtomSSE2/ASanUBSanLSan conregresiónCPU186literal, AppSDL/GL14 real ES/EN640960 y ruta mochila→guía→ajustes→LR→carta/atlas→pausa→F5/F9byteexacto→F10→Title/coldboot. Regresiones190/185/119/188/guíaPC/187/puntero y Host182 normal(rutas/arribos/checkpoint/reload/falloIO) preservan aserciones; adaptaciones de identidad/main sólo en scratch. No AppSDL32/sanitizado ni hardware/FPS por compilarCPU32.
 
 **Pendientes delimitados:** presentaciónaccesiblePC (movimientoreducido/señaleditorial y equivalente noDOM con consumidorreal), delimitación de diferenciaseditoriales/adaptacionesPC antes de afirmarUIglobalterminada. No controlesinertes ni unificaciónfinal que retireelaccesoexperimentalsinconsentimiento. No repetirfamilias185–190 ni la revisiónintegrada como bloquesenteros pendientes. Laestimación10–15%eraorientativaantes189, sinporcentajenuevo. EM250<10FPSdespuésUI, aún sincausa/mejoramedida; fortalezas/oleadas/F0aplazadas,S0ordinariaconservada. Sinjugable/ZIP/Drive/poda;entregas169yrespaldo183intactos.
+
+## Ronda192 — movimiento reducido de portada, alcance explícito
+
+Fuentes0.192.0/base1.7.50 parcial. En **Ajustes → Gráficos → Portada** se alterna animada/reducida; preferencia persistente independiente de partidas/config/opening. Reduce despliegue, franjas y vaivén enTitle/Play según1750, conservando el reloj editorial y todos los accesos. No alteraFilm, sus tiempos, audio o salto, ni juego/portal. ErrorIO visible, efecto de sesión conservado. No se presenta como modo global ni como soluciónFPS.
+
+QA y límites: `cierres/RONDA-192.md` y `reference/INTERFACE-AUDIT-192.md`. Oráculo12929tiempos, CPU26007, settings histórico literal790 con vectores1750 frescos, AppSDL177+reg190130 y humo85, GL0; teclado/ratón/mando virtual, ES/EN640960, coldboot/IO, conservación de estado y discoF5/F9. Sin i686/sanitizadores/hardwareFPS/audio-mando físicos/campaña completa/lectores de pantalla/detectorOS. NoZIP/Drive/jugable/poda.
+
+**Pendiente concreto:** alternativa semánticaPC para asistencia real (AT-SPI/UIA u otro consumidor funcional), no satisfecha por dibujar foco o imprimir texto. La auditoría delimita las diferencias de arte/flujoPC; no declara UIglobal terminada. Revisiones185–190 y transversal191 ya hechas, no repetirlas enteras. EM250<10FPS sigue después deUI, sin causa ni mejora medidas. Accesoexperimental conservado; no unificación final sin consentimiento; fortalezas/oleadas/F0aplazadas, S0ordinaria incluida.

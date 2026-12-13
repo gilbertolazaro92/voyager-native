@@ -3,6 +3,7 @@
 #include "startup_console.hpp"
 #include "secondary_ui.hpp"
 #include "settings_ui.hpp"
+#include "presentation_preferences.hpp"
 #include "sdl_pad.hpp"
 #include "startup_audio.hpp"
 #include "startup_film.hpp"
@@ -12,6 +13,7 @@
 #include "title_game.hpp"
 namespace vy::startup {
 struct Frontend {
+  PresentationPreferences presentation;
   bool openingPad = false; // Last deliberate input; transient legend only.
   Canvas cachedFilmMenu{480, 270};
   std::string cachedFilmMenuKey;
@@ -215,6 +217,22 @@ struct Frontend {
         syncSettings(a);
       }
     } else {
+      if (id == 10) {
+        presentation.reducedTitle = !presentation.reducedTitle;
+        settingsUI.status = presentation.reducedTitle
+            ? (es ? "Solo portada: sin despliegue, franjas ni vaivén."
+                  : "Title only: no deployment, tearing or bobbing.")
+            : (es ? "Animación de portada restaurada. No cambia la introducción."
+                  : "Title animation restored. Intro is unchanged.");
+        if (!diagnostic)
+          try {
+            presentation.save(openingPath.parent_path() / "presentation.txt");
+          } catch (const std::exception &) {
+            settingsUI.status = es ? "Aplicado; no se pudo guardar la preferencia de portada."
+                                   : "Applied; could not save the title preference.";
+          }
+        return;
+      }
       if (id >= 1 && id <= 6)
         a.config.quality = id - 1;
       if (id == 9) {
@@ -548,6 +566,7 @@ struct Frontend {
     pack.load(assets / "startup.vyp");
     openingPath = userDir(true) / "opening.txt";
     nav.opening.load(openingPath);
+    presentation.load(openingPath.parent_path() / "presentation.txt");
     saves.init(userDir(false));
     saved = saves.newest() >= 0;
     nav.boot(saved);
@@ -1119,13 +1138,15 @@ struct Frontend {
       card = "shipOpen";
     if (signal.phase == 3)
       card = "glitch" + std::to_string(int(std::floor(signal.u * 12)));
+    if (presentation.reducedTitle)
+      card = ac ? "shipOpen" : "shipIdle";
     // Original dynamic console: all seven native root operations are real rows,
     // never a seventh overpaint outside a baked six-operation asset.
     bool play=!frozen&&nav.page==Page::Play;int selected=frozen?0:clamp(nav.index,0,play?5:6);
     auto f=StartupConsole::fit(480,270,play?6:7);
     uiText(c,nav.es()?"EDICION NATIVA":"NATIVE EDITION",f.m+8,22,"#d6d6bc");
     c.R(f.m+1,22,3,7,"#ce7546");pack.draw(c,"logo",f.m+1,43,222,55);
-    pack.draw(c,card,16,102+jr(std::sin(tm*.75)),224,118);
+    pack.draw(c,card,16,102+(presentation.reducedTitle ? 0 : jr(std::sin(tm*.75))),224,118);
     StartupConsole::menu(c,play,selected,nav.es());
     StartupConsole::plate(c,{f.m+1,220,44,15});uiText(c,ac?"AC-01":"VT-02",f.m+6,224,"#f7ecd1");
     uiText(c,ac?"ALCAUDON":"ALONDRA",f.m+52,224,"#f7ecd1");
@@ -1259,7 +1280,7 @@ struct Frontend {
     drawCanvas(ink, render());
   }
   void drawSettings(Painter &ink, const Config &cfg) {
-    drawCanvas(ink, settingsUI.render(cfg, nav.opening.muted, nav.es()));
+    drawCanvas(ink, settingsUI.render(cfg, nav.opening.muted, nav.es(), presentation.reducedTitle));
   }
   void destroy(Painter &ink) {
     audio.close();
