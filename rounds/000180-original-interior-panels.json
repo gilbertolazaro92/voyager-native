@@ -1,0 +1,71 @@
+{
+  "id": "180",
+  "tag": "ronda-180",
+  "closure": "cierres/RONDA-180.md",
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.zip": "15cc87fe903d9e24060a2650f247f2572958b9f74d087d759cdac98a5188ddee",
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.md": "e0f69b1da03a4e603ba16c183f49ab480fd10c9e0961cee1a80c341fb28c1298",
+    "/home/user/mantenimiento/limpieza-post142/drive.json": "6a065ce22aa901088188be84f9d41f9cf23043f3b9fd0cb5a2a0fc4c44adff05",
+    "/home/user/mantenimiento/limpieza-post142/resultado.json": "a6a8be65682c0c239a375b206340a3cf47b5b24ed8171dad84de9121463c7c58",
+    "/home/user/voyager-native/bin/voyager-native-i686": "67976ac99af3b7869b29f4fc1cd40aabbd30f845be4836597e1bd87ec152d489",
+    "/home/user/entregas/voyager-native-0.159.0-i686-verificacion.json": "0fb4e14ec56c779e7ea9118c2e3be199ea30923de1d29d3406f3ff3d00d008d1",
+    "/home/user/entregas/voyager-native-0.168.0-linux-i686.zip": "a489d2389cd569745484326b33341c3a9e6838b926c02c1f15ad38d49e3b027b",
+    "/home/user/entregas/voyager-native-0.168.0-linux-i686.json": "916406c317d09b3959e090444e5c74fd1eafc94095d1b44f6457ef47660f7eae",
+    "/home/user/entregas/voyager-native-0.169.0-linux-i686.zip": "ba21d1a406c83727109a9cbf5093475415a8fe2967417b60d448c1bd18afd19d",
+    "/home/user/entregas/voyager-native-0.169.0-linux-i686.json": "ab4c8e8fc012907f50a1f66f163f166fc1290a91338fc215dc4d46e552329210"
+  },
+  "shared_owners": false,
+  "planning_note": "PLANPREVIO180. Verificacion evito duplicaringenieria YA174. Usuario pide bloquesamplios: 4familias/5vistasinteriores: editorplacaN01,armarioN01,cofreD12materiales/cofreL07CR,canalprivadocustodioLab/Dome. Fullcanvas480x270/sharedtargets. Original1750supplyPanelname336x173conalfabetoPC43preservado(5filas18px),vestige_panel350x178cofresadapt4x2celdasconaccionesdirectas1/pilaexistentes;armarioadaptPC3columnas8slots(8armario+16EVA)sinpaginacionniaccionesnuevas. gatePaneloriginaltunnel/rack430x68+retratosoriginalsentryPortrait4sprites(lab/domeasleep/awake),estado/trescodigosyresultados reales sinpistas/noautoseleccion. Scene/input/Controller/owner/formatos/historicosliterales179. UIData solo summariesvalue noInventariocopiaautoridad. Pausa/salir/F5/foco/hold/textUTF8/recarga/protegidos/capacidad/costes/cashsinglepreservados. Sinfuertes/oleadas/F0. OraculoJSgeometry/paleta/arteoriginal+CPUtargets/pureza/mecanicasliteralesseleccionadas166167159161+SDLhostsadaptadosnoafirmarhistoricosSDLcompatibles. Regresion179SDLconSOLOidentidadesperada0.180.0enscratch(assertsdeconductaliterales;fuenterepointacta)+177/176proporcional. QAenfocada/humo, sinZIPDrivejugable. Survey yotrasUI siguenpendientes EM250FPSdespuesUI. AjusteQA: testname167adoptaSOLOguardaoptinVY167_NO_MAINalrededormain, todasasercionesliterales179 verificadasquitarguardaoptinyendif; evita macrosmainanidadashistoricas113. No reescribirasserts. QA resize: SDL consume eventos pendientes y restaura foco antes del siguiente menu; sin modificar Scene/Controller ni relajar asserts.",
+  "changed": "Cuatro familias de paneles interiores a lienzo completo: placa N01, armario, cofres D12/L07 y canal del custodio con retratos originales. Fuentes0.180.0.",
+  "not_tested": "EM250/FPSprincipal, i686/sanitizadores/Appclasico/audio-mando fisicos/paridadglobalUI. SDL159161166167historicoslaterales no se declaran PASS.",
+  "risks": "Armario y cofres adaptan composicionPC para mantener acciones directas previas sin nuevastransacciones. Retratos originales estaticos despierto/dormido, no replica animacion web completa. Replanteo y otros paneles pendientes.",
+  "next": "Seguir replanteo/otros paneles UI sin duplicar bloques174anteriores; despues diagnosticar resolver mal rendimiento EM250. Sin ZIPDrivejugable rutinarios.",
+  "changes": [
+    "rounds/000180-original-interior-panels.json",
+    "src/journey_interior_layout.hpp",
+    "src/journey_interior_data.hpp",
+    "src/journey_interior_panels.hpp",
+    "src/journey_interior_art180.hpp",
+    "src/journey_panel.hpp",
+    "src/journey_host.hpp",
+    "src/build_identity.hpp",
+    "reference/active-version.json",
+    "tests/interior180_tests.cpp",
+    "tests/interior180_sdl_tests.cpp",
+    "tools/interior180-oracle.mjs",
+    "tools/check-interior180.py",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.50.md",
+    "tests/name167_tests.cpp"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "interior180-focused",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-interior180.py",
+          "focused",
+          "{scratch}"
+        ],
+        "expect": "INTERIOR180_FOCUSED_PASS",
+        "timeout": 2400
+      }
+    ],
+    "humo": [
+      {
+        "name": "interior180-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-interior180.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "INTERIOR180_SMOKE_PASS",
+        "timeout": 900
+      }
+    ]
+  }
+}

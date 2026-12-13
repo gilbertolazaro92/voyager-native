@@ -6,6 +6,7 @@
 #include "journey_notebooks.hpp"
 #include "journey_local_nav.hpp"
 #include "journey_navigation.hpp"
+#include "journey_interior_panels.hpp"
 #include "journey_trade.hpp"
 #include "journey_bench.hpp"
 #include "habitat_art.hpp"
@@ -430,6 +431,12 @@ public:
    auto nt=[&](const std::string&s,double x,double y,double w,uint32_t c){navText.draw(JourneyVisual::codepoints(s),x,y,{x,y,w+1,11},[&](double xx,double yy,double ww,double hh){nr(xx,yy,ww,hh,c);});};
    if(panel.orbitMap.open()){orbitSprite_.set(panel.orbitMap.render(j,panel.orbitNotice).r);orbitSprite_.draw(rect,0,0,2);JourneyLocalNav::orbit(panel,nr,nt);}
    else JourneyLocalNav::signalCard(panel,nr,nt);
+  }
+  if(JourneyInteriorData::accepts(panel.modal)&&!panel.confirming){
+   clip={0,0,960,540};JourneyText interiorText(layout.scale*2,layout.offsetX,layout.offsetY,width_,height_,dw,dh);
+   auto ir=[&](double x,double y,double w,double h,uint32_t c){rect(x*2,y*2,w*2,h*2,c);};
+   auto it=[&](const std::string&s,double x,double y,double w,uint32_t c){interiorText.draw(JourneyVisual::codepoints(s),x,y,{x,y,w+1,11},[&](double xx,double yy,double ww,double hh){ir(xx,yy,ww,hh,c);});};
+   JourneyInteriorPanels::draw(panel,ir,it);
   }
   if(panel.atlas.open()||panel.modal=="natural-confirm"){
    clip={0,0,960,540};JourneyText navigationText(layout.scale*2,layout.offsetX,layout.offsetY,width_,height_,dw,dh);

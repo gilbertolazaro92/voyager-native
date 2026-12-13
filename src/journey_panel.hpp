@@ -5,6 +5,8 @@
 #include "journey_notebooks_layout.hpp"
 #include "journey_local_nav_layout.hpp"
 #include "journey_navigation_layout.hpp"
+#include "journey_interior_layout.hpp"
+#include "journey_interior_data.hpp"
 #include "journey_pack_layout.hpp"
 #include "journey_trade_layout.hpp"
 #include "journey_bench_data.hpp"
@@ -68,6 +70,7 @@ struct JourneyPanel {
  Stamp stamp;Controller::View state;
  JourneyHabitatSurvey survey;std::optional<habitat163::Plan>surveyPlan;std::pair<int,int>surveyKits{};
  JourneyRecoveryBook returnBook;
+ JourneyInteriorData interior;
  std::string nameText,namePreview;
  std::string title,location,modal,storage,reactorSummary,recoverySummary,recoveryDetail,destinationSummary;
  bool roomInterior=false,surfaceView=false;
@@ -104,7 +107,7 @@ struct JourneyPanel {
  // and clips every text primitive to rect. No font/texture/GL allocation here.
  struct Paint {enum class Kind {Fill,Text};Kind kind;Rect rect;uint32_t rgba;std::string text;};
  std::vector<Paint>paint()const{
-  std::vector<Paint>out;if(!visible()||atlas.open()||modal=="natural-confirm"||orbitMap.open()||returnBook.open()||library.open||gear.open||pauseSheet()||confirming||cargoOpen||tradeOpen||bench.open())return out;
+  std::vector<Paint>out;if(!visible()||JourneyInteriorData::accepts(modal)||atlas.open()||modal=="natural-confirm"||orbitMap.open()||returnBook.open()||library.open||gear.open||pauseSheet()||confirming||cargoOpen||tradeOpen||bench.open())return out;
   auto fill=[&](Rect r,uint32_t color){out.push_back({Paint::Kind::Fill,r,color,{}});};
   auto text=[&](Rect r,const std::string&s,uint32_t color=0xd9e5efff){out.push_back({Paint::Kind::Text,r,color,s});};
   if(visible()){
@@ -507,6 +510,20 @@ struct JourneyPanel {
      switch(b.action){case Controller::Action::ClosePanel:case Controller::Action::SystemsClose:key="back";break;case Controller::Action::EnvironmentOpen:case Controller::Action::EnvironmentClose:key="section";break;case Controller::Action::Upgrade:case Controller::Action::Liner:key="fit";break;case Controller::Action::BuyCore:key="buyCore";break;case Controller::Action::ReactorRecharge:key="charge";break;case Controller::Action::Mill:key="press";break;default:break;}r=L::target(out.bench.view,key);
     }
     out.layout.targets[i]={r.x*2,r.y*2,r.w*2,r.h*2};
+   }
+  }
+  if(JourneyInteriorData::accepts(out.modal)&&!out.confirming){
+   out.interior=JourneyInteriorData::project(journey);using L=JourneyInteriorLayout;out.layout.pack=true;out.layout.targets.assign(out.buttons.size(),{});
+   for(size_t i=0;i<out.buttons.size();++i){const auto&b=out.buttons[i];L::Rect a;
+    switch(b.kind){case Kind::NameCancel:a=L::nameCancel;break;case Kind::NameApply:a=L::nameApply;break;case Kind::NameSpace:a=L::nameSpace;break;case Kind::NameDelete:a=L::nameDelete;break;
+     case Kind::NameChar:{const auto&abc=habitat167::alphabet();auto at=std::find(abc.begin(),abc.end(),b.id);if(at!=abc.end())a=L::letter(size_t(at-abc.begin()));break;}
+     case Kind::Pause:case Kind::Resume:a=L::system(0);break;case Kind::Checkpoint:a=L::system(1);break;case Kind::Reload:a=L::system(2);break;
+     case Kind::Game:switch(b.action){case Controller::Action::GateAnswer:a=L::code(b.cargoIndex);break;case Controller::Action::ChestClose:a=L::chestClose;break;
+      case Controller::Action::ChestTake:a=out.interior.cash?L::Rect{double(b.cargoQty==1?185:296),196,108,21}:L::take(b.cargoIndex,b.cargoQty!=1);break;
+      case Controller::Action::LockerClose:a=L::lockerClose;break;
+      case Controller::Action::LockerPut:case Controller::Action::LockerTake:a=L::lockerAction(b.action==Controller::Action::LockerPut,b.cargoIndex,b.cargoQty==1?0:1);break;
+      case Controller::Action::LockerFavoriteEva:case Controller::Action::LockerFavorite:a=L::lockerAction(b.action==Controller::Action::LockerFavoriteEva,b.cargoIndex,2);break;default:break;}break;default:break;}
+    out.layout.targets[i]={a.x*2,a.y*2,a.w*2,a.h*2};
    }
   }
   if(out.atlas.open()||out.modal=="natural-confirm"){
