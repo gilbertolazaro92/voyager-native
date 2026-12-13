@@ -63,7 +63,11 @@ class JourneyHost {
  int64_t dialogDevice_=-2;
  std::string textInput_;bool textActive_=false,textReady_=false;uint64_t textGeneration_=0;
  void syncText(){auto generation=scene_->controller().view().generation;if(generation!=textGeneration_){textGeneration_=generation;textReady_=false;}if(!textReady_&&scene_->acceptsText()&&!pointer_.left&&!pointer_.right&&std::none_of(keys_.begin(),keys_.end(),[](bool k){return k;}))textReady_=true;bool enabled=textReady_&&!closing_&&scene_->acceptsText();if(enabled!=textActive_){textActive_=enabled;if(enabled)SDL_StartTextInput();else SDL_StopTextInput();}if(!enabled)textInput_.clear();}
- std::string notice_;
+ std::string notice_;JourneyHUDMessages hudMessages_;
+ void setNotice(std::string value,bool toast=true){
+  if(value.size()>512)value.resize(512);notice_=std::move(value);
+  if(toast)try{hudMessages_.push(notice_);}catch(const std::bad_alloc&){hudMessages_.clear();} // Optional display cannot invalidate a successful command.
+ }
  static bool key(const std::array<bool,SDL_NUM_SCANCODES>&k,SDL_Scancode a,SDL_Scancode b){return k[a]||k[b];}
  JourneyScene::Keys semantic()const{
   JourneyScene::Keys k;
@@ -97,7 +101,9 @@ class JourneyHost {
   bool applied=o&&o->kind==JourneyScene::Kind::Model&&o->result.code==JourneyController::Code::Applied;
   skyAltitude_.observe(f.ship(),f.world().seed,int(j.phase()),o&&o->result.ground.tick?o->result.ground.elapsed:dt,applied);
  }
- void message(const JourneyScene::Outcome&o,double dt=0){
+ void message(const JourneyScene::Outcome&o,double dt=0,bool toast=true){
+  auto notify=[&](std::string value){setNotice(std::move(value),toast);};
+  if(o.result.code==JourneyController::Code::Reloaded)hudMessages_.clear();
   syncSkyAltitude(&o,dt);
   try{harvest_.observe(*scene_,o);}catch(const std::bad_alloc&){harvest_.clear();++harvest_.dropped;} // Optional FX can never turn a successful tool tick into a replay.
   size_t arrivals=materials_.observe(*scene_,o); //130 fixed storage; no model writes, allocations or IO.
@@ -108,37 +114,37 @@ class JourneyHost {
   audio_.sync(*scene_,closing_,&o,dt);
   audio_.materialArrivals(arrivals);
   using Code=JourneyController::Code;
-  if(o.kind==JourneyScene::Kind::Failure){notice_="ERROR: "+o.result.message.substr(0,480);return;}
+  if(o.kind==JourneyScene::Kind::Failure){notify("ERROR: "+o.result.message.substr(0,480));return;}
   switch(o.result.code){
-   case Code::Refused:case Code::NeedsCheckpoint:notice_=o.result.message.empty()?"Accion rechazada: revisar permisos/estado":o.result.message;break;
-   case Code::Saved:notice_="Guardado confirmado";break;
-   case Code::PublishedUncertain:notice_="Publicado, durabilidad incierta: reintenta guardar";break;
-   case Code::Reloaded:notice_="Registro recuperado; entrada revocada";break;
+   case Code::Refused:case Code::NeedsCheckpoint:notify(o.result.message.empty()?"Accion rechazada: revisar permisos/estado":o.result.message);break;
+   case Code::Saved:notify("Guardado confirmado");break;
+   case Code::PublishedUncertain:notify("Publicado, durabilidad incierta: reintenta guardar");break;
+   case Code::Reloaded:notify("Registro recuperado; entrada revocada");break;
    case Code::Applied:
-    if(o.result.recovered||o.result.message.rfind("RI-01",0)==0)notice_=o.result.message;
-    else if(o.result.amount)notice_="Intercambio: "+std::to_string(o.result.amount);
-    else if(o.result.mill.ore>=0)notice_="Prensa: mineral "+std::to_string(o.result.mill.ore);
-    else if(!o.result.message.empty())notice_=o.result.message;
-    else if(o.kind==JourneyScene::Kind::Interface)notice_="Accion aplicada";
+    if(o.result.recovered||o.result.message.rfind("RI-01",0)==0)notify(o.result.message);
+    else if(o.result.amount)notify("Intercambio: "+std::to_string(o.result.amount));
+    else if(o.result.mill.ore>=0)notify("Prensa: mineral "+std::to_string(o.result.mill.ore));
+    else if(!o.result.message.empty())notify(o.result.message);
+    else if(o.kind==JourneyScene::Kind::Interface)notify("Accion aplicada");
     break;
    default:break;
   }
-  if(notice_.size()>512)notice_.resize(512);
  }
  void automaticSave(double dt,bool controlsNeutral,bool pauseEdge){
   auto p=scene_->panel();const auto&s=p.state;
   JourneyAutosave::Sample sample{dt,s.dirty,s.blocked,p.confirming,closing_,s.focused,s.paused,controlsNeutral,autosaveSuspend_||pauseEdge};
   autosaveSuspend_=false;
   if(!autosave_.due(sample))return;
-  auto outcome=scene_->automaticCheckpoint();message(outcome);
-  if(outcome.result.code==JourneyController::Code::Saved&&outcome.result.durable)notice_="Autoguardado confirmado";
-  else if(outcome.kind==JourneyScene::Kind::Failure)notice_="Autoguardado detenido: "+notice_+" / F5 para reintentar";
+  auto outcome=scene_->automaticCheckpoint();message(outcome,0,false);
+  if(outcome.result.code==JourneyController::Code::Saved&&outcome.result.durable)setNotice("Autoguardado confirmado");
+  else if(outcome.kind==JourneyScene::Kind::Failure)setNotice("Autoguardado detenido: "+notice_+" / F5 para reintentar");
+  else if(outcome.result.code==JourneyController::Code::PublishedUncertain)setNotice(notice_);
  }
  void finishClose(int selection){
   if(selection==1){closing_=false;scene_->pause(wasPaused_);audio_.sync(*scene_);return;}
   if(selection==2){quit_=true;return;} // explicit local discard; NEVER deletes disk
   auto p=scene_->panel();size_t i=0;for(;i<p.buttons.size();++i)if(p.buttons[i].kind==JourneyPanel::Kind::Checkpoint)break;
-  if(i==p.buttons.size()||!p.buttons[i].enabled){notice_="Suelta controles antes de guardar";return;}
+  if(i==p.buttons.size()||!p.buttons[i].enabled){setNotice("Suelta controles antes de guardar");return;}
   auto result=scene_->activate(p.stamp,i);message(result);
   auto state=scene_->controller().view();
   // Publication is not enough when directory sync was uncertain. Keep the dialog
@@ -182,10 +188,11 @@ public:
  ~JourneyHost(){if(textActive_)SDL_StopTextInput();audio_.silence();}
  bool quitting()const{return quit_;}bool closing()const{return closing_;}
  const std::string&notice()const{return notice_;}
+ const JourneyHUDMessages&hudMessages()const{return hudMessages_;}
  void requestQuit(){
   textInput_.clear();if(textActive_){SDL_StopTextInput();textActive_=false;}
   if(quit_||closing_)return;
-  if(scene_->panel().confirming){notice_="Resuelve primero el dialogo de recuperacion";return;}
+  if(scene_->panel().confirming){setNotice("Resuelve primero el dialogo de recuperacion");return;}
   auto s=scene_->controller().view();if(!s.dirty&&!s.blocked&&s.durability==JourneyController::Durability::Confirmed){quit_=true;return;}
   wasPaused_=s.paused;closing_=true;closeReady_=false;closeSelection_=1;dialogDevice_=-2;scene_->pause(true);workRig_.fence();audio_.sync(*scene_,true);
  }
@@ -223,7 +230,7 @@ public:
    int x=0,y=0;Uint32 buttons=SDL_GetMouseState(&x,&y);pointer_.present=true;pointer_.x=x;pointer_.y=y;pointer_.left=buttons&SDL_BUTTON_LMASK;pointer_.right=buttons&SDL_BUTTON_RMASK;
   }
   auto k=semantic();auto pad=devices_.read();auto mouse=pointer_;pointer_.wheel=0;
-  auto panel=scene_->panel();
+  auto panel=scene_->panel();hudMessages_.update(dt,panel.state.focused&&!panel.visible()&&!closing_);
   auto lampPoint=mouse.present?panel.layout.point(mouse.x,mouse.y):std::optional<std::pair<double,double>>{};
   bool lampClick=mouse.left&&lampPoint&&JourneyPanel::hudLamp().contains(lampPoint->first,lampPoint->second);
   bool lampEligible=panel.state.focused&&!panel.state.paused&&!panel.releaseRequired&&!closing_&&!panel.confirming&&!panel.panelFocus&&!panel.cargoOpen&&!panel.library.open&&!panel.gear.open&&!panel.returnBook.open()&&!panel.atlas.open()&&!panel.orbitMap.open()&&panel.modal.empty()&&scene_->controller().journey().surfaceActive();
@@ -419,7 +426,7 @@ public:
    JourneyText hudText(layout.scale*2,layout.offsetX,layout.offsetY,width_,height_,dw,dh);
    auto hr=[&](double x,double y,double w,double h,uint32_t c){rect(x*2,y*2,w*2,h*2,c);};
    auto ht=[&](const std::string&s,double x,double y,uint32_t c){hudText.draw(JourneyVisual::codepoints(s),x,y,{0,0,480,270},[&](double xx,double yy,double w,double h){hr(xx,yy,w,h,c);});};
-   auto audio=audio_.stats();JourneyHUD::draw(j,panel,lamp_.on,audio.muted,audio.available,notice_,hr,ht);
+   auto audio=audio_.stats();JourneyHUD::draw(j,panel,lamp_.on,audio.muted,audio.available,notice_,hr,ht,&hudMessages_);
    // Preserve confirmed material flyers: their origins are historic world-view
    // coordinates; their new destination is the real bag control, not SACO text.
    const double zoom=960./674.;auto wl=layout.world();

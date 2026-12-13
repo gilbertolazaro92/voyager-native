@@ -4,6 +4,8 @@
 #include "journey_pack.hpp"
 #include "tool_art.hpp"
 #include <sstream>
+#include "exposure.hpp"
+#include "journey_hud_messages.hpp"
 namespace vy::expedition {
 // hud.js/panel_ink.js 1.7.50, adapted to existing PC actions. All coordinates
 // below are the original logical480x270 visor, independent of world zoom.
@@ -37,7 +39,28 @@ struct JourneyHUD {
   std::istringstream in(s);std::vector<std::string>out;std::string word,line;
   while(in>>word){if(!line.empty()&&JourneyVisual::codepoints(line+" "+word).size()>76){out.push_back(line);line.clear();if(out.size()==2){out.back()+=" ...";return out;}}if(!line.empty())line+=' ';line+=word;}if(!line.empty()&&out.size()<2)out.push_back(line);return out;
  }
- template<class F,class T>static void draw(const Journey&j,const JourneyPanel&p,bool lamp,bool muted,bool available,const std::string&notice,F f,T text){
+ using L=JourneyHUDLayout;
+ struct Card {L::Message rect;JourneyHUDMessages::Toast toast;};
+ struct Overlays {L::Message hint;std::optional<L::Rect>badge;std::optional<environment::Cover>cover;std::vector<L::Rect>occupied;std::vector<Card>cards;};
+ static std::optional<environment::Cover>cover(const Journey&j){
+  if(j.phase()==Journey::Phase::Station)return environment::Sealed;
+  if(j.surfaceActive()){auto v=j.surface();if(v.habitatVisit())return environment::Sealed;if(v.interior())return environment::Covered;return environment::exposure(v.world(),v.passenger(),v.access());}
+  const auto*f=j.phase()==Journey::Phase::Flight?&j.flight():j.phase()==Journey::Phase::Return?&j.returning().trajectory():nullptr;
+  if(f)return environment::exposure(f->world(),f->passenger(),f->ship());return {};
+ }
+ static Overlays overlays(const Journey&j,const JourneyPanel&p,const JourneyHUDMessages&messages){
+  Overlays out;out.hint=L::hint(JourneyVisual::guidance(j,p));out.cover=cover(j);
+  out.occupied={{4,4,132,24},{4,29,132,21},{352,4,124,24},{440,30,36,16},{352,50,60,16},{416,50,60,16},{4,256,472,11}};
+  auto stock=samples(j.evaStock());out.occupied.push_back(stock.w?L::Rect{double(stock.x),30,double(stock.w),16}:L::Rect{352,30,86,16});
+  if(j.surfaceActive()){out.occupied.push_back({4,52,132,23});out.occupied.push_back({352,69,124,13});if(!j.surface().recovery().rows.empty())out.occupied.push_back({4,116,472,16});}
+  if(out.hint.h)out.occupied.push_back(out.hint);
+  if(out.cover){double w=environment::badgeWidth(*out.cover,true);std::array<L::Rect,5>spots={L::Rect{4,j.surfaceActive()?77.:52.,w,13},L::Rect{139,31,w,13},L::Rect{476-w,77,w,13},L::Rect{139,77,w,13},L::Rect{std::floor((480-w)/2),32,w,13}};
+   for(auto r:spots)if(r.x>=0&&r.x+r.w<=480&&r.y+r.h<=270&&std::none_of(out.occupied.begin(),out.occupied.end(),[&](auto b){return L::overlaps(r,b);})){out.badge=r;out.occupied.push_back(r);break;}
+  }
+  for(size_t n=messages.count;n>0;--n){const auto&t=messages.items[n-1];if(auto r=L::notice(t.text,out.occupied)){out.cards.push_back({*r,t});out.occupied.push_back(*r);}}
+  return out;
+ }
+ template<class F,class T>static void draw(const Journey&j,const JourneyPanel&p,bool lamp,bool muted,bool available,const std::string&notice,F f,T text,const JourneyHUDMessages*messages=nullptr){
   auto box=[&](double x,double y,double w,double h){U::plate(f,x,y,w,h,0x16262ceb);};
   auto label=[&](std::string s,double x,double y,uint32_t c,int cols){auto v=JourneyVisual::codepoints(s);if(int(v.size())>cols){v.resize(std::max(0,cols-3));v.insert(v.end(),{'.','.','.'});}std::string out;for(auto ch:v){if(ch<128)out+=char(ch);else if(ch<2048){out+=char(0xc0|(ch>>6));out+=char(0x80|(ch&63));}else if(ch<65536){out+=char(0xe0|(ch>>12));out+=char(0x80|((ch>>6)&63));out+=char(0x80|(ch&63));}else out+='?';}text(out,x,y,c);};
   std::string location=p.location;
@@ -78,8 +101,10 @@ struct JourneyHUD {
   U::action(f,416,50,60,16,false);text(!available?"SIN AUDIO":muted?"AUDIO OFF":"AUDIO ON",420,55,U::dim);
   if(surface){U::action(f,352,69,124,13,false);text(lamp?"LUZ AUTO / L-LB":"LUZ OFF / L-LB",357,72,U::mint);}
   if(surface&&j.surface().recovery().rows.size()){box(4,116,472,16);label(p.recoveryDetail,9,121,U::warm,76);}
-  auto lines=noticeLines(notice);if(!lines.empty()){box(4,86,472,lines.size()==1?16:26);for(size_t n=0;n<lines.size();++n)label(lines[n],9,91+10*n,U::amber,76);}
-  box(4,237,472,16);label(JourneyVisual::guidance(j,p),9,242,U::type,77);
+  JourneyHUDMessages fallback;if(!messages){fallback.push(notice);messages=&fallback;}auto overlay=overlays(j,p,*messages);
+  if(overlay.badge){auto r=*overlay.badge;environment::badge(*overlay.cover,true,int(r.x),int(r.y),[&](int x,int y,int w,int h,RGB c){f(x,y,w,h,uint32_t(c.r)<<24|uint32_t(c.g)<<16|uint32_t(c.b)<<8|255);},[&](const char*s,int x,int y,RGB c){text(s,x,y,uint32_t(c.r)<<24|uint32_t(c.g)<<16|uint32_t(c.b)<<8|255);});}
+  if(overlay.hint.h){const auto&r=overlay.hint;U::plate(f,r.x,r.y,r.w,r.h,0x16262ceb);f(r.x+2,r.y+3,2,r.h-6,U::orange);for(size_t n=0;n<r.lines.size();++n)text(r.lines[n],r.x+r.w/2+1-L::width(r.lines[n])/2,r.y+4+9*n,U::type);}
+  for(const auto&card:overlay.cards){const auto&r=card.rect;double alpha=JourneyHUDMessages::alpha(card.toast);auto tint=[&](uint32_t c){return (c&0xffffff00u)|uint32_t(jr((c&255)*alpha));};U::cut(f,r.x,r.y,r.w,r.h,tint(0x16262ceb),1);f(r.x+1,r.y+2,2,r.h-4,tint(card.toast.color));for(size_t n=0;n<r.lines.size();++n)text(r.lines[n],r.x+6,r.y+3+9*n,tint(U::type));}
   U::cut(f,4,259,472,8,U::night,1);f(10,261,460,4,U::caseInk);
   for(int n=0;n<=16;++n)f(10+std::round(459.*n/16),n%4?264:263,1,n%4?1:2,U::rim);
   if(surface){auto v=j.surface();auto at=[&](double x){return 10+std::round(459*wrap(x,v.world().width())/v.world().width());};double a=at(v.passenger().x),b=at(v.access().x);f(b-2,265,5,1,U::orange);f(b-1,264,3,1,U::warm);f(a-2,258,5,1,U::amber);f(a-1,259,3,1,U::amber);f(a,260,1,2,U::amber);}

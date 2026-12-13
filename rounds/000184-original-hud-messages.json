@@ -1,0 +1,63 @@
+{
+  "id": "184",
+  "tag": "ronda-184",
+  "closure": "cierres/RONDA-184.md",
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.169.0-linux-i686.zip": "ba21d1a406c83727109a9cbf5093475415a8fe2967417b60d448c1bd18afd19d",
+    "/home/user/entregas/voyager-native-0.169.0-linux-i686.json": "ab4c8e8fc012907f50a1f66f163f166fc1290a91338fc215dc4d46e552329210",
+    "/home/user/voyager-native/bin/voyager-native-i686": "67976ac99af3b7869b29f4fc1cd40aabbd30f845be4836597e1bd87ec152d489"
+  },
+  "shared_owners": false,
+  "planning_note": "PLAN PREVIO184: bloqueHUD ambiental/ayudas/avisos. Reusar exposure.hpp105 sin modificar mecanica: proyectar sealed enestacion/N01,coveredencamarasruinas,cierre/apertura ytecho real (inclhielo),sin inventarporcentajes ambientales/descubrimiento. HUDlayout palabras+hintmultilinea+noticegap algoritmooriginal1750,obstaculoscontroles/placas/recuperacion+badge, hasta3toasts2.6s/desvanecido.55; Host mantiene notice() persistente paraerrores/menus ycola efimera separada, pushs solohechosnoNone,temporizador enframevalidofocusedvisible, no draw/sin IO; recarga limpia cola,autoguardado unmensaje no doble. PC congela cola mientras HUDoculto ofoco ausente para que no se pierdan avisos sin verse. Conservar todos gates/input/Scene/Controller/owners/economia/formatos/corpus historicos literal183. OracleJS ejecucionoriginal words/notice/badge/exposureAt/toast update con hashes145 y renderer puro,CPUlimites+colisiones+techo seam/hielo/interiores,SDLreal queuesave-repeat/timeout/redraw/focus/modal/reload+errorespersistentes+reg183 soloidentityscratch y182 identidad. Noexploracion ficticia,sin finalizarUIglobal,performanceEM250 despuesUI,noDriveZIPjugable rutinarios ni limpiarhistoricos. AMPLIACION PREVIA por revisionvisualdev184: quitar SOLO textoHP/ESC fijo obsoleto en renderersRoom/Habitat que quedaba parcialmente tapado porHUD; HUDactual ya contiene salud/escudo y ayudaN01sin curacion. No cambiar artegeometria/actores/owners. CPU comprueba ausencia deetiquetaHPduplicada+pureza;SDLentradarealN01yLab/Dome.",
+  "changed": "Visor: estado Expuesto/A cubierto/Sellado, ayuda completa multil\u00ednea y cola de avisos temporizados sin solapar controles; diagn\u00f3sticos persistentes conservados.",
+  "not_tested": "EM250/FPS/hardware, i686/sanitizadores/Appclasico/audio-mando fisicos, paridadglobalUI y exploracion persistente.",
+  "risks": "La colaHUD es efimera y se detiene mientras no se ve; el ultimo diagnostico de menus no caduca. Sin porcentajes ambientales ni progreso de exploracion inventados.",
+  "next": "Revision transversal de interfaz y pantallas del App clasico; despues diagnosticar y resolver rendimiento EM250. Sin Drive/ZIP/jugable rutinarios.",
+  "changes": [
+    "rounds/000184-original-hud-messages.json",
+    "src/journey_hud_layout.hpp",
+    "src/journey_hud_messages.hpp",
+    "src/journey_hud.hpp",
+    "src/journey_host.hpp",
+    "src/journey_room_art.hpp",
+    "src/journey_habitat_art.hpp",
+    "src/build_identity.hpp",
+    "reference/active-version.json",
+    "tests/hud184_tests.cpp",
+    "tests/hud184_sdl_tests.cpp",
+    "tools/hud184-oracle.mjs",
+    "tools/check-hud184.py",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.50.md"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "hud184-focused",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-hud184.py",
+          "focused",
+          "{scratch}"
+        ],
+        "expect": "HUD184_FOCUSED_PASS",
+        "timeout": 2400
+      }
+    ],
+    "humo": [
+      {
+        "name": "hud184-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-hud184.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "HUD184_SMOKE_PASS",
+        "timeout": 900
+      }
+    ]
+  }
+}

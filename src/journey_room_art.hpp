@@ -37,7 +37,6 @@ struct JourneyRoomArt {
    R(a.x-w/2,y-3,w,13,0x14222cff);R(a.x-w/2,y-3,w,1,0x45565bff);
    text(label,(a.x-fr.origin)*fr.sc-(w-9)*fr.sc/2,(fr.floor+y)*fr.sc,0x9ae2ceff);
   }}
-  text("HP "+std::to_string(int(v.vital().health))+"  ESC "+std::to_string(int(v.shield().value))+"  "+(v.tool().fire?"ARMA":"TALADRO"),18,104,0xe7e1c7ff);
   if(v.recovery().phase){rect(140,174,390,45,0x0c1829ee);text("SENAL PERDIDA / RESCATE EN CURSO",155,190,0xffcf9aff);}
  }
 };

@@ -19,7 +19,6 @@ struct JourneyHabitatArt {
   if(a.bunk){label("E / ARMARIO",151,47,0xb1d9c6ff);label("E / PLACA",225,62,0xb1d9c6ff);}
   watchroom::pc::Deck deck{a.x,v.clock(),a.phase,a.walk,a.direction,true,false,lamp};auto pose=watchroom::pc::deckPose(deck,false);auto image=eva::scaled(pose,.74);
   auto rgba=[&](double x,double y,double w,double h,RGB c,double alpha){R(x,y,w,h,uint32_t(c.r)<<24|uint32_t(c.g)<<16|uint32_t(c.b)<<8|uint32_t(alpha*255));};combat::rgba(image.data.data(),image.w,image.h,watchroom::roundJS(a.x)-watchroom::roundJS(42*.74),-watchroom::roundJS(73*.74),1,rgba);
-  text("HP "+std::to_string(int(v.vital().health))+" / N01 SIN CURACION AUTOMATICA",18,104,0xe4dfc6ff);
  }
 };
 }
