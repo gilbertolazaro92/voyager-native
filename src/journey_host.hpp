@@ -3,6 +3,7 @@
 #include "journey_hud.hpp"
 #include "journey_pack.hpp"
 #include "journey_pause.hpp"
+#include "journey_notebooks.hpp"
 #include "journey_trade.hpp"
 #include "journey_bench.hpp"
 #include "habitat_art.hpp"
@@ -430,15 +431,12 @@ public:
   if(panel.atlas.open()){
    clip={0,0,674,445};rect(0,0,674,445,0x091722ff);atlasSprite_.set(panel.atlas.render().r);atlasSprite_.draw(rect,0,JourneyBook::top,JourneyBook::scale);
   }
-  if(panel.gear.open){
-   clip={0,0,674,445};rect(0,0,674,445,0x0c1c27ff);
-   gearSprite_.set(panel.gear.render(JourneyGearBook::work(j)).r);
-   gearSprite_.draw(rect,0,JourneyBook::top,JourneyBook::scale);
-  }
-  if(panel.library.open&&j.surfaceActive()){
-   clip={0,0,674,445};rect(0,0,674,445,0x0c1c27ff);
-   bookSprite_.set(panel.library.render(j.surface().book(),devices_.preferred>=0).r);
-   bookSprite_.draw(rect,0,JourneyBook::top,JourneyBook::scale);
+  if(panel.gear.open||panel.library.open){
+   clip={0,0,960,540};JourneyText notebookText(layout.scale*2,layout.offsetX,layout.offsetY,width_,height_,dw,dh);
+   auto nr=[&](double x,double y,double w,double h,uint32_t c){rect(x*2,y*2,w*2,h*2,c);};
+   auto nt=[&](const std::string&s,double x,double y,double w,uint32_t c){notebookText.draw(JourneyVisual::codepoints(s),x,y,{x,y,w,11},[&](double xx,double yy,double ww,double hh){nr(xx,yy,ww,hh,c);});};
+   if(panel.gear.open)JourneyNotebooks::draw(panel,JourneyGearBook::work(j),nr,nt);
+   else if(j.surfaceActive()){bookSprite_.set(panel.library.render(j.surface().book(),devices_.preferred>=0).r);bookSprite_.draw(rect,0,0,2);JourneyNotebooks::close(nr,nt);}
   }
   if(panel.pauseSheet()||panel.confirming||closing_){
    clip={0,0,960,540};JourneyText pauseText(layout.scale*2,layout.offsetX,layout.offsetY,width_,height_,dw,dh);

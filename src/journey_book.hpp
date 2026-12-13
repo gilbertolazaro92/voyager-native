@@ -10,7 +10,7 @@ struct JourneyBook {
  startup::Canvas render(const book::Field&b,bool pad=false)const{auto ui=view();return ui.render(b,true,pad);}
  std::optional<int>hit(const book::Field&b,double x,double y)const{
   if(!open)return {};auto ui=view();(void)ui.render(b,true);
-  x/=scale;y=(y-top)/scale;for(const auto&c:ui.controls)if(c.box.contains(x,y))return c.id;return {};
+  x/=2;y/=2;for(const auto&c:ui.controls)if(c.box.contains(x,y))return c.id;return {};
  }
  void move(int delta){if(sheet<0)selected=((selected+delta)%items::COUNT+items::COUNT)%items::COUNT;}
  void back(){if(sheet>=0)sheet=-1;else close();}

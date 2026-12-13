@@ -2,6 +2,7 @@
 #include "journey_controller.hpp"
 #include "journey_ink.hpp"
 #include "journey_pause_layout.hpp"
+#include "journey_notebooks_layout.hpp"
 #include "journey_pack_layout.hpp"
 #include "journey_trade_layout.hpp"
 #include "journey_bench_data.hpp"
@@ -101,7 +102,7 @@ struct JourneyPanel {
  // and clips every text primitive to rect. No font/texture/GL allocation here.
  struct Paint {enum class Kind {Fill,Text};Kind kind;Rect rect;uint32_t rgba;std::string text;};
  std::vector<Paint>paint()const{
-  std::vector<Paint>out;if(!visible()||pauseSheet()||confirming||cargoOpen||tradeOpen||bench.open())return out;
+  std::vector<Paint>out;if(!visible()||library.open||gear.open||pauseSheet()||confirming||cargoOpen||tradeOpen||bench.open())return out;
   auto fill=[&](Rect r,uint32_t color){out.push_back({Paint::Kind::Fill,r,color,{}});};
   auto text=[&](Rect r,const std::string&s,uint32_t color=0xd9e5efff){out.push_back({Paint::Kind::Text,r,color,s});};
   if(visible()){
@@ -503,6 +504,17 @@ struct JourneyPanel {
     else if(b.kind==Kind::Game){std::string key;
      switch(b.action){case Controller::Action::ClosePanel:case Controller::Action::SystemsClose:key="back";break;case Controller::Action::EnvironmentOpen:case Controller::Action::EnvironmentClose:key="section";break;case Controller::Action::Upgrade:case Controller::Action::Liner:key="fit";break;case Controller::Action::BuyCore:key="buyCore";break;case Controller::Action::ReactorRecharge:key="charge";break;case Controller::Action::Mill:key="press";break;default:break;}r=L::target(out.bench.view,key);
     }
+    out.layout.targets[i]={r.x*2,r.y*2,r.w*2,r.h*2};
+   }
+  }
+  if(out.library.open||out.gear.open){
+   using L=JourneyNotebooksLayout;out.layout.pack=true;out.layout.targets.assign(out.buttons.size(),{});
+   for(size_t i=0;i<out.buttons.size();++i){const auto&b=out.buttons[i];L::Rect r;
+    if(b.kind==Kind::BookClose)r=L::close;
+    else if(b.kind==Kind::GearClose)r=out.gear.sheet<0?L::back(false):L::gearClose;
+    else if(b.kind==Kind::GearRow)r=L::row(b.cargoIndex);
+    else if(b.kind==Kind::GearBack)r=L::back(true);
+    else if(b.kind==Kind::GearPrevious)r=L::previous();else if(b.kind==Kind::GearNext)r=L::next();
     out.layout.targets[i]={r.x*2,r.y*2,r.w*2,r.h*2};
    }
   }
