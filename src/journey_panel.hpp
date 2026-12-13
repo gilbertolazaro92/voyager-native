@@ -77,6 +77,8 @@ struct JourneyPanel {
  bool roomInterior=false,surfaceView=false;
  std::optional<reactor::Reading>reactorReserve;
  std::vector<std::string>engineeringLines;
+ struct RouteReadout {bool active=false,arrival=false,returning=false;std::string from,to;double elapsed=0,duration=1;};
+ RouteReadout route;
  double shipFuel=0,jetFuel=0,progress=0;
  suit::Capabilities capabilities;
  std::optional<double>health,shield;
@@ -104,11 +106,13 @@ struct JourneyPanel {
 
  bool pauseSheet()const{return state.paused&&!confirming&&!library.open&&!gear.open&&!atlas.open()&&!orbitMap.open()&&!returnBook.open()&&!survey.open&&modal!="name"&&modal!="chest"&&modal!="locker"&&modal!="passcode";}
 
+ bool actionSheet()const{return visible()&&!pauseSheet()&&!state.paused&&!confirming&&!cargoOpen&&!tradeOpen&&!bench.open()&&!survey.open&&!library.open&&!gear.open&&!atlas.open()&&!orbitMap.open()&&!returnBook.open()&&modal.empty();}
+
  // Logical 960x540 draw list. The future GL1.4 host applies layout's transform
  // and clips every text primitive to rect. No font/texture/GL allocation here.
  struct Paint {enum class Kind {Fill,Text};Kind kind;Rect rect;uint32_t rgba;std::string text;};
  std::vector<Paint>paint()const{
-  std::vector<Paint>out;if(!visible()||survey.open||JourneyInteriorData::accepts(modal)||atlas.open()||modal=="natural-confirm"||orbitMap.open()||returnBook.open()||library.open||gear.open||pauseSheet()||confirming||cargoOpen||tradeOpen||bench.open())return out;
+  std::vector<Paint>out;if(!visible()||actionSheet()||survey.open||JourneyInteriorData::accepts(modal)||atlas.open()||modal=="natural-confirm"||orbitMap.open()||returnBook.open()||library.open||gear.open||pauseSheet()||confirming||cargoOpen||tradeOpen||bench.open())return out;
   auto fill=[&](Rect r,uint32_t color){out.push_back({Paint::Kind::Fill,r,color,{}});};
   auto text=[&](Rect r,const std::string&s,uint32_t color=0xd9e5efff){out.push_back({Paint::Kind::Text,r,color,s});};
   if(visible()){
@@ -188,11 +192,11 @@ struct JourneyPanel {
    const auto&r=journey.returning();const auto&f=r.trajectory();const auto&v=r.resources().state();auto surface=r.surface();
    out.title=r.arrived()?"Regreso / "+f.ship().phase:"Transito al planeta de origen";out.location=r.from()+" -> "+r.to();if(journey.interstellar()){auto at=f.retainedMeta().origin->stellar;out.title="Expedicion interestelar / "+f.ship().phase;out.location="G"+(at->star<10?std::string("0"):std::string())+std::to_string(at->star)+" / "+r.to()+(r.anchoredHere()?" / S0 de origen":" / recibo de otro sistema");}
    out.shipFuel=f.ship().fuel;out.jetFuel=surface.passenger().fuel;out.health=surface.vital().health;out.shield=surface.shield().value;out.credits=v.work.credits;
-   out.reactorReserve=reactor::reserve(v.core);out.reactorSummary=std::string(v.core.installed?"Instalado":"No instalado")+" / Reserva "+std::to_string(out.reactorReserve->charge)+"/100 / Bandas "+std::to_string(out.reactorReserve->jumps)+"/5";out.modal=journey.modal();out.progress=r.elapsed()/ReturnFlight::DURATION;
+   out.reactorReserve=reactor::reserve(v.core);out.reactorSummary=std::string(v.core.installed?"Instalado":"No instalado")+" / Reserva "+std::to_string(out.reactorReserve->charge)+"/100 / Bandas "+std::to_string(out.reactorReserve->jumps)+"/5";out.modal=journey.modal();out.progress=r.elapsed()/ReturnFlight::DURATION;if(!r.arrived())out.route={true,false,true,r.from(),r.to(),r.elapsed(),ReturnFlight::DURATION};
   }else if(out.state.phase==Journey::Phase::Transit||out.state.phase==Journey::Phase::Arrival){
    const auto t=journey.passage();out.title=out.state.phase==Journey::Phase::Arrival?"Llegada pendiente":"Transito local";
    out.location=t.from+" -> "+t.to;out.shipFuel=t.fuel;out.jetFuel=t.jet;
-   out.progress=std::clamp(t.elapsed/t.duration,0.,1.);
+   out.progress=std::clamp(t.elapsed/t.duration,0.,1.);out.route={true,out.state.phase==Journey::Phase::Arrival,false,t.from,t.to,t.elapsed,t.duration};
   }else{
    const auto&s=journey.station();const auto&session=s.session();const auto&v=session.yard().visit();
    out.title=s.holding()?"Espera en estacion":"Visita "+std::to_string(s.visitNumber())+": "+v.stage;
@@ -560,7 +564,7 @@ struct JourneyPanel {
     out.layout.targets[i]={r.x*2,r.y*2,r.w*2,r.h*2};
    }
   }
-  if(out.pauseSheet()||out.confirming){
+  if(out.actionSheet()||out.pauseSheet()||out.confirming){
    using L=JourneyPauseLayout;out.layout.pack=true;out.layout.targets.assign(out.buttons.size(),{});
    bool disabled=false;size_t first=out.selected/L::rows*L::rows;
    for(size_t i=first;i<std::min(first+L::rows,out.buttons.size());++i)disabled|=!out.buttons[i].enabled;

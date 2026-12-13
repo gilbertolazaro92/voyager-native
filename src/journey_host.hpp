@@ -8,6 +8,7 @@
 #include "journey_navigation.hpp"
 #include "journey_interior_panels.hpp"
 #include "journey_survey_panels.hpp"
+#include "journey_console.hpp"
 #include "journey_trade.hpp"
 #include "journey_bench.hpp"
 #include "habitat_art.hpp"
@@ -405,9 +406,15 @@ public:
    deckGL_.dust(v,cam,rect);
    }presentationAlpha=1;
 
-  }else{text(panel.title,150,180,0x99e3dbff);text(panel.location,150,210,0xe7e1c7ff);rect(100,280,450*panel.progress,8,0x64d8b5ff);text(j.phase()==Journey::Phase::Return?"Regreso local: espera la orbita de origen":"Guarda y acepta llegada desde panel",100,320,0xf4cf82ff);}
+  } // Transit, pending arrival and return status are drawn in logical UI below.
   glEnd();for(int n=0;n<4;++n)glDisable(GL_CLIP_PLANE0+n);
   layout=panel.layout;textRaster=JourneyText(layout.scale,layout.offsetX,layout.offsetY,width_,height_,dw,dh);clip={0,0,960,540};glBegin(GL_QUADS);
+  if(panel.route.active||panel.actionSheet()){
+   JourneyText consoleText(layout.scale*2,layout.offsetX,layout.offsetY,width_,height_,dw,dh);
+   auto cr=[&](double x,double y,double w,double h,uint32_t c){rect(x*2,y*2,w*2,h*2,c);};
+   auto ct=[&](const std::string&s,double x,double y,double w,uint32_t c){consoleText.draw(JourneyVisual::codepoints(s),x,y,{x,y,w+1,11},[&](double xx,double yy,double ww,double hh){cr(xx,yy,ww,hh,c);});};
+   JourneyConsole::backdrop(panel,cr,ct);if(panel.actionSheet()&&!closing_)JourneyConsole::menu(panel,cr,ct,notice_);
+  }
   if(!panel.visible()&&!closing_){
    JourneyText hudText(layout.scale*2,layout.offsetX,layout.offsetY,width_,height_,dw,dh);
    auto hr=[&](double x,double y,double w,double h,uint32_t c){rect(x*2,y*2,w*2,h*2,c);};
