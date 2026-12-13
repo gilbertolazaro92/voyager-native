@@ -1,5 +1,6 @@
 #pragma once
 #include "slots_ui.hpp"
+#include "startup_console.hpp"
 namespace vy::startup {
 inline std::string tailText(const std::string &s, size_t max) {
   if (unicode(s).size() <= max)
@@ -93,27 +94,18 @@ struct TransferUI {
   }
   static constexpr Box pathBox{14, 66, 452, 28}, cancelBox{122, 225, 112, 22},
       nextBox{246, 225, 112, 22};
-  void notice(Canvas &c, const std::string &s, int y, const char *color = "#ff8f6b") const {
-    std::istringstream in(s);
-    std::string word, line;
-    int n = 0;
-    while (in >> word) {
-      if (line.size() + word.size() > 70) {
-        uiText(c, line, 20, y + n++ * 10, color);
-        line.clear();
-        if (n == 6)
-          return;
-      }
-      if (!line.empty())
-        line += ' ';
-      line += word;
-    }
-    if (!line.empty())
-      uiText(c, line, 20, y + n * 10, color);
+  // Fixed reading areas; keep full error/path in the form model.
+  void notice(Canvas&c,const std::string&s,int y,const char*color="#f2a18c",size_t limit=6)const{
+    size_t available=y>=250?1:size_t(std::max(0,(216-y)/10));StartupConsole::paragraph(c,s,20,y,440,std::min(limit,available),color,10);
+  }
+  static void backdrop(Canvas&c){c.R(0,0,480,270,"#122128");StartupConsole::plate(c,{8,5,464,262});}
+  std::string visiblePath(bool cursor)const{
+    auto before=tailText(path.substr(0,caret),68);if(unicode(path.substr(0,caret)).size()>68)before="..."+tailText(before,65);
+    auto after=unicode(path.substr(caret));if(after.size()>3)after.resize(3);return before+(cursor?"|":"")+StartupConsole::encode(after);
   }
   Canvas renderSelect(const SaveRepository &repo, int index, bool es) const {
     Canvas c(480, 270);
-    c.R(0, 0, 480, 270, "#05070f");
+    backdrop(c);
     uiText(c, es ? "EXPORTAR PARTIDAS NATIVAS" : "EXPORT NATIVE SAVES", 240, 12, "#ffcf6b", 1);
     uiText(c,
            es ? "Elige de 1 a 3. El auto no se exporta."
@@ -122,28 +114,22 @@ struct TransferUI {
     for (int row = 0; row < 6; row++) {
       int id = row < 3 ? row : row + 1;
       auto b = selectRow(row);
-      c.R(b.x, b.y, b.w, b.h, index == row ? "#294742" : "#141a2c");
-      if (index == row)
-        outline(c, b, "#7ee7ef");
       std::string label = chosen[id] ? "[X] " : "[ ] ";
       label += (row < 3 ? (es ? "LOCAL " : "LOCAL ") : (es ? "IMPORTADA " : "IMPORTED ")) +
                std::to_string(row % 3 + 1);
       label += " / " + (repo.slots[id].valid ? saveDate(repo.slots[id].timestamp)
                                              : (es ? "LIBRE / INVALIDA" : "EMPTY / INVALID"));
-      uiText(c, label, b.x + 8, b.y + 8, repo.slots[id].valid ? "#cfe3ff" : "#7f8db0");
+      auto text=StartupConsole::shorten(label,b.w-16);StartupConsole::button(c,b,"save",text,index==row);
     }
-    c.R(nextBox.x, nextBox.y, nextBox.w, nextBox.h, "#182a30");
-    if (index == 6)
-      outline(c, nextBox, "#7ee7ef");
-    uiText(c, es ? "Continuar" : "Continue", 302, 233, "#cfe3ff", 1);
-    uiText(c, "ESC: " + slotLabel(es, "back"), 20, 237, "#9bd6be");
+    StartupConsole::button(c,nextBox,"continue",es?"Continuar":"Continue",index==6);
+    uiText(c,"ESC: "+slotLabel(es,"back"),20,237,"#a5e6cf");
     if (!error.empty())
       notice(c, error, 252);
     return c;
   }
   Canvas renderPath(int index, bool es) const {
     Canvas c(480, 270);
-    c.R(0, 0, 480, 270, "#05070f");
+    backdrop(c);
     uiText(c,
            importing ? (es ? "IMPORTAR / REVISAR ARCHIVO" : "IMPORT / REVIEW FILE")
                      : (es ? "EXPORTAR A ARCHIVO NUEVO" : "EXPORT TO NEW FILE"),
@@ -153,11 +139,7 @@ struct TransferUI {
     c.R(pathBox.x, pathBox.y, pathBox.w, pathBox.h,
         index == 0 && selectedAll ? "#294742" : "#141a2c");
     outline(c, pathBox, index == 0 ? "#7ee7ef" : "#47605c");
-    auto before = tailText(path.substr(0, caret), 68);
-    if (unicode(path.substr(0, caret)).size() > 68)
-      before = "..." + tailText(before, 65);
-    uiText(c, before + (index == 0 ? "|" : "") + tailText(path.substr(caret), 3), 20, 76,
-           "#ffffff");
+    uiText(c,visiblePath(index==0),20,76,"#ffffff");
     notice(c,
            importing ? (es ? "Importa .vyn/.vnbank nativos. JSON web: solo validacion; conversion "
                              "pendiente. "
@@ -169,22 +151,20 @@ struct TransferUI {
                              "Las partidas originales no cambian."
                            : "Creates a NEW file. Never replaces an existing file. Original save "
                              "slots are unchanged."),
-           111, "#7f8db0");
+           111, "#bfd0c4",4);
     if (!error.empty())
       notice(c, error, 161);
     for (int j = 1; j <= 2; j++) {
       auto b = j == 1 ? cancelBox : nextBox;
-      c.R(b.x, b.y, b.w, b.h, "#182a30");
-      outline(c, b, index == j ? "#7ee7ef" : "#47605c");
-      uiText(c, j == 1 ? slotLabel(es, "cancel") : (es ? "Revisar" : "Review"), b.x + b.w / 2,
-             b.y + 8, "#cfe3ff", 1);
+
+      StartupConsole::button(c,b,j==1?"back":"load",j==1?slotLabel(es,"cancel"):(es?"Revisar":"Review"),index==j);
     }
     uiText(c, "TAB / ENTER / ESC", 240, 256, "#9bd6be", 1);
     return c;
   }
   Canvas renderConfirm(int index, bool es) const {
     Canvas c(480, 270);
-    c.R(0, 0, 480, 270, "#05070f");
+    backdrop(c);
     uiText(c, es ? "CONFIRMAR COPIA NATIVA" : "CONFIRM NATIVE COPY", 240, 30, "#ffcf6b", 1);
     notice(c, tailText(path, 70), 62, "#cfe3ff");
     notice(c, std::to_string(entries.size()) + (es ? " partida(s)." : " save(s)."), 96, "#9bd6be");
@@ -198,12 +178,8 @@ struct TransferUI {
            124, "#7f8db0");
     for (int j = 0; j < 2; j++) {
       auto b = j ? nextBox : cancelBox;
-      c.R(b.x, b.y, b.w, b.h, "#182a30");
-      outline(c, b, index == j ? "#7ee7ef" : "#47605c");
-      uiText(c,
-             j ? (importing ? (es ? "Importar" : "Import") : (es ? "Exportar" : "Export"))
-               : slotLabel(es, "cancel"),
-             b.x + b.w / 2, b.y + 8, "#cfe3ff", 1);
+
+      StartupConsole::button(c,b,j?"save":"back",j?(importing?(es?"Importar":"Import"):(es?"Exportar":"Export")):slotLabel(es,"cancel"),index==j);
     }
     return c;
   }

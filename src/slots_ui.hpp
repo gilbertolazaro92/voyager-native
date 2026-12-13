@@ -120,10 +120,17 @@ inline Box confirmBox(bool yes, bool deleting) {
   int h = deleting ? 92 : 80, y = jr((270 - h) / 2.);
   return {yes ? 244 : 152, y + h - (deleting ? 34 : 26), 84, 18};
 }
+// Bounded by UI glyph count, never by bytes. Legacy picker metadata only;
+// geometry, confirmations and repository ownership remain unchanged.
+inline std::string slotFit(const std::string&s,int w){
+ auto v=unicode(s);int n=std::max(0,(w+1)/6);if(int(v.size())<=n)return s;bool dots=n>=3;v.resize(std::max(0,n-(dots?2:0)));std::string out;
+ for(auto c:v){if(c<128)out+=char(c);else if(c<2048){out+=char(192|(c>>6));out+=char(128|(c&63));}else if(c<65536){out+=char(224|(c>>12));out+=char(128|((c>>6)&63));out+=char(128|(c&63));}else{out+=char(240|(c>>18));out+=char(128|((c>>12)&63));out+=char(128|((c>>6)&63));out+=char(128|(c&63));}}return out+(dots?"..":"");
+}
+inline void slotText(Canvas&c,const std::string&s,int x,int y,const char*color="#cfe3ff",int align=0,bool shadow=false,int w=440){uiText(c,slotFit(s,w),x,y,color,align,shadow);}
 inline void drawSlotPicker(Canvas &c, const SaveRepository &repo, int index, bool saving, bool es,
                            bool imported = false) {
   overlay(c, 0, 0, 480, 270, "#05070f", .9);
-  uiText(c,
+  slotText(c,
          imported ? (es ? "Partidas importadas" : "Imported saves")
                   : slotLabel(es, saving ? "saveGame" : "loadGame"),
          240, 7, "#ffcf6b", 1, true);
@@ -132,7 +139,7 @@ inline void drawSlotPicker(Canvas &c, const SaveRepository &repo, int index, boo
     bool active = bool(j) == imported;
     c.R(b.x, b.y, b.w, b.h, active ? "#294742" : "#182a30");
     c.R(b.x, b.y + b.h - 2, b.w, 2, active ? "#9bd6be" : "#47605c");
-    uiText(c, slotLabel(es, j ? "importBank" : "localBank"), b.x + b.w / 2, b.y + 4,
+    slotText(c, slotLabel(es, j ? "importBank" : "localBank"), b.x + b.w / 2, b.y + 4,
            active ? "#e6efe1" : "#cfe3ff", 1);
   }
   for (int i = 0; i < 3; i++) {
@@ -144,7 +151,7 @@ inline void drawSlotPicker(Canvas &c, const SaveRepository &repo, int index, boo
     int bx = 16, by = row.y + 2;
     c.R(bx, by, 53, 30, "#0b1020");
     auto &s = repo.slots[imported ? 4 + i : i];
-    if (s.valid && !s.thumb.empty()) {
+    if (s.valid && s.thumb.size()==53*30*3) {
       Raster thumb(53, 30);
       for (size_t k = 0; k < 53 * 30; k++) {
         for (int ch = 0; ch < 3; ch++)
@@ -153,9 +160,9 @@ inline void drawSlotPicker(Canvas &c, const SaveRepository &repo, int index, boo
       }
       c.image(thumb, bx, by);
     } else
-      uiText(c, "-", bx + 24, by + 12, "#7f8db0", 0);
+      slotText(c, "-", bx + 24, by + 12, "#7f8db0", 0);
     outline(c, {bx, by, 53, 30}, "#7ee7ef", .5);
-    uiText(c,
+    slotText(c,
            (imported ? (es ? "IMPORTADA" : "IMPORTED") : slotLabel(es, "slot")) + " " +
                std::to_string(i + 1),
            79, by + 2, sel ? "#ffffff" : "#cfe3ff");
@@ -163,14 +170,14 @@ inline void drawSlotPicker(Canvas &c, const SaveRepository &repo, int index, boo
       auto b = slotRowDelete(i);
       c.R(b.x, b.y, b.w, b.h, "#29363b");
       c.R(b.x, b.y, b.w, 1, "#7e8179");
-      uiText(c, slotLabel(es, "deleteSlot"), b.x + b.w / 2, b.y + 9, "#cfe3ff", 1);
+      slotText(c, slotLabel(es, "deleteSlot"), b.x + b.w / 2, b.y + 9, "#cfe3ff", 1);
     }
     if (s.valid) {
-      uiText(c, saveDate(s.timestamp), 79, by + 14);
-      uiText(c, s.planetName + " / " + std::to_string(s.changes) + (es ? " bloques" : " blocks"),
-             79, by + 24, "#7f8db0");
+      slotText(c, saveDate(s.timestamp), 79, by + 14);
+      slotText(c, s.planetName + " / " + std::to_string(s.changes) + (es ? " bloques" : " blocks"),
+             79, by + 24, "#7f8db0",0,false,imported&&s.present?331:381);
     } else
-      uiText(c, s.present ? (es ? "Archivo no valido" : "Invalid file") : slotLabel(es, "empty"),
+      slotText(c, s.present ? (es ? "Archivo no valido" : "Invalid file") : slotLabel(es, "empty"),
              79, by + 14, s.present ? "#ff8f6b" : "#7f8db0");
   }
   if (!saving) {
@@ -179,14 +186,14 @@ inline void drawSlotPicker(Canvas &c, const SaveRepository &repo, int index, boo
     overlay(c, b.x, b.y, b.w, b.h, sel ? "#7ee7ef" : "#141a2c", sel ? .16 : .55);
     if (sel)
       c.R(10, b.y, 2, b.h, "#7ee7ef");
-    uiText(c, slotLabel(es, "autoSlot"), 16, b.y + 4, sel ? "#ffffff" : "#cfe3ff");
+    slotText(c, slotLabel(es, "autoSlot"), 16, b.y + 4, sel ? "#ffffff" : "#cfe3ff");
     auto &s = repo.slots[3];
     if (s.valid) {
-      uiText(c, saveDate(s.timestamp), 16, b.y + 15);
-      uiText(c, s.planetName + " / " + std::to_string(s.changes) + (es ? " bloques" : " blocks"),
+      slotText(c, saveDate(s.timestamp), 16, b.y + 15);
+      slotText(c, s.planetName + " / " + std::to_string(s.changes) + (es ? " bloques" : " blocks"),
              16, b.y + 25, "#7f8db0");
     } else
-      uiText(c, s.present ? (es ? "Archivo no valido" : "Invalid file") : slotLabel(es, "empty"),
+      slotText(c, s.present ? (es ? "Archivo no valido" : "Invalid file") : slotLabel(es, "empty"),
              16, b.y + 15, s.present ? "#ff8f6b" : "#7f8db0");
   }
   for (int j = 0; j < 2; j++) {
@@ -194,19 +201,19 @@ inline void drawSlotPicker(Canvas &c, const SaveRepository &repo, int index, boo
     Box b = j ? slotDelete : slotBack;
     overlay(c, b.x, b.y, b.w, b.h, "#141a2c", on ? .85 : .4);
     outline(c, b, "#7ee7ef", on ? .55 : .2);
-    uiText(c, slotLabel(es, j ? "deleteSlot" : "back"), b.x + b.w / 2, b.y + 4,
+    slotText(c, slotLabel(es, j ? "deleteSlot" : "back"), b.x + b.w / 2, b.y + 4,
            on ? "#7ee7ef" : "#7f8db0", 1);
   }
-  uiText(c, slotLabel(es, saving ? "hintSlots" : "hintSlotsLoad"), 240, 258, "#ffcf6b", 1);
+  slotText(c, slotLabel(es, saving ? "hintSlots" : "hintSlotsLoad"), 240, 258, "#ffcf6b", 1);
   if (!repo.storageError.empty() || (imported && !repo.bankError.empty()))
-    uiText(c, slotLabel(es, "noStorage"), 240, 244, "#ff8f6b", 1);
+    slotText(c, slotLabel(es, "noStorage"), 240, 244, "#ff8f6b", 1);
 }
 inline void drawSlotConfirm(Canvas &c, const SaveRepository &repo, int slot, bool deleting,
                             int choice, bool es) {
   int h = deleting ? 92 : 80, y = jr((270 - h) / 2.);
   overlay(c, 130, y, 220, h, "#05070f", .96);
   outline(c, {130, y, 220, h}, "#ffcf6b", .55);
-  uiText(c, slotLabel(es, deleting ? "askErase" : "overwriteTitle"), 240, y + 10, "#ffcf6b", 1,
+  slotText(c, slotLabel(es, deleting ? "askErase" : "overwriteTitle"), 240, y + 10, "#ffcf6b", 1,
          true);
   std::string ask = slotLabel(es, deleting ? "eraseWhich" : "overwriteAsk"),
               name = slot == 3   ? slotLabel(es, "autoSlot")
@@ -215,19 +222,19 @@ inline void drawSlotConfirm(Canvas &c, const SaveRepository &repo, int slot, boo
   auto at = ask.find("{n}");
   if (at != std::string::npos)
     ask.replace(at, 3, name);
-  uiText(c, ask, 240, y + 26, "#cfe3ff", 1);
+  slotText(c, ask, 240, y + 26, "#cfe3ff", 1,false,200);
   auto &s = repo.slots[slot];
   if (s.valid)
-    uiText(c, saveDate(s.timestamp, false) + "  " + s.planetName, 240, y + 38, "#7f8db0", 1);
+    slotText(c, saveDate(s.timestamp, false) + "  " + s.planetName, 240, y + 38, "#7f8db0", 1,false,200);
   for (int i = 0; i < 2; i++) {
     auto b = confirmBox(i, deleting);
     bool on = i == choice;
     overlay(c, b.x, b.y, b.w, b.h, on ? "#7ee7ef" : "#141a2c", on ? .22 : .85);
     outline(c, b, "#7ee7ef", on ? 1 : .45);
-    uiText(c, slotLabel(es, i ? (deleting ? "deleteSlot" : "overwrite") : "cancel"), b.x + b.w / 2,
+    slotText(c, slotLabel(es, i ? (deleting ? "deleteSlot" : "overwrite") : "cancel"), b.x + b.w / 2,
            b.y + 6, on ? "#ffffff" : "#cfe3ff", 1);
   }
   if (deleting)
-    uiText(c, slotLabel(es, "overwriteHint"), 240, y + h - 10, "#ffcf6b", 1);
+    slotText(c, slotLabel(es, "overwriteHint"), 240, y + h - 10, "#ffcf6b", 1);
 }
 } // namespace vy::startup

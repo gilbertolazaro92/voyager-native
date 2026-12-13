@@ -26,6 +26,8 @@ struct StartupConsole {
  template<class Rect>static void block(Rect rect,int x,int y,int w,int h,uint32_t c){if(w>0&&h>0)rect(x,y,w,h,c);}
  template<class Rect>static void sign(Rect rect,const std::string&id,int x,int y,uint32_t c){
   const char*bits=nullptr;
+  if(id=="resume")bits="1100000111100011111101111111111111011110001100000";
+  if(id=="contact")bits="1111111110001110101011001001100000110000011111111";
   if(id=="play")bits="1100000111100011111101111111111111011110001100000";
   if(id=="new")bits="0001000000100000010001111111000100000010000001000";
   if(id=="continue")bits="1100000111100011111101111111111111011110001100000";

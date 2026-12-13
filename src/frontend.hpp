@@ -1,6 +1,7 @@
 #pragma once
 #include "build_identity.hpp"
 #include "startup_console.hpp"
+#include "secondary_ui.hpp"
 #include "settings_ui.hpp"
 #include "sdl_pad.hpp"
 #include "startup_audio.hpp"
@@ -833,13 +834,8 @@ struct Frontend {
     switch (nav.page) {
     case Page::FullSlots:return {56,56+24*i,368,21};
     case Page::FullConfirm:return {76+174*i,206,154,24};
-    case Page::Seed:
-      if (i == 6)return {64, 72, 352, 20};
-      if (i == 4)return {64, 94, 352, 20};
-      if (i == 5)return {64, 116, 352, 20};
-      if (i == 7)return {64, 138, 352, 20};
-      if (i == 8)return {64, 160, 352, 20};
-      return {64 + (i % 2) * 184, 184 + (i / 2) * 24, 168, 20};
+    case Page::Seed:return SecondaryUI::seed(i);
+    case Page::Controls:return SecondaryUI::controlsBack;
     case Page::Choose:
       return i == 2 ? choose_sound[0] : choose_keys[i];
     case Page::Ready:
@@ -851,7 +847,7 @@ struct Frontend {
     case Page::Play:
       return StartupConsole::fit(480,270,6).rows.at(size_t(i));
     case Page::Credits:
-      return i == 0 ? credits_contact : i == 1 ? credits_replay : credits_back;
+      return SecondaryUI::credit(i);
     case Page::Slots:
       return slotRow(i);
     case Page::Confirm:
@@ -1162,37 +1158,30 @@ struct Frontend {
     }
     if (nav.page == Page::Seed) {
       Canvas c(480, 270);
-      c.R(0, 0, 480, 270, "#05070f");
-      c.R(48, 20, 384, 240, "#101d24");
-      outline(c, {48, 20, 384, 240}, "#9bd6be");
-      uiText(c, es ? "NUEVA PARTIDA / ORIGEN" : "NEW GAME / ORIGIN", 240, 32, "#ffcf6b", 1);
+      SecondaryUI::frame(c,{48,20,384,240},es?"ORIGEN / LABORATORIO EXP.":"ORIGIN / EXP. LABORATORY");
       uiText(c, (es ? "Semilla: " : "Seed: ") + std::to_string(seedDraft), 240, 53, "#ffffff", 1);
       auto start=catalogDraft?std::optional<catalog::Origin>{catalog::selectedOrigin(seedDraft,bodyDraft)}:std::nullopt;
       std::string title=start?catalog::originBody(*start).name:generation::randomName(seedDraft);
-      uiText(c,title,240,64,"#9bd6be",1);
-      settingsUI.button(c,rect(6),catalogDraft?(es?"Origen: SISTEMA / VUELO":"Origin: SYSTEM / FLIGHT"):(es?"Origen: LOCAL  < >":"Origin: LOCAL  < >"),nav.index==6);
+      SecondaryUI::text(c,title,240,63,350,"#a5e6cf",1);
+      StartupConsole::button(c,rect(6),"seed",catalogDraft?(es?"Origen: SISTEMA / VUELO":"Origin: SYSTEM / FLIGHT"):(es?"Origen: LOCAL  < >":"Origin: LOCAL  < >"),nav.index==6);
       if(start){
         auto b=catalog::originBody(*start);
-        settingsUI.button(c,rect(4),(es?"Cuerpo: ":"Body: ")+b.id+" / "+b.kind+(bodyDraft.empty()?(es?" INICIAL":" START"):"")+"  < >",nav.index==4);
-        settingsUI.button(c,rect(5),es?"Restablecer inicio recomendado":"Reset recommended start",nav.index==5);
+        StartupConsole::button(c,rect(4),"seed",(es?"Cuerpo: ":"Body: ")+b.id+" / "+b.kind+(bodyDraft.empty()?(es?" INICIAL":" START"):"")+"  < >",nav.index==4);
+        StartupConsole::button(c,rect(5),"back",es?"Restablecer inicio recomendado":"Reset recommended start",nav.index==5);
       }else{
-        settingsUI.button(c,rect(4),(es?"Tipo: ":"Type: ")+std::string(planetTypeLabel(typeDraft,es))+"  < >",nav.index==4);
-        settingsUI.button(c,rect(5),(es?"Horizonte de prueba: +":"Test horizon: +")+std::to_string(extras[extraDraft])+"  < >",nav.index==5);
+        StartupConsole::button(c,rect(4),"seed",(es?"Tipo: ":"Type: ")+std::string(planetTypeLabel(typeDraft,es))+"  < >",nav.index==4);
+        StartupConsole::button(c,rect(5),"seed",(es?"Horizonte de prueba: +":"Test horizon: +")+std::to_string(extras[extraDraft])+"  < >",nav.index==5);
       }
-      settingsUI.button(c,rect(7),catalogDraft&&!bodyDraft.empty()?((es?"Iolita: ":"Iolite: ")+std::string(ioliteDraft?"ON":"OFF")+"  < >"):(es?"Iolita: requiere cuerpo elegido":"Iolite: requires selected body"),nav.index==7);
-      settingsUI.button(c,rect(8),probeAvailable()?((es?"Sonda de catalogo: ":"Catalogue probe: ")+std::string(probeDraft?"ON":"OFF")+"  < >"):watchAvailable()?((es?"Vigilia pradera: ":"Meadow watch: ")+std::string(watchDraft?"ON":"OFF")+"  < >"):(es?"Encuentro: cuerpo apto + iolita":"Encounter: eligible body + iolite"),nav.index==8);
+      StartupConsole::button(c,rect(7),"settings",catalogDraft&&!bodyDraft.empty()?((es?"Iolita: ":"Iolite: ")+std::string(ioliteDraft?"ON":"OFF")+"  < >"):(es?"Iolita: requiere cuerpo elegido":"Iolite: requires selected body"),nav.index==7);
+      StartupConsole::button(c,rect(8),"settings",probeAvailable()?((es?"Sonda de catalogo: ":"Catalogue probe: ")+std::string(probeDraft?"ON":"OFF")+"  < >"):watchAvailable()?((es?"Vigilia pradera: ":"Meadow watch: ")+std::string(watchDraft?"ON":"OFF")+"  < >"):(es?"Encuentro: cuerpo apto + iolita":"Encounter: eligible body + iolite"),nav.index==8);
       const char *labelsEs[] = {"Otra semilla", "Usar y volver", "Predeterminada", "Cancelar"};
       const char *labelsEn[] = {"Another seed", "Use and return", "Default seed", "Cancel"};
       for (int i = 0; i < 4; ++i)
-        settingsUI.button(c, rect(i), es ? labelsEs[i] : labelsEn[i], nav.index == i);
-      uiText(c,
-             seedError.empty()
-                 ? (es ? "Partidas existentes: sin cambios." : "Existing saves stay unchanged.")
-                 : seedError,
-             240, 235, "#ffcf6b", 1);
+        StartupConsole::button(c, rect(i),i==3?"back":"seed", es ? labelsEs[i] : labelsEn[i], nav.index == i);
+      StartupConsole::paragraph(c,seedError.empty()?(es?"Partidas existentes: sin cambios.":"Existing saves stay unchanged."):seedError,64,232,352,1,"#ffd582",10);
       std::string info=es?"Teclea semilla. Origen local sin vincular.":"Type a seed. Unlinked local origin.";
       if(start){auto b=catalog::originBody(*start);info=b.type+" / "+std::to_string(b.width)+(es?" T / RIESGO ":" T / RISK ")+std::to_string(b.danger)+(b.fortress.value_or(false)?(es?" / FORT: NO VISITABLE":" / FORT: NOT VISITABLE"):(es?" / SIN VIAJE":" / NO TRAVEL"));}
-      uiText(c,info,240,248,"#cfe3ff",1);
+      SecondaryUI::text(c,info,240,248,352,"#bfd0c4",1);
       return c;
     }
     if (nav.page == Page::ExportSelect)
@@ -1228,9 +1217,9 @@ struct Frontend {
       return c;
     }
     if (nav.page == Page::Credits)
-      pack.draw(c, "credits_" + lang + "_" + std::to_string(nav.index));
+      return SecondaryUI::credits(es,nav.index);
     else if (nav.page == Page::Controls)
-      pack.draw(c, "controls_" + lang);
+      return SecondaryUI::controls(es);
     else {
       c.R(69, 38, 342, 204, "#101d24");
       c.R(70, 39, 340, 202, "#33454a");
