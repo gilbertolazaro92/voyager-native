@@ -1,0 +1,22 @@
+#include "../src/opening_ui.hpp"
+#include "../src/startup_state.hpp"
+#include "../src/startup_film.hpp"
+#include <iostream>
+using namespace vy;using namespace vy::startup;
+static size_t checks=0;static void ck(bool b,const char*s){++checks;if(!b)throw std::runtime_error(s);}
+static std::vector<uint8_t> bytes(const std::filesystem::path&p){std::ifstream in(p,std::ios::binary);ck(bool(in),"oracle input");return {std::istreambuf_iterator<char>(in),{}};}
+static void box(std::istream&in,Box actual){Box e;in>>e.x>>e.y>>e.w>>e.h;ck(e.x==actual.x&&e.y==actual.y&&e.w==actual.w&&e.h==actual.h,"original rectangle");ck(actual.contains(actual.x,actual.y)&&!actual.contains(actual.x+actual.w,actual.y)&&!actual.contains(actual.x,actual.y+actual.h),"half-open hit");}
+int main(int argc,char**argv){try{
+ ck(argc==2,"oracle argument");std::filesystem::path root=argv[1];std::ifstream in(root/"opening190.txt");ck(bool(in),"oracle rows");std::string line;int nk=0,nc=0,ng=0;double worstMAE=0,worstOver=0;
+ Pack pack;pack.load("assets/startup.vyp");ck(pack.get(pack.id("logo")).data==bytes(root/"logo.rgba"),"preserved original1750 logo exact RGBA");
+ while(std::getline(in,line)){std::istringstream row(line);std::string kind;row>>kind;
+ if(kind=="cabin"){int w,h,ready;row>>w>>h>>ready;auto f=OpeningUI::cabin(w,h,ready);box(row,f.panel);for(int i=0;i<f.count;++i)box(row,f.keys[i]);box(row,f.sound);nc++;}
+ else if(kind=="keys"){bool es,pad,muted;int index;double hold;row>>es>>pad>>index>>muted>>hold;auto f=OpeningUI::keys(480,270,es,pad);box(row,f.sound);box(row,f.skip);std::string label;std::getline(row,label);ck(label==" "+f.label,"original exact translated/control legend");Canvas c(480,270);for(int y=0;y<270;++y)c.R(0,y,480,1,y%2?"#354a63":"#8c6659");c.alpha=.42;OpeningUI::drawKeys(c,f,index,muted,hold);ck(c.alpha==.42,"alpha restored");auto b=bytes(root/("keys-"+std::to_string(nk++)+".rgba"));ck(b.size()==c.r.data.size(),"oracle size");double sum=0;size_t over=0,changed=0;for(int y=0;y<270;++y)for(int x=0;x<480;++x){int mx=0;auto k=(size_t(y)*480+x)*4;for(int j=0;j<3;++j){int d=std::abs(int(b[k+j])-c.r.data[k+j]);sum+=d;mx=std::max(mx,d);checks++;}over+=mx>8;changed+=mx>0;ck(c.r.data[k+3]==255,"opaque output");if(!f.skip.contains(x,y)&&!f.sound.contains(x,y))ck(mx==0,"outside controls untouched");}double mae=sum/(480*270*3),ratio=double(over)/(480*270);worstMAE=std::max(worstMAE,mae);worstOver=std::max(worstOver,ratio);ck(mae<.12&&ratio<.001,"original Canvas per-primitive raster bound");}
+ else if(kind=="gate"){std::string mark,lang,expected;bool save,cross;row>>mark>>lang>>save>>cross>>expected;Opening o;o.mark=mark=="_"?"":mark;o.language=lang=="_"?"":lang;ck(expected==pageName(o.gate(save||cross)),"original startup gate");ng++;}
+ else ck(false,"unknown oracle row");}
+ ck(nk==80&&nc==8&&ng==80,"complete fresh corpus");int cabins=0;
+ for(bool es:{false,true})for(bool ready:{false,true})for(int index=0;index<(ready?2:3);++index)for(int muted=0;muted<2;++muted){auto lang=es?"es":"en",page=ready?"ready":"choose";Canvas c(480,270);pack.draw(c,std::string(page)+"_"+lang+"_"+std::to_string(index)+"_"+std::to_string(muted));auto b=bytes(root/(std::string("cabin-")+lang+"-"+page+"-"+std::to_string(index)+"-"+std::to_string(muted)+".rgba"));ck(b==c.r.data,"preserved cabin exact RGBA fresh1750");cabins++;}
+ Navigation n;n.boot(false);ck(n.page==Page::Choose,"cold no save choose");n.opening.begin("en");n.boot(false);ck(n.page==Page::Ready&&!n.es(),"pending english ready");n.start();n.tick(.7,true);ck(n.page==Page::Film&&n.hold==.7,"short hold no skip");n.focus(false);n.tick(5,true);ck(n.hold==0&&n.time==.7,"focus pauses absolute timeline cancels hold");n.focus(true);n.tick(.2,false);ck(n.hold==0,"release neutral");n.tick(1,true);ck(n.page==Page::Title&&n.opening.mark=="done","held completes only at threshold");
+ for(bool es:{false,true}){Canvas c(480,270);Film f(pack);for(double t:{0.,1.,4.,8.,12.,16.,20.,24.,28.,30.,31.8}){auto a=f.frame(t<12?0:t<16?1:t<20?2:3,t);ck(a.r.w==398&&a.r.h==224,"frame dimensions");auto b=f.render(t,es,0,false,.37,&c,true);ck(b.r.w==480&&b.r.h==270,"all film phases dynamic overlay");}}
+ std::cout<<"OPENING190_CPU_PASS checks="<<checks<<" cabins_exact="<<cabins<<" keys="<<nk<<" gates="<<ng<<" worstMAE="<<worstMAE<<" worstOver="<<worstOver<<"\n";return 0;
+ }catch(const std::exception&e){std::cerr<<"OPENING190_CPU_FAIL checks="<<checks<<" "<<e.what()<<'\n';return 1;}}

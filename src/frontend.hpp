@@ -12,6 +12,7 @@
 #include "title_game.hpp"
 namespace vy::startup {
 struct Frontend {
+  bool openingPad = false; // Last deliberate input; transient legend only.
   Canvas cachedFilmMenu{480, 270};
   std::string cachedFilmMenuKey;
   Navigation nav;
@@ -837,11 +838,11 @@ struct Frontend {
     case Page::Seed:return SecondaryUI::seed(i);
     case Page::Controls:return SecondaryUI::controlsBack;
     case Page::Choose:
-      return i == 2 ? choose_sound[0] : choose_keys[i];
+      return i == 2 ? OpeningUI::cabin(480,270,false).sound : OpeningUI::cabin(480,270,false).keys[i];
     case Page::Ready:
-      return i == 1 ? ready_sound[0] : ready_keys[0];
+      return i == 1 ? OpeningUI::cabin(480,270,true).sound : OpeningUI::cabin(480,270,true).keys[0];
     case Page::Film:
-      return i == 1 ? filmSound : (nav.es() ? skip_es : skip_en);
+      return i == 1 ? OpeningUI::keys(480,270,nav.es(),openingPad).sound : OpeningUI::keys(480,270,nav.es(),openingPad).skip;
     case Page::Title:
       return StartupConsole::fit(480,270,7).rows.at(size_t(i));
     case Page::Play:
@@ -857,6 +858,9 @@ struct Frontend {
     }
   }
   template <class App> bool event(App &a, const SDL_Event &e) {
+    if(e.type==SDL_CONTROLLERBUTTONDOWN)openingPad=true;
+    else if((e.type==SDL_KEYDOWN&&!e.key.repeat)||e.type==SDL_MOUSEMOTION||e.type==SDL_MOUSEBUTTONDOWN)openingPad=false;
+    else if(e.type==SDL_CONTROLLERDEVICEREMOVED)openingPad=false;
     if((nav.page==Page::FullSlots||nav.page==Page::FullConfirm)&&
        ((e.type==SDL_WINDOWEVENT&&(e.window.event==SDL_WINDOWEVENT_FOCUS_LOST||e.window.event==SDL_WINDOWEVENT_FOCUS_GAINED||e.window.event==SDL_WINDOWEVENT_MINIMIZED||e.window.event==SDL_WINDOWEVENT_RESTORED||e.window.event==SDL_WINDOWEVENT_SIZE_CHANGED))||e.type==SDL_CONTROLLERDEVICEADDED||e.type==SDL_CONTROLLERDEVICEREMOVED)){
       journeyReturnFence=true;a.inputBarrier();
@@ -1203,7 +1207,7 @@ struct Frontend {
         cachedFilmMenuKey = key;
       }
       Film film(pack);
-      return film.render(nav.time, es, nav.index, nav.opening.muted, nav.hold, &cachedFilmMenu);
+      return film.render(nav.time, es, nav.index, nav.opening.muted, nav.hold, &cachedFilmMenu,openingPad);
     }
     if (nav.page == Page::Title || nav.page == Page::Play)
       return title();

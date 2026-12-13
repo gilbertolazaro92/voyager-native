@@ -1,0 +1,61 @@
+{
+  "id": "190",
+  "tag": "ronda-190",
+  "closure": "cierres/RONDA-190.md",
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.169.0-linux-i686.zip": "ba21d1a406c83727109a9cbf5093475415a8fe2967417b60d448c1bd18afd19d",
+    "/home/user/entregas/voyager-native-0.169.0-linux-i686.json": "ab4c8e8fc012907f50a1f66f163f166fc1290a91338fc215dc4d46e552329210",
+    "/home/user/voyager-native/bin/voyager-native-i686": "67976ac99af3b7869b29f4fc1cd40aabbd30f845be4836597e1bd87ec152d489"
+  },
+  "shared_owners": false,
+  "planning_note": "PLAN PREVIO190: auditoríaeimplementaciónbloqueaperturaChooseReadyFilm. Original1750restaurado/verificado; intro_cabin/film/land/type/score/state+dependenciasarteLandidénticas167porcomparaciónbyteinicial,assets.jsremoviósólotiles,panel_inkañadiósóloSaturn/touch; comprobarfont/logo/framesactualesconoráculo1750freshantesdereescribirartes. MantenerChooseReadybakedsiRGBAcoincideoriginal,rectssecompartenhelperlayout190math1750sinchangedeacciones/gates. ImplementaciónFilmKeysdinámicooriginal1750soundKey/skip/holdopacity/geometría:seleccióndeleyendaBparaúltimaentradamando,envezESCbaked;modoUIephemeralonFrontend.eventpreludio tecladomousepad, sinmodificarmanejadores/rutas/IO. RenderúltimotrameFilmnosalta niarrancamundo;persistenciaOpening/gates/Navigation/audio/Pack/simulacion/formatsmainliterales189. Fondo/actores/scoreseconservansiyaequivalentes;sinexportmasivoniassetregeneradorantiguo. QAoráculoactual1750gates/captions/layout/primitivasFilmKeys+cabinsRGBAfont/logo,CPUbuilder/purity/bounds/holdopacitypad y comparaciónbaseline189encuadressinUIexceptteclas;referenciasindependientesenvectorsscratch,noregenerarhistóricos. SDLAppcoldchooseESEN/Readyinterruptionprefs/sound/timelinedraw/no-world,cancelshortskip/holdcomplete/keyupmouseexitfocus/padmode/640960,replay and Native save-load smoke;reg119/185/188identityscratch +propcompass. AuditoríaactualizapendientesUIglobal:revisiónintegradafinalyarteeditoriallimitations,EM250despuésUI. NoZIPDrivejugablepoda, cierreligero. Detalle verificado durante desarrollo: no hacen falta captions1750 nuevos porque intro_film/intro_type son byteidénticos167y dibujanteFilm entero salvokeysliteral189;seacreditaasíconservación, NO nuevopixeloracleWebmontajecompleto. Oráculofresco sícabinas20/logoexactos/FilmKeys80/gates80/layouts8;CPUstartup1600 con vectoresgate/signal1750 explícitos porquegoldens167ausentes. ArnésSDLdebepasarFrontend.tick ademásdeApp.step igualbucleproducción:elprimerdesarrollo omitíatickynoavanzabahold, corregidofixture sin tocarproducto.",
+  "changed": "Apertura e introducción: cotejo de cabinas/arte originales y teclas de película dinámicas con leyendas de mando, geometría compartida y progreso/opacidad originales; flujo y partidas conservados.",
+  "not_tested": "EM250/FPS/hardware, i686/sanitizadores, audio-mando físicos, paridadvisualglobal ni campaña completa.",
+  "risks": "Raster nativo y CanvasWeb no garantizan igualdad en toda la película; las cabinas sólo se conservan si el cotejo fresco acredita equivalencia. Estado de entrada visual efímero, sin preferencia nueva.",
+  "next": "Recorrido final integrado de menús/paneles y correcciones restantes; después diagnóstico y solución de EM250, sin distribución rutinaria.",
+  "changes": [
+    "rounds/000190-opening-interface.json",
+    "src/opening_ui.hpp",
+    "src/frontend.hpp",
+    "src/startup_film.hpp",
+    "src/build_identity.hpp",
+    "reference/active-version.json",
+    "tests/opening190_tests.cpp",
+    "tests/opening190_sdl_tests.cpp",
+    "tools/opening190-oracle.mjs",
+    "tools/check-opening190.py",
+    "reference/INTERFACE-AUDIT-190.md",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.50.md"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "opening190-focused",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-opening190.py",
+          "focused",
+          "{scratch}"
+        ],
+        "expect": "OPENING190_FOCUSED_PASS",
+        "timeout": 2400
+      }
+    ],
+    "humo": [
+      {
+        "name": "opening190-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-opening190.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "OPENING190_SMOKE_PASS",
+        "timeout": 2400
+      }
+    ]
+  }
+}

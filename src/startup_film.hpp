@@ -1,5 +1,6 @@
 #pragma once
 #include "startup_canvas.hpp"
+#include "opening_ui.hpp"
 namespace vy::startup {
 // Absolute-time translation of intro_land.js / intro_film.js 1.6.7.
 // Static artwork and actor pose sprites are original build-time resources.
@@ -229,7 +230,7 @@ struct Film {
     }
     c.alpha = 1;
   }
-  Canvas render(double t, bool es, int index, bool muted, double hold, Canvas *menu = nullptr) {
+  Canvas render(double t, bool es, int index, bool muted, double hold, Canvas *menu = nullptr, bool pad = false) {
     Canvas c(480, 270);
     int id = t < 12 ? 0 : t < 16 ? 1 : t < 20 ? 2 : 3;
     const double starts[] = {0, 12, 16, 20};
@@ -252,14 +253,7 @@ struct Film {
       p->draw(c, "logo", jr((480 - lw) / 2.), jr((270 - lh) / 2.), lw, lh);
       c.alpha = 1;
     }
-    p->draw(c,
-            std::string("filmKeys_") + (es ? "es" : "en") + "_" + std::to_string(index) + "_" +
-                std::to_string(int(muted)),
-            0, 0, -1, -1, true);
-    auto skip = es ? skip_es : skip_en;
-    c.alpha = hold ? .94 : .81;
-    c.R(skip.x + 3, skip.y + skip.h - 3, jr((skip.w - 6) * hold), 2, "#f5ad74");
-    c.alpha = 1;
+    OpeningUI::drawKeys(c,OpeningUI::keys(480,270,es,pad),index,muted,hold);
     if (t >= 30 && menu) {
       double scale = std::min({480 * .6 / 240, 270 * .68 / 127, 1.8});
       int sw = jr(240 * scale), sh = jr(127 * scale),
