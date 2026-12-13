@@ -4,6 +4,7 @@
 #include "journey_pause_layout.hpp"
 #include "journey_notebooks_layout.hpp"
 #include "journey_local_nav_layout.hpp"
+#include "journey_navigation_layout.hpp"
 #include "journey_pack_layout.hpp"
 #include "journey_trade_layout.hpp"
 #include "journey_bench_data.hpp"
@@ -103,7 +104,7 @@ struct JourneyPanel {
  // and clips every text primitive to rect. No font/texture/GL allocation here.
  struct Paint {enum class Kind {Fill,Text};Kind kind;Rect rect;uint32_t rgba;std::string text;};
  std::vector<Paint>paint()const{
-  std::vector<Paint>out;if(!visible()||orbitMap.open()||returnBook.open()||library.open||gear.open||pauseSheet()||confirming||cargoOpen||tradeOpen||bench.open())return out;
+  std::vector<Paint>out;if(!visible()||atlas.open()||modal=="natural-confirm"||orbitMap.open()||returnBook.open()||library.open||gear.open||pauseSheet()||confirming||cargoOpen||tradeOpen||bench.open())return out;
   auto fill=[&](Rect r,uint32_t color){out.push_back({Paint::Kind::Fill,r,color,{}});};
   auto text=[&](Rect r,const std::string&s,uint32_t color=0xd9e5efff){out.push_back({Paint::Kind::Text,r,color,s});};
   if(visible()){
@@ -464,9 +465,9 @@ struct JourneyPanel {
    }
   }
   if(!out.bench.open()&&!out.tradeOpen&&!out.survey.open&&out.modal!="passcode"&&out.modal!="chest"&&out.modal!="locker"&&out.modal!="name"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen&&bodyTarget.empty())add(Kind::OrbitOpen,"Carta orbital local / destinos",game&&JourneyOrbitMap::available(journey));
-  if(!out.bench.open()&&!out.tradeOpen&&!out.survey.open&&out.modal!="passcode"&&out.modal!="chest"&&out.modal!="locker"&&out.modal!="name"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen&&journey.surfaceActive())add(Kind::BookOpen,"Libro de campo / cabina",game&&journey.bookReason().empty()&&out.modal.empty());
-  if(!out.bench.open()&&!out.tradeOpen&&!out.survey.open&&out.modal!="passcode"&&out.modal!="chest"&&out.modal!="locker"&&out.modal!="name"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen)add(Kind::GearOpen,"Cuaderno EVA / solo consulta",game&&JourneyGearBook::available(journey));
-  if(!out.bench.open()&&!out.tradeOpen&&!out.survey.open&&out.modal!="passcode"&&out.modal!="chest"&&out.modal!="locker"&&out.modal!="name"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.atlas.open()&&!out.gear.open&&!out.library.open&&!confirming&&!out.cargoOpen)add(Kind::AtlasOpen,"Carta estelar / solo consulta",game&&JourneyAtlas::available(journey));
+  if(!out.bench.open()&&!out.tradeOpen&&!out.survey.open&&out.modal!="passcode"&&out.modal!="chest"&&out.modal!="locker"&&out.modal!="name"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen&&bodyTarget.empty()&&journey.surfaceActive())add(Kind::BookOpen,"Libro de campo / cabina",game&&journey.bookReason().empty()&&out.modal.empty());
+  if(!out.bench.open()&&!out.tradeOpen&&!out.survey.open&&out.modal!="passcode"&&out.modal!="chest"&&out.modal!="locker"&&out.modal!="name"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen&&bodyTarget.empty())add(Kind::GearOpen,"Cuaderno EVA / solo consulta",game&&JourneyGearBook::available(journey));
+  if(!out.bench.open()&&!out.tradeOpen&&!out.survey.open&&out.modal!="passcode"&&out.modal!="chest"&&out.modal!="locker"&&out.modal!="name"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.atlas.open()&&!out.gear.open&&!out.library.open&&!confirming&&!out.cargoOpen&&bodyTarget.empty())add(Kind::AtlasOpen,"Carta estelar / solo consulta",game&&JourneyAtlas::available(journey));
   if(!out.bench.open()&&!out.tradeOpen&&!out.survey.open&&out.modal!="passcode"&&out.modal!="chest"&&out.modal!="locker"&&out.modal!="name"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.atlas.open()&&!out.gear.open&&!out.library.open&&!confirming&&!out.cargoOpen&&bodyTarget.empty())add(Kind::SignalsOpen,"LR-01 / cargas de otros mundos",game&&JourneyRecoveryBook::available(journey));
   if(!out.bench.open()&&!out.tradeOpen&&!out.survey.open&&out.modal.empty()&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen&&bodyTarget.empty()&&JourneyHabitatSurvey::available(journey))add(Kind::SurveyOpen,"Replanteo N-01 / fundar con kit",game);
   out.selected=out.buttons.empty()?0:std::min(selected,out.buttons.size()-1);
@@ -506,6 +507,17 @@ struct JourneyPanel {
      switch(b.action){case Controller::Action::ClosePanel:case Controller::Action::SystemsClose:key="back";break;case Controller::Action::EnvironmentOpen:case Controller::Action::EnvironmentClose:key="section";break;case Controller::Action::Upgrade:case Controller::Action::Liner:key="fit";break;case Controller::Action::BuyCore:key="buyCore";break;case Controller::Action::ReactorRecharge:key="charge";break;case Controller::Action::Mill:key="press";break;default:break;}r=L::target(out.bench.view,key);
     }
     out.layout.targets[i]={r.x*2,r.y*2,r.w*2,r.h*2};
+   }
+  }
+  if(out.atlas.open()||out.modal=="natural-confirm"){
+   using L=JourneyNavigationLayout;out.layout.pack=true;out.layout.targets.assign(out.buttons.size(),{});
+   for(size_t i=0;i<out.buttons.size();++i){const auto&b=out.buttons[i];L::Rect a;
+    if(b.kind==Kind::AtlasClose)a=L::close;
+    else if(b.kind==Kind::BodyCancel)a=L::naturalCancel;
+    else if(b.kind==Kind::Game&&b.action==Controller::Action::BeginTransit)a=L::naturalConfirm;
+    else if(b.kind==Kind::Game&&b.action==Controller::Action::Jump)a=L::jumpConfirm;
+    else if(b.kind==Kind::AtlasCommand)switch(b.cargoIndex){case 14:a=L::jumpCancel;break;case 8:a=L::back;break;case 1:a=L::bodyPrevious;break;case 2:a=L::bodyNext;break;case 13:a=L::prepare;break;case 12:a=L::origin;break;case 11:a=L::first;break;case 3:a=L::inspect;break;case 4:a=L::port;break;case 5:a=L::route;break;case 9:a=L::code;break;case 10:a=L::sol;break;}
+    out.layout.targets[i]={a.x*2,a.y*2,a.w*2,a.h*2};
    }
   }
   if(out.orbitMap.open()||out.returnBook.open()){

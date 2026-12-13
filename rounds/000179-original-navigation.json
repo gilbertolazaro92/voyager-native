@@ -1,0 +1,69 @@
+{
+  "id": "179",
+  "tag": "ronda-179",
+  "closure": "cierres/RONDA-179.md",
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.zip": "15cc87fe903d9e24060a2650f247f2572958b9f74d087d759cdac98a5188ddee",
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.md": "e0f69b1da03a4e603ba16c183f49ab480fd10c9e0961cee1a80c341fb28c1298",
+    "/home/user/mantenimiento/limpieza-post142/drive.json": "6a065ce22aa901088188be84f9d41f9cf23043f3b9fd0cb5a2a0fc4c44adff05",
+    "/home/user/mantenimiento/limpieza-post142/resultado.json": "a6a8be65682c0c239a375b206340a3cf47b5b24ed8171dad84de9121463c7c58",
+    "/home/user/voyager-native/bin/voyager-native-i686": "67976ac99af3b7869b29f4fc1cd40aabbd30f845be4836597e1bd87ec152d489",
+    "/home/user/entregas/voyager-native-0.159.0-i686-verificacion.json": "0fb4e14ec56c779e7ea9118c2e3be199ea30923de1d29d3406f3ff3d00d008d1",
+    "/home/user/entregas/voyager-native-0.168.0-linux-i686.zip": "a489d2389cd569745484326b33341c3a9e6838b926c02c1f15ad38d49e3b027b",
+    "/home/user/entregas/voyager-native-0.168.0-linux-i686.json": "916406c317d09b3959e090444e5c74fd1eafc94095d1b44f6457ef47660f7eae",
+    "/home/user/entregas/voyager-native-0.169.0-linux-i686.zip": "ba21d1a406c83727109a9cbf5093475415a8fe2967417b60d448c1bd18afd19d",
+    "/home/user/entregas/voyager-native-0.169.0-linux-i686.json": "ab4c8e8fc012907f50a1f66f163f166fc1290a91338fc215dc4d46e552329210"
+  },
+  "shared_owners": false,
+  "planning_note": "PLANPREVIO179: usuario pide maximizar implementaciones coherentes por ronda. Bloque4vistas: Atlasgalaxia480x270full con proyeccion/catalogo/ruta actuales sinflagsvisitados inventados; ficha sistema originalgalaxy_ui382x185+piePCdetallecuerpo; confirmacion salto nativa explicita mismasacciones/canceldefault/quote/arribofijo; confirmacionnatural originalatlas_chart380x207conresumennativo/sinmineralestimado. Sharedtargets paint/hit full2x; Atlas.hit soloestrellas+flechas,mapa sinactionghost, confirm bloqueaestrellas. Scene/Controller/Chart/owners/formatos/economia literales178. Noimplementarcolonias/flota/fortalezas ni estimaciones/cargas noexistentes. QAoraculoJSoriginalgeometria/paleta; CPUoriginal152/153subsets/cotizaciones/pureza/targets; SDLHostmapa/origen/noorigen/ficha/cancel/default/pad/focus/resize/closed/range/core/nocharge/guarda/reload/salto realpaid+faultsinconsumo+naturalcancel/viajereal. Regresion178SDL adaptar SOLOhelper localdeQA a nuevosfullAtlas/natural conservandohistorico178literalnoejecutadocompatible; regression177literal. QAenfocada+humo, sinZIPDrivejugable. RestoUIyEM250FPSdespuesUI pendientes.",
+  "changed": "Atlas, ficha de sistema, confirmacion de salto y confirmacion de viaje natural con composicion original1750 y controles fullcanvas. Fuentes0.179.0.",
+  "not_tested": "EM250/FPSprincipal, i686/sanitizadores/Appclasico/audio-mando fisicos/paridadglobalUI. SDL152/153/178historicos con coordenadasAtlas/natural laterales no se declaran PASS.",
+  "risks": "Carta conserva proyeccion/ruta nativa sin visitas inventadas; ficha adaptacionPC mantiene todos los datos por cuerpo. Confirmacion salto explicita nativa se conserva aunque originalusaaccion directa. Fortalezas/flota/colonia no a\u00f1adidas.",
+  "next": "Seguir paneles restantes de interfaz y luego diagnosticar/resolver juego principal EM250<10FPS; sin ZIPDrivejugable rutinarios.",
+  "changes": [
+    "rounds/000179-original-navigation.json",
+    "src/journey_navigation_layout.hpp",
+    "src/journey_navigation.hpp",
+    "src/journey_atlas.hpp",
+    "src/journey_panel.hpp",
+    "src/journey_host.hpp",
+    "src/build_identity.hpp",
+    "reference/active-version.json",
+    "tests/navigation179_tests.cpp",
+    "tests/navigation179_sdl_tests.cpp",
+    "tools/navigation179-oracle.mjs",
+    "tools/check-navigation179.py",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.50.md"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "navigation179-focused",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-navigation179.py",
+          "focused",
+          "{scratch}"
+        ],
+        "expect": "NAVIGATION179_FOCUSED_PASS",
+        "timeout": 2400
+      }
+    ],
+    "humo": [
+      {
+        "name": "navigation179-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-navigation179.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "NAVIGATION179_SMOKE_PASS",
+        "timeout": 900
+      }
+    ]
+  }
+}

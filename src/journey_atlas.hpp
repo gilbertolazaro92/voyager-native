@@ -56,9 +56,12 @@ struct JourneyAtlas {
   data=std::move(next);
  }
  std::optional<int>hit(double x,double y)const{
-  if(!data)return {};x/=JourneyBook::scale;y=(y-JourneyBook::top)/JourneyBook::scale;
-  if(remote())return {};
-  auto hit=data->chart.hit(x,y);return hit&&(*hit==0||*hit==8)?std::optional<int>{}:hit;
+  if(!data||confirming||remote()||!std::isfinite(x)||!std::isfinite(y))return {};x/=2;y/=2;
+  // Only map stars and its two direct navigation chevrons. Other controls are
+  // shared Panel targets; never leave a legacy invisible hotspot underneath.
+  auto hit=data->chart.hit(x,y);if(!hit)return {};
+  if(*hit==1||*hit==2||*hit>=2000&&*hit<2032)return hit;
+  return {};
  }
  std::string code()const{return data?data->chart.code():std::string{};}
  startup::Canvas render()const{
