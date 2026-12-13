@@ -65,29 +65,9 @@ struct BookUI {
     return out + (n < 3 ? "" : "..");
   }
   static std::vector<std::string> words(const std::string &s, int w) {
-    std::istringstream input(s);
-    std::string word, row;
-    std::vector<std::string> v;
-    while (input >> word) {
-      if (!row.empty() && width(row + " " + word) > w) {
-        v.push_back(row);
-        row.clear();
-      }
-      if (width(word) >
-          w) { // All original use texts fit individual words at the supported viewport.
-        while (width(word) > w) {
-          size_t n = std::max(1, (w + 1) / 6);
-          v.push_back(word.substr(0, n));
-          word.erase(0, n);
-        }
-        row = word;
-      } else
-        row += (row.empty() ? "" : " ") + word;
-    }
-    if (!row.empty())
-      v.push_back(row);
-    return v;
+    return StartupConsole::words(s,w,1024);
   }
+
   void close() {
     open = false;
     selected = 0;
@@ -171,7 +151,7 @@ struct BookUI {
         controls.push_back({i, r});
         plate(c, r, hot ? "#253e49" : "#152c36", hot ? gold : "#304954");
         text((i < 9 ? "0" : "") + std::to_string(i + 1), x + 7, y + 5, muted);
-        text(known ? (es ? items::catalog[i].es : items::catalog[i].en) : "???", x + 34, y + 5,
+        text(StartupConsole::shorten(known ? (es ? items::catalog[i].es : items::catalog[i].en) : "???",W-44-(book::contains(b.data.unread,i)?40:0)), x + 34, y + 5,
              known ? paper : muted);
         if (book::contains(b.data.unread, i))
           text(es ? "NUEVO" : "NEW", x + W - 7, y + 5, gold, 2);
@@ -183,7 +163,7 @@ struct BookUI {
       const auto &it = items::catalog[sheet];
       plate(c, {x, 27, W, 213}, "#172e38", "#496168");
       c.image(sheetIcon(sheet), x + 10, 33);
-      text(es ? it.es : it.en, x + 49, 36, paper);
+      text(StartupConsole::shorten(es ? it.es : it.en,W-58), x + 49, 36, paper);
       text((es ? "FICHA " : "FILE ") + std::string(sheet < 9 ? "0" : "") +
                std::to_string(sheet + 1),
            x + 49, 51, mint);

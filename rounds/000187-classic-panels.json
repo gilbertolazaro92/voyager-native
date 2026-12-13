@@ -1,0 +1,62 @@
+{
+  "id": "187",
+  "tag": "ronda-187",
+  "closure": "cierres/RONDA-187.md",
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.169.0-linux-i686.zip": "ba21d1a406c83727109a9cbf5093475415a8fe2967417b60d448c1bd18afd19d",
+    "/home/user/entregas/voyager-native-0.169.0-linux-i686.json": "ab4c8e8fc012907f50a1f66f163f166fc1290a91338fc215dc4d46e552329210",
+    "/home/user/voyager-native/bin/voyager-native-i686": "67976ac99af3b7869b29f4fc1cd40aabbd30f845be4836597e1bd87ec152d489"
+  },
+  "shared_owners": false,
+  "planning_note": "PLAN PREVIO187: panelesAppclasicoPackUI/BookUI/recoveryUI. Auditarcabinet/inv_ui/return_panel1750anteseditar;PackBookyacompartenoriginalgeomnorehacerporcosmetica. Mantenerhandlers/actions/controlsids/amount/move/read/collect/guide/ownersliterales186. Sólo render/helperspresentacion. Packacotartitulos/count/botones/notasUTF8sinperderdiagnosticonote;mostrarAIRLOCKrealLinkramp. BookwrapUTF8ytextoacotadossinreescribirreadniuses,oraculowikiUse19ESENygeometriaindex/detail19. LRrendercomposicionoriginal376x192/46x50icon/lecturascaidaanclajecargaresumen/accionesytargetsoriginales;adaptacionLOCALsinmetadatosgalacticoinventados,noJourney. Mostrarpaginadoresrealesreutilizandoboton-1/-2;existenteUIrenderfallbackid/openpermanece. SinAppcambio:handlersusanbuttons/controls. CPUoraculo1750geometrias/uses/textbounds/pureza;AppSDLaccionespackdragkeyboard/mouse/pad/foco,bookreadlocal,LRguideoffcollectfullbagatomic/renderbytes/realF5load/resizing. RegresionpointerGamehistóricaintactamismoTU;reg186identityonlyscratch. Cierreligeroenfocadopresentacionnoduenios;sinDriveZIPjugablelimpieza. DependenciaBookUIwordsconsumidoHostlibrary/gear:añadiregresion177SDLliteralenmismamatrizenfocada,ningunaasercioncambiada.",
+  "changed": "Paneles clásicos: lectura acotada de mochila/bodega y cuaderno; ficha LR con composición1750, anclaje/carga reales y controles compartidos.",
+  "not_tested": "EM250/FPS/hardware, i686/sanitizadores, Appclasicojugablecompleto, audio-mando fisicos, paridadglobalUI.",
+  "risks": "LR del laboratorio es local: no inventa mundo/estrella ni recogida remota. Menús secundarios y carta clásica siguen pendientes.",
+  "next": "Completar páginas secundarias y carta clásica; después diagnosticar y resolver rendimiento EM250. Sin Drive/ZIP/jugable rutinarios.",
+  "changes": [
+    "rounds/000187-classic-panels.json",
+    "src/pack_ui.hpp",
+    "src/field_book_ui.hpp",
+    "src/return_ui.hpp",
+    "src/classic_return_layout.hpp",
+    "src/build_identity.hpp",
+    "reference/active-version.json",
+    "tests/classic187_tests.cpp",
+    "tests/classic187_sdl_tests.cpp",
+    "tools/classic187-oracle.mjs",
+    "tools/check-classic187.py",
+    "reference/INTERFACE-AUDIT-187.md",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.50.md"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "classic187-focused",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-classic187.py",
+          "focused",
+          "{scratch}"
+        ],
+        "expect": "CLASSIC187_FOCUSED_PASS",
+        "timeout": 2400
+      }
+    ],
+    "humo": [
+      {
+        "name": "classic187-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-classic187.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "CLASSIC187_SMOKE_PASS",
+        "timeout": 2400
+      }
+    ]
+  }
+}

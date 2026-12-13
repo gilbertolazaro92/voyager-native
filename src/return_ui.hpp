@@ -1,6 +1,8 @@
 #pragma once
 #include "field_book_ui.hpp"
 #include "recovery.hpp"
+#include "classic_return_layout.hpp"
+#include "journey_local_nav_art178.hpp"
 namespace vy::recovery {
 template <class R> void caseArt(double x, double y, R rect) {
   x = std::floor(x + .5);
@@ -87,69 +89,32 @@ struct UI {
       open = false;
       return out;
     }
-    using U = startup::BookUI;
-    U::plate(out, {52, 39, 376, 192}, "#12232c", "#50656b");
-    out.R(54, 41, 372, 18, "#263b42");
-    out.R(55, 42, 3, 15, box ? "#ffd08b" : "#a6e2d9");
-    startup::uiText(out,
-                    box ? (es ? "CAJA DE RECUPERACIÓN" : "RECOVERY CASE")
-                        : (es ? "LLAVES DE RETORNO" : "RETURN KEYS"),
-                    63, 47, "#f2e7ce");
-    startup::uiText(out, "LR / " + std::to_string(q->id), 67, 70, "#ffd08b");
-    startup::uiText(
-        out, s.selected == q->id ? (es ? "GUIANDO" : "GUIDING") : (es ? "GUARDADA" : "STORED"), 318,
-        70, "#a6e2d9");
-    int used = 0, total = 0;
-    for (auto a : q->load)
-      if (a) {
-        ++used;
-        total += a.n;
-      }
-    startup::uiText(
-        out, std::to_string(used) + (es ? " PILAS / " : " STACKS / ") + std::to_string(total), 67,
-        85, "#b4c4bf");
-    startup::uiText(out,
-                    (es ? "CAÍDA / PROFUNDIDAD " : "FALL / DEPTH ") + std::to_string(int(q->depth)),
-                    67, 99, "#b4c4bf");
-    startup::uiText(out,
-                    q->anchor
-                        ? (es ? "APOYO SEGURO LOCALIZADO" : "SAFE SUPPORT LOCATED")
-                        : (es ? "BUSCANDO APOYO; CARGA A SALVO" : "SEEKING SUPPORT; LOAD KEPT"),
-                    67, 113, "#a6e2d9");
-    int x = 69;
-    for (auto a : q->load) {
-      if (a) {
-        out.image(startup::PackUI::icon(a.id), x, 130);
-        startup::uiText(out, std::to_string(a.n), x, 145, a.favorite ? "#ffd08b" : "#f2e7ce");
-      }
-      x += 21;
-    }
-    int missing = box ? plan(bag, *q).missing : 0;
-    if (missing || notice > 0)
-      startup::uiText(out,
-                      (es ? "FALTAN HUECOS: " : "MISSING SLOTS: ") +
-                          std::to_string(std::max(missing, notice)),
-                      67, 162, "#ffd08b");
-    else
-      startup::uiText(
-          out, es ? "IZQ/DER: FICHA   ARR/ABAJO: ACCIÓN" : "LEFT/RIGHT: CASE   UP/DOWN: ACTION", 67,
-          162, "#b4c4bf");
+    using U=startup::BookUI;using L=startup::ClassicReturnLayout;
+    auto text=[&](const std::string&t,int x,int y,int w,const char*col="#b4c4bf",int align=0){L::text(out,t,x,y,w,col,align);};
+    U::plate(out,L::frame,"#12232c","#50656b");out.R(54,41,372,18,"#263b42");out.R(55,42,3,15,box?"#ffd08b":"#a6e2d9");
+    text(box?(es?"CAJA DE RECUPERACIÓN":"RECOVERY CASE"):(es?"LLAVES DE RETORNO":"RETURN KEYS"),63,47,286,"#f2e7ce");
+    auto found=std::find(r.begin(),r.end(),q->id);int index=found==r.end()?0:int(found-r.begin());text(std::to_string(index+1)+" / "+std::to_string(r.size()),418,47,60,"#b4c4bf",2);
+    U::cut(out,L::portrait,"#263b42");
+    if(box)caseArt(0,0,[&](double x,double y,double w,double h,const char*col){out.R(jr(84+x*1.6),jr(97+y*1.6),std::max(1,jr(w*1.6)),std::max(1,jr(h*1.6)),col);});
+    else for(const auto&a:expedition::localnav178art::key){char col[8];std::snprintf(col,sizeof(col),"#%06x",unsigned(a.color>>8));out.R(64+a.x,65+a.y,a.w,a.h,col);}
+
+    text("LR-"+std::to_string(q->id),114,65,202,"#ffd08b");text(s.selected==q->id?(es?"GUIANDO":"GUIDING"):(es?"GUARDADA":"STORED"),418,65,96,"#a6e2d9",2);
+    text(es?"SUPERFICIE ACTUAL":"CURRENT SURFACE",114,78,304,"#f2e7ce");text(es?"REGISTRO NATIVO / LOCAL":"NATIVE RECORD / LOCAL",114,90,304);
+    int used=0,total=0;const ItemStack*first=nullptr;for(const auto&a:q->load)if(a){++used;total+=a.n;if(!first)first=&a;}
+    text(std::to_string(used)+(es?" PILAS / ":" STACKS / ")+std::to_string(total),114,102,304);
+    out.R(62,118,356,1,"#50656b");
+    auto column=[&](double x){return std::string(es?"COL ":"COL ")+std::to_string(int(std::floor(x/TILE)));};
+    auto depth=[&](double n){return std::string(es?"PROF ":"DEPTH ")+std::to_string(int(n));};
+    text(es?"CAÍDA":"FALL",64,124,50,"#9cb9b6");text(std::string(L::fall(q->kind,es))+" / "+column(q->fall.x)+" / "+depth(q->depth),117,124,301,"#f2e7ce");
+    text(es?"APOYO":"ANCHOR",64,137,50,"#9cb9b6");text(q->anchor?column(q->anchor->x)+" / "+depth(c.depth(*q->anchor)):(es?"BUSCANDO APOYO":"SEEKING SUPPORT"),117,137,301,"#f2e7ce");
+    int missing=box?plan(bag,*q).missing:0;
+    if(missing||notice>0)text((es?"FALTAN HUECOS: ":"MISSING SLOTS: ")+std::to_string(std::max(missing,notice)),240,173,350,"#ffd08b",1);
+    else text(box?(es?"RECOGIDA LOCAL / CARGA SELLADA":"LOCAL COLLECTION / SEALED LOAD"):(es?"GUIAR NO RECOGE / NO VIAJA":"GUIDE DOES NOT COLLECT / NO TRAVEL"),240,173,350,"#b4c4bf",1);
+    if(!missing&&!notice&&r.size()==1&&first){text(es?"CARGA":"CARGO",64,188,50,"#9cb9b6");auto&it=items::catalog[first->id];text(std::string(es?it.es:it.en)+" x"+std::to_string(first->n)+(used>1?" / +"+std::to_string(used-1):""),117,188,301,"#f2e7ce");}
     buttons.clear();
-    for (int i = 0; i < (box ? 2 : 3); ++i) {
-      startup::Box b{66 + i * (box ? 176 : 116), 183, box ? 164 : 108, 22};
-      U::plate(out, b, i == focus ? "#314d4d" : "#12232c", i == focus ? "#a4e1c9" : "#576a6b");
-      startup::uiText(out,
-                      box ? (i ? (es ? "VOLVER" : "BACK") : (es ? "RECOGER" : "COLLECT"))
-                          : (i == 0   ? (es ? "GUIAR" : "GUIDE")
-                             : i == 1 ? (es ? "APAGAR" : "OFF")
-                                      : (es ? "VOLVER" : "BACK")),
-                      b.x + 8, b.y + 7, "#f2e7ce");
-      buttons.push_back({i, b});
-    }
-    startup::uiText(out, "<  " + std::to_string(r.size()) + (es ? " LLAVES  >" : " KEYS  >"), 67,
-                    216, "#9cb9b6");
-    buttons.push_back({-1, {318, 211, 40, 16}});
-    buttons.push_back({-2, {368, 211, 40, 16}});
+    if(r.size()>1){auto a=L::previous(),b=L::next();L::button(out,a,"<",false);L::button(out,b,">",false);buttons.push_back({-1,a});buttons.push_back({-2,b});text(es?"CAMBIAR FICHA / NO VIAJA":"CHANGE RECORD / NO TRAVEL",240,190,282,"#b4c4bf",1);}
+    for(int i=0;i<(box?2:3);++i){auto b=L::action(box,i);L::button(out,b,box?(i?(es?"VOLVER":"BACK"):(es?"RECOGER":"COLLECT")):(i==0?(es?"GUIAR":"GUIDE"):i==1?(es?"APAGAR":"OFF"):(es?"VOLVER":"BACK")),i==focus);buttons.push_back({i,b});}
+
     return out;
   }
 };

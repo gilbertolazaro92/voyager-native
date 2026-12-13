@@ -3,6 +3,7 @@
 #include "inventory.hpp"
 #include "pack_pointer.hpp"
 #include "slots_ui.hpp"
+#include "startup_console.hpp"
 namespace vy::startup {
 // Partial inv_ui.js/pack_ops.js: EVA and seated ground cargo operations; equipment pending.
 // No multiplayer controls are included. PC mouse release/drag036, keyboard and pad035; touch
@@ -404,7 +405,7 @@ struct PackUI {
       controls.push_back({id, {x, y, w, h}, enabled});
       box(x, y, w, h, sel ? MINT : enabled ? LINE : "#2a3b49");
       box(x + 1, y + 1, w - 2, h - 2, sel ? "#25443e" : enabled ? "#203447" : "#172533");
-      text(label, x + w / 2, y + (h - 7) / 2, enabled ? (sel ? "#d5f9de" : INK) : "#85919c", 1);
+      text(StartupConsole::shorten(label,w-6), x + w / 2, y + (h - 7) / 2, enabled ? (sel ? "#d5f9de" : INK) : "#85919c", 1);
     };
     c.alpha = .8;
     c.R(0, 0, 480, 270, "#040913");
@@ -416,7 +417,7 @@ struct PackUI {
     box(x + 1, y + 1, W - 2, 18, "#1b3041");
     box(x + 1, y + 1, 3, 18, MINT);
     text(es ? "MOCHILA" : "INVENTORY", x + 9, y + 6);
-    std::string signal = es ? "SIN ENLACE" : "OUT OF RANGE";
+    std::string signal = link.kind=="ramp" ? (es?"ESCLUSA":"AIRLOCK") : (es ? "SIN ENLACE" : "OUT OF RANGE");
     if (link.withdraw)
       signal = es ? "EN CABINA" : "IN CABIN";
     else if (link.deposit) {
@@ -458,9 +459,7 @@ struct PackUI {
     }
     auto &shown = inv.slots[pending >= 0 ? pending : selected];
     auto *def = shown ? &items::catalog[shown.id] : nullptr;
-    text(def  ? (es ? def->es : def->en)
-         : es ? "HUECO VACÍO"
-              : "EMPTY SLOT",
+    text(StartupConsole::shorten(def ? (es ? def->es : def->en) : es ? "HUECO VACÍO" : "EMPTY SLOT",dw-StartupConsole::width(shown?std::to_string(shown.n)+" / 64":"--")-8),
          dx, gy + 1, def ? GOLD : INK);
     text(shown ? std::to_string(shown.n) + " / 64" : "--", x + W - 10, gy + 1, DIM, 2);
     const char *cats_es[] = {"ORGÁNICO", "MINERAL", "TÉCNICO"},
@@ -539,11 +538,11 @@ struct PackUI {
         msg = es ? "Clic: selecciona. Arrastra: mueve al soltar."
                  : "Click: select. Drag: move on release.";
     }
-    text(msg.substr(0, 66), x + 9, 218, pending >= 0 ? GOLD : MINT);
-    text(pad ? (es ? "A: TOMAR/PONER  B: VOLVER  X: ACC.  Y: CANT.  LB/RB: VISTAS"
+    text(StartupConsole::shorten(msg,W-18), x + 9, 218, pending >= 0 ? GOLD : MINT);
+    text(StartupConsole::shorten(pad ? (es ? "A: TOMAR/PONER  B: VOLVER  X: ACC.  Y: CANT.  LB/RB: VISTAS"
                        : "A: PICK/PLACE  B: BACK  X: ACT.  Y: QTY  LB/RB: VIEWS")
             : es ? "TAB: BODEGA  Q/R: VISTAS  PGUP/DN: PÁG.  F: ACC.  H: CANT."
-            : "TAB: HOLD  Q/R: VIEWS  PGUP/DN: PAGE  F: ACTIONS  H: QTY",
+            : "TAB: HOLD  Q/R: VIEWS  PGUP/DN: PAGE  F: ACTIONS  H: QTY",W-18),
          x + 9, 230, DIM);
     // Same 33x15 ghost geometry/offset/clamps as inv_ui.js; never removes source art/stock.
     if (pointer.hold && pointer.hold->drag && pointer.hold->moved &&
