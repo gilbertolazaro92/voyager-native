@@ -6,6 +6,7 @@
 #include "journey_local_nav_layout.hpp"
 #include "journey_navigation_layout.hpp"
 #include "journey_interior_layout.hpp"
+#include "journey_survey_layout.hpp"
 #include "journey_interior_data.hpp"
 #include "journey_pack_layout.hpp"
 #include "journey_trade_layout.hpp"
@@ -107,7 +108,7 @@ struct JourneyPanel {
  // and clips every text primitive to rect. No font/texture/GL allocation here.
  struct Paint {enum class Kind {Fill,Text};Kind kind;Rect rect;uint32_t rgba;std::string text;};
  std::vector<Paint>paint()const{
-  std::vector<Paint>out;if(!visible()||JourneyInteriorData::accepts(modal)||atlas.open()||modal=="natural-confirm"||orbitMap.open()||returnBook.open()||library.open||gear.open||pauseSheet()||confirming||cargoOpen||tradeOpen||bench.open())return out;
+  std::vector<Paint>out;if(!visible()||survey.open||JourneyInteriorData::accepts(modal)||atlas.open()||modal=="natural-confirm"||orbitMap.open()||returnBook.open()||library.open||gear.open||pauseSheet()||confirming||cargoOpen||tradeOpen||bench.open())return out;
   auto fill=[&](Rect r,uint32_t color){out.push_back({Paint::Kind::Fill,r,color,{}});};
   auto text=[&](Rect r,const std::string&s,uint32_t color=0xd9e5efff){out.push_back({Paint::Kind::Text,r,color,s});};
   if(visible()){
@@ -135,13 +136,6 @@ struct JourneyPanel {
   if(modal=="name"){
    fill({16,326,642,90},0x10212bee);text({26,334,620,18},"PLACA / "+(namePreview.empty()?std::string("SIN NOMBRE VALIDO"):namePreview),0xa6f6d2ff);
    text({26,357,620,18},"Escribe o usa letras del panel. Enter firma; Tab / X / B cancela.");text({26,380,620,18},"Backspace borra / "+std::to_string(nameText.size())+" de 256 bytes. F5 no firma el borrador.");
-  }
-  if(survey.open&&surveyPlan){
-   fill({16,100,642,83},0x10212bee);text({26,108,620,18},survey.confirm?"N-01 / CONFIRMAR CONSUMO DE UN KIT":"REPLANTEO N-01 / SELECCIONA KIT EVA",0xa6f6d2ff);
-   text({26,130,620,18},habitat163::reason(surveyPlan->why),surveyPlan->why.empty()?0xa6f6d2ff:0xff956eff);
-   text({26,151,620,18},"Maletin libre "+std::to_string(surveyKits.first)+" / protegido "+std::to_string(surveyKits.second)+". El plano no reserva stock.");
-   fill({16,385,642,47},0x10212bee);text({26,393,620,18},survey.confirm?"Confirmar consume 1 kit. Cancelar no gasta. Un puesto por mundo.":"Verde valida terreno. Elige kit y confirma aparte. Armario local en camarote; placa pendiente.",0xf4cf82ff);
-   text({26,412,620,18},"Flechas/stick mueven; botones +/-16. F5 guarda partida, no el plano.");
   }
   if(modal=="passcode"){
    fill({100,104,474,120},0x101e28ee);text({116,116,442,22},"CANAL DEL CUSTODIO",0x99e3dbff);
@@ -229,7 +223,7 @@ struct JourneyPanel {
    bool move=ui&&!out.state.paused&&!out.state.blocked;
    add(Kind::SurveyClose,"Cerrar replanteo (no funda)",ui);
    add(Kind::SurveyLeft,"Desplazar -16",move);add(Kind::SurveyRight,"Desplazar +16",move);
-   for(size_t k=0;k<journey.evaStock().slots.size();++k){const auto&a=journey.evaStock().slots[k];if(a&&a.id==5&&!a.favorite){add(Kind::SurveyKit,std::string(survey.slot==int(k)?"KIT ELEGIDO ":"Elegir kit EVA ")+std::to_string(k+1)+" / "+std::to_string(a.n),move);out.buttons.back().cargoIndex=int(k);}}
+   for(size_t k=0;k<journey.evaStock().slots.size();++k){const auto&a=journey.evaStock().slots[k];if(a&&a.id==5&&!a.favorite){add(Kind::SurveyKit,std::string(survey.slot==int(k)?"KIT ELEGIDO ":"Elegir kit EVA ")+std::to_string(k+1)+" / "+std::to_string(a.n),move);out.buttons.back().cargoIndex=int(k);out.buttons.back().cargoQty=a.n;}}
    bool kit=survey.slot>=0&&size_t(survey.slot)<journey.evaStock().slots.size();if(kit){auto&a=journey.evaStock().slots[size_t(survey.slot)];kit=a&&a.id==5&&!a.favorite;}
    bool valid=game&&kit&&out.surveyPlan->why.empty();
    if(survey.confirm)add(Kind::SurveyFound,"CONFIRMAR / consumir 1 kit",valid);
@@ -510,6 +504,15 @@ struct JourneyPanel {
      switch(b.action){case Controller::Action::ClosePanel:case Controller::Action::SystemsClose:key="back";break;case Controller::Action::EnvironmentOpen:case Controller::Action::EnvironmentClose:key="section";break;case Controller::Action::Upgrade:case Controller::Action::Liner:key="fit";break;case Controller::Action::BuyCore:key="buyCore";break;case Controller::Action::ReactorRecharge:key="charge";break;case Controller::Action::Mill:key="press";break;default:break;}r=L::target(out.bench.view,key);
     }
     out.layout.targets[i]={r.x*2,r.y*2,r.w*2,r.h*2};
+   }
+  }
+  if(out.survey.open){
+   using L=JourneySurveyLayout;out.layout.pack=true;out.layout.targets.assign(out.buttons.size(),{});
+   for(size_t i=0;i<out.buttons.size();++i){const auto&b=out.buttons[i];L::Rect a;
+    switch(b.kind){case Kind::SurveyClose:a=L::cancel;break;case Kind::SurveyLeft:a=L::left;break;case Kind::SurveyRight:a=L::right;break;
+     case Kind::SurveyKit:a=L::kit(size_t(b.cargoIndex));break;case Kind::SurveyFound:case Kind::SurveyConfirm:case Kind::SurveyOpen:a=L::build;break;
+     case Kind::Pause:case Kind::Resume:a=L::system(0);break;case Kind::Checkpoint:a=L::system(1);break;case Kind::Reload:a=L::system(2);break;default:break;}
+    out.layout.targets[i]={a.x*2,a.y*2,a.w*2,a.h*2};
    }
   }
   if(JourneyInteriorData::accepts(out.modal)&&!out.confirming){

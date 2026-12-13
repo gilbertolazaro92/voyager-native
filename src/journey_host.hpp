@@ -7,6 +7,7 @@
 #include "journey_local_nav.hpp"
 #include "journey_navigation.hpp"
 #include "journey_interior_panels.hpp"
+#include "journey_survey_panels.hpp"
 #include "journey_trade.hpp"
 #include "journey_bench.hpp"
 #include "habitat_art.hpp"
@@ -431,6 +432,12 @@ public:
    auto nt=[&](const std::string&s,double x,double y,double w,uint32_t c){navText.draw(JourneyVisual::codepoints(s),x,y,{x,y,w+1,11},[&](double xx,double yy,double ww,double hh){nr(xx,yy,ww,hh,c);});};
    if(panel.orbitMap.open()){orbitSprite_.set(panel.orbitMap.render(j,panel.orbitNotice).r);orbitSprite_.draw(rect,0,0,2);JourneyLocalNav::orbit(panel,nr,nt);}
    else JourneyLocalNav::signalCard(panel,nr,nt);
+  }
+  if(panel.survey.open&&!panel.confirming){
+   clip={0,0,960,540};JourneyText surveyText(layout.scale*2,layout.offsetX,layout.offsetY,width_,height_,dw,dh);
+   auto sr=[&](double x,double y,double w,double h,uint32_t c){rect(x*2,y*2,w*2,h*2,c);};
+   auto st=[&](const std::string&s,double x,double y,double w,uint32_t c){surveyText.draw(JourneyVisual::codepoints(s),x,y,{x,y,w+1,11},[&](double xx,double yy,double ww,double hh){sr(xx,yy,ww,hh,c);});};
+   JourneySurveyPanels::draw(panel,sr,st);
   }
   if(JourneyInteriorData::accepts(panel.modal)&&!panel.confirming){
    clip={0,0,960,540};JourneyText interiorText(layout.scale*2,layout.offsetX,layout.offsetY,width_,height_,dw,dh);

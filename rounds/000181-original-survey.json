@@ -1,0 +1,68 @@
+{
+  "id": "181",
+  "tag": "ronda-181",
+  "closure": "cierres/RONDA-181.md",
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.zip": "15cc87fe903d9e24060a2650f247f2572958b9f74d087d759cdac98a5188ddee",
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.md": "e0f69b1da03a4e603ba16c183f49ab480fd10c9e0961cee1a80c341fb28c1298",
+    "/home/user/mantenimiento/limpieza-post142/drive.json": "6a065ce22aa901088188be84f9d41f9cf23043f3b9fd0cb5a2a0fc4c44adff05",
+    "/home/user/mantenimiento/limpieza-post142/resultado.json": "a6a8be65682c0c239a375b206340a3cf47b5b24ed8171dad84de9121463c7c58",
+    "/home/user/voyager-native/bin/voyager-native-i686": "67976ac99af3b7869b29f4fc1cd40aabbd30f845be4836597e1bd87ec152d489",
+    "/home/user/entregas/voyager-native-0.159.0-i686-verificacion.json": "0fb4e14ec56c779e7ea9118c2e3be199ea30923de1d29d3406f3ff3d00d008d1",
+    "/home/user/entregas/voyager-native-0.168.0-linux-i686.zip": "a489d2389cd569745484326b33341c3a9e6838b926c02c1f15ad38d49e3b027b",
+    "/home/user/entregas/voyager-native-0.168.0-linux-i686.json": "916406c317d09b3959e090444e5c74fd1eafc94095d1b44f6457ef47660f7eae",
+    "/home/user/entregas/voyager-native-0.169.0-linux-i686.zip": "ba21d1a406c83727109a9cbf5093475415a8fe2967417b60d448c1bd18afd19d",
+    "/home/user/entregas/voyager-native-0.169.0-linux-i686.json": "ab4c8e8fc012907f50a1f66f163f166fc1290a91338fc215dc4d46e552329210"
+  },
+  "shared_owners": false,
+  "planning_note": "PLAN PREVIO181: bloque replanteo N01, seleccion de hasta16 kits EVA, terreno valido/rechazos, confirmacion separada y segura, pausa/F5/recarga. Composicion plan original1750 supplyPanel: placa superior31px y cuatro controles inferiores21px, mundo/plano conservados; franjaPC de kits16 y almacenamiento/pausa, confirmacion explicita nativa existente. Owner/Scene/Controller/input/habitat163/164 y formatos inmutables180. No cobrar ni reservar al dibujar/seleccionar; cargoQty del botonKit solo dato de cantidad visible, Scene solo usa cargoIndex. QA oraculoJS geom/paletaoriginal ejecutado, CPU subsets originales163/164+scene, SDL cuerpos163/164 adaptados a targets con checks adicionales16kits/rechazos/bordes. Regresion180 con solo identidad esperada adaptada en scratch y176 literal por pausa/recarga. No afirmar historicosSDL163164lateralesPASS. Fuertes/oleadas/F0 aplazados; noZIPDrivejugable; UIglobal aunpendiente y EM250despuesUI.",
+  "changed": "Replanteo N-01 original: terreno y plano visible, seleccion de kit EVA y confirmacion separada de fundacion, controlesPC compartidos por dibujo/raton. Fuentes0.181.0.",
+  "not_tested": "EM250/FPS, hardware, i686/sanitizadores/Appclasico/audio-mando fisicos, paridadglobalUI y SDL163164historicos laterales.",
+  "risks": "Seleccion de kit y confirmacion son adaptacionesPC conservadas; la composicion original no equivale a paridadWeb global. Otros paneles y pulidoHUD pendientes.",
+  "next": "Seguir paneles restantes y pulidoHUD original; despues diagnosticar y resolver rendimiento EM250. Sin ZIPDrivejugable rutinarios.",
+  "changes": [
+    "rounds/000181-original-survey.json",
+    "src/journey_survey_layout.hpp",
+    "src/journey_survey_panels.hpp",
+    "src/journey_panel.hpp",
+    "src/journey_host.hpp",
+    "src/build_identity.hpp",
+    "reference/active-version.json",
+    "tests/survey181_tests.cpp",
+    "tests/survey181_sdl_tests.cpp",
+    "tools/survey181-oracle.mjs",
+    "tools/check-survey181.py",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.50.md"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "survey181-focused",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-survey181.py",
+          "focused",
+          "{scratch}"
+        ],
+        "expect": "SURVEY181_FOCUSED_PASS",
+        "timeout": 2400
+      }
+    ],
+    "humo": [
+      {
+        "name": "survey181-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-survey181.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "SURVEY181_SMOKE_PASS",
+        "timeout": 900
+      }
+    ]
+  }
+}
