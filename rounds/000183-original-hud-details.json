@@ -1,0 +1,67 @@
+{
+  "id": "183",
+  "tag": "ronda-183",
+  "closure": "cierres/RONDA-183.md",
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.zip": "15cc87fe903d9e24060a2650f247f2572958b9f74d087d759cdac98a5188ddee",
+    "/home/user/entregas/voyager-native-0.142.0-linux-x86_64.md": "e0f69b1da03a4e603ba16c183f49ab480fd10c9e0961cee1a80c341fb28c1298",
+    "/home/user/mantenimiento/limpieza-post142/drive.json": "6a065ce22aa901088188be84f9d41f9cf23043f3b9fd0cb5a2a0fc4c44adff05",
+    "/home/user/mantenimiento/limpieza-post142/resultado.json": "a6a8be65682c0c239a375b206340a3cf47b5b24ed8171dad84de9121463c7c58",
+    "/home/user/voyager-native/bin/voyager-native-i686": "67976ac99af3b7869b29f4fc1cd40aabbd30f845be4836597e1bd87ec152d489",
+    "/home/user/entregas/voyager-native-0.159.0-i686-verificacion.json": "0fb4e14ec56c779e7ea9118c2e3be199ea30923de1d29d3406f3ff3d00d008d1",
+    "/home/user/entregas/voyager-native-0.168.0-linux-i686.zip": "a489d2389cd569745484326b33341c3a9e6838b926c02c1f15ad38d49e3b027b",
+    "/home/user/entregas/voyager-native-0.168.0-linux-i686.json": "916406c317d09b3959e090444e5c74fd1eafc94095d1b44f6457ef47660f7eae",
+    "/home/user/entregas/voyager-native-0.169.0-linux-i686.zip": "ba21d1a406c83727109a9cbf5093475415a8fe2967417b60d448c1bd18afd19d",
+    "/home/user/entregas/voyager-native-0.169.0-linux-i686.json": "ab4c8e8fc012907f50a1f66f163f166fc1290a91338fc215dc4d46e552329210"
+  },
+  "shared_owners": false,
+  "planning_note": "PLAN PREVIO183: completar bloque HUD restante171 con nombre real de catalogo (cache un origen sin punteros), bioma bajo pasajero/nave de vegetacion viva, resumen EVA agrupado sin alterar pilas con geometria samples original1750, icono herramienta usando raster nativo existente recortado como toolIcon original, avisos de dos filas sin tapar recuperacion. Mantener Scene/Controller/Journey/input/owners/formatos/economia y tests historicos literales182. Auditoria de paneles y faltantes explicitos, no declarar UIglobal terminada. CPU diferencial samples ejecuta hud.js original verificado, biome/proyeccion/pureza y SDL Host real con casos171 adaptados al arnes183 y regresion182 adaptando solo identidad esperada en scratch, humo binario inmutable. Corregir pack_source_snapshot identidad obsoleta package167: build_identity autoritativo con fallback fake, testear rechazo mismatch/tag. Pedido explicito respaldo Drive actualizado+auxiliares antes limpiar: operacion externa tras cierre, sin nuevos jugables ni eliminar remoto/protocolos. EM250 rendimiento despuesUI; fortalezas/oleadas/F0 aplazados S0normal no.",
+  "changed": "HUD: nombre/bioma vivo, materiales EVA originales, icono real y avisos legibles; respaldo de fuentes con identidad vigente.",
+  "not_tested": "EM250/FPS/hardware, i686/sanitizadores/Appclasico/audio-mando fisicos y paridadglobalUI. Sin jugable nuevo.",
+  "risks": "Toasts temporizados y auditoria completa de todas las pantallas siguen pendientes; resumen EVA es vista, no nueva autoridad.",
+  "next": "Completar auditoria de pantallas restantes y avisos temporizados; despues diagnosticar rendimiento EM250. Respaldo/limpieza explicitamente autorizados esta vez.",
+  "changes": [
+    "rounds/000183-original-hud-details.json",
+    "src/journey_hud.hpp",
+    "src/build_identity.hpp",
+    "reference/active-version.json",
+    "tests/hud183_tests.cpp",
+    "tests/hud183_sdl_tests.cpp",
+    "tools/hud183-oracle.mjs",
+    "tools/check-hud183.py",
+    "tools/pack_source_snapshot.py",
+    "tests/pack_source_snapshot_tests.py",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.50.md"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "hud183-focused",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-hud183.py",
+          "focused",
+          "{scratch}"
+        ],
+        "expect": "HUD183_FOCUSED_PASS",
+        "timeout": 2400
+      }
+    ],
+    "humo": [
+      {
+        "name": "hud183-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-hud183.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "HUD183_SMOKE_PASS",
+        "timeout": 900
+      }
+    ]
+  }
+}

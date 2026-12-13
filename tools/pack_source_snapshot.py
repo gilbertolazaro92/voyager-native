@@ -5,7 +5,7 @@ symlinks and existing output. Includes a Git bundle, all retained code/reference
 except generated/credential paths, and SHA256 manifest. Verifies every ZIP member.
 """
 from pathlib import Path
-import hashlib,json,os,subprocess,sys,tempfile,zipfile
+import hashlib,json,os,re,subprocess,sys,tempfile,zipfile
 SKIP={'.git','.cache','.arena','.local','.npm','.venv','node_modules','__pycache__','bin','build','dist','out','target','coverage'}
 CREDENTIAL={'.env','.netrc','.git-credentials','credentials.json','token.json','tokens.json'}
 def sha(data):return hashlib.sha256(data).hexdigest()
@@ -23,7 +23,16 @@ def pack(root,dest,original=None):
  if dest.exists() or dest.is_relative_to(root):raise RuntimeError('Output must be a new path outside project')
  def git(*args):return subprocess.check_output(['git',*args],cwd=root,text=True).strip()
  if git('diff','--name-only','HEAD') or git('diff','--cached','--name-only'):raise RuntimeError('Tracked worktree must be closed and clean')
- head=git('rev-parse','HEAD');version=json.loads((root/'package.json').read_text())['version'];tag='ronda-'+str(int(version.split('.')[1]))
+ head=git('rev-parse','HEAD')
+ identity=root/'src/build_identity.hpp'
+ if identity.exists():
+  versions=re.findall(r'^#define VY_PORT_VERSION "(0\.\d+\.0)"$',identity.read_text(),re.M)
+  if len(versions)!=1:raise RuntimeError('Invalid authoritative build identity')
+  version=versions[0]
+ else:version=json.loads((root/'package.json').read_text())['version']
+ active=root/'reference/active-version.json'
+ if active.exists() and json.loads(active.read_text()).get('port_source_version')!=version:raise RuntimeError('Active/source identity mismatch')
+ tag='ronda-'+str(int(version.split('.')[1]))
  if git('rev-parse','refs/tags/'+tag)!=head:raise RuntimeError('Missing exact version tag')
  closure='cierres/RONDA-'+str(int(version.split('.')[1]))+'.md'
  if not (root/closure).is_file():raise RuntimeError('Closed round required')

@@ -12,7 +12,7 @@ class PackTests(unittest.TestCase):
   for name in ('bin/game','node_modules/a','.env','tokens.json'):
    p=self.root/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text('MUST NOT UPLOAD')
   p=self.root/'reference/old/oracle.tsv';p.parent.mkdir(parents=True);p.write_text('PRESERVE')
-  ref=self.base/'original137';ref.mkdir();(ref/'package.json').write_text('{"version":"1.7.37"}');(ref/'source.js').write_text('UNMODIFIED ORIGINAL')
+  ref=self.base/'original137';ref.mkdir();(ref/'package.json').write_text('{"version":"1.7.37"}');(ref/'source.js').write_text('UNMODIFIED ORIGINAL');(self.root/'reference').mkdir(exist_ok=True);(self.root/'reference/BASE-1750-DELTA-145.json').write_text('{"files":[]}');self.git('add','.');self.git('-c','user.name=Test','-c','user.email=test@localhost','-c','commit.gpgSign=false','commit','-qm','reference');self.git('-c','tag.gpgSign=false','tag','-f','ronda-128')
   head=self.git('rev-parse','HEAD');result=self.pack(ref)
   with zipfile.ZipFile(self.dest) as z:
    files=z.namelist();manifest=json.loads(z.read('voyager-native/MANIFEST-SNAPSHOT.json'));self.assertEqual(head,manifest['head']);self.assertTrue(result['all_member_sha256_verified']);self.assertTrue(result['reference137_complete']);self.assertIn('voyager-native/reference/old/oracle.tsv',files);self.assertIn('voyager-native/VERSION-GIT.bundle',files);self.assertIn('voyager-native/reference/original-1.7.37/source.js',files)
@@ -20,6 +20,16 @@ class PackTests(unittest.TestCase):
   before=self.dest.read_bytes()
   with self.assertRaises(RuntimeError):self.pack(ref)
   self.assertEqual(before,self.dest.read_bytes());self.assertEqual(head,self.git('rev-parse','HEAD'))
+ def test_authoritative_identity_not_stale_package(self):
+  (self.root/'package.json').write_text('{"version":"0.167.0"}')
+  (self.root/'src/build_identity.hpp').write_text('#define VY_PORT_VERSION "0.128.0"\n')
+  self.git('add','.');self.git('-c','user.name=Test','-c','user.email=test@localhost','-c','commit.gpgSign=false','commit','-qm','identity');self.git('-c','tag.gpgSign=false','tag','-f','ronda-128')
+  self.assertEqual(self.pack()['version'],'0.128.0')
+ def test_active_identity_mismatch_rejected(self):
+  (self.root/'reference').mkdir();(self.root/'reference/active-version.json').write_text('{"port_source_version":"0.127.0"}')
+  self.git('add','.');self.git('-c','user.name=Test','-c','user.email=test@localhost','-c','commit.gpgSign=false','commit','-qm','mismatch');self.git('-c','tag.gpgSign=false','tag','-f','ronda-128')
+  with self.assertRaises(RuntimeError):self.pack()
+  self.assertFalse(self.dest.exists())
  def test_reject_dirty_closed_sources(self):
   (self.root/'src/code.hpp').write_text('UNCOMMITTED')
   with self.assertRaises(RuntimeError):self.pack()
