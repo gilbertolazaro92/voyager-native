@@ -1,5 +1,6 @@
 #pragma once
 #include "build_identity.hpp"
+#include "startup_console.hpp"
 #include "settings_ui.hpp"
 #include "sdl_pad.hpp"
 #include "startup_audio.hpp"
@@ -846,9 +847,9 @@ struct Frontend {
     case Page::Film:
       return i == 1 ? filmSound : (nav.es() ? skip_es : skip_en);
     case Page::Title:
-      return i==6?Box{260,213,204,24}:rootRows[i];
+      return StartupConsole::fit(480,270,7).rows.at(size_t(i));
     case Page::Play:
-      return playRows[i];
+      return StartupConsole::fit(480,270,6).rows.at(size_t(i));
     case Page::Credits:
       return i == 0 ? credits_contact : i == 1 ? credits_replay : credits_back;
     case Page::Slots:
@@ -1117,27 +1118,21 @@ struct Frontend {
       card = "shipOpen";
     if (signal.phase == 3)
       card = "glitch" + std::to_string(int(std::floor(signal.u * 12)));
-    // flight_console.js layout at 480 x 270.
-    std::string page = nav.page == Page::Play ? "play" : "root";
-    int selected = frozen ? 0 : clamp(nav.index, 0, 5);
-    pack.draw(c, "menu_" + page + "_" + (nav.es() ? "es" : "en") + "_" + std::to_string(selected) +
-                     "_" + std::to_string(int(ac)) + "_" +
-                     std::to_string(page == "play" ? int(saved) : 0));
-    pack.draw(c, card, 16, 102 + jr(std::sin(tm * .75)), 224, 118);
-    if(!frozen&&nav.page==Page::Title){
-      c.R(408,41,54,12,"#1c3037");uiText(c,"0"+std::to_string(clamp(nav.index,0,6)+1)+"/07",437,46,"#a1b5a8",1);
-      if(nav.index==6)settingsUI.button(c,rootRows[5],nav.es()?"CREDITOS":"CREDITS",false);
-      settingsUI.button(c,rect(6),nav.es()?"EXPEDICIONES / EXP.":"EXPEDITIONS / EXP.",nav.index==6);
-    }
-    if(!frozen&&nav.page==Page::Play){
-      const char*labels[]={"NUEVA PARTIDA / ALONDRA","CONTINUAR / ULTIMA GUARDADA","CARGAR PARTIDA","EXPORTAR SUPERFICIES ANTIGUAS","IMPORTAR SUPERFICIES ANTIGUAS","VOLVER"};
-      for(int i=0;i<6;++i)settingsUI.button(c,playRows[i],labels[i],nav.index==i);
-    }
-    // Replace only the baked major/minor label; keep original art bytes untouched.
-    c.R(17,20,58,12,"#0c1922");
-    uiText(c,VY_BASE_VERSION,42,23,"#b6c7b9",1);
-    c.R(0,256,170,14,"#101e25");
-    uiText(c,VY_PORT_VERSION " / BASE " VY_BASE_VERSION,85,261,"#b6c7b9",1);
+    // Original dynamic console: all seven native root operations are real rows,
+    // never a seventh overpaint outside a baked six-operation asset.
+    bool play=!frozen&&nav.page==Page::Play;int selected=frozen?0:clamp(nav.index,0,play?5:6);
+    auto f=StartupConsole::fit(480,270,play?6:7);
+    uiText(c,nav.es()?"EDICION NATIVA":"NATIVE EDITION",f.m+8,22,"#d6d6bc");
+    c.R(f.m+1,22,3,7,"#ce7546");pack.draw(c,"logo",f.m+1,43,222,55);
+    pack.draw(c,card,16,102+jr(std::sin(tm*.75)),224,118);
+    StartupConsole::menu(c,play,selected,nav.es());
+    StartupConsole::plate(c,{f.m+1,220,44,15});uiText(c,ac?"AC-01":"VT-02",f.m+6,224,"#f7ecd1");
+    uiText(c,ac?"ALCAUDON":"ALONDRA",f.m+52,224,"#f7ecd1");
+    uiText(c,nav.es()?"NAVE DE EXPEDICION":"EXPEDITION SHIP",f.m+1,238,"#bfd0c4");
+    c.R(0,254,480,16,"#122128");c.R(0,254,480,1,"#5c706e");
+    uiText(c,VY_PORT_VERSION,f.m,260,"#bfd0c4");
+    uiText(c,nav.es()?"FLECHAS / ENTER / ESC":"ARROWS / ENTER / ESC",240,260,"#f7ecd1",1);
+    uiText(c,"BASE " VY_BASE_VERSION,480-f.m,260,"#a5e6cf",2);
     if (!frozen && seedNoticeLife > 0)
       uiText(c, seedNotice, 240, 250, "#ffcf6b", 1);
     return c;
@@ -1146,22 +1141,23 @@ struct Frontend {
     bool es = nav.es();
     std::string lang = es ? "es" : "en";
     if(nav.page==Page::FullSlots||nav.page==Page::FullConfirm){
-      Canvas c(480,270);c.R(0,0,480,270,"#101d24");
-      uiText(c,fullNew?"NUEVA PARTIDA / ALONDRA":"CARGAR PARTIDA / ALONDRA",240,18,"#ffcf6b",1);
+      Canvas c(480,270);c.R(0,0,480,270,"#122128");StartupConsole::plate(c,{8,8,464,254});
+      uiText(c,fullNew?(es?"NUEVA PARTIDA / ALONDRA":"NEW GAME / ALONDRA"):(es?"CARGAR PARTIDA / ALONDRA":"LOAD GAME / ALONDRA"),240,18,"#f8eac4",1);
       if(nav.page==Page::FullSlots){
-        uiText(c,"Mundo completo + vuelo / mismas ranuras del gestor",240,34,"#9bd6be",1);
-        for(int i=0;i<6;++i)settingsUI.button(c,rect(i),std::to_string(i+1)+" / "+fullGame.rows()[i].title,nav.index==i);
-        settingsUI.button(c,rect(6),fullNew?"VOLVER / no reemplaza partidas":"ANTIGUAS / SOLO SUPERFICIE",nav.index==6);
-        uiText(c,fullNew?"Elige VACIA. Crear requiere confirmacion.":"Continuar usa el guardado completo mas reciente.",240,244,"#9bd6be",1);
+        uiText(c,es?"Mundo y vuelo / mismas ranuras del gestor":"World and flight / same manager slots",240,34,"#bfd0c4",1);
+        for(int i=0;i<6;++i)StartupConsole::button(c,rect(i),fullNew?"new":"load",std::to_string(i+1)+" / "+StartupConsole::slotTitle(fullGame.rows()[i].title,es),nav.index==i);
+        StartupConsole::button(c,rect(6),"back",fullNew?(es?"VOLVER / NO REEMPLAZA PARTIDAS":"BACK / NEVER REPLACES SAVES"):(es?"ANTIGUAS / SOLO SUPERFICIE":"LEGACY / SURFACE ONLY"),nav.index==6);
+        auto detail=nav.index>=0&&nav.index<6?StartupConsole::slotTitle(fullGame.rows()[nav.index].title,es)+(fullGame.rows()[nav.index].detail.empty()?"":" / "+fullGame.rows()[nav.index].detail):(es?"Acceso compatible a superficies antiguas.":"Compatible access to legacy surfaces.");
+        StartupConsole::paragraph(c,detail,22,230,436,2,"#bfd0c4",10);
+        uiText(c,fullNew?(es?"Crear requiere confirmacion; elige VACIA.":"Creation needs confirmation; choose EMPTY."):(es?"Se reanuda la fase guardada, sin reiniciar.":"Resumes the saved phase, without resetting."),240,251,"#a5e6cf",1);
       }else{
-        uiText(c,"RANURA "+std::to_string(fullSlot+1),240,54,"#ffffff",1);
+        uiText(c,(es?"RANURA ":"SLOT ")+std::to_string(fullSlot+1),240,54,"#ffffff",1);
         auto detail=fullNew?fullGame.summary():fullGame.rows()[fullSlot].title;
-        // Wrap bounded metadata; never display the complete save payload.
-        for(size_t n=0;n<detail.size()&&n<240;n+=52)uiText(c,detail.substr(n,52),240,80+int(n/52)*16,"#9bd6be",1);
-        uiText(c,fullNew?"Inicio natural. Sin demos ni recursos regalados.":"Mismo mundo, recursos y fase guardados.",240,168,"#ffffff",1);
-        uiText(c,"Cancelar es predeterminado / no sobrescribe Native",240,184,"#ffcf6b",1);
-        settingsUI.button(c,rect(0),fullNew?"CREAR Y JUGAR":"CARGAR",nav.index==0);
-        settingsUI.button(c,rect(1),"CANCELAR",nav.index==1);
+        StartupConsole::paragraph(c,detail,28,80,424,6,"#bfd0c4",12);
+        StartupConsole::paragraph(c,fullNew?(es?"Inicio natural. Sin demos ni recursos regalados.":"Natural start. No demo or free resources."):(es?"Mismo mundo, recursos y fase guardados.":"Same world, resources and saved phase."),28,162,424,2,"#f7ecd1",10);
+        uiText(c,es?"Cancelar predeterminado / no sobrescribe Native":"Cancel by default / never overwrites Native",240,187,"#ffd582",1);
+        StartupConsole::button(c,rect(0),fullNew?"new":"load",fullNew?(es?"CREAR Y JUGAR":"CREATE AND PLAY"):(es?"CARGAR":"LOAD"),nav.index==0);
+        StartupConsole::button(c,rect(1),"back",es?"CANCELAR":"CANCEL",nav.index==1);
       }return c;
     }
     if (nav.page == Page::Seed) {
@@ -1252,21 +1248,8 @@ struct Frontend {
         }
         text(c, "ESC: VOLVER / ENTER: CARGAR", 98, 208, 1, "#abdfc7", false, true);
       } else {
-        std::string line;
-        std::istringstream in(pending);
-        std::string word;
-        int row = 0;
-        while (in >> word) {
-          if (line.size() + word.size() > 44) {
-            text(c, line, 88, 85 + row++ * 12, 1, "#f2e5c5", false, true);
-            line.clear();
-          }
-          if (!line.empty())
-            line += ' ';
-          line += word;
-        }
-        text(c, line, 88, 85 + row * 12, 1, "#f2e5c5", false, true);
-        text(c, "ENTER / ESC: VOLVER", 110, 215, 1, "#abdfc7", false, true);
+        StartupConsole::paragraph(c,pending,88,85,306,10,"#f2e5c5",12);
+        text(c, es?"ENTER / ESC: VOLVER":"ENTER / ESC: BACK", 110, 215, 1, "#abdfc7", false, true);
       }
     }
     return c;

@@ -1,10 +1,12 @@
 #pragma once
 #include "quality.hpp"
+#include "build_identity.hpp"
+#include "startup_console.hpp"
 #include "slots_ui.hpp"
 #include <vector>
 namespace vy::startup {
 // Native replacement for settings_panel.js DOM controls. Structure, values and labels
-// follow 1.6.7; fixed pixel layout is an adaptation, not a CSS-identical rendering.
+// follow the native supported controls; fixed geometry is a PC adaptation, not CSS parity.
 enum class SettingsPage { Home, Audio, Graphics };
 struct SettingControl {
   int id;
@@ -96,7 +98,7 @@ struct SettingsUI {
   void button(Canvas &c, Box b, const std::string &label, bool on, bool chosen = false) const {
     c.R(b.x, b.y, b.w, b.h, chosen ? "#294742" : "#182a30");
     outline(c, b, on ? "#7ee7ef" : chosen ? "#9bd6be" : "#47605c", on ? 1 : .8);
-    uiText(c, label, b.x + b.w / 2, b.y + (b.h - 7) / 2, on ? "#ffffff" : "#cfe3ff", 1);
+    uiText(c, StartupConsole::shorten(label,b.w-12), b.x + b.w / 2, b.y + (b.h - 7) / 2, on ? "#ffffff" : "#cfe3ff", 1);
   }
   Canvas render(const Config &cfg, bool muted, bool es) const {
     Canvas c(480, 270);
@@ -142,7 +144,7 @@ struct SettingsUI {
       for (int i = 0; i < 9; i++)
         slider(c, control(i + 3), es ? namesEs[i] : namesEn[i], cfg.levels[i]);
       button(c, control(12).box, tr(es, "Restablecer niveles", "Reset levels"), focus == 12);
-      uiText(c, tr(es, "Otros efectos: pendientes", "Other effects: pending"), 250, 232, "#7f8db0");
+      uiText(c, tr(es, "Niveles por canal", "Per-channel levels"), 250, 232, "#7f8db0");
     } else {
       uiText(c, tr(es, "Calidad gráfica", "Graphics quality"), 22, 57, "#9bd6be");
       const char *en[] = {"ULTRA LOW", "LOW", "MEDIUM", "HIGH", "ULTRA", "SUPREME"};
@@ -169,12 +171,10 @@ struct SettingsUI {
     std::string foot = status.empty() ? tr(es, "Los cambios se aplican al instante.",
                                            "Changes take effect immediately.")
                                       : status;
-    // Long notices are split into the last two lines; no clipping outside the panel.
-    if (foot.size() > 68) {
-      uiText(c, foot.substr(0, 68), 22, 248, "#ffcf6b");
-      uiText(c, foot.substr(68, 68), 22, 257, "#ffcf6b");
-    } else
-      uiText(c, foot, 22, 250, "#9bd6be");
+    // Word wrapping counts glyphs, never UTF-8 bytes; status stays inside shell.
+    auto lines=StartupConsole::words(foot,436,2);
+    for(size_t i=0;i<lines.size();++i)uiText(c,lines[i],22,lines.size()>1?246+int(i)*9:250,status.empty()?"#9bd6be":"#ffcf6b");
+    uiText(c,VY_PORT_VERSION,458,39,"#bfd0c4",2);
     return c;
   }
   void slider(Canvas &c, SettingControl k, const std::string &label, int v) const {

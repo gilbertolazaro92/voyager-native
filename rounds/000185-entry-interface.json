@@ -1,0 +1,61 @@
+{
+  "id": "185",
+  "tag": "ronda-185",
+  "closure": "cierres/RONDA-185.md",
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.169.0-linux-i686.zip": "ba21d1a406c83727109a9cbf5093475415a8fe2967417b60d448c1bd18afd19d",
+    "/home/user/entregas/voyager-native-0.169.0-linux-i686.json": "ab4c8e8fc012907f50a1f66f163f166fc1290a91338fc215dc4d46e552329210",
+    "/home/user/voyager-native/bin/voyager-native-i686": "67976ac99af3b7869b29f4fc1cd40aabbd30f845be4836597e1bd87ec152d489"
+  },
+  "shared_owners": false,
+  "planning_note": "PLAN PREVIO185: bloqueUIdeentradaAppclasico, reemplazarconsolaraster6filasmasparche7porcomposiciondinamicaconsoleLayout/actionKey1750;7root/6playconrectcompartidodibujoclick,nombresbilinguesyescala480. Mantenerorden/id/semantica/autoridad/store/entradade119literal,accesoEXPsinretirarlo,noanadircrew/multiplayer. Preservarfondo/navecartasoriginalesexistentes(sinpretenderactualizarhorizon/celestial);Film congeladoconmismanuevaconsola. FullSlots/FullConfirmpresentacionadaptadaPCmisma geometriaboton para119compat,slotstatus/detailboundedUTF8yningunpayload,seleccioncanceldefaultintacta. Settingssolorendertexto/noopcionesfalsas/version/lineasUTF8sinpartirnoowner/config/inputchanges;PortalsettingsNOanadirsinruntime. AuditoriaAppclasico explicita residual, nofinUI/noperformanceantesUI. QAoraculoJS1750freshlayout/actionrects,CPUgeometria/textobounds/pureza/corpus,ApprealSDLmenu/settings/FullSlotscancel/focus/resizes/createF5resumeclasicoaccesible;reg119Apprealconsemanticaliteralesy184Hostconsoloversionadaptadaenscratch, settingshistoricosliterales. Se modificasoloFrontendres/render/rect+SettingsUIrender,NOAppmainniacciones/eventos/controller/owners/IO/schemaeconomia;QA enfocada proporcional conAppcompilado,nomatrizcompartidaporcostumbre. Preservarhistoricos/entregas ynoDriveZIPjugable/limpieza. ACLARACIONQApreoficial: golden167noestanlocales; ejecutarsettings_tests.cppLITERALcongoldensgeneradosdesdeoriginal1750enSCRATCH,identificadoscomotales,noreescribirreferenciahistorica. Reg119secompilaenmismoTUrenameentrysin cambiarningunaasercionysereporta conteoseparado. Humo185creaexplicitamentedesdetitulo\u2192HostF5\u2192Continua,sin dependerdel119largo.",
+  "changed": "Entrada: consola din\u00e1mica original para portada/Jugar; selecci\u00f3n y confirmaci\u00f3n de partidas legibles; ajustes con textos acotados y auditor\u00eda transversal expl\u00edcita.",
+  "not_tested": "EM250/FPS/hardware, i686/sanitizadores/Appclasicojugablecompleto, audio-mando fisicos, paridadglobalUI, portal y accesibilidadDOM.",
+  "risks": "Cambios s\u00f3lo de presentaci\u00f3n; conserva acciones/guardado. Fondo y nave de portada conservan recursos previos; App cl\u00e1sico todav\u00eda tiene vistas heredadas.",
+  "next": "Completar vistas de interfaz pendientes seg\u00fan auditor\u00eda185; despu\u00e9s diagnosticar y resolver rendimiento EM250. Sin Drive/ZIP/jugable rutinarios.",
+  "changes": [
+    "rounds/000185-entry-interface.json",
+    "src/startup_console.hpp",
+    "src/frontend.hpp",
+    "src/settings_ui.hpp",
+    "src/build_identity.hpp",
+    "reference/active-version.json",
+    "reference/INTERFACE-AUDIT-185.md",
+    "tests/entry185_tests.cpp",
+    "tests/entry185_sdl_tests.cpp",
+    "tools/entry185-oracle.mjs",
+    "tools/check-entry185.py",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.50.md"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "entry185-focused",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-entry185.py",
+          "focused",
+          "{scratch}"
+        ],
+        "expect": "ENTRY185_FOCUSED_PASS",
+        "timeout": 2400
+      }
+    ],
+    "humo": [
+      {
+        "name": "entry185-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-entry185.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "ENTRY185_SMOKE_PASS",
+        "timeout": 900
+      }
+    ]
+  }
+}
