@@ -1,0 +1,60 @@
+{
+  "id": "189",
+  "tag": "ronda-189",
+  "closure": "cierres/RONDA-189.md",
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.169.0-linux-i686.zip": "ba21d1a406c83727109a9cbf5093475415a8fe2967417b60d448c1bd18afd19d",
+    "/home/user/entregas/voyager-native-0.169.0-linux-i686.json": "ab4c8e8fc012907f50a1f66f163f166fc1290a91338fc215dc4d46e552329210",
+    "/home/user/voyager-native/bin/voyager-native-i686": "67976ac99af3b7869b29f4fc1cd40aabbd30f845be4836597e1bd87ec152d489"
+  },
+  "shared_owners": false,
+  "planning_note": "PLAN PREVIO189: carta consultiva App clásico: sistema local y remoto, plano de salas y atlas galáctico como bloque coherente. Preservar main.cpp/owners/formatos/manejadores/eventos/command/control targets/hit/projection literal188. Console.draw delega compositor nuevo ClassicCatalogUI; mismo layout PC 480x270 necesario por lista/puertas reales y sin acciones viaje. Carta toma fondo/órbitas/selección/paleta starmap_ui1750; botones chartButton atlas_chart1750 exactos en geometría nativa; plano conserva diagrama verdadero y acciones, mostrar consultivo/aplazado sin inventar abordaje. Galaxia ya proyección/estrellas/ruta originalcompatible: conservar Chart.draw compartido con Journey, envolver sólo para labels UTF8 acotadas y botones chartButton sin cambiar Journey. No sumar sistema de visitas/multiplayer/transito inexistente, no tocar F0 o autoridad. Fuentes nuevas renderonly + catalog_console include/draw + identidad/docs. QA oracle1750 chartButton exacto, geometría orbital/proyección/tema y fondo seeded; CPU manyseeds/layout/hit/purityUTF8/recttextbounds/drawbudget, legacy Console59/stellar66 CPU si corpora disponibles, SDL App real key/mouse/wheel/pad/focus/640960 local→plan puertas→galaxy→remote→back, F5 blocked/redrawpure/save-load unchanged; literal59App + regnavigation179Host por shared Chart guard; smoke Native save/load real. UI pendiente auditoria intro/ChooseReadyFilm; estimación subjetiva10–15% restante no porcentaje certificado. Cierre proporcional, sin ZIPDrivejugablepoda. Hallazgo QA189: control9 no tiene accionratón enConsole::commandhistórico; conservaracciones, representarlo como leyenda C/Xno botón, probarcopiaporC/mandofísicovirtualX. NoañadirhandlerSDLninuevaoperaciónporcosmética. QApreliminar:66Appfallóaserciónversionfresh27porrecetaactualNative30(geodesdesde115),nodebidoalrenderownersliteral188. UsarfixturesREALESNative24–29App066preservados072ySHAmanifestantesdelascomparaciones, sin modificaraserciones/expectedversionyconservarfallolog. Documentarfixtureadapter, noafirmar66sourceenteroinalterado.",
+  "changed": "Carta consultiva clásica: mapas local/remoto, plano de salas y atlas con botones1750, textos acotados y distinción de consulta sin viaje; acciones y propietarios intactos.",
+  "not_tested": "EM250/FPS/hardware, i686/sanitizadores, apertura/intro1750 completa, audio-mando físicos, paridadglobalUI.",
+  "risks": "AdaptaciónPC consultiva: no reproduce controles de viaje Web ni añade datos de visitas/sondeos inexistentes. Esquema de sala no es una visita.",
+  "next": "Auditar apertura/intro y diferencias finales de interfaz; después diagnosticar/resolver EM250. Sin ZIP/Drive/jugable rutinarios.",
+  "changes": [
+    "rounds/000189-classic-catalog.json",
+    "src/classic_catalog_ui.hpp",
+    "src/catalog_console.hpp",
+    "src/build_identity.hpp",
+    "reference/active-version.json",
+    "tests/catalog189_tests.cpp",
+    "tests/catalog189_sdl_tests.cpp",
+    "tools/catalog189-oracle.mjs",
+    "tools/check-catalog189.py",
+    "reference/INTERFACE-AUDIT-189.md",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.50.md"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "catalog189-focused",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-catalog189.py",
+          "focused",
+          "{scratch}"
+        ],
+        "expect": "CATALOG189_FOCUSED_PASS",
+        "timeout": 2400
+      }
+    ],
+    "humo": [
+      {
+        "name": "catalog189-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-catalog189.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "CATALOG189_SMOKE_PASS",
+        "timeout": 2400
+      }
+    ]
+  }
+}

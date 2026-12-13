@@ -1,0 +1,10 @@
+// Independent original1750 map/font-independent geometry and actual chartButton.
+import fs from 'node:fs';import vm from 'node:vm';import path from 'node:path';
+const[root,out]=process.argv.slice(2);fs.mkdirSync(out,{recursive:true});const raw=n=>fs.readFileSync(root+'/src/game/'+n+'.js','utf8'),load=n=>raw(n).replace(/^import[\s\S]*?;/gm,'').replace(/export /g,'');const rows=[];
+const c={};vm.createContext(c);vm.runInContext(load('util')+';globalThis.rng=makeRng;',c);
+const bg={makeRng:c.rng};vm.createContext(bg);const source=raw('starmap_ui');vm.runInContext(source.slice(source.indexOf('const fondos'),source.indexOf('function circulo'))+';globalThis.bg=fondo;',bg);
+for(const seed of [0,1,4,41,12345,2147483648,4294967295])rows.push({kind:'stars',seed,points:bg.bg({seed},480,270).estrellas});
+const k={};vm.createContext(k);vm.runInContext(load('atlas_chart')+';globalThis.key=chartButton;',k);for(const box of [{x:8,y:224,w:62,h:18},{x:140,y:224,w:116,h:18},{x:403,y:7,w:69,h:18},{x:238,y:243,w:84,h:19}])for(const bright of [true,false]){let rects=[],texts=[];const can={fillStyle:'',fillRect(x,y,w,h){rects.push([x,y,w,h,this.fillStyle]);}};k.drawText=(c,s,x,y,color,scale,align)=>texts.push([s,x,y,color,scale,align]);k.key(can,box,'MAP',bright);rows.push({kind:'button',box,bright,rects,texts});}
+const cx=vm.createContext({console}),cache=new Map();function mod(p){if(cache.has(p))return cache.get(p);const m=new vm.SourceTextModule(fs.readFileSync(p,'utf8'),{context:cx,identifier:p});cache.set(p,m);return m;}const m=mod(root+'/src/game/starsystem.js');await m.link((s,r)=>mod(path.resolve(path.dirname(r.identifier),s)));await m.evaluate();const api=m.namespace;
+for(const seed of [0,1,4,41,12345,2147483648,4294967295]){const s=api.makeSystem(seed),l=api.layout(s,480,270);rows.push({kind:'positions',seed,layout:l,points:api.visitables(s).map(b=>({id:b.id,...api.posEnMapa(s,b,0,l)}))});}
+fs.writeFileSync(out+'/catalog189.jsonl',rows.map(JSON.stringify).join('\n')+'\n');console.log('CATALOG189_ORIGINAL_ORACLE_PASS rows='+rows.length+' chartButtons=8 stars=630');

@@ -2,6 +2,7 @@
 #include "catalog_origin.hpp"
 #include "meadow_watch.hpp"
 #include "stellar_chart.hpp"
+#include "classic_catalog_ui.hpp"
 // In-game PC reference console; deliberately cannot travel, install a body or write a save.
 namespace vy::survey {
 struct Rect {int x=0,y=0,w=0,h=0;bool contains(double a,double b)const{return std::isfinite(a)&&std::isfinite(b)&&a>=x&&a<x+w&&b>=y&&b<y+h;}};
@@ -105,40 +106,8 @@ struct Console {
  }
  template<class RectFn,class TextFn,class Line>void draw(bool es,RectFn rect,TextFn text,Line line)const{
   if(!open||!system)return;
-  if(galaxyView){chart.draw(es,rect,text);return;}
-  rect(0,0,480,270,"#081722");rect(0,0,480,29,"#142d3a");
-  text(remoteView?(es?"SISTEMA / CONSULTA":"SYSTEM / REFERENCE"):(es?"CATALOGO / CONSULTA":"CATALOGUE / REFERENCE"),8,10,"#a5f6d9");
-  text(remoteView?(chart.star()->id+" / "+chart.star()->name+(es?" / REFERENCIA CRUDA - SIN VIAJE":" / RAW REFERENCE - NO TRAVEL")):origin?((es?"AQUI: ":"HERE: ")+origin->body+(es?" / SUPERFICIE VINCULADA - SIN VIAJE":" / LINKED SURFACE - NO TRAVEL")):(es?"NO VINCULADO A ESTA SUPERFICIE - SIN VIAJE":"NOT BOUND TO THIS SURFACE - NO TRAVEL"),8,35,"#f0c47a");
-  if(remoteView)text(chart.notice.empty()?chart.code():chart.notice,8,45,"#a5f6d9");
-  rect(306,51,1,168,"#2d4c5b");
-  text((es?"SEMILLA ":"SEED ")+std::to_string(system->seed),8,202,"#91aebc");
-  if(!plan){
-   auto l=catalog::layout(*system,480,270);
-   for(const auto &b:system->bodies)if(b.kind=="planeta")ellipse(8+l.cx*.6,34+l.cy*.7,(l.gap+b.dist*l.scale)*.6,(l.gap+b.dist*l.scale*l.flatten)*.7,"#203848",line);
-   disc(8+l.cx*.6,34+l.cy*.7,5,system->starTint.c_str(),rect);
-   for(size_t i=0;i<ids.size();++i){auto loc=catalog::resolve(*system,ids[i]);auto p=catalog::position(*system,loc,0,l);double x=8+p.x*.6,y=34+p.y*.7;const char *col=loc.station?system->yard->tint.c_str():system->bodies[loc.index].tint.c_str();int r=std::max(2,int(p.r*.6));if(loc.station)rect(x-r,y-r,r*2+1,r*2+1,col);else{disc(x,y,r,col,rect);if(system->bodies[loc.index].rings.value_or(false))ellipse(x,y,r+3,std::max(2.,r*.4),"#7893a2",line);}if(i==selected){rect(x-r-3,y-r-3,r*2+7,1,"#a5f6d9");rect(x-r-3,y+r+3,r*2+7,1,"#a5f6d9");text(ids[i],int(x)+r+3,int(y)-2,"#a5f6d9");}}
-  }else if(station&&!station->nodes.empty()){
-   const auto &n=station->nodes.at(room);text(es?"PLANO / NO ES UNA VISITA":"PLAN / NOT AN INTERIOR VISIT",8,56,"#f0c47a");
-   text(n.id+" / "+n.type,8,70,"#a5f6d9");
-   // Width-correct schematic, not replacement station artwork. Doors link to actual node ids.
-   double k=280./std::max(1,n.width);rect(12,104,280,64,"#19313d");rect(12,167,280,2,"#7b9eab");
-   for(const auto &a:n.anchors){double x=12+a.x*k,w=std::max(3.,a.w*k);rect(x-w/2,167-a.h*.7,w,a.h*.7,a.kind=="npc-01"?"#e7bc7e":"#7198aa");}
-   int row=0;for(const auto &d:n.doors){double x=12+d.x*k;rect(x-2,143,4,25,"#a5f6d9");text(d.to,12+row*92,177,"#a5f6d9");++row;}
-   text(std::to_string(n.width)+" PX / "+std::to_string(n.doors.size())+(es?" PUERTAS":" DOORS"),8,188,"#91aebc");
-  }
-  size_t first=selected>=18?selected-17:0;
-  for(size_t i=first;i<ids.size();++i){int y=55+int(i-first)*9;if(y+9>219)break;if(i==selected)rect(310,y,162,9,"#244856");const auto &id=ids[i];auto b=system->find(id);std::string name=b?b->name:system->yard->name;text(((!remoteView&&origin&&id==origin->body?">":" ")+id+" "+name).substr(0,26),312,y+1,i==selected?"#a5f6d9":"#b2c7ce");}
-  auto b=body();std::string detail;
-  if(b)detail=b->id+" / "+b->type+" / "+std::to_string(b->temperature)+" C / "+std::to_string(b->width)+" T / "+(es?"RIESGO ":"RISK ")+std::to_string(b->danger)+(b->fortress.value_or(false)?" / FORT":"");
-  else detail=es?"ASTILLERO / PLANO DISPONIBLE / NO ABORDAJE":"SHIPYARD / PLAN AVAILABLE / NO BOARDING";
-  text(detail,8,212,"#e0ded0");
-  if(b&&watch::eligible(*b)){auto r=meadowReading();std::string label=r==watch::Reading::Yes?(es?"VIGILIA PRADERA: CONFIRMADA":"MEADOW WATCH: CONFIRMED"):r==watch::Reading::Possible?(es?"VIGILIA PRADERA: POSIBLE":"MEADOW WATCH: POSSIBLE"):(es?"VIGILIA PRADERA: AUSENTE GUARDADA":"MEADOW WATCH: SAVED ABSENCE");rect(8,190,292,10,"#081722");text(label,8,192,"#f0c47a");}
-  if(b&&b->kind=="planeta"&&(b->type=="scorched"||b->type=="frozen")){auto r=probeReading();std::string label=r==ProbeReading::Sleeping?(es?"SONDA: DORMIDA":"PROBE: SLEEPING"):r==ProbeReading::Active?(es?"SONDA: ACTIVA":"PROBE: ACTIVE"):r==ProbeReading::Inactive?(es?"SONDA: INACTIVA":"PROBE: INACTIVE"):r==ProbeReading::Absent?(es?"SONDA: AUSENCIA GUARDADA":"PROBE: SAVED ABSENCE"):(es?"SONDA: NO SONDEADA":"PROBE: NOT SURVEYED");rect(8,190,292,10,"#081722");text(label,8,192,"#f0c47a");}
-  for(auto c:controls()){if(c.command>=100)continue;rect(c.box.x,c.box.y,c.box.w,c.box.h,"#24404d");std::string label;
-   switch(c.command){case 7:label=es?"G: GALAXIA":"G: GALAXY";break;case 8:label=es?"G: VOLVER ATLAS":"G: BACK TO ATLAS";break;case 0:label=es?"CERRAR":"CLOSE";break;case 1:label=es?"ANTERIOR":"PREVIOUS";break;case 2:label=es?"SIGUIENTE":"NEXT";break;case 3:label=plan?(es?"VOLVER AL MAPA":"BACK TO MAP"):(es?"VER PLANO":"VIEW PLAN");break;case 4:label="< SALA";if(!es)label="< ROOM";break;case 5:label=es?"SALA >":"ROOM >";break;}
-   text(label,c.box.x+4,c.box.y+6,"#e0ded0");}
-  text(es?"FLECHAS: ELEGIR  TAB: PLANO  G: ATLAS  ESC: CERRAR":"ARROWS: SELECT  TAB: PLAN  G: ATLAS  ESC: CLOSE",8,249,"#91aebc");
-  text(es?"MANDO: X ATLAS  A PLANO  B CERRAR  LB/RB SALA":"PAD: X ATLAS  A PLAN  B CLOSE  LB/RB ROOM",8,259,"#91aebc");
+  if(galaxyView)ClassicCatalogUI::galaxy(*this,es,rect,text);
+  else ClassicCatalogUI::local(*this,es,rect,text,line);
  }
 };
 } // namespace vy::survey

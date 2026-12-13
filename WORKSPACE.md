@@ -1,6 +1,6 @@
-# Voyager Native — estado de fuentes0.177.0
+# Voyager Native — estado de fuentes0.189.0
 
-Fuentes **0.177.0 / base1.7.50 parcial**. Visor171, inventario172, cuatro paneles ORBE173 y cinco vistas de taller/ingeniería174 integrados en Expediciones; gestor/bitácora175 y pausa/confirmaciones176 adaptados aPC; libro de campo y cuaderno EVA177 a lienzo completo; mapas y otros paneles siguen en migración. Último jugable169, sin estos cambios y con informe de rendimiento EM250 pendiente de diagnóstico.
+Fuentes **0.189.0 / base1.7.50 parcial**. Menús y paneles de Expediciones171–184, entrada/ajustes185, HUD y pausa clásicos186, carga/cuadernos/LR187, formularios secundarios188 y carta consultiva clásica189 integrados. Pendientes: auditoría de apertura/intro y revisión final de diferencias; no se declara paridadglobal de interfaz. Último jugable169, sin estos cambios; rendimiento EM250 pendiente de diagnóstico después de completarUI.
 
 En la fundación N-01: En Expediciones, sobre suelo libre,
 abre **Replanteo N-01 / fundar con kit**, elige una pila EVA no favorita y revisa
@@ -806,3 +806,11 @@ Fuentes0.188.0/base1.7.50 parcial: controles y créditos dinámicos con marcos/b
 `reference/INTERFACE-AUDIT-188.md` documenta la frontera y QA. `main.cpp`, manejadores/IO deFrontend, modelos, formatos y propietarios siguen literales187; el helper compartido sólo añade los signos originalescontact/resume. QA enfocada contraoriginal1750 fresco, AppSDL/GL14, flujoreal guardar→exportar→importar→cargar, no-clobber/cancelaciones y regresiones185/119/187/puntero más exchange histórico con fixtures1750 aislados; resultados oficiales en `cierres/RONDA-188.md`.
 
 **PendienteUI:** carta/consola clásica y auditoría dedicada deapertura/intro; no son pendientes completoslos paneles186/187 ni FullSlots/FullConfirm/Settings185. No se declara paridadglobal, i686/sanitizadores, hardware/FPS ni audio/mando físicos. EM250<10FPS sigue despuésdeUI, sin mejora acreditada. Sin ZIP/Drive/jugable/limpieza; respaldo183 y entregas169 preservados.
+
+## Ronda189 — carta consultiva clásica y vistas relacionadas
+
+Fuentes0.189.0/base1.7.50 parcial: carta local/remota, plano de salas y atlas del App clásico comparten ahora el tratamiento original1750 de carta/botones, conservando proyección, controles y acciones nativas. Fondo determinista90estrellas, órbitas/selección/anillos, información real acotada por glifosUTF8 y planos con puertas reales. S0ordinaria y fortalezas aplazadas se distinguen expresamente. El atlas no altera elrender compartido conJourney: sólo se adaptan aquí sus etiquetas/teclas; C/X es leyenda de copia por teclado/mando, no botónratón inerte.
+
+`reference/INTERFACE-AUDIT-189.md` detalla adaptaciónPC y límites. `main.cpp`, Frontend, `stellar::Chart`, propietarios, modelos, entrada/acciones/hit y formatos permanecen literales188; sólo cambia el dibujo deConsole mediante compositor sin estado. QA original1750, CPU64semillas, regresiones59/66, AppSDL/GL14 y Host179, guardado/cargaNative real y consulta local→plano→atlas→sistema→volver; resultados oficiales en `cierres/RONDA-189.md`.
+
+**PendienteUI:** auditoría de apertura/introChoose/Ready/Film, arte editorial y correcciones de revisión integrada. La estimación comunicada de10–15% restante era aproximada **antes de189**, por bloques, no una certificación deparidadglobal. No se afirma pixelperfect de cuerpos/mapas ni modelo deexploración inexistente. EM250<10FPS sigue después deUI, sin causa ni mejora medida. Sin i686/sanitizadores, hardware/FPS ni audio/mando físicos, ZIP/Drive/jugable/poda; respaldo183 y entregas169 preservados.
