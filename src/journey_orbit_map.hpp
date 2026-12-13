@@ -19,7 +19,7 @@ struct JourneyOrbitMap {
  static catalog::Layout layout(const catalog::System&s){auto l=catalog::layout(s,480,220);l.cy+=20;return l;}
  catalog::Position point(size_t n)const{if(!open()||n>=data->ids.size())throw std::runtime_error("Invalid orbital UI index");return catalog::position(data->system,catalog::resolve(data->system,data->ids[n]),0,layout(data->system));}
  std::optional<size_t>hit(double x,double y)const{
-  if(!open()||!std::isfinite(x)||!std::isfinite(y))return {};x/=JourneyBook::scale;y=(y-JourneyBook::top)/JourneyBook::scale;
+  if(!open()||!std::isfinite(x)||!std::isfinite(y))return {};x/=2;y/=2;
   if(x<0||x>=480||y<26||y>=216)return {};
   // Closest centre inside hit radius; stable catalogue order breaks overlaps.
   std::optional<size_t>best;double score=1e100;

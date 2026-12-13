@@ -4,6 +4,7 @@
 #include "journey_pack.hpp"
 #include "journey_pause.hpp"
 #include "journey_notebooks.hpp"
+#include "journey_local_nav.hpp"
 #include "journey_trade.hpp"
 #include "journey_bench.hpp"
 #include "habitat_art.hpp"
@@ -422,11 +423,12 @@ public:
    if(panel.cargoOpen)JourneyPack::draw(panel,pr,pt);else if(panel.tradeOpen)JourneyTrade::draw(panel,pr,pt);else JourneyBench::draw(panel,pr,pt);
   }
   for(const auto&paint:panel.paint()){clip=paint.rect;if(paint.kind==JourneyPanel::Paint::Kind::Fill)rect(clip.x,clip.y,clip.w,clip.h,paint.rgba);else text(paint.text,clip.x,clip.y,paint.rgba);}
-  if(panel.orbitMap.open()){
-   clip={0,0,674,445};rect(0,0,674,445,0x091722ff);orbitSprite_.set(panel.orbitMap.render(j,panel.orbitNotice).r);orbitSprite_.draw(rect,0,JourneyBook::top,JourneyBook::scale);
-  }
-  if(panel.returnBook.open()){
-   clip={0,0,674,445};rect(0,0,674,445,0x091722ff);signalSprite_.set(panel.returnBook.render().r);signalSprite_.draw(rect,0,JourneyBook::top,JourneyBook::scale);
+  if(panel.orbitMap.open()||panel.returnBook.open()){
+   clip={0,0,960,540};JourneyText navText(layout.scale*2,layout.offsetX,layout.offsetY,width_,height_,dw,dh);
+   auto nr=[&](double x,double y,double w,double h,uint32_t c){rect(x*2,y*2,w*2,h*2,c);};
+   auto nt=[&](const std::string&s,double x,double y,double w,uint32_t c){navText.draw(JourneyVisual::codepoints(s),x,y,{x,y,w+1,11},[&](double xx,double yy,double ww,double hh){nr(xx,yy,ww,hh,c);});};
+   if(panel.orbitMap.open()){orbitSprite_.set(panel.orbitMap.render(j,panel.orbitNotice).r);orbitSprite_.draw(rect,0,0,2);JourneyLocalNav::orbit(panel,nr,nt);}
+   else JourneyLocalNav::signalCard(panel,nr,nt);
   }
   if(panel.atlas.open()){
    clip={0,0,674,445};rect(0,0,674,445,0x091722ff);atlasSprite_.set(panel.atlas.render().r);atlasSprite_.draw(rect,0,JourneyBook::top,JourneyBook::scale);

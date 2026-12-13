@@ -3,6 +3,7 @@
 #include "journey_ink.hpp"
 #include "journey_pause_layout.hpp"
 #include "journey_notebooks_layout.hpp"
+#include "journey_local_nav_layout.hpp"
 #include "journey_pack_layout.hpp"
 #include "journey_trade_layout.hpp"
 #include "journey_bench_data.hpp"
@@ -102,7 +103,7 @@ struct JourneyPanel {
  // and clips every text primitive to rect. No font/texture/GL allocation here.
  struct Paint {enum class Kind {Fill,Text};Kind kind;Rect rect;uint32_t rgba;std::string text;};
  std::vector<Paint>paint()const{
-  std::vector<Paint>out;if(!visible()||library.open||gear.open||pauseSheet()||confirming||cargoOpen||tradeOpen||bench.open())return out;
+  std::vector<Paint>out;if(!visible()||orbitMap.open()||returnBook.open()||library.open||gear.open||pauseSheet()||confirming||cargoOpen||tradeOpen||bench.open())return out;
   auto fill=[&](Rect r,uint32_t color){out.push_back({Paint::Kind::Fill,r,color,{}});};
   auto text=[&](Rect r,const std::string&s,uint32_t color=0xd9e5efff){out.push_back({Paint::Kind::Text,r,color,s});};
   if(visible()){
@@ -504,6 +505,15 @@ struct JourneyPanel {
     else if(b.kind==Kind::Game){std::string key;
      switch(b.action){case Controller::Action::ClosePanel:case Controller::Action::SystemsClose:key="back";break;case Controller::Action::EnvironmentOpen:case Controller::Action::EnvironmentClose:key="section";break;case Controller::Action::Upgrade:case Controller::Action::Liner:key="fit";break;case Controller::Action::BuyCore:key="buyCore";break;case Controller::Action::ReactorRecharge:key="charge";break;case Controller::Action::Mill:key="press";break;default:break;}r=L::target(out.bench.view,key);
     }
+    out.layout.targets[i]={r.x*2,r.y*2,r.w*2,r.h*2};
+   }
+  }
+  if(out.orbitMap.open()||out.returnBook.open()){
+   using L=JourneyLocalNavLayout;out.layout.pack=true;out.layout.targets.assign(out.buttons.size(),{});
+   for(size_t i=0;i<out.buttons.size();++i){const auto&b=out.buttons[i];L::Rect r;
+    switch(b.kind){case Kind::OrbitClose:r=L::mapClose;break;case Kind::OrbitPrevious:r=L::mapPrevious;break;case Kind::OrbitNext:r=L::mapNext;break;case Kind::OrbitAccept:r=L::mapTravel;break;
+     case Kind::SignalsClose:r=L::signalClose;break;case Kind::SignalsPrevious:r=L::signalPrevious;break;case Kind::SignalsNext:r=L::signalNext;break;case Kind::SignalAtlas:r=L::signalAtlas;break;case Kind::SignalOrbit:r=L::signalOrbit;break;
+     case Kind::Game:if(b.action==Controller::Action::RecoverySelect)r=L::signalGuide;else if(b.action==Controller::Action::RecoveryCollect)r=L::signalCollect;break;default:break;}
     out.layout.targets[i]={r.x*2,r.y*2,r.w*2,r.h*2};
    }
   }
