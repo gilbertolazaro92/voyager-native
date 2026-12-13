@@ -1,4 +1,5 @@
 #include "build_identity.hpp"
+#include "classic_hud.hpp"
 #include "presentation_view.hpp"
 #include "hardware_report.hpp"
 #include "assets.hpp"
@@ -912,7 +913,7 @@ struct App {
       }
     }
   }
-  static startup::Box pauseBox(int i){return {139,69+i*24,202,23};}
+  static startup::Box pauseBox(int i){return startup::ClassicHUD::pauseRow(i);}
   void pauseAction(int i){
     if(i==0){paused=false;front.audio.play("packClose",.56);}
     else if(i==1)front.openSlots(true,startup::Page::Game);
@@ -997,16 +998,8 @@ struct App {
   void drawReturns(){auto rect=[&](double x,double y,double w,double h,const char*c){ink.rect(x,y,w,h,SceneArt::color(startup::rgb(c)));};for(const auto&q:rescue.rows)if(q.anchor){double x=view().width()/2+wrapDelta(cameraX+view().width()/2,q.anchor->x,world.width()),y=q.anchor->y-cameraY;if(x>-16&&x<view().width()+16&&y>-2&&y<view().height()+20)recovery::caseArt(x,y,rect);}if(rescue.echo&&rescue.echo->anchor){auto p=*rescue.echo->anchor;recovery::caseArt(view().width()/2+wrapDelta(cameraX+view().width()/2,p.x,world.width()),p.y-cameraY,[&](double x,double y,double w,double h,const char*c){ink.rect(x,y,w,h,SceneArt::color(startup::rgb(c),1-rescue.echoTime/.62));});}}
   void drawReturnHUD(){
     if(front.nav.page!=startup::Page::Game)return;
-    if(vital.enabled){ink.rect(395,45,72,2,SceneArt::color(startup::rgb("#182e39")));ink.rect(395,45,72*vital.health/100,2,SceneArt::color(startup::rgb(vital.health<30?"#db8170":"#9edec8")));ink.text("EVA "+std::to_string(int(std::round(vital.health))),395,34,SceneArt::color(startup::rgb("#e7e1c7")));}
     if(packUI.open&&!rescue.rows.empty()){ink.rect(318,7,82,16,SceneArt::color(startup::rgb("#263b42")));ink.text(front.nav.es()?"L: LLAVES":"L: KEYS",322,12,SceneArt::color(startup::rgb("#a6e2d9")));}
-    if(encounter.enabled){
-      ink.rect(395,49,72,2,SceneArt::color(startup::rgb("#182e39")));ink.rect(395,49,72*encounter.shield.value/100,2,SceneArt::color(startup::rgb("#9cbfe6")));
-      if(access.free()&&!paused&&!help&&!settings&&!packUI.open&&!bookUI.open&&!returnUI.open&&!catalogConsole.open){
-        ink.rect(7,78,96,14,Color{.04f,.085f,.11f,.9f});ink.text(encounter.unit.fire?"V / FIRE":"V / DRILL",11,81,SceneArt::color(startup::rgb("#e7e1c7")));
-        if(encounter.unit.fire)for(int i=0;i<8;i++)ink.rect(11+i*10,94,8,3,SceneArt::color(startup::rgb(i<encounter.unit.bars()?(encounter.unit.lock?"#e1814c":"#ffd582"):"#374957")));
-        if(encounter.post&&encounter.post->state==1)ink.text(front.nav.es()?"SONDA / PULSO":"PROBE / PULSE",180,55,SceneArt::color(startup::rgb("#efb4cf")));
-      }
-    }
+    if(encounter.enabled&&encounter.post&&encounter.post->state==1&&!paused&&!help&&!settings&&!packUI.open&&!bookUI.open&&!returnUI.open&&!catalogConsole.open)ink.text(front.nav.es()?"SONDA / PULSO":"PROBE / PULSE",180,55,SceneArt::color(startup::rgb("#efb4cf")));
     if(auto q=rescue.get(rescue.selected);q&&!paused&&!returnUI.open&&!catalogConsole.open&&!packUI.open){std::string tag="LR-"+std::to_string(q->id)+" / ";if(q->anchor){double dx=wrapDelta(player.x,q->anchor->x,world.width()),dy=q->anchor->y-player.y;tag+=(dx<-8?"W ":dx>8?"E ":"")+std::to_string(int(std::floor(std::hypot(dx,dy)/16+.5)))+" / "+std::to_string(int(returnContext().depth(*q->anchor)));}else tag+=front.nav.es()?"BUSCANDO APOYO":"SEEKING SUPPORT";ink.rect(8,61,std::min(460,int(tag.size()*6+8)),12,Color{.04f,.085f,.11f,.86f});ink.text(tag,12,64,SceneArt::color(startup::rgb("#99e3db")));}
     if(rescue.phase){ink.rect(0,0,W,H,Color{.04f,.085f,.11f,.65f});ink.rect(130,110,220,45,SceneArt::color(startup::rgb("#102026")));ink.text(rescue.phase==1?(front.nav.es()?"EVA-01 / SEÑAL PERDIDA":"EVA-01 / SIGNAL LOST"):(front.nav.es()?"SINCRONIZANDO EVA":"SYNCING EVA"),142,121,SceneArt::color(startup::rgb("#f1e6c8")));ink.rect(142,144,196*(rescue.phase==1?1-rescue.time/1.3:rescue.time/.8),2,SceneArt::color(startup::rgb("#99e3db")));}
   }
@@ -1326,43 +1319,16 @@ struct App {
       ink.end();
       return;
     }
-    ink.rect(0, 0, W, 27, {.025f, .055f, .07f, .94f});
-    ink.rect(0, 26, W, 1, {.25f, .41f, .43f, 1});
-    ink.text("VOYAGER / NATIVO", 10, 7, MINT);
-    ink.text(VY_PORT_VERSION " - BASE " VY_BASE_VERSION " / PARCIAL", 240, 7, AMBER);
-    std::ostringstream info;
-    info << qualities[config.quality].id << " / ";
-    if (fps < 0)
-      info << "VALIDACION";
-    else
-      info << int(fps) << " FPS";
-    info << " / F2 AJUSTES";
-    ink.text(info.str(), 10, 17, {.69f, .78f, .77f, 1});
-    if(catalogueOrigin)ink.text((catalogueOrigin->body+" / "+planetName).substr(0,40),235,17,MINT);
-    ink.rect(0, 239, W, 31, {.025f, .055f, .07f, .96f});
-    ink.text("JET", 10, 245, MINT);
-    ink.rect(37, 245, 53, 5, {.15f, .26f, .28f, 1});
-    ink.rect(38, 246, 51 * player.fuel / 100, 3, MINT);
-    ink.text("TIERRA " + std::to_string(bag[0]) + "  ROCA " + std::to_string(bag[1]) + "  SACO " +
-                 std::to_string(inventory.used()) + "/16",
-             108, 245);
-    auto hintContext=access.free()?startup::PCGuide::Context::EVA:
-      access.seated()?startup::PCGuide::Context::Cabin:
-      access.phase=="approach"?startup::PCGuide::Context::Approach:startup::PCGuide::Context::Transit;
-    ink.text(startup::PCGuide::hint(hintContext,controls.mode==pc::Mode::Pad,front.nav.es()),
-             10,258,{.64f,.75f,.76f,1});
-    environment::badge(
-        environment::exposure(world, player, access), front.nav.es(), 6, 32,
-        [&](int x, int y, int w, int h, RGB c) { ink.rect(x, y, w, h, SceneArt::color(c)); },
-        [&](const char *label, int x, int y, RGB c) { ink.text(label, x, y, SceneArt::color(c)); });
+    bool visor=!help&&!settings&&!paused&&!packUI.open&&!bookUI.open&&!returnUI.open&&!catalogConsole.open;
+    auto hudRect=[&](double x,double y,double w,double h,uint32_t c){ink.rect(x,y,w,h,Color{uint8_t(c>>24)/255.f,uint8_t(c>>16)/255.f,uint8_t(c>>8)/255.f,uint8_t(c)/255.f});};
+    auto hudText=[&](const std::string&t,double x,double y,uint32_t c){startup::ClassicHUD::glyphText(hudRect,t,x,y,c);};
+    if(visor){auto context=access.free()?startup::PCGuide::Context::EVA:access.seated()?startup::PCGuide::Context::Cabin:access.phase=="approach"?startup::PCGuide::Context::Approach:startup::PCGuide::Context::Transit;
+      startup::ClassicHUD::draw(ground,front.nav.es(),controls.mode==pc::Mode::Pad,hour(),startup::PCGuide::hint(context,controls.mode==pc::Mode::Pad,front.nav.es()),notice,noticeLife,fps,hudRect,hudText);
+    }
     if(lampButtonVisible()) {
       double mx,my;bool held;aim(mx,my,held);lighting::Button b;
       lighting::button(b,lamp,b.contains(mx,my),[&](int x,int y,int w,int h,const char*c){ink.rect(x,y,w,h,SceneArt::color(startup::rgb(c)));},
         [&](const char*label,int x,int y,const char*c){ink.text(label,x-5,y,SceneArt::color(startup::rgb(c)));});
-    }
-    if (noticeLife > 0) {
-      ink.rect(6, 224, 468, 12, {.04f, .08f, .1f, .94f});
-      ink.text(notice.substr(0, 75), 11, 226, AMBER);
     }
     // Do not allocate/upload an entirely transparent overlay during ordinary EVA.
     if(!help&&!settings&&!paused&&!packUI.open&&!bookUI.open&&!returnUI.open&&!catalogConsole.open && (bookLive() || fieldBook.message))
@@ -1383,10 +1349,7 @@ struct App {
       front.drawSettings(ink, config);
     if(packUI.open)drawReturnHUD();
     if (paused && !help && !settings && !packUI.open && !bookUI.open && !returnUI.open&&!catalogConsole.open) {
-      panel(134,43,212,174,front.nav.es()?"PAUSA":"PAUSED");
-      const char* es[]={"CONTINUAR","GUARDAR","CARGAR","AJUSTES","AYUDA / MANDO","TITULO / AUTO"};
-      const char* en[]={"RESUME","SAVE","LOAD","SETTINGS","HELP / GAMEPAD","TITLE / AUTO"};
-      for(int i=0;i<6;++i){auto b=pauseBox(i);ink.rect(b.x,b.y,b.w,b.h,i==pauseIndex?Color{.16,.29,.31,1}:Color{.07,.13,.16,1});ink.text(front.nav.es()?es[i]:en[i],b.x+8,b.y+8,i==pauseIndex?AMBER:WHITE);}
+      startup::ClassicHUD::pause(front.nav.es(),pauseIndex,hudRect,hudText);
     }
     ink.end();
   }

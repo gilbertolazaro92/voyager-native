@@ -1,0 +1,113 @@
+{
+  "id": "186",
+  "tag": "ronda-186",
+  "closure": "cierres/RONDA-186.md",
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.169.0-linux-i686.zip": "ba21d1a406c83727109a9cbf5093475415a8fe2967417b60d448c1bd18afd19d",
+    "/home/user/entregas/voyager-native-0.169.0-linux-i686.json": "ab4c8e8fc012907f50a1f66f163f166fc1290a91338fc215dc4d46e552329210",
+    "/home/user/voyager-native/bin/voyager-native-i686": "67976ac99af3b7869b29f4fc1cd40aabbd30f845be4836597e1bd87ec152d489"
+  },
+  "shared_owners": false,
+  "planning_note": "PLAN PREVIO186: bloquevisor ypausaAppclasico (Gameexperimentalnoeliminar). RendererClassicHUDconstsurfaceStateusa JourneyInk/samples/toolIcon/biome ywrapHUD184, sincrearJourney/secondowner,nomodeloparainventaraltitud/exploracion/vitaldeshabilitado. ReemplazarbandastecnicasJetbagporplacas1750,nombremundoreal/bioma/reloj/vidaescudoconocidos/fuelreal/muestrasEVA/hintmultilinea/noticereadonlyexistinglife. AdaptacionPC conservarposicionesHotspottool7,78,96,19/lamp139,52/book216,22/catalog349,32/LR8,61;reservarlosenlayoutavisos, nodibujarbotonesbag/menuinertes. Evitarduplicarvitals/tool drawReturnHUD;mantenerLR/recovery/packkeys comooverlayreadonly,ackqueUIrecoverygeneralquedapendiente. Pauseoriginalhud.renderPause480x270con6accionesnativas,mismarectdibujoclicknuevo,semandtica/orden/padkeysintactos. MainSOLOinclude/render/drawReturnHUD/pauseBoxpermitidosliteralresto185;NOstep/event/action/IO/owners/input/config/economia/formatos. CPUoraculo1750readout+pausegeometry,rendererbounds/obstacles/purezaactualStatecorpus;ApprealSDLGameF5/reloadbyteexactoredraw/diskquiet/hint/clippedtool/toggleexisting/foco/help/settings/inventory/pause6actionskeymousepad/640960,regguidehistoricaAppintactayentry185soloversionadaptada. CompilarAppharnessnojugable; QA enfocadaporrenderonlynomatrizcostumbre,documentarparidadparcialypendientesUIantesEM250. SinDriveZIPjugable/limpieza.",
+  "changed": "App clásico: visor de superficie con placas, datos reales, ayudas completas y avisos sin solapes; pausa con composición original y rectángulos compartidos.",
+  "not_tested": "EM250/FPS/hardware, Appclasicojugablecompleto, SDLsan/i686App, audio-mando fisicos, paridadglobalUI, exploracion persistente.",
+  "risks": "App clásico sigue siendo laboratorio terrestre sin vuelo completo; salud/escudo deshabilitados no se representan como medidores reales. Conserva menús heredados restantes.",
+  "next": "Completar paneles clásicos y páginas secundarias pendientes; después diagnosticar y resolver rendimiento EM250. Sin Drive/ZIP/jugable rutinarios.",
+  "changes": [
+    "rounds/000186-classic-hud.json",
+    "src/classic_hud.hpp",
+    "src/main.cpp",
+    "src/build_identity.hpp",
+    "reference/active-version.json",
+    "tests/classic186_tests.cpp",
+    "tests/classic186_sdl_tests.cpp",
+    "tools/classic186-oracle.mjs",
+    "tools/check-classic186.py",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.50.md",
+    "reference/INTERFACE-AUDIT-186.md"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "classic186-focused",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-classic186.py",
+          "focused",
+          "{scratch}"
+        ],
+        "expect": "CLASSIC186_FOCUSED_PASS",
+        "timeout": 2400
+      }
+    ],
+    "humo": [
+      {
+        "name": "classic186-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-classic186.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "CLASSIC186_SMOKE_PASS",
+        "timeout": 900
+      }
+    ],
+    "normal": [
+      {
+        "name": "classic186-native",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-classic186.py",
+          "native",
+          "{scratch}"
+        ],
+        "expect": "CLASSIC186_NATIVE_PASS",
+        "timeout": 2400
+      }
+    ],
+    "i686": [
+      {
+        "name": "classic186-i686",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-classic186.py",
+          "i686",
+          "{scratch}"
+        ],
+        "expect": "CLASSIC186_I686_PASS",
+        "timeout": 2400
+      }
+    ],
+    "sanitizadores": [
+      {
+        "name": "classic186-sanitizers",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-classic186.py",
+          "sanitizers",
+          "{scratch}"
+        ],
+        "expect": "CLASSIC186_SANITIZERS_PASS",
+        "timeout": 2400
+      }
+    ],
+    "sdl_gl": [
+      {
+        "name": "classic186-sdl",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-classic186.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "CLASSIC186_SDL_PASS",
+        "timeout": 2400
+      }
+    ]
+  },
+  "qa_reason": "main.cpp triggers complete gate automatically; all six groups run. Changes limited by literal guard to render, drawReturnHUD, pause geometry and include; no shared authority edited. CPU native/i686/ASanUBSan and actual AppSDL/entry185/119/guide plus real save/reload smoke. No distributable built."
+}
