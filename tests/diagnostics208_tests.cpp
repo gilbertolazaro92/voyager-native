@@ -1,0 +1,24 @@
+#include "../src/journey_diagnostics.hpp"
+#include <sstream>
+#include <string>
+#include <new>
+namespace heap208 {bool fail=false;size_t calls=0;}
+void*operator new(std::size_t n){++heap208::calls;if(heap208::fail)throw std::bad_alloc();if(auto p=std::malloc(n?n:1))return p;throw std::bad_alloc();}void operator delete(void*p)noexcept{std::free(p);}void operator delete(void*p,std::size_t)noexcept{std::free(p);}void*operator new[](std::size_t n){return ::operator new(n);}void operator delete[](void*p)noexcept{::operator delete(p);}void operator delete[](void*p,std::size_t)noexcept{::operator delete(p);}
+using D=vy::expedition::JourneyDiagnostics;size_t checks208=0;static void ck208(bool v,const char*s){++checks208;if(!v)throw std::runtime_error(s);}template<class F>static void bad208(F fn){bool caught=false;try{fn();}catch(const std::exception&){caught=true;}ck208(caught,"208 invalid sample rejected");}
+int main(){try{
+ static_assert(sizeof(D)<16*1024);D d(false);auto initial=d.snapshot();ck208(!initial.enabled&&!initial.collecting,"208 disabled by default");{auto t=d.measure(D::Render);}d.record(D::Render,999);ck208(d.snapshot().timers[D::Render].total==0,"208 disabled no measurement");std::ostringstream out;d.report(out);ck208(out.str().empty(),"208 disabled no output");
+ d.start();for(size_t t=0;t<D::TimerCount;++t)for(int i=1;i<=1000;++i)d.record(D::Timer(t),i);auto s=d.snapshot();
+ for(auto a:s.timers)ck208(a.samples==240&&a.total==1000&&a.mean==880.5&&a.p50==880&&a.p95==988&&a.p99==998&&a.max==1000,"208 recent240 ring and nearest-rank percentiles exact");
+ auto copy=s;d.record(D::Render,0);ck208(copy.timers[D::Render].total==1000&&d.snapshot().timers[D::Render].total==1001,"208 immutable independent snapshot");
+ d.pause();d.record(D::Render,999);{auto t=d.measure(D::Update);}ck208(d.snapshot().enabled&&!d.snapshot().collecting&&d.snapshot().timers[D::Render].total==1001,"208 pause retains values without collecting");
+ d.start();{auto t=d.measure(D::Render);d.reset();}s=d.snapshot();ck208(s.enabled&&s.collecting&&s.timers[D::Render].total==0,"208 reset invalidates old in-flight scopes");
+ {auto t=d.measure(D::Render);d.pause();d.start();}ck208(d.snapshot().timers[D::Render].total==0,"208 pause/restart fences old scopes");
+ try{auto t=d.measure(D::Update);throw std::runtime_error("expected");}catch(const std::exception&){}ck208(d.snapshot().timers[D::Update].total==0,"208 failed operation not counted completed");
+ {auto t=d.measure(D::Update);}ck208(d.snapshot().timers[D::Update].total==1,"208 live RAII clock records one CPU sample");
+ for(double v:{-1.,double(INFINITY),double(NAN),86400001.})bad208([&]{d.record(D::Update,v);});bad208([&]{d.record(D::Timer(7),0);});
+ D::Counters c;c.drawableW=960;c.drawableH=540;c.pixels=960*540;c.hasVegetation=true;c.treeCandidates=3;c.treeTotal=200;d.counters(c);auto g=d.snapshot().counters;ck208(g.pixels==518400&&g.treeCandidates==3&&g.treeTotal==200,"208 gauges explicit actual dimensions/entities");d.pause();c.pixels=0;d.counters(c);ck208(d.snapshot().counters.pixels==518400,"208 pause also freezes counters");d.report(out);ck208(out.str().find("p95=")!=std::string::npos&&out.str().find("CPU_submission_not_GPU_or_FPS=1")!=std::string::npos,"208 report honest CPU scope and percentiles");d.disable();out.str("");d.report(out);ck208(out.str().empty()&&!d.snapshot().enabled,"208 disable stops reporting");
+ d.reset();d.start();auto before=heap208::calls;heap208::fail=true;for(int k=0;k<5000;++k){d.record(D::Update,k%99);{auto t=d.measure(D::Render);}auto local=d.snapshot();if(local.timers[D::Render].samples>240)std::abort();}d.pause();for(int k=0;k<1000;++k){auto t=d.measure(D::Update);}heap208::fail=false;ck208(heap208::calls==before,"208 record scoped timers snapshot no heap");
+ // Opt-in is exact and terminal-only; periodic report and one partial-tail report.
+ std::string prior=std::getenv("VOYAGER_DIAGNOSTICS")?std::getenv("VOYAGER_DIAGNOSTICS"):"";setenv("VOYAGER_DIAGNOSTICS","0",1);{D x;ck208(!x.active(),"208 environment zero stays off");}setenv("VOYAGER_DIAGNOSTICS","true",1);{D x;ck208(!x.active(),"208 exact1 required for optin");}setenv("VOYAGER_DIAGNOSTICS","1",1);std::ostringstream capture;auto*saved=std::cout.rdbuf(capture.rdbuf());{D x;for(int i=0;i<241;++i)x.record(D::Render,.1);}std::cout.rdbuf(saved);if(prior.empty())unsetenv("VOYAGER_DIAGNOSTICS");else setenv("VOYAGER_DIAGNOSTICS",prior.c_str(),1);std::string text=capture.str();size_t headers=0,p=0;while((p=text.find("native_host window=240",p))!=std::string::npos){++headers;++p;}ck208(headers==2&&text.find("total=241")!=std::string::npos,"208 periodic report plus final partial report");
+ std::cout<<"DIAGNOSTICS208_CPU_PASS checks="<<checks208<<" bits="<<sizeof(void*)*8<<" bounded_bytes="<<sizeof(D)<<" capacity=240 timers=6 no_heap=1\n";return 0;
+ }catch(const std::exception&e){heap208::fail=false;std::cerr<<"DIAGNOSTICS208_CPU_FAIL "<<e.what()<<'\n';return 1;}}

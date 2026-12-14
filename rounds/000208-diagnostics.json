@@ -1,0 +1,55 @@
+{
+  "id": "208",
+  "tag": "ronda-208",
+  "closure": "cierres/RONDA-208.md",
+  "shared_owners": false,
+  "planning_note": "ANTESproducto, tras207PASScommit2bb6f. Continuar ordenintentarTODAS. Bloque54nativo:profiler Host optin VOYAGER_DIAGNOSTICS=1 terminal/noHUD, 240samples6timers conp50p95p99meanmax, enabled/pause/reset/snapshot API; RAIIguarddisabledsinclockalloc; countersrealesderenderpagesterraincache/biomixsky/vegetacion/dimensionespixels. NoinventarcountershitmissStratainexistentes ni tocarsimulacion/App/State/Strata/calidad/formatos. Hookframe/draw/background/terrain/flora/lighting. Auditar52(perfilconstexpr/cachesya206/arcoWebnativesinaunarte) y56(JourneycubiertoAppclasicono) documentandohonesto. QACPU64/32/SAN porringbounds+ydisabledreset/staleguards, SDLHostdisabledvsactiveRGBA/modeldiskexactos/toggle/pause/reset/gauges; mismoarnes arranque/F5/carga yenvoptin terminal. SinUI203duplicarporhabitodespues207. baselineexterna. NoZIPDrive. Opciones51ypendientesglobalesnoafirmarhechas.",
+  "changed": "Diagnostico de rendimiento Host optativo con240 muestras por temporizador, percentiles y contadores reales de render/caches/vegetacion en terminal; controles start/pause/reset/snapshot sin persistencia ni HUD. Auditoria52/56 delimita equivalencias y pendientes. Fuentes0.208.0.",
+  "not_tested": "Opciones51/adaptativo/escala interna, arco orbital aun sin arte nativo, indices55 de otros consumidores, LowLight diurna en Appclasico, hardware/FPS/audio-mando fisicos, Appglobal/SDL32SAN/campanaWeb. Sin paquete ni Drive.",
+  "risks": "Timers miden CPU de cada llamada sin forzar glFinish; no son tiemposGPU niFPS. Diagnostico optin tiene coste de medir e imprimir; apagado no consulta reloj ni modifica modelo/GL/calidad. No llamar counters inexistentes hit/miss de Strata.",
+  "next": "Completar opciones51 en bloque UI/renderer explicito manteniendo defaults y paso de simulacion; cerrar LowLightAppclasico56 con QAcompartida, y otros consumidores55/arco52 cuando exista su ruta nativa.",
+  "changes": [
+    "rounds/000208-diagnostics.json",
+    "src/journey_diagnostics.hpp",
+    "src/journey_host.hpp",
+    "src/build_identity.hpp",
+    "tests/diagnostics208_tests.cpp",
+    "tests/diagnostics208_sdl_tests.cpp",
+    "tools/check-diagnostics208.py",
+    "README.md",
+    "WORKSPACE.md",
+    "PLAN-1x1-1.7.57.md",
+    "USER-REQUIREMENTS.md",
+    "reference/active-version.json",
+    "reference/GRAPHICS-OPTIMIZATIONS-1757.md",
+    "reference/GRAPHICS-DIAGNOSTICS-208.md"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "diagnostics208-focused",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-diagnostics208.py",
+          "focused",
+          "{scratch}"
+        ],
+        "expect": "DIAGNOSTICS208_FOCUSED_PASS",
+        "timeout": 2400
+      }
+    ],
+    "humo": [
+      {
+        "name": "diagnostics208-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-diagnostics208.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "DIAGNOSTICS208_SMOKE_PASS",
+        "timeout": 2400
+      }
+    ]
+  }
+}

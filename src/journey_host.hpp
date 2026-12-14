@@ -1,5 +1,6 @@
 #pragma once
 #include "journey_text.hpp"
+#include "journey_diagnostics.hpp"
 #include "journey_hud.hpp"
 #include "journey_pack.hpp"
 #include "journey_pause.hpp"
@@ -53,6 +54,7 @@ class JourneyHost {
  SDL_Window*window_;
  pc::Devices devices_;
  JourneyRectBatchGL rectBatch_;
+ JourneyDiagnostics diagnostics_;
  JourneyVisual visual_;JourneyVisual::Sprite bookSprite_,gearSprite_,atlasSprite_,orbitSprite_,signalSprite_,suitSprite_;uint64_t suitFlames_=0;
  JourneyHarvestFX harvest_;JourneyHarvestGL harvestGL_;JourneyMaterialFX materials_;
  JourneyCloudsGL clouds_;JourneySky sky_;JourneySolarLight solar_;JourneyBackground background_;JourneyTerrainGL terrain_;JourneyLightingGL lighting_;JourneySurfaceFXGL surfaceFX_;JourneyLamp lamp_;bool lampGesture_=false;int visualQuality_=1;
@@ -207,6 +209,8 @@ public:
  }
  JourneyHost(const JourneyHost&)=delete;JourneyHost&operator=(const JourneyHost&)=delete;
  const JourneyScene&scene()const{return *scene_;}
+ JourneyDiagnostics&diagnostics208(){return diagnostics_;}
+ const JourneyDiagnostics&diagnostics208()const{return diagnostics_;}
  struct RenderStats193{uint64_t batches,quads;};
  RenderStats193 renderStats193()const{return {rectBatch_.draws,rectBatch_.quads};}
  JourneyCloudsGL::Stats cloudStats()const{return clouds_.stats();}
@@ -282,6 +286,7 @@ public:
  }
  void pump(){SDL_Event e;while(SDL_PollEvent(&e))event(e);SDL_GameControllerUpdate();}
  void frame(double dt,bool physical=true){
+  auto updateMeasurement208=diagnostics_.measure(JourneyDiagnostics::Update);
   if(!std::isfinite(dt)||dt<=0||dt>1)throw std::runtime_error("Invalid host tick");
   syncText();
   if(quit_){audio_.silence();return;}
@@ -333,6 +338,8 @@ public:
  // Fixed-function GL1.4 view in logical960x540. Rectangles/bitmap spans are a
  // technical visualization of the actual model, NOT original-art/render parity.
  void draw(){
+  auto renderMeasurement208=diagnostics_.measure(JourneyDiagnostics::Render);
+  bool measuredVegetation208=false;
   suitFlames_=0;
   int dw=0,dh=0;SDL_GL_GetDrawableSize(window_,&dw,&dh);if(dw<=0||dh<=0)return;
   glViewport(0,0,dw,dh);glMatrixMode(GL_PROJECTION);glLoadIdentity();glOrtho(0,width_,height_,0,-1,1);glMatrixMode(GL_MODELVIEW);glLoadIdentity();
@@ -376,17 +383,19 @@ public:
    double backgroundClock=j.phase()==Journey::Phase::Return?j.returning().surface().clock():j.surfaceActive()?j.surface().clock():f.retainedMeta().clock;
    if(origin)sky_.resolve(origin->systemSeed,origin->body,origin->stellar);
    double skyAltitude=skyAltitude_.current(s,w.seed,int(j.phase()));
+   {auto backgroundMeasurement208=diagnostics_.measure(JourneyDiagnostics::Background);
    background_.draw(w,biomes,backgroundClock,s.free()?(j.surfaceActive()?j.surface().passenger().x:f.passenger().x):s.x,camera.x-337,camera.y,s.spaceBlend,visualQuality_,rect,origin?&sky_:nullptr,skyAltitude,daylight,[&](BiomeMix mix){
     JourneyClouds::Weather cloudWeather;cloudWeather.atmosphere=!origin||sky_.bodyAtmosphere;cloudWeather.moon=origin&&sky_.bodyMoon;
     // There is no retained meteorological owner in pre-ground historicalFlight.
     // Read live/returned weather when present, otherwise explicit calm, no RNG.
     if(j.surfaceActive()||j.phase()==Journey::Phase::Return){const auto&v=j.surface().weather();cloudWeather.kind=v.kind;cloudWeather.intensity=v.intensity;cloudWeather.wind=v.wind;}
     rectBatch_.end();clouds_.draw(w.seed,mix,camera.x-337,backgroundClock,skyAltitude,s.spaceBlend,cloudWeather,visualQuality_,layout,width_,height_,dw,dh);rectBatch_.begin();
-   });
+   });}
    double cx=camera.x-337,cy=camera.y;
    //122 Native terrain consumes retained pristine crust and CURRENT edited tiles; never a new Planet.
    const auto&crust=j.surfaceActive()?j.surface().crust():f.habitat().crust;
-   rectBatch_.end();terrain_.draw(w,crust,biomes,cx,cy,visualQuality_,layout.offsetX,layout.offsetY,layout.scale);rectBatch_.begin();
+   {auto terrainMeasurement208=diagnostics_.measure(JourneyDiagnostics::Terrain);
+   rectBatch_.end();terrain_.draw(w,crust,biomes,cx,cy,visualQuality_,layout.offsetX,layout.offsetY,layout.scale);rectBatch_.begin();}
    harvest_.drawBlocks(cx,cy,w.width(),rect);
    const auto&fluidWater=j.surfaceActive()?j.surface().water():f.retainedSystems().water;
    const auto&fluidLava=j.surfaceActive()?j.surface().lava():f.retainedSystems().lava;
@@ -395,7 +404,8 @@ public:
    //135 Same CURRENT weather and saved presentation clock for alive/falling
    // trees. Historical pre-ground flight has no Weather owner: explicit calm.
    const double canopyWind=(j.surfaceActive()||j.phase()==Journey::Phase::Return)?j.surface().weather().wind:0;
-   if(j.surfaceActive())visual_.habitatImage(j.surface(),camera,rect,backgroundClock,canopyWind);else visual_.habitatImage(f,camera,rect,backgroundClock,canopyWind);
+   {auto vegetationMeasurement208=diagnostics_.measure(JourneyDiagnostics::Vegetation);
+   if(j.surfaceActive())visual_.habitatImage(j.surface(),camera,rect,backgroundClock,canopyWind);else visual_.habitatImage(f,camera,rect,backgroundClock,canopyWind);measuredVegetation208=true;}
    rectBatch_.end();harvestGL_.draw(harvest_,visual_,w,camera,layout,width_,height_,dw,dh,backgroundClock,canopyWind);rectBatch_.begin();
    JourneySurfaceFX::water(fluidWater,cx,cy,backgroundClock,rect);
    rectBatch_.end();surfaceFX_.draw(fluidLava,cx,cy,backgroundClock,s.spaceBlend,false,layout,width_,height_,dw,dh);rectBatch_.begin();
@@ -450,7 +460,8 @@ public:
    rectBatch_.end();if(!s.inOrbit)JourneyLightingGL::solar(daylight,backgroundClock,s.spaceBlend,layout,width_,height_,dw,dh);
    rectBatch_.begin();JourneyEnvironment::tint(backgroundClock,s.spaceBlend,rect);rectBatch_.end();
    surfaceFX_.draw(fluidLava,cx,cy,backgroundClock,s.spaceBlend,true,layout,width_,height_,dw,dh);
-   lighting_.draw(w,crust,e,lightPose,s,backgroundClock,lamp_.on,camera,layout,width_,height_,dw,dh,daylight,rigTravel);rectBatch_.begin();
+   {auto lightingMeasurement208=diagnostics_.measure(JourneyDiagnostics::Lighting);
+   lighting_.draw(w,crust,e,lightPose,s,backgroundClock,lamp_.on,camera,layout,width_,height_,dw,dh,daylight,rigTravel);}rectBatch_.begin();
    if(j.surfaceActive()&&j.surface().habitat())habitat164::draw(j.surface().world(),*j.surface().habitat(),cx,cy,rect);
    if(j.surfaceActive()&&!j.surface().interior()&&s.free()&&j.surface().beacon())beacon198::clipped(w,*j.surface().beacon(),j.surface().passenger(),cx,cy,[&](double x,double y,double ww,double hh,const char*c){auto rgb=startup::rgb(c);rect(x,y,ww,hh,uint32_t(rgb.r)<<24|uint32_t(rgb.g)<<16|uint32_t(rgb.b)<<8|255);});
    panel.survey.draw(j,cx,cy,rect); //163 readable above ship/trees, still no collision.
@@ -546,6 +557,15 @@ public:
    if(closing_)JourneyPause::close(closeSelection_,closeReady_,pr,pt,{});else if(panel.state.paused)pauseUI_.draw(settings202_,audio_.stats().muted,radar202_.enabled,pr,pt);else JourneyPause::panel(panel,pr,pt,{});
   }
   rectBatch_.end();glDisable(GL_BLEND);
+  if(diagnostics_.active()){
+   JourneyDiagnostics::Counters c;c.drawableW=dw;c.drawableH=dh;c.pixels=uint64_t(dw)*uint64_t(dh);
+   c.batches=rectBatch_.draws;c.quads=rectBatch_.quads;
+   auto terrain=terrain_.cacheStats();c.terrainPages=terrain.pages;c.fieldBuilds=terrain.fieldBuilds;c.pageBuilds=terrain.pageBuilds;c.invalidations=terrain.invalidations;
+   auto bg=background_.stats();c.mixBuilds=bg.mixBuilds;c.mixHits=bg.mixHits;c.skyBuilds=bg.skyBuilds;c.skyHits=bg.skyHits;
+   c.hasVegetation=measuredVegetation208;
+   if(measuredVegetation208){auto t=visual_.treeIndex207.stats(),p=visual_.plantIndex207.stats();c.treeCandidates=t.candidates;c.treeTotal=t.total;c.plantCandidates=p.candidates;c.plantTotal=p.total;}
+   diagnostics_.counters(c);
+  }
  }
 };
 inline std::string readJourneyNative(const std::string&path){

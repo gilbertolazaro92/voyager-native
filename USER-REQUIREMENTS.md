@@ -861,3 +861,6 @@ Contextos de biomas y112filasRGBA del cielo integrados enJourneyBackground, con 
 
 ## Ronda207 — vegetación indexada
 Orden expresa: continuar e intentar terminar todas las optimizaciones gráficas. Bloque207 aplica buckets circulares al render53 yselección/socavación nativas55, manteniendoorden, costuras, reglas dehit nativas, talados/replantados yloot. No confundir APIWebnearest con elhitinverso nativo. ContratoFLORA-INDEX-207 y cierre207 delimitan pruebas. Restantes51/52/54/56 yotros consumidores55 deben revisarse, no declararse hechos por terminar207.
+
+## Ronda208 — diagnóstico opcional y pendientes honestos
+Host expone 240muestras/6timersCPU/p95p99 ycontadoresreales aterminal medianteVOYAGER_DIAGNOSTICS=1, sinHUD/persistencia/defaultscambiados. Consultar contratoGRAPHICS-DIAGNOSTICS-208 ycierre208. Auditoría52:perfilconstexpr ycontextosCanvasinexistentes; arcoWebaúnsinarte.56JourneycubiertoperoAppclásiconoadaptado. Intentar acabartodo NOautoriza llamar terminados51/55global/52arco/56global sinintegrarlos niprobarlos. No escala inerte ni calidadadaptativa automática.
