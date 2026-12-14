@@ -1,0 +1,124 @@
+{
+  "id": "202",
+  "tag": "ronda-202",
+  "closure": "cierres/RONDA-202.md",
+  "shared_owners": true,
+  "changed": "Pausa ordinaria Voyager con Tab inventario, ajustes reales/audio/calidad/zoom/FPS, radar pasivo, banco NUEVO de tres manuales+autoguardado independiente y seis expediciones anteriores intactas en Experimental, experimental secundario y diagnosticos a terminal; HUD conserva avisos originales.",
+  "not_tested": "Hardware/FPS/rendimiento reales, audio/mando fisicos, musl/SDL32 ni paridad globalWeb. Sin nuevo paquete o subidaDrive solicitados.",
+  "risks": "Banco normal nuevo3manuales+auto separado, legacy6 abre copia exclusiva. Radar consultivo; ajustes nativos no DOMWeb. Miniaturas vacias, sin fecha ni borrado/importacion Web; pistas/HUD aun parciales, no paridad global. Confirmaciones/CAS y rechazo invalidos, sin eliminar partidas.",
+  "next": "Probar ergonomia con usuario y continuar contenido ordinario1750 pendiente, sin reabrir cierres previos.",
+  "planning_note": "Usuario prioriza AHORA UI original sobre contenido: Esc/P pausa original, Tab/I/Select inventario (controls1750), diagnostico stdout terminal jugar.sh, HUD solo avisos/pistasoriginales. Aprobado integrar Ajustes+Radar+ranuras y Experimental secundario. Host/Scene UI ephemeral, no esquemaState/Journey nuevo. Reusar Slots seguro con CAS para guardar snapshots completos y cargar candidato antes cambiar escena. Confirma sobrescritura/perdida, cancel default, invalid/symlink refusal. Settings audio sincronizado+quality+zoominputcoherente+fpslimit; radar original LandingRadar inmutable scan/update/phase235/.1. BaselineGit201 capturado antesproducto en cache/pause202-dev/baseline201.tar. QAfullporIOslots:oracle/native/i686/san/SDL/humo. Cierreunico<=15lineas, sin paquete/Drive rutina. CONSULTA posterioraprobada: bancoNUEVOoriginal3manuales+autoseparado, legacy6soloExperimental,sinmovernisobrescribir. NormalTitleGame/front usa nuevo banco; auto a index3 no manualwrite, cargaauto en workspaceexclusivo para no convertirautoregistro en destinoF5. Preservarrootlegacy, snapshots/cas/IO/autoLoadindependencia. Primera matriz202-hgijk26w parada ANTES cierre por consulta de diseño.",
+  "qa_reason": "Native42 y consumo stock actual precisan matriz completa, nuevas pruebas focales sin repetir enormes oraculos157-160 independientes ya cerrados.",
+  "changes": [
+    "src/journey_scene.hpp",
+    "src/journey_panel.hpp",
+    "src/journey_host.hpp",
+    "src/journey_audio.hpp",
+    "src/journey_slots.hpp",
+    "src/journey_manager.hpp",
+    "src/build_identity.hpp",
+    "src/pause202.hpp",
+    "src/radar202.hpp",
+    "tests/pause202_tests.cpp",
+    "tests/pause202_sdl_tests.cpp",
+    "tools/check-pause202.py",
+    "tools/oracle-pause202.cjs",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.50.md",
+    "reference/active-version.json",
+    "rounds/000202-pause.json",
+    "src/journey_hud.hpp",
+    "src/journey_console.hpp",
+    "src/title_game.hpp",
+    "src/frontend.hpp",
+    "tests/selene201_sdl_tests.cpp"
+  ],
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.169.0-linux-i686.zip": "ba21d1a406c83727109a9cbf5093475415a8fe2967417b60d448c1bd18afd19d",
+    "/home/user/entregas/voyager-native-0.193.0-linux-i686.zip": "962d7b8859284c67f59749451638d2a9c75001f9972f5b4cdc5a1974ba25e34f",
+    "/home/user/entregas/voyager-native-0.196.0-linux-i686.zip": "bfde2c8d4697eca9959a45a3b9232200c1a6b343a713a7e935f54484b212066f",
+    "/home/user/entregas/voyager-native-0.201.0-linux-x86_64.zip": "729d7fc62f4688ac2e49c7f1343fc01473cdec4c200701edd524a68f55b736d0"
+  },
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "pause202-oracle",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-pause202.py",
+          "oracle",
+          "{scratch}"
+        ],
+        "expect": "PAUSE202_ORACLE_PASS",
+        "timeout": 3600
+      }
+    ],
+    "normal": [
+      {
+        "name": "pause202-native",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-pause202.py",
+          "native",
+          "{scratch}"
+        ],
+        "expect": "PAUSE202_NATIVE_PASS",
+        "timeout": 3600
+      }
+    ],
+    "i686": [
+      {
+        "name": "pause202-i686",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-pause202.py",
+          "i686",
+          "{scratch}"
+        ],
+        "expect": "PAUSE202_I686_PASS",
+        "timeout": 3600
+      }
+    ],
+    "sanitizadores": [
+      {
+        "name": "pause202-sanitizers",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-pause202.py",
+          "sanitizers",
+          "{scratch}"
+        ],
+        "expect": "PAUSE202_SANITIZERS_PASS",
+        "timeout": 3600
+      }
+    ],
+    "sdl_gl": [
+      {
+        "name": "pause202-sdl",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-pause202.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "PAUSE202_SDL_PASS",
+        "timeout": 3600
+      }
+    ],
+    "humo": [
+      {
+        "name": "pause202-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-pause202.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "PAUSE202_SMOKE_PASS",
+        "timeout": 3600
+      }
+    ]
+  }
+}

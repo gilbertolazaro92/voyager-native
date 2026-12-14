@@ -1,3 +1,9 @@
+# Orden vigente202: interfaz original prioritaria
+
+El usuario pide corregir menús de Tab/Esc para usar pausa normalVoyager y mandar los diagnósticos nativos a la terminalLinux donde ejecuta jugar.sh, NO a una consola dentro del juego. Eligió preservar avisos/pistas originales y funciónTaboriginal (inventario). Ante consulta eligió integrar Ajustes+Radar reales, Experimental como submenú secundario y selector de ranuras de guardar/cargar, no placeholders ni sólo partidaactual. Consulta adicional APROBADA: banco normal NUEVO de tres manuales+autoguardado separado, conservar seis expediciones previas en Experimental sin mover ni sobrescribir. Conectar título y pausa con ese banco. Consultar dudas de diseño/lógica. Esta orden supera UIgeneralpausada para este bloque; mantener protección de guardados, historiaGit, QA, originales y entregas. No nuevo paquete/Drive solicitado aquí; no repetir201 ni limpieza global.
+
+## Historial anterior
+
 # Vigente201 — contenido amplio y jugable64 solicitado
 
 El usuario pide continuar una ronda con ritmo alto hasta el límite prudente de errores y esta vez compilar64bits para probarla. Autoriza jugable Linux x86_64 al cerrar las fuentes nuevas201, no repetir la entrega196 ni sustituir partidas/ejecutables previos; no solicita subidaDrive. Bloque coherente: Selene original en su luna G00 real, extracción de cristal y activación persistente con consumo de recursos actuales. Contenido antes de optimización/huellas cosméticas; QA completa por persistencia/economía/dueños. Conservar históricos/QA/originales/partidas/entregas y experimental. UI general pausada, accesibilidad descartada, fortalezas/oleadas/F0 aplazadas y S0 ordinaria incluida. No afirmar campaña ni hardware completos.

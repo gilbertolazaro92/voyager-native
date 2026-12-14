@@ -39,7 +39,7 @@ struct JourneyPanel {
   std::string id;int soil=4;int cargoIndex=0,cargoQty=1;uint64_t recoveryId=0;std::string batch="all";std::optional<signals::Key>recoveryKey;
  };
  struct Layout {
-  double scale=1,offsetX=0,offsetY=0;size_t first=0;bool pack=false;std::vector<Rect>targets;
+  double scale=1,offsetX=0,offsetY=0;size_t first=0;bool pack=false;std::vector<Rect>targets;double zoom=1;
   static constexpr size_t ROWS=10;
   static Layout fit(int w,int h,size_t selected){
    if(w<320||h<180||w>16384||h>16384)throw std::runtime_error("Invalid journey viewport");
@@ -53,7 +53,7 @@ struct JourneyPanel {
    return std::pair<double,double>{x,y};
   }
   // Uniform full-width world view; only vertical excess is clipped.
-  Layout world()const{auto v=*this;v.scale*=960./674.;v.offsetY+=(540*scale-445*v.scale)/2;return v;}
+  Layout world()const{auto v=*this;v.scale*=960./674.*zoom;v.offsetX+=(960*scale-674*v.scale)/2;v.offsetY+=(540*scale-445*v.scale)/2;return v;}
   std::optional<std::pair<double,double>>worldPoint(double x,double y)const{
    if(!point(x,y))return {};auto v=world();return std::pair<double,double>{(x-v.offsetX)/v.scale,(y-v.offsetY)/v.scale};
   }
@@ -106,7 +106,7 @@ struct JourneyPanel {
 
  bool pauseSheet()const{return state.paused&&!confirming&&!library.open&&!gear.open&&!atlas.open()&&!orbitMap.open()&&!returnBook.open()&&!survey.open&&modal!="name"&&modal!="chest"&&modal!="locker"&&modal!="passcode";}
 
- bool actionSheet()const{return visible()&&!pauseSheet()&&!state.paused&&!confirming&&!cargoOpen&&!tradeOpen&&!bench.open()&&!survey.open&&!library.open&&!gear.open&&!atlas.open()&&!orbitMap.open()&&!returnBook.open()&&modal.empty();}
+ bool actionSheet()const{return (panelFocus||state.blocked)&&visible()&&!pauseSheet()&&!state.paused&&!confirming&&!cargoOpen&&!tradeOpen&&!bench.open()&&!survey.open&&!library.open&&!gear.open&&!atlas.open()&&!orbitMap.open()&&!returnBook.open()&&modal.empty();}
 
  // Logical 960x540 draw list. The future GL1.4 host applies layout's transform
  // and clips every text primitive to rect. No font/texture/GL allocation here.

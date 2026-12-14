@@ -110,6 +110,7 @@ private:
 public:
  JourneyManager(SDL_Window*w,const std::string&root,const std::filesystem::path&browseStart,JourneyAudio::Options sound=JourneyAudio::Options{}):slots_(root),window_(w),sound_(sound),levels_(JourneyAudio::settingsLevels()),directory_(browseStart){SDL_GetWindowSize(w,&width_,&height_);focused_=bool(SDL_GetWindowFlags(w)&SDL_WINDOW_INPUT_FOCUS);devices_.init();refresh();}
  JourneyManager(const JourneyManager&)=delete;JourneyManager&operator=(const JourneyManager&)=delete;
+ int fpsLimit202()const{return host_?host_->fpsLimit202():30;}
  bool quitting()const{return quit_;}bool playing()const{return bool(host_);}bool armed()const{return armed_;}Page page()const{return page_;}int selected()const{return selected_;}
  const std::string&notice()const{return notice_;}const std::vector<Entry>&entries()const{return entries_;}const auto&slots()const{return view_;}const JourneyHost*host()const{return host_.get();}
  void importPath(const std::string&path){
@@ -202,7 +203,7 @@ inline int journeyMenuEntry(int argc,char**argv){
     if(!frames&&probeSeconds==0&&dt>0)manager.frame(std::min(dt,.05));double drawBegin=report?report->elapsed():0;manager.draw();
     if(glGetError()!=GL_NO_ERROR)throw std::runtime_error("Manager OpenGL error");
     double drawEnd=report?report->elapsed():0;SDL_GL_SwapWindow(window);if(report)report->frame(drawBegin-updateBegin,drawEnd-drawBegin,report->elapsed()-drawEnd);
-    if((frames&&++rendered>=frames)||(probeSeconds>0&&report->elapsed()>=probeSeconds))break;SDL_Delay(1);
+    if((frames&&++rendered>=frames)||(probeSeconds>0&&report->elapsed()>=probeSeconds))break;double spent=double(SDL_GetPerformanceCounter()-now)/SDL_GetPerformanceFrequency();SDL_Delay(Uint32(std::max(1.,1000./manager.fpsLimit202()-spent*1000.)));
    }
    if(report){exportNewFile(hardwarePath,report->json(window));std::cout<<"HARDWARE_REPORT_WRITTEN=1\n";}
   }

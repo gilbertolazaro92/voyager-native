@@ -49,8 +49,8 @@ struct JourneyHUD {
   const auto*f=j.phase()==Journey::Phase::Flight?&j.flight():j.phase()==Journey::Phase::Return?&j.returning().trajectory():nullptr;
   if(f)return environment::exposure(f->world(),f->passenger(),f->ship());return {};
  }
- static Overlays overlays(const Journey&j,const JourneyPanel&p,const JourneyHUDMessages&messages){
-  Overlays out;out.hint=L::hint(JourneyVisual::guidance(j,p));out.cover=cover(j);
+ static Overlays overlays(const Journey&j,const JourneyPanel&p,const JourneyHUDMessages&messages,const std::string*hint202=nullptr){
+  Overlays out;out.hint=L::hint(hint202?*hint202:JourneyVisual::guidance(j,p));out.cover=cover(j);
   out.occupied={{4,4,132,24},{4,29,132,21},{352,4,124,24},{440,30,36,16},{352,50,60,16},{416,50,60,16},{4,256,472,11}};
   auto fps=FpsHUD::bounds();out.occupied.push_back({fps.x,fps.y,fps.w,fps.h});
   auto stock=samples(j.evaStock());out.occupied.push_back(stock.w?L::Rect{double(stock.x),30,double(stock.w),16}:L::Rect{352,30,86,16});
@@ -62,7 +62,7 @@ struct JourneyHUD {
   for(size_t n=messages.count;n>0;--n){const auto&t=messages.items[n-1];if(auto r=L::notice(t.text,out.occupied)){out.cards.push_back({*r,t});out.occupied.push_back(*r);}}
   return out;
  }
- template<class F,class T>static void draw(const Journey&j,const JourneyPanel&p,bool lamp,bool muted,bool available,const std::string&notice,F f,T text,const JourneyHUDMessages*messages=nullptr,const std::string&fps="FPS --"){
+ template<class F,class T>static void draw(const Journey&j,const JourneyPanel&p,bool lamp,bool muted,bool available,const std::string&notice,F f,T text,const JourneyHUDMessages*messages=nullptr,const std::string&fps="FPS --",const std::string*hint202=nullptr){
   auto box=[&](double x,double y,double w,double h){U::plate(f,x,y,w,h,0x16262ceb);};
   auto label=[&](std::string s,double x,double y,uint32_t c,int cols){auto v=JourneyVisual::codepoints(s);if(int(v.size())>cols){v.resize(std::max(0,cols-3));v.insert(v.end(),{'.','.','.'});}std::string out;for(auto ch:v){if(ch<128)out+=char(ch);else if(ch<2048){out+=char(0xc0|(ch>>6));out+=char(0x80|(ch&63));}else if(ch<65536){out+=char(0xe0|(ch>>12));out+=char(0x80|((ch>>6)&63));out+=char(0x80|(ch&63));}else out+='?';}text(out,x,y,c);};
   std::string location=p.location;
@@ -87,7 +87,7 @@ struct JourneyHUD {
   label(aboard?(surface?flight->phase:p.title):"EXTERIOR",357,18,U::type,aboard?12:10);
   if(aboard){auto fuel=std::to_string(int(p.shipFuel))+"%";U::sign(f,"gas",436,18,p.shipFuel<15?U::red:U::warm);text(fuel,471-int(fuel.size())*6,18,p.shipFuel<15?U::red:U::warm);}
   else U::gauge(f,425,19,46,p.jetFuel/p.capabilities.maxJet(),p.jetFuel<.25*p.capabilities.maxJet()?U::red:U::mint);
-  if(surface){
+  if(surface&&!aboard){
    const auto&u=j.surface().tool();U::plate(f,4,52,132,23,U::caseInk,U::rim);U::cut(f,6,54,29,19,U::well,1);f(6,55,2,17,u.fire?U::warm:U::mint);
    // Existing original-derived raster; finite CPU cache, no HUD texture allocation.
    toolIcon(u.fire,u.appearance(p.capabilities),f);
@@ -100,11 +100,11 @@ struct JourneyHUD {
   if(stock.w){box(stock.x,30,stock.w,16);for(const auto&c:stock.chips){JourneyPack::icon(c.id,stock.x+c.x,32,f);text(std::to_string(c.count),stock.x+c.x+13,34,U::type);}if(stock.remaining){int x=stock.chips.empty()?stock.x+3:stock.x+stock.chips.back().x+stock.chips.back().w; text("+"+std::to_string(stock.remaining),x+2,34,U::warm);}}
   else {box(352,30,86,16);label(p.credits?std::to_string(*p.credits)+" CR":"CARGA VACIA",357,35,0xd6d6bcff,13);}
   U::action(f,440,30,36,16,false);U::sign(f,"bag",444,34,U::warm);text("[I]",454,35,U::type);
-  U::action(f,352,50,60,16,false);text("MENU TAB",357,55,U::type);
+  U::action(f,352,50,60,16,false);text("PAUSA ESC",357,55,U::type);
   U::action(f,416,50,60,16,false);text(!available?"SIN AUDIO":muted?"AUDIO OFF":"AUDIO ON",420,55,U::dim);
   if(surface){U::action(f,352,69,124,13,false);text(lamp?"LUZ AUTO / L-LB":"LUZ OFF / L-LB",357,72,U::mint);}
   if(surface&&j.surface().recovery().rows.size()){box(4,116,472,16);label(p.recoveryDetail,9,121,U::warm,76);}
-  JourneyHUDMessages fallback;if(!messages){fallback.push(notice);messages=&fallback;}auto overlay=overlays(j,p,*messages);
+  JourneyHUDMessages fallback;if(!messages){fallback.push(notice);messages=&fallback;}auto overlay=overlays(j,p,*messages,hint202);
   if(overlay.badge){auto r=*overlay.badge;environment::badge(*overlay.cover,true,int(r.x),int(r.y),[&](int x,int y,int w,int h,RGB c){f(x,y,w,h,uint32_t(c.r)<<24|uint32_t(c.g)<<16|uint32_t(c.b)<<8|255);},[&](const char*s,int x,int y,RGB c){text(s,x,y,uint32_t(c.r)<<24|uint32_t(c.g)<<16|uint32_t(c.b)<<8|255);});}
   if(overlay.hint.h){const auto&r=overlay.hint;U::plate(f,r.x,r.y,r.w,r.h,0x16262ceb);f(r.x+2,r.y+3,2,r.h-6,U::orange);for(size_t n=0;n<r.lines.size();++n)text(r.lines[n],r.x+r.w/2+1-L::width(r.lines[n])/2,r.y+4+9*n,U::type);}
   for(const auto&card:overlay.cards){const auto&r=card.rect;double alpha=JourneyHUDMessages::alpha(card.toast);auto tint=[&](uint32_t c){return (c&0xffffff00u)|uint32_t(jr((c&255)*alpha));};U::cut(f,r.x,r.y,r.w,r.h,tint(0x16262ceb),1);f(r.x+1,r.y+2,2,r.h-4,tint(card.toast.color));for(size_t n=0;n<r.lines.size();++n)text(r.lines[n],r.x+6,r.y+3+9*n,tint(U::type));}

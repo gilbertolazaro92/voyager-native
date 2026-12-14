@@ -4,7 +4,7 @@
   "technical_notes": "reference/BASE-MIGRATION-1750-145.md",
   "previous_version": "1.7.37",
   "previous_directory": "reference/base137-source126",
-  "port_source_version": "0.201.0",
+  "port_source_version": "0.202.0",
   "scope": "GUIDE_1_7_50_REFERENCE_ADOPTED_145_NATIVE_IMPLEMENTATION_INHERITED_THROUGH_144_NO_NEW_GAMEPLAY_FORTRESSES_WAVES_F0_DEFERRED",
   "source_drive_id": "10x_WwacT3yig1SOJwcsZ9AFCG3xPQGon",
   "source_archive": "VOYAGER_1.7.50_proyecto.zip",
@@ -162,7 +162,7 @@
   "fresh_expedition_contract": "reference/FRESH-EXPEDITION-117.md",
   "local_natural_navigation": "INTEGRATED120_INITIAL_AND_PAID_CURRENT_RETURN_PEACEFUL_SAME_SYSTEM_FULL_VISITED_WORLDS_TIMED_CANCEL_ARRIVAL",
   "local_navigation_contract": "reference/LOCAL-NAVIGATION-118.md",
-  "normal_game": "SOURCE119 Normal title new/continue/load uses complete initial Journey and physical Alondra, same six expedition slots, Native old banks explicitly preserved. No external manager needed to start; safe confirm/publication before App teardown.",
+  "normal_game": "SOURCE202 Normal title new/continue/load uses NEW voyager-native-game-slots: three manual full Journey slots and separate auto. Legacy six expeditions remain untouched and load as independent workspace via Pause > Experimental; original App surface banks remain separate. Safe confirmation/publication before App teardown.",
   "paid_local_navigation_contract": "reference/PAID-NAVIGATION-120.md",
   "round120_validation": "See qa/evidence120 and qa/validation-records120.json; no new playable. Last requested x86_64=119, i686=108.",
   "journey_format_current": "Reader1–7;7 for pending peaceful natural leg from current Return OR non-derivable inactive returned portable book (e.g. consumed purchased core). Complete base1–5/inert worlds/leg/canonical BOOK15. Active Return arrival uses4 within6; Native1–30 and Station1 unchanged.",
@@ -388,5 +388,6 @@
     "delivery": "LAST_PLAYABLE196_NO_PACKAGE_OR_DRIVE199"
   },
   "field_notes_200": "INTEGRATED_REAL_NATIVE_ANCHORS_L07_D12_B03_PERSISTENT_READ_NATIVE41_NO_RETROFIT; see cierre200 for executed QA, not global Web campaign parity",
-  "selene_201": "INTEGRATED_NATIVE_HOME_REAL_MOON_NEW_FIRST_VISITS_LAYOUT_FACET_SURVEY_CONSOLE_CURRENT_CRYSTAL_ONCE_NATIVE42_NO_RETROFIT; Desktop art/audio adapted; see cierre201 and explicit64 package evidence, not complete Sol/Web parity"
+  "selene_201": "INTEGRATED_NATIVE_HOME_REAL_MOON_NEW_FIRST_VISITS_LAYOUT_FACET_SURVEY_CONSOLE_CURRENT_CRYSTAL_ONCE_NATIVE42_NO_RETROFIT; Desktop art/audio adapted; see cierre201 and explicit64 package evidence, not complete Sol/Web parity",
+  "pause202": "ORIGINAL_SINGLE_PAUSE_TAB_INVENTORY_SETTINGS_RADAR_NEW_THREE_MANUAL_AND_SEPARATE_AUTO_FULL_JOURNEY_SLOTS_LEGACY_SIX_UNTOUCHED_IN_EXPERIMENTAL_EXPLICIT_CONFIRM_CAS_TERMINAL_DIAGNOSTICS_ORIGINAL_HINTS; native desktop adapters, not full Web UI/slot parity; see cierre202"
 }

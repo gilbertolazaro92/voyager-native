@@ -8,13 +8,13 @@ namespace vy::expedition {
 class JourneyScene {
 public:
  using Controller=JourneyController;using Panel=JourneyPanel;
- struct Keys {bool one=false,two=false,three=false;bool left=false,right=false,up=false,down=false,primary=false,context=false,enter=false,tab=false,pause=false,save=false,tool=false,toggle=false,book=false;bool erase=false,pack=false,actions=false;};
+ struct Keys {bool one=false,two=false,three=false;bool left=false,right=false,up=false,down=false,primary=false,context=false,enter=false,tab=false,pause=false,save=false,tool=false,toggle=false,book=false;bool erase=false,pack=false,actions=false,map=false;};
  struct Pointer {bool present=false,left=false,right=false;double x=0,y=0;int wheel=0;};
  struct Frame {Panel::Stamp stamp;double dt=0;Keys keys;Pointer mouse;pc::Snapshot pad;std::string text;};
  enum class Kind {Fenced,Rejected,Model,Interface,Failure};
  struct Outcome {Kind kind=Kind::Fenced;Controller::Result result;};
 private:
- std::unique_ptr<Controller>controller_;
+ std::unique_ptr<Controller>controller_;std::string sourceDirectory202_;
  pc::Controls controls_;
  Keys previous_;bool roomPointerKnown_=false;double roomPointerX_=0,roomPointerY_=0;
  bool previousLeft_=false,seenDevice_=false,released_=false,panelFocus_=false,confirming_=false;
@@ -30,8 +30,8 @@ private:
  bool exchangeOne_=false; //146 UI only; owner/archive never stores a batch or stale quote.
  std::string bodyTarget_; //118 ephemeral confirmation only, never travel authority
  bool cargoOpen_=false,cargoHold_=false,cargoActions_=false;size_t cargoSlot_=0;int cargoQty_=1;
- int width_=960,height_=540;
- explicit JourneyScene(std::unique_ptr<Controller>controller):controller_(std::move(controller)),observedGeneration_(controller_->view().generation){}
+ int width_=960,height_=540;double zoom_=1;bool previousMap202_=false;
+ explicit JourneyScene(std::unique_ptr<Controller>controller,const std::string&directory):controller_(std::move(controller)),sourceDirectory202_(directory),observedGeneration_(controller_->view().generation){}
  bool current(Panel::Stamp stamp)const{return stamp.generation==controller_->view().generation&&stamp.revision==revision_;}
  void bump(){if(revision_==std::numeric_limits<uint64_t>::max())throw std::runtime_error("Journey scene revision exhausted");++revision_;}
  void release()noexcept{roomPointerKnown_=false;released_=false;previous_={};previousLeft_=false;controls_.requireRelease();}
@@ -52,7 +52,7 @@ private:
  }
  static bool neutral(const Frame&f){
   const auto&k=f.keys;
-  if(!f.text.empty()||k.erase||k.one||k.two||k.three||k.left||k.right||k.up||k.down||k.primary||k.context||k.enter||k.tab||k.pause||k.save||k.tool||k.toggle||k.book||k.pack||k.actions||f.mouse.left||f.mouse.right||f.mouse.wheel)return false;
+  if(!f.text.empty()||k.erase||k.map||k.one||k.two||k.three||k.left||k.right||k.up||k.down||k.primary||k.context||k.enter||k.tab||k.pause||k.save||k.tool||k.toggle||k.book||k.pack||k.actions||f.mouse.left||f.mouse.right||f.mouse.wheel)return false;
   if(f.pad.device>=0){for(bool b:f.pad.buttons)if(b)return false;for(double a:f.pad.axes)if(std::abs(a)>.18)return false;}
   return true;
  }
@@ -151,7 +151,7 @@ private:
      //081 A failed read closes this one-shot decision too: retrying discard
      // requires opening and explicitly confirming a fresh dialog.
      confirming_=false;result=controller_->recover(Controller::Recovery::DiscardLocal);break;
-    case Panel::Kind::Pause:controller_->pause(true);break;
+    case Panel::Kind::Pause:panelFocus_=false;controller_->pause(true);break;
     case Panel::Kind::Resume:controller_->pause(false);break;
     case Panel::Kind::Game:{
      auto view=controller_->view();if(view.lastCommand==std::numeric_limits<uint64_t>::max())throw std::runtime_error("Journey scene command serial exhausted");
@@ -202,12 +202,15 @@ private:
 public:
  JourneyScene(const JourneyScene&)=delete;JourneyScene&operator=(const JourneyScene&)=delete;
  static std::unique_ptr<JourneyScene>create(const std::string&directory,const std::string&native,Controller::Fault fault=Controller::Fault::None){
-  return std::unique_ptr<JourneyScene>(new JourneyScene(Controller::create(directory,native,fault)));
+  return std::unique_ptr<JourneyScene>(new JourneyScene(Controller::create(directory,native,fault),directory));
  }
- static std::unique_ptr<JourneyScene>resume(const std::string&directory){return std::unique_ptr<JourneyScene>(new JourneyScene(Controller::resume(directory)));}
+ static std::unique_ptr<JourneyScene>resume(const std::string&directory){return std::unique_ptr<JourneyScene>(new JourneyScene(Controller::resume(directory),directory));}
  bool acceptsText()const{auto v=controller_->view();return released_&&v.armed&&v.focused&&!v.paused&&!v.blocked&&controller_->journey().modal()=="name";}
+ const std::string&sourceDirectory202()const{return sourceDirectory202_;}
  const Controller&controller()const{return *controller_;}
- Panel panel()const{auto out=Panel::project(*controller_,revision_,released_,panelFocus_,confirming_,selected_,width_,height_,cargoOpen_,cargoHold_,cargoSlot_,cargoQty_,library_,bodyTarget_,gear_,atlas_,exchangeOne_,orbitMap_,returnBook_,survey_,nameDraft_?&*nameDraft_:nullptr,cargoActions_,tradeRow_,benchRow_,benchSoil_,benchNotice_,benchReceipt_);if(out.modal=="passcode"){const auto&d=*controller_->journey().surface().roomGate();if(!d.result.empty())out.selected=size_t(d.focus);else if(!gateChoice_)out.selected=out.buttons.size();}return out;}
+ Panel panel()const{auto out=Panel::project(*controller_,revision_,released_,panelFocus_,confirming_,selected_,width_,height_,cargoOpen_,cargoHold_,cargoSlot_,cargoQty_,library_,bodyTarget_,gear_,atlas_,exchangeOne_,orbitMap_,returnBook_,survey_,nameDraft_?&*nameDraft_:nullptr,cargoActions_,tradeRow_,benchRow_,benchSoil_,benchNotice_,benchReceipt_);if(out.modal=="passcode"){const auto&d=*controller_->journey().surface().roomGate();if(!d.result.empty())out.selected=size_t(d.focus);else if(!gateChoice_)out.selected=out.buttons.size();}out.layout.zoom=zoom_;return out;}
+ void worldZoom(int percent){zoom_=std::clamp(percent,75,180)/100.;}
+ void experimental(){pause(false);panelFocus_=true;selected_=0;}
  // These are host events, not queued gameplay commands. No focus toggling hack
  // is used to handle a controller hotplug or a world/panel context switch.
  void focus(bool value){bump();if(controller_->view().focused==value)controller_->releaseInput();else controller_->focus(value);sync();release();}
@@ -258,13 +261,13 @@ public:
   if(m.present&&((roomPointerKnown_&&(m.x!=roomPointerX_||m.y!=roomPointerY_))||(m.left&&!previousLeft_)))controls_.activity(pc::Mode::Mouse);
   roomPointerKnown_=m.present;roomPointerX_=m.x;roomPointerY_=m.y;
   bool pauseEdge=(k.pause&&!previous_.pause)||controls_.edges[9];
-  bool tabEdge=(k.tab&&!previous_.tab)||controls_.edges[8];
+  bool tabEdge=false; //202 Tab/Select belong to inventory, not a parallel menu.
   bool actionsEdge=(k.actions&&!previous_.actions)||controls_.edges[2];
-  bool packEdge=k.pack&&!previous_.pack;
+  bool packEdge=(k.pack&&!previous_.pack)||(k.tab&&!previous_.tab)||controls_.edges[8];
   bool bookEdge=(k.book&&!previous_.book)||controls_.edges[10];
   bool backEdge=(k.context&&!previous_.context)||(k.toggle&&!previous_.toggle)||controls_.edges[1];
   int page=(k.right&&!previous_.right?1:0)-(k.left&&!previous_.left?1:0);
-  bool saveEdge=(k.save&&!previous_.save)||controls_.edges[3];
+  bool saveEdge=(k.save&&!previous_.save);
   bool choose=(k.enter&&!previous_.enter)||(k.primary&&!previous_.primary)||controls_.edges[0];
   bool click=m.present&&m.left&&!previousLeft_;
   int nav=(k.down&&!previous_.down?1:0)-(k.up&&!previous_.up?1:0);
@@ -420,6 +423,7 @@ public:
    if(choose&&view.selected<view.buttons.size()&&view.buttons[view.selected].enabled)return perform(view.buttons[view.selected],Controller::Fault::None);
    return {Kind::Interface}; // No inventory gesture reaches tools, movement or travel.
   }
+  if(((k.map&&!previousMap202_)||controls_.edges[3])&&!view.visible()){previousMap202_=true;return perform({JourneyOrbitMap::available(controller_->journey())?Panel::Kind::OrbitOpen:Panel::Kind::AtlasOpen,"",true},Controller::Fault::None);}previousMap202_=k.map;
   if(packEdge&&!view.visible()){for(const auto&b:view.buttons)if(b.kind==Panel::Kind::CargoOpen&&b.enabled)return perform(b,Controller::Fault::None);}
   auto hudPoint=m.present?view.layout.point(m.x,m.y):std::optional<std::pair<double,double>>{};
   if(!view.visible()&&hudPoint&&view.hudControl(hudPoint->first,hudPoint->second)&&(m.left||m.right||m.wheel)){
@@ -427,7 +431,7 @@ public:
     try{JourneyInput::Frame input;input.generation=controller_->view().generation;input.dt=f.dt;input.toggle=true;auto result=controller_->frame(input);sync();release();return {Kind::Model,std::move(result)};}
     catch(const std::exception&e){controller_->releaseInput();sync();release();Outcome out;out.kind=Kind::Failure;out.result.code=Controller::Code::Refused;out.result.message=e.what();return out;}
    }
-   if(click&&Panel::hudMenu().contains(hudPoint->first,hudPoint->second))tabEdge=true;
+   if(click&&Panel::hudMenu().contains(hudPoint->first,hudPoint->second))return perform({Panel::Kind::Pause,"",true},Controller::Fault::None);
    else if(click&&Panel::hudBag().contains(hudPoint->first,hudPoint->second)){
     for(const auto&b:view.buttons)if(b.kind==Panel::Kind::CargoOpen&&b.enabled)return perform(b,Controller::Fault::None);
     controller_->releaseInput();sync();release();return {Kind::Interface};

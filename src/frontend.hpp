@@ -28,7 +28,7 @@ struct Frontend {
   template<class App>void openFull(App&a,bool create){
     try{fullGame.open(a.config);fullNew=create;fullToken.clear();fullSlot=-1;
       int initial=create?fullGame.firstEmpty():fullGame.latest();
-      change(Page::FullSlots,initial<0?6:initial);journeyReturnFence=true;a.inputBarrier();
+      change(Page::FullSlots,initial<0?(create?3:4):initial);journeyReturnFence=true;a.inputBarrier();
     }catch(const std::exception&e){pending=e.what();nav.returnPage=Page::Play;change(Page::Pending);}
   }
   template<class App>void requestFull(App&a,int slot,const std::string&token){
@@ -89,7 +89,7 @@ struct Frontend {
     saved = saves.newest() >= 0;
   }
   int count() const {
-    if(nav.page==Page::FullSlots)return 7;
+    if(nav.page==Page::FullSlots)return (fullNew?3:4)+1;
     if(nav.page==Page::FullConfirm)return 2;
     if(nav.page==Page::Title)return 7;
     if (nav.page == Page::ExportSelect)
@@ -647,7 +647,7 @@ struct Frontend {
     if(page==Page::FullSlots||page==Page::FullConfirm){
       try{
         if(page==Page::FullSlots){
-          if(i==6){if(fullNew)change(Page::Play);else openSlots(false,Page::Play);return;}
+          if(i==(fullNew?3:4)){if(fullNew)change(Page::Play);else openSlots(false,Page::Play);return;}
           auto status=fullGame.rows().at(size_t(i)).status;
           if(fullNew&&status!=expedition::JourneySlots::Status::Empty)throw std::runtime_error("Ranura ocupada; elige una VACIA. Nunca se reemplaza");
           if(!fullNew&&status!=expedition::JourneySlots::Status::Valid)throw std::runtime_error("Partida vacia o no compatible; no se regenera ni sustituye");
@@ -1166,10 +1166,10 @@ struct Frontend {
       Canvas c(480,270);c.R(0,0,480,270,"#122128");StartupConsole::plate(c,{8,8,464,254});
       uiText(c,fullNew?(es?"NUEVA PARTIDA / ALONDRA":"NEW GAME / ALONDRA"):(es?"CARGAR PARTIDA / ALONDRA":"LOAD GAME / ALONDRA"),240,18,"#f8eac4",1);
       if(nav.page==Page::FullSlots){
-        uiText(c,es?"Mundo y vuelo / mismas ranuras del gestor":"World and flight / same manager slots",240,34,"#bfd0c4",1);
-        for(int i=0;i<6;++i)StartupConsole::button(c,rect(i),fullNew?"new":"load",std::to_string(i+1)+" / "+StartupConsole::slotTitle(fullGame.rows()[i].title,es),nav.index==i);
-        StartupConsole::button(c,rect(6),"back",fullNew?(es?"VOLVER / NO REEMPLAZA PARTIDAS":"BACK / NEVER REPLACES SAVES"):(es?"ANTIGUAS / SOLO SUPERFICIE":"LEGACY / SURFACE ONLY"),nav.index==6);
-        auto detail=nav.index>=0&&nav.index<6?StartupConsole::slotTitle(fullGame.rows()[nav.index].title,es)+(fullGame.rows()[nav.index].detail.empty()?"":" / "+fullGame.rows()[nav.index].detail):(es?"Acceso compatible a superficies antiguas.":"Compatible access to legacy surfaces.");
+        uiText(c,es?"Tres manuales / autoguardado independiente":"Three manual / separate autosave",240,34,"#bfd0c4",1);
+        for(int i=0;i<(fullNew?3:4);++i)StartupConsole::button(c,rect(i),fullNew?"new":"load",(i==3?std::string("AUTO"):std::to_string(i+1))+" / "+StartupConsole::slotTitle(fullGame.rows()[i].title,es),nav.index==i);
+        StartupConsole::button(c,rect(fullNew?3:4),"back",fullNew?(es?"VOLVER / NO REEMPLAZA PARTIDAS":"BACK / NEVER REPLACES SAVES"):(es?"ANTIGUAS / SOLO SUPERFICIE":"LEGACY / SURFACE ONLY"),nav.index==(fullNew?3:4));
+        auto detail=nav.index>=0&&nav.index<(fullNew?3:4)?StartupConsole::slotTitle(fullGame.rows()[nav.index].title,es)+(fullGame.rows()[nav.index].detail.empty()?"":" / "+fullGame.rows()[nav.index].detail):(es?"Acceso compatible a superficies antiguas.":"Compatible access to legacy surfaces.");
         StartupConsole::paragraph(c,detail,22,230,436,2,"#bfd0c4",10);
         uiText(c,fullNew?(es?"Crear requiere confirmacion; elige VACIA.":"Creation needs confirmation; choose EMPTY."):(es?"Se reanuda la fase guardada, sin reiniciar.":"Resumes the saved phase, without resetting."),240,251,"#a5e6cf",1);
       }else{

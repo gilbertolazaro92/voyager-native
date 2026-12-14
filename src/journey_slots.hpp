@@ -37,6 +37,8 @@ public:
  }
  JourneySlots(const JourneySlots&)=delete;JourneySlots&operator=(const JourneySlots&)=delete;
  const std::string&rootPath()const{return rootPath_;}
+ // Use only while this bank is alive; the receiving repository binds its own FD.
+ std::string boundPath(int index)const{return anchor()+name(index);}
  static std::string source(const std::string&path,size_t limit=4*1024*1024){FD f(::open(path.c_str(),O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_NONBLOCK));return readFD(f.n,limit);}
  static SourceBundle inspect(const std::string&path){
   SourceBundle bundle;bundle.path=std::filesystem::absolute(path).lexically_normal().string();bundle.token=std::make_shared<const std::string>(source(bundle.path,MAX_NATIVE_BANK));
@@ -90,6 +92,24 @@ public:
   (void)name(index);need(config.catalogStart,"Una partida con vuelo necesita origen de sistema");
   auto candidate=Journey::openInitialSurface(surface::freshNative(config));
   return publish(index,std::move(candidate),fault,nullptr);
+ }
+ //202 Explicit pause save: empty slots publish exclusively; occupied slots use
+ // the displayed exact revision and repository CAS, never scan-then-overwrite.
+ // Returned anchored path is valid while this bank lives. Receiver binds its own FD.
+ std::string workspace(const std::string&bytes)const{
+  auto candidate=JourneyArchive::decode(bytes);need(JourneyArchive::encode(*candidate)==bytes,"Workspace no canonico");
+  static std::atomic<uint64_t>seq{0};auto serial=seq.fetch_add(1);need(serial<9007199254740991ull,"Contador de workspace agotado");
+  auto n=".resume202-"+std::to_string(getpid())+"-"+std::to_string(serial);need(::mkdirat(root_.n,n.c_str(),0700)==0,"No se creo workspace exclusivo");
+  auto path=anchor()+n;bool published=false;
+  try{JourneyRepository repo(path);auto out=repo.save(*candidate,{});published=out.published;need(out.published&&out.durable&&::fsync(root_.n)==0,"Workspace sin confirmar; no se abre");return path;}
+  catch(...){if(!published){FD d(::openat(root_.n,n.c_str(),O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC));if(d.n>=0){::unlinkat(d.n,JourneyCodec::FILE_NAME,0);::unlinkat(d.n,JourneyCodec::LOCK_NAME,0);}::unlinkat(root_.n,n.c_str(),AT_REMOVEDIR);}throw;}
+ }
+
+ std::string snapshot(int index)const{auto n=name(index);FD d(::openat(root_.n,n.c_str(),O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC));need(d.n>=0,"Ranura inaccesible");FD f(::openat(d.n,JourneyCodec::FILE_NAME,O_RDONLY|O_NOFOLLOW|O_NONBLOCK|O_CLOEXEC));auto bytes=readFD(f.n,JourneyArchive::MAX_BYTES);auto j=JourneyArchive::decode(bytes);need(JourneyArchive::encode(*j)==bytes,"Ranura no canonica");return bytes;}
+ Imported saveSnapshot(int index,const std::string&bytes,const std::string&expected,Fault fault=Fault::None){
+  auto candidate=JourneyArchive::decode(bytes);need(JourneyArchive::encode(*candidate)==bytes,"Snapshot no canonico");
+  if(expected.empty())return publish(index,std::move(candidate),fault,&bytes);
+  auto n=name(index);Lock lock(root_.n);FD d(::openat(root_.n,n.c_str(),O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC));need(d.n>=0,"Ranura inaccesible");JourneyRepository repo("/proc/self/fd/"+std::to_string(d.n)+"/.");auto f=fault==Fault::RecordMidWrite?JourneyRepository::Fault::MidWrite:fault==Fault::BeforeStage||fault==Fault::BeforePublish||fault==Fault::AfterRecord?JourneyRepository::Fault::BeforeRename:fault==Fault::DirectorySync?JourneyRepository::Fault::DirectorySync:JourneyRepository::Fault::None;auto out=repo.save(*candidate,expected,f);return {out.published,out.durable,out.warning};
  }
 private:
  Imported publish(int index,std::unique_ptr<Journey>candidate,Fault fault,const std::string*exact){

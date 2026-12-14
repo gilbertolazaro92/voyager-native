@@ -130,6 +130,7 @@ public:
   auto c=materialCue();lock();if(device_&&mixer_.world)for(size_t i=0;i<std::min(size_t(24),count);++i)if(ground_.tone(c.hz,c.seconds,c.triangle,c.volume,c.ui))++materialTones_;unlock();
  }
  void toggleMute(){lock();mixer_.muted=!mixer_.muted;mixer_.clear();ground_=foley::Mixer{};music_.clear();room_.clear();unlock();observer_.reset();soundscape_.reset();interior_.reset();}
+ void levels202(const std::array<int,9>&levels){lock();for(size_t i=0;i<9;++i)mixer_.levels[i]=std::clamp(levels[i],0,100)/100.;unlock();}
  void silence(){lock();mixer_.clear();ground_=foley::Mixer{};music_.clear();room_.clear();unlock();observer_.reset();soundscape_.reset();interior_.reset();previousWorld_=false;}
  void sync(const JourneyScene&scene,bool closing=false,const JourneyScene::Outcome*outcome=nullptr,double elapsed=0){
   auto p=scene.panel();auto v=p.state;

@@ -13,7 +13,7 @@ public:
   if((!x||!*x)&&(!h||!*h))throw std::runtime_error("HOME/XDG no configurado");
   auto base=x&&*x?std::filesystem::path(x):std::filesystem::path(h)/".local/share";
   std::filesystem::create_directories(base);
-  return std::filesystem::absolute(base/"voyager-native-expeditions").lexically_normal().string();
+  return std::filesystem::absolute(base/"voyager-native-game-slots").lexically_normal().string();
  }
  static Config flightOrigin(const Config&settings){
   auto c=settings;
@@ -30,7 +30,7 @@ public:
  const auto&rows()const{return rows_;}
  const Config&origin()const{return origin_;}
  std::string summary()const{return surface::FreshOrigin{origin_.seed,origin_.catalogBody}.summary();}
- int firstEmpty()const{for(int i=0;i<JourneySlots::COUNT;++i)if(rows_[i].status==JourneySlots::Status::Empty)return i;return -1;}
+ int firstEmpty()const{for(int i=0;i<3;++i)if(rows_[i].status==JourneySlots::Status::Empty)return i;return -1;}
  std::string directory(int slot)const{return root_+"/"+JourneySlots::name(slot);}
  std::string preview(int slot)const{JourneySlots s(root_);return s.exportPreview(slot).bytes;}
  void validateResume(int slot,const std::string&expected)const{
@@ -38,14 +38,14 @@ public:
  }
  int latest()const{
   int selected=-1;timespec best{};
-  for(int i=0;i<JourneySlots::COUNT;++i)if(rows_[i].status==JourneySlots::Status::Valid){
+  for(int i=0;i<4;++i)if(rows_[i].status==JourneySlots::Status::Valid){
    struct stat st{};auto p=directory(i)+"/journey.vyjourney";
    if(::lstat(p.c_str(),&st)||!S_ISREG(st.st_mode))continue;
    if(selected<0||st.st_mtim.tv_sec>best.tv_sec||(st.st_mtim.tv_sec==best.tv_sec&&st.st_mtim.tv_nsec>best.tv_nsec)){selected=i;best=st.st_mtim;}
   }return selected;
  }
  JourneySlots::Imported create(int slot,JourneySlots::Fault fault=JourneySlots::Fault::None)const{
-  JourneySlots s(root_);return s.createGame(slot,origin_,fault);
+  if(slot<0||slot>=3)throw std::runtime_error("Solo tres ranuras manuales; auto es independiente");JourneySlots s(root_);return s.createGame(slot,origin_,fault);
  }
 };
 } // namespace vy::expedition

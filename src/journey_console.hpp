@@ -18,12 +18,12 @@ struct JourneyConsole {
   I::gauge(r,x+7,y+85,w-14,fraction(d),I::mint,5);
   label(t,std::to_string(int(std::round(100*fraction(d))))+"% / "+remaining(d),x+7,y+96,w-14,I::mint);
   label(t,d.returning?"Espera la orbita":d.arrival?"NO ACEPTADA AUN":"Modelo en curso",x+7,y+114,w-14,I::type);
-  label(t,p.state.paused?"PAUSA":p.panelFocus?"Acciones fijas":"Tab fija acciones",x+7,y+132,w-14,I::dim);
+  label(t,p.state.paused?"PAUSA":p.panelFocus?"Acciones fijas":"Pausa > Experimental",x+7,y+132,w-14,I::dim);
  }
  template<class R,class T>static void backdrop(const P&p,R r,T t){if(!p.route.active)return;r(0,0,480,270,I::night);if(!p.actionSheet())routeCard(p,false,r,t);}
  template<class R,class T>static void menu(const P&p,R r,T t,const std::string&notice={}){
   std::vector<JourneyPause::Row>rows;for(const auto&b:p.buttons)rows.push_back({b.label,b.enabled});
-  JourneyPause::draw(rows,p.selected,false,!p.releaseRequired,r,t,{},p.state.blocked?"RECUPERAR":"ACCIONES");
+  JourneyPause::draw(rows,p.selected,false,!p.releaseRequired,r,t,{},p.state.blocked?"RECUPERAR":"EXPERIMENTAL");
   if(p.route.active)routeCard(p,true,r,t);
   else{I::plate(r,4,32,115,151,I::caseInk,I::seam);label(t,"EXPEDICION",11,40,101,I::warm);label(t,p.title,11,59,101);label(t,p.location,11,76,101,I::mint);label(t,p.state.blocked?"GUARDADO BLOQUEADO":p.state.dirty?"CAMBIOS LOCALES":"SIN CAMBIO LOCAL",11,97,101,I::dim);label(t,"Fuel "+std::to_string(int(p.shipFuel)),11,116,101);label(t,"Jet "+std::to_string(int(p.jetFuel)),11,133,101);label(t,p.credits?std::to_string(*p.credits)+" CR":"CR / --",11,150,101,I::sun);}
   I::plate(r,362,32,114,70,I::caseInk,I::seam);label(t,"CONTROL PC",369,40,100,I::warm);label(t,"Arriba/abajo",369,57,100);label(t,"Enter / A",369,71,100);label(t,"Raton elige",369,85,100,I::dim);
@@ -31,7 +31,7 @@ struct JourneyConsole {
   // Replace pause-specific footer: opening this menu never toggles paused.
   r(0,236,480,34,I::night);
   if(p.selected<p.buttons.size())label(t,p.buttons[p.selected].label,8,238,464);
-  label(t,p.releaseRequired?"SUELTA BOTONES Y EJES PARA CONTINUAR":p.state.blocked?"REINTENTA GUARDAR O DESCARTA LOCAL EXPLICITAMENTE":p.route.active&&!p.panelFocus?"TAB/BACK FIJA ACCIONES / EL VIAJE AVANZA":p.route.active?"TAB/BACK DEJA AVANZAR / F5 GUARDA":"TAB/BACK VUELVE AL MUNDO / F5 GUARDA / ESC PAUSA",8,249,464,I::sun);
+  label(t,p.releaseRequired?"SUELTA BOTONES Y EJES PARA CONTINUAR":p.state.blocked?"REINTENTA GUARDAR O DESCARTA LOCAL EXPLICITAMENTE":p.route.active&&!p.panelFocus?"PAUSA > EXPERIMENTAL / EL VIAJE AVANZA":p.route.active?"ESC ABRE PAUSA / F5 GUARDA":"ESC ABRE PAUSA / F5 GUARDA",8,249,464,I::sun);
   label(t,notice.empty()?p.storage:notice,8,259,464,p.state.blocked?I::red:I::dim);
  }
 };
