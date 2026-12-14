@@ -148,8 +148,8 @@ struct SettingsUI {
       uiText(c, tr(es, "Niveles por canal", "Per-channel levels"), 250, 232, "#7f8db0");
     } else {
       uiText(c, tr(es, "Calidad gráfica", "Graphics quality"), 22, 57, "#9bd6be");
-      const char *en[] = {"ULTRA LOW", "LOW", "MEDIUM", "HIGH", "ULTRA", "SUPREME"};
-      const char *esNames[] = {"ULTRA BAJO", "BAJO", "MEDIO", "ALTO", "ULTRA", "SUPREMO"};
+      const char *en[] = {"ULTRA LOW", "LOW", "MEDIUM", "HIGH", "ULTRA", "ORIGINAL"};
+      const char *esNames[] = {"ULTRA BAJO", "BAJO", "MEDIO", "ALTO", "ULTRA", "ORIGINAL"};
       for (int i = 0; i < 6; i++)
         button(c, control(i + 1).box, es ? esNames[i] : en[i], focus == i + 1, cfg.quality == i);
       auto q = qualities[cfg.quality];

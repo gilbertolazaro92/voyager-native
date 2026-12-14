@@ -1144,7 +1144,7 @@ struct Frontend {
     // never a seventh overpaint outside a baked six-operation asset.
     bool play=!frozen&&nav.page==Page::Play;int selected=frozen?0:clamp(nav.index,0,play?5:6);
     auto f=StartupConsole::fit(480,270,play?6:7);
-    uiText(c,nav.es()?"EDICION NATIVA":"NATIVE EDITION",f.m+8,22,"#d6d6bc");
+    uiText(c,nav.es()?"Descubre el universo":"Discover the universe",f.m+8,22,"#d6d6bc");
     c.R(f.m+1,22,3,7,"#ce7546");pack.draw(c,"logo",f.m+1,43,222,55);
     pack.draw(c,card,16,102+(presentation.reducedTitle ? 0 : jr(std::sin(tm*.75))),224,118);
     StartupConsole::menu(c,play,selected,nav.es());

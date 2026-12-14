@@ -10,4 +10,6 @@ inline constexpr Quality qualities[] = {
   {"ultra",3,126,164,3,3,3,1.35,true,true,true,true},
   {"supremo",4,150,220,3,3,3,1.7,true,true,true,true},
 };
+//205 Display only: stable quality IDs and every preset parameter stay unchanged.
+inline const char* qualityLabel(int i){return i==5?"original":qualities[i].id;}
 }

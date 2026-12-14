@@ -1,3 +1,9 @@
+# Orden vigente205 — base1.7.57, referencias mínimas e implementaciones
+
+El usuario pide «actualiza a1.7.57, elimina las referencias antiguas innecesarias delworkspace y continúa con la siguiente ronda de implementaciones». Esta orden autoriza actualizar fuentes/metadatos y retirar referencias redundantes, no borrar historiaGit/Drive o corpus todavía necesarios. Conservar restauración offline y regresiones. Integrar lema bilingüe1757 y nombre visibleOriginal sin modificar la lógica del preset. No asumir autorización para activar calidad adaptativa ni cambiar las tres resoluciones/bancos aprobados. Contenido antes deoptimización, F0/fortalezas/oleadas siguen excluidos. No nuevojugable/ZIP/Drive por rutina.
+
+## Historial anterior
+
 # Orden vigente204 — actualizar base1.7.56
 
 El usuario pidió actualizar a base1.7.56 y confirmó que acababa de subir el proyecto aDrive. Usar esa fuente verificada, no sustituirla por1.7.55. Actualizar referencia/identidad/planificación de la migración sin afirmar port global ni revertir las decisiones203(resoluciones),202(pausa/bancos) o anteriores de exclusiónF0/fortalezas/oleadas. Conservar partidas/originales/QA/entregas y consultar nuevas dudas de diseño. No nueva compilación/ZIP/subida ni limpieza solicitadas por esta orden; la entrega20364 solicitada antes ya está terminada y se conserva.

@@ -1,0 +1,66 @@
+{
+  "id": "205",
+  "tag": "ronda-205",
+  "closure": "cierres/RONDA-205.md",
+  "shared_owners": false,
+  "planning_note": "PREIMPLEMENTACION205: ordenbase1757+limpiezareferencias+implementaciones. DescargaDrive CRC763 version1757 MD5af2c1e6a6ad55d0b3b62564d649dd2c1 SHA22360d2b172b26e5e296a8dd86c45a9537ad03b62e878d85f45d24e1dd09af20. Delta1756 siete cambios dos nuevos un eliminado. Alcance funcional: lema bilingue titulo/Play/frozenFilm y nombre visible presetOriginal enajustes/pausa, parametros/ids/modelos intactos. Frontend compositor no main ni dueños compartidos; QAenfocadaCPU203+SDL203save/reload+Apprealnuevaspantallas+oraculotextos. Sinmatriz32/san por strings/compositor; sin entregable/upload. Mantenimiento de3734c previo incluye fixtures ysubset204recuperable; no reabrir204. Baseline antesproducto en.cache/round205-dev/baseline.json.",
+  "changed": "Base1.7.57 verificada y restaurable offline, fuentes0.205.0. Lema bilingue original en portada y fondo de intro; presetOriginal visible en ajustes y pausa sin cambiar ids ni parametros. Retirado subset1756 redundante recuperable deGit por mantenimiento previo.",
+  "not_tested": "Paridad global1.7.57, miniaturas de partidas, optimizaciones Web51–55, hardware/FPS/audio/mando fisicos, fortalezas/oleadas/F0. Sin i686/SAN por cambios de texto/presentacion sin modelo ni formatos. Sin nuevo paquete o subidaDrive.",
+  "risks": "La base es referencia de migracion parcial, no portautomatico. Corpus viejos conservados por dependencias; subset204 se restaura desde commit fijado. Idsupremo permanece estable aunque se muestreOriginal; tres resoluciones y partidas intactas.",
+  "next": "Continuar contenido ordinario e interfaz original pendiente; miniaturas reales requieren seguridad de captura y almacenamiento. Optimizar despues del contenido; F0/fortalezas/oleadas siguen aplazados.",
+  "changes": [
+    "rounds/000205-base1757-ui.json",
+    "src/build_identity.hpp",
+    "src/frontend.hpp",
+    "src/quality.hpp",
+    "src/settings_ui.hpp",
+    "src/pause202.hpp",
+    "reference/active-version.json",
+    "reference/BASE-1757-DELTA-205.json",
+    "reference/base1757-delta205.tar.xz",
+    "reference/BASE-MIGRATION-1757-205.md",
+    "PLAN-1x1-1.7.57.md",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "tools/restore-base1757.py",
+    "tools/check-base1757-205.py",
+    "tools/oracle-ui205.cjs",
+    "tests/ui205_title_sdl_tests.cpp",
+    "reference/base1757-source205/README.md",
+    "reference/base1757-source205/docs/IMPLEMENTACION-1.7.37-1.7.57.md",
+    "reference/base1757-source205/docs/PRUEBAS-1.7.57.md",
+    "reference/base1757-source205/package.json",
+    "reference/base1757-source205/src/game/changelog.js",
+    "reference/base1757-source205/src/game/texts.js",
+    "reference/base1757-source205/test/smoke.js"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "reference-and-cpu205",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-base1757-205.py",
+          "native",
+          "{scratch}"
+        ],
+        "expect": "UI205_NATIVE_PASS",
+        "timeout": 1800
+      }
+    ],
+    "humo": [
+      {
+        "name": "title205-and-save-regression",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-base1757-205.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "UI205_SDL_PASS",
+        "timeout": 1800
+      }
+    ]
+  }
+}
