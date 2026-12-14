@@ -361,7 +361,7 @@
     "hardware": "EM250_NOT_TESTED_NO_PHYSICAL_FPS_OR_PERFORMANCE_GAIN_CLAIM",
     "delivery": "LAST_PLAYABLE193_NO_AUTOMATIC196_BINARY_ZIP_OR_DRIVE"
   },
-  "current_priority": "PLAYABLE_CONTENT_FIRST_OPTIMIZATION_AFTER_INTEGRATION_UI_GENERAL_PAUSED_FORTRESSES_WAVES_F0_DEFERRED",
+  "current_priority": "GRAPHICS_OPTIMIZATIONS_FIRST_PER_USER_AFTER205_CACHES1752_VISIBLE_VEGETATION1753_PROXIMITY1755_WITH_EXACT_PARITY_BOUNDED_MEASUREMENT_NO_QUALITY_DOWNGRADE",
   "home197": {
     "scope": "G00_EXPLICIT_FRESH_EXTERIORS_BASE_WIDTH_NATIVE_RESERVATIONS_SPONSOR_FALLBACK_LAB_DOME",
     "save": "VESTIGES31_RECIPE2_FOR_NEW_G00_RECIPE1_RETAINED_LITERAL_NO_LOAD_ADOPTION_OLD_READERS_REJECT2",
@@ -415,5 +415,18 @@
     "pending": "Other functions previously pending remain pending; no global parity",
     "reference_cleanup": "reference/REFERENCE-CLEANUP-205.json",
     "delivery": "No205 playable or Drive upload requested"
+  },
+  "graphics_optimization_priority": {
+    "inventory": "reference/GRAPHICS-OPTIMIZATIONS-1757.md",
+    "status": "LOCATED_NOT_YET_IMPLEMENTED_EXCEPT_ORIGINAL_PRESET_DISPLAY_NAME205",
+    "order": [
+      "cache-contexts1752",
+      "visible-vegetation-index1753",
+      "proximity-index1755",
+      "bounded-measurement1754",
+      "custom-graphics1751"
+    ],
+    "preserved": "Three internal resolutions, fixed simulation, input, save formats, default quality; F0/fortresses/waves deferred",
+    "functional_round": "205"
   }
 }

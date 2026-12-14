@@ -1,3 +1,9 @@
+# Orden posterior205 — optimizaciones gráficas como prioridad inmediata
+
+El usuario confirma que quiere localizar e implementar ya como prioridad las optimizaciones gráficas de las últimas versiones base. Esta orden SUSTITUYE la prioridad anterior de contenido antes de optimización. Empezar por mejoras equivalentes sin pérdida visual: cachés/contextos1752 e índices1753/1755; instrumentación1754 y opciones1751 según necesidad/alcance. Inventario persistente: `reference/GRAPHICS-OPTIMIZATIONS-1757.md`. No afirmar implementadas por estar localizadas. Preservar tres resoluciones aprobadas, simulación, entrada, guardados, calidad por defecto y exclusionesF0/fortalezas/oleadas. Preguntar dudas concretas de diseño/lógica, no volver a pedir autorización general para optimizar. No nuevojugable/ZIP/Drive por rutina.
+
+## Historial anterior
+
 # Orden vigente205 — base1.7.57, referencias mínimas e implementaciones
 
 El usuario pide «actualiza a1.7.57, elimina las referencias antiguas innecesarias delworkspace y continúa con la siguiente ronda de implementaciones». Esta orden autoriza actualizar fuentes/metadatos y retirar referencias redundantes, no borrar historiaGit/Drive o corpus todavía necesarios. Conservar restauración offline y regresiones. Integrar lema bilingüe1757 y nombre visibleOriginal sin modificar la lógica del preset. No asumir autorización para activar calidad adaptativa ni cambiar las tres resoluciones/bancos aprobados. Contenido antes deoptimización, F0/fortalezas/oleadas siguen excluidos. No nuevojugable/ZIP/Drive por rutina.

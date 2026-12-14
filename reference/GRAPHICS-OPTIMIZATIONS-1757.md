@@ -1,0 +1,32 @@
+# Inventario y prioridad gráfica — bases1.7.51–1.7.57
+
+## Orden expresa posterior a ronda205
+El usuario pregunta si están localizadas las optimizaciones gráficas de las últimas bases y pide implementarlas ya como prioridad. **Optimización gráfica pasa a primera prioridad**, sustituyendo la orden anterior de contenido antes de optimización. No se han implementado nuevos cambios de render por crear este inventario; HEAD funcional continúa en ronda205.
+
+Fuente: clasificación verificada BASE-MIGRATION-1756-204.md y notas originales consolidadas `base1757-source205/docs/IMPLEMENTACION-1.7.37-1.7.57.md`. Código completo original reconstruible offline con `tools/restore-base1757.py NEW_DEST`; no necesita descargar otra vez. El subset1756 retirado se recupera con `tools/restore-reference204.py NEW_DEST` si se necesita aislar la referencia anterior.
+
+| Base | Bloque localizado | Archivos originales principales | Estado nativo205 / comprobación pendiente |
+|---|---|---|---|
+|1.7.51|Perfil gráfico independiente, controles de efectos y resolución; límite de presentación30/45/60/ilimitado y calidad adaptativa optativa|src/core/effects.js, src/core/engine.js, src/game/settings_panel.js, src/main.js|Presets/ajustes nativos existentes no equivalen al bloqueWeb completo. Pendiente adaptación. No reintroducir640×360 ni cambiar simulación/entrada. Consultar dudas de nuevos controles/comportamiento.|
+|1.7.52|Reutilizar perfil gráfico, filas geométricas de arco planetario y contextos auxiliares de horizonte|src/core/effects.js, src/core/renderer.js, src/game/land_horizon.js, src/game/render.js|Renombre visualSupremo→Original hecho205. Nativo ya tiene cachés propias; pendiente inventariar correspondencias y portar sólo lo que falta, sin cachés duplicadas.|
+|1.7.53|Buckets circulares para candidatos visibles de árboles y plantas, manteniendo orden original|src/game/vegetation.js, src/game/render.js|Pendiente. JourneyVisual::habitatImage recorre colecciones completas; preservar orden, solapamientos, repeticiones en mundos estrechos y margen de copa/raíces.|
+|1.7.54|Perfilador opcional, ventana240muestras, p95/p99, métricas de render/Strata/candidatos|src/core/diagnostics.js y puntos de medición de engine/render/land_strata|Pendiente; herramienta de medida, no una mejoraFPS por sí misma. Inactivo por defecto, acotado, sin persistencia; salida a terminalLinux, no consola dentro del juego.|
+|1.7.55|Índices por columna para treeNear/treesInColumn y actualización tras plantar/talar/sustituir colecciones|src/game/world.js, src/game/vegetation.js|Pendiente. Localizar consumidor nativo preciso antes de tocar lógica; verificar primer elemento en empate, envoltura, listas reemplazadas y replantado. No confundir búsqueda de render con selección/minado ni cambiar dueños/partidas por atajo.|
+|1.7.56|Haz de linterna también en LowLightSurface diurna, misma oclusión|src/game/headlamp_art.js|Es corrección visual, no optimización de rendimiento. JourneySolarLight/LightingGL ya contempla LowLightSurface; pendiente auditoría de equivalencia y rutaApp, no duplicar el parche.|
+|1.7.57|Lema bilingüe de portada|src/game/texts.js|Hecho205. No introduce otro bloque de rendimiento.|
+
+## Orden de implementación inmediata
+1. Auditar e integrar cachés/contextos52 que falten en las rutas realmente utilizadas. Comparar comandos/píxeles contra205 y medir frío/caliente, invalidación y memoria acotada.
+2. Índice circular de render53 con orden estable, márgenes y conservación de copias en costura/mundos estrechos; invalidaciones y cambios de colección demostrados.
+3. Índices de proximidad55, con oráculos independientes y pruebas de tala/replantación/empates/recarga. Separar de53 si cambia lógica o riesgo de persistencia.
+4. Medición acotada54 según necesidad para localizar el siguiente coste. No retrasar pruebas de rendimiento esperando una API completa.
+5. Completar opciones51 y eventual adaptación automática en bloque explícito, sin reducir calidad por defecto ni saltar simulación. Preguntar sólo dudas de diseño/lógica concretas, no volver a pedir autorización general para optimizar.
+6. Auditar corrección56, separada de cualquier promesa de velocidad.
+
+## Infraestructura nativa que ya existe y debe reutilizarse
+JourneyBackground conserva bandas/frames/panorama; JourneySky conserva imágenes de cuerpos; JourneyVisual conserva sprites; JourneyTerrainGL usa atlas y batching. Rondas193–195 añadieron batching y camino de alfa; no trasladar literalmente CanvasWeb ni afirmar que todo lo reciente falta. El candidato scissor195 fue rechazado por diferenciasRGBA y NO debe reintroducirse sin resolverlas. FPS196 sigue siendo medición real trasSwap.
+
+## Criterios de aceptación
+Prioridad a optimizaciones que mantengan calidad e imagen. Elegir plan206 antes de editar producto, QA proporcional con comparación independiente contra205, frío/caliente, cambios de planeta/calidad/cámara, recarga y memoria/invalidación. Sanitizadores/i686 cuando el cambio afecte memoria o índices; SDL/GL real cuando cambie render. Guardados y resolución aprobada intactos. Medir por separado CPUaislada yframecompleto; Mesa no certifica FPS de EM250/GMA950. No prometer porcentajes de mejora antes de medir. Sin jugable/ZIP/Drive por rutina y retirar sólo ejecutables temporales propios después de conservar evidencias.
+
+Esta lista localiza todos los bloques documentados51–57. No sustituye una auditoría exhaustiva de cada función ni prueba que estén todos integrados. Contenido, miniaturas y resto de interfaz pasan a segundo plano; F0/fortalezas/oleadas siguen aplazados y S0 ordinaria incluida.
