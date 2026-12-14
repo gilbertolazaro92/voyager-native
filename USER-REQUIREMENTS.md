@@ -1,3 +1,9 @@
+# Vigente199 — bloque máximo coherente de contenido
+
+El usuario confirma198 satisfactoria y pide la siguiente ronda con la máxima cantidad de implementaciones posible. Alcance199: B03 nieve persistente, vuelo bajo, parte físico/modal L07 con rumbo, feedback y arte del sensor/cable; integridad y compatibilidad antes de añadir otro bloque desconectado. QA completa por Native40/estado compartido. Conservar históricos, partidas, entregas y acceso experimental. Contenido antes de optimización; UIgeneral pausada/accesibilidad descartada. Fortalezas/oleadas/F0 aplazadas, S0 ordinaria incluida. Sin paquete ni Drive rutinario; no afirmar campaña completa ni hardware probado.
+
+## Historial previo
+
 # Vigente198 — continuidad de contenido jugable
 
 Se mantiene la prioridad expresa de contenido antes de optimización y la autorización para editar fuentes normales sin volver a pedir permiso. B03 físico/per-world en nuevas superficies heladas ampliadas, sin adoptar partidas antiguas; avisos globales nieve y rumbo L07 siguen pendientes. Conservar geometría/recursos/historia/entregas/QA. Validación completa por estado y Native39; cierre único≤15líneas. No paquete198, backup completo ni subidaDrive implícitos. Último jugable196 ya entregado/verificado, sin repetir. UIgeneral pausada, accesibilidad descartada; fortalezas/oleadas/F0 aplazadas, S0 ordinaria incluida, accesoexperimental conservado. No afirmar B03/Sol/Selene/campaña completos ni hardware/FPS probado.

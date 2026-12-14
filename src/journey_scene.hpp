@@ -283,6 +283,16 @@ public:
    if(!view.state.paused&&!view.state.blocked)survey_.move(f.dt*102*controls_.moveX(double(k.right)-double(k.left)));
    return {Kind::Interface}; // Never reaches owner frame, tools, travel or cargo.
   }
+  if(view.modal=="beaconLog"){
+   if(pauseEdge)return perform({view.state.paused?Panel::Kind::Resume:Panel::Kind::Pause,"",true},Controller::Fault::None);
+   if(saveEdge)return perform({Panel::Kind::Checkpoint,"",true},Controller::Fault::None);
+   if(view.state.paused||view.state.blocked)return {Kind::Fenced};
+   if(backEdge||tabEdge||controls_.edges[2])return perform({Panel::Kind::Game,"",true,Controller::Action::BeaconLogClose},Controller::Fault::None);
+   if(choose&&!click&&view.selected<view.buttons.size()&&view.buttons[view.selected].enabled)return perform(view.buttons[view.selected],Controller::Fault::None);
+   if(nav||m.wheel){moveSelection(nav-m.wheel,view);return {Kind::Interface};}
+   if(click){auto hit=view.layout.hit(m.x,m.y,view.buttons.size());if(hit&&view.buttons[*hit].enabled)return perform(view.buttons[*hit],Controller::Fault::None);}
+   return {Kind::Interface};
+  }
   if(view.modal=="passcode"){
    if(pauseEdge)return perform({view.state.paused?Panel::Kind::Resume:Panel::Kind::Pause,"",true},Controller::Fault::None);
    if(saveEdge)return perform({Panel::Kind::Checkpoint,"",true},Controller::Fault::None);

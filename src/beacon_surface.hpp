@@ -9,6 +9,6 @@ inline std::optional<Record> generate(const generation::Planet&base,const World&
  auto prepared=home197::snapshot(base,o,berth,hot,ore,geo);prepared.planet.world=edited;
  std::vector<double>crust(base.world.surface.begin(),base.world.surface.end());std::set<int>wet;for(const auto&[cell,amount]:water.cells)if(amount>0)wet.insert(cell%base.world.cols);
  auto star=catalog::originStar(o.systemSeed,*o.stellar).id;beacon::Snapshot s{prepared.planet,b,star,prepared.layout,ruins.sites,crust,wet,berth,prepared.layout.doorFoot};auto q=beacon::placeBeacon(s);
- if(!q)return {};Record r;r.site=*q;validate(r,base,o,ruins);return r;
+ if(!q)return {};Record r;r.signals=true;r.site=*q;validate(r,base,o,ruins);return r;
 }
 }

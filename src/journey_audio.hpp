@@ -102,7 +102,8 @@ public:
   return loadConfig(root/"voyager-native-prototype/settings.txt").levels; // read only, never mkdir
  }
  struct Options {bool enabled=true,muted=false;int volume=100;};
- struct Stats {bool available,muted,world;int volume;uint64_t frames,dropped;std::array<uint64_t,audio84::COUNT>started;double left,right,lease;uint64_t groundStarts=0,pageTurns=0,logEntries=0;music134::Theme musicTheme=music134::None;uint64_t musicLanes=0,musicNotes=0,musicDropped=0;double musicGain=0,musicPeak=0;uint64_t servos=0,lampTones=0,materialTones=0;double servoGain=0,servoPan=0,lampHz=0;bool servoDeploy=false;std::array<uint64_t,foley::CUE_CAPACITY>soundscapeStarts{};std::array<uint64_t,foley::CUE_CAPACITY>roomStarts{};double roomGain=0,roomLease=0;uint64_t roomFrames=0,roomObservations=0;uint64_t soundscapeSteps=0,jetGrains=0;double jetPower=0,jetLease=0;};
+ beacon199::Receiver beaconReceiver_;uint64_t beaconTones_=0;double beaconHz_=0;
+ struct Stats {bool available,muted,world;int volume;uint64_t frames,dropped;std::array<uint64_t,audio84::COUNT>started;double left,right,lease;uint64_t groundStarts=0,pageTurns=0,logEntries=0;music134::Theme musicTheme=music134::None;uint64_t musicLanes=0,musicNotes=0,musicDropped=0;double musicGain=0,musicPeak=0;uint64_t servos=0,lampTones=0,materialTones=0;double servoGain=0,servoPan=0,lampHz=0;bool servoDeploy=false;std::array<uint64_t,foley::CUE_CAPACITY>soundscapeStarts{};std::array<uint64_t,foley::CUE_CAPACITY>roomStarts{};double roomGain=0,roomLease=0;uint64_t roomFrames=0,roomObservations=0;uint64_t soundscapeSteps=0,jetGrains=0;double jetPower=0,jetLease=0;uint64_t beaconTones=0;double beaconHz=0;};
  JourneyAudio()=default;JourneyAudio(const JourneyAudio&)=delete;JourneyAudio&operator=(const JourneyAudio&)=delete;
  ~JourneyAudio(){if(device_)SDL_CloseAudioDevice(device_);}
  void init(Options options,const std::array<int,9>&levels){
@@ -113,7 +114,7 @@ public:
   if(SDL_InitSubSystem(SDL_INIT_AUDIO))return;SDL_AudioSpec want{},got{};want.freq=foley::RATE;want.format=AUDIO_F32SYS;want.channels=2;want.samples=512;want.callback=callback;want.userdata=this;device_=SDL_OpenAudioDevice(nullptr,0,&want,&got,0);
   if(device_)SDL_PauseAudioDevice(device_,0); // device failure is non-fatal, never a failed save
  }
- Stats stats(){lock();Stats out{device_!=0,mixer_.muted,mixer_.world,int(mixer_.master*100+.5),mixer_.frames,mixer_.dropped,mixer_.started,mixer_.motorLeft,mixer_.motorRight,mixer_.lease,ground_.starts,pages_,logs_};out.musicTheme=music_.sequencer.current<0?music134::None:music_.sequencer.lanes[music_.sequencer.current].theme;out.musicLanes=music_.sequencer.serial;out.musicNotes=music_.started;out.musicDropped=music_.dropped+music_.sequencer.droppedLanes;for(auto&lane:music_.sequencer.lanes)if(lane.used)out.musicGain+=lane.volume(music_.now);out.musicPeak=music_.peak;out.servos=servos_;out.lampTones=lampTones_;out.servoGain=servoGain_;out.servoPan=servoPan_;out.servoDeploy=servoDeploy_;out.lampHz=lampHz_;out.materialTones=materialTones_;out.roomGain=room_.gain;out.roomLease=room_.lease;out.roomFrames=room_.frames;out.roomObservations=interior_.steps;out.roomStarts=roomStarts_;out.soundscapeStarts=soundscapeStarts_;out.soundscapeSteps=soundscape_.steps;out.jetPower=ground_.power;out.jetLease=ground_.lease;out.jetGrains=ground_.grains;unlock();return out;}
+ Stats stats(){lock();Stats out{device_!=0,mixer_.muted,mixer_.world,int(mixer_.master*100+.5),mixer_.frames,mixer_.dropped,mixer_.started,mixer_.motorLeft,mixer_.motorRight,mixer_.lease,ground_.starts,pages_,logs_};out.musicTheme=music_.sequencer.current<0?music134::None:music_.sequencer.lanes[music_.sequencer.current].theme;out.musicLanes=music_.sequencer.serial;out.musicNotes=music_.started;out.musicDropped=music_.dropped+music_.sequencer.droppedLanes;for(auto&lane:music_.sequencer.lanes)if(lane.used)out.musicGain+=lane.volume(music_.now);out.musicPeak=music_.peak;out.servos=servos_;out.lampTones=lampTones_;out.servoGain=servoGain_;out.servoPan=servoPan_;out.servoDeploy=servoDeploy_;out.lampHz=lampHz_;out.materialTones=materialTones_;out.roomGain=room_.gain;out.roomLease=room_.lease;out.roomFrames=room_.frames;out.roomObservations=interior_.steps;out.roomStarts=roomStarts_;out.soundscapeStarts=soundscapeStarts_;out.soundscapeSteps=soundscape_.steps;out.jetPower=ground_.power;out.jetLease=ground_.lease;out.jetGrains=ground_.grains;out.beaconTones=beaconTones_;out.beaconHz=beaconHz_;unlock();return out;}
  // Main-thread commands only, admitted through the same synchronized world gate.
  void play(const char*cue,double gain,double pan){
   lock();if(device_&&mixer_.world){auto before=ground_.starts;ground_.play(cue,gain,pan);if(ground_.starts!=before){++servos_;servoGain_=gain;servoPan_=pan;servoDeploy_=std::strcmp(cue,"lampDeploy")==0;}}unlock();
@@ -161,6 +162,7 @@ public:
    newRoomEvents=!roomEventValid_||roomEventGen_!=v.generation||roomEventClock_!=eventClock||roomEventHash_!=eventHash;
    roomEventValid_=true;roomEventGen_=v.generation;roomEventClock_=eventClock;roomEventHash_=eventHash;
   }
+  bool beaconNew=outcome&&outcome->result.code==JourneyController::Code::Applied&&outcome->result.beacon.generation==v.generation&&beaconReceiver_.accept(outcome->result.beacon);
   lock();
   if(!interiorOpen||!device_||mixer_.muted||mixer_.master<=0||mixer_.levels[0]<=0||outcome&&outcome->result.code==JourneyController::Code::Reloaded)room_.clear();
   if(outcome&&outcome->result.code==JourneyController::Code::Reloaded)roomEventValid_=false;
@@ -170,6 +172,7 @@ public:
   ground_.target=mixer_.levels;ground_.target[0]*=mixer_.master;
   mixer_.focused=audible;mixer_.world=active;generation_=v.generation;previousWorld_=active;
   if(active){auto&j=scene.controller().journey();if(j.phase()==Journey::Phase::Flight||(j.phase()==Journey::Phase::Return&&j.returning().arrived())){auto&s=(j.phase()==Journey::Phase::Flight?j.flight():j.returning().trajectory()).ship();mixer_.drive(s.leftPower,s.rightPower,s.inOrbit);}else mixer_.drive(0,0,false);for(size_t i=0;i<commands.n;++i){auto&c=commands.items[i];mixer_.play(c.cue,c.gain,c.pan,c.speed);}}
+  if(beaconNew&&audible&&!v.paused&&!v.blocked&&!closing&&!p.confirming&&!p.panelFocus&&p.modal.empty()&&device_&&!mixer_.muted){double hz=beacon199::tone(outcome->result.beacon.event);bool open=ground_.open;ground_.open=true;if(hz&&ground_.tone(hz,.1,true,.16,false)){++beaconTones_;beaconHz_=hz;}ground_.open=open;}
   if(newRoomEvents&&outcome&&outcome->result.code==JourneyController::Code::Applied&&audible&&!v.paused&&!v.blocked&&!closing&&device_&&!mixer_.muted&&mixer_.master>0&&mixer_.levels[0]>0){
    bool wasOpen=ground_.open;ground_.open=true;
    for(auto&e:outcome->result.roomEvents){if(e.type=="play"){int k=foley::index(e.id);if(ground_.play(e.id,e.value,e.pan,e.pitch,e.dialogue)&&k>=0)++roomStarts_[size_t(k)];}else if(e.type=="tone")ground_.tone(e.value,e.duration,true,e.gain,false);}

@@ -1,0 +1,136 @@
+{
+  "id": "199",
+  "tag": "ronda-199",
+  "closure": "cierres/RONDA-199.md",
+  "shared_owners": true,
+  "changed": "Bloque B03 de señales integrado: aviso global de nieve con cerrojo persistente por ciclo, parte L07 físico y modal de rumbo, descubrimiento/recuperación/montaje/consulta con mensajes y tonos, cable y sensor sujeto al traje. Native40 explícito, continuidad39 literal y ausencia histórica preservada.",
+  "not_tested": "EM250/Voidmusl/FPS/audio y mando físicos; SDL i686/sanitizado, campaña Web/Sol/Selene/fieldLayout completos, red de rastros/trailLog y fortalezas/oleadas/F0. Sin paquete o Drive199.",
+  "risks": "Native40 necesita lector199. Mundos sin B03 permanecen sin B03; Native39 conserva formato hasta una interacción B03 explícita. Cielo persistido no incluye partículas/RNG. Arte y modal nativos adaptados, no réplica Web completa.",
+  "next": "Continuar el mayor bloque coherente de contenido ordinario pendiente, optimización después.",
+  "planning_note": "PREVIO199 antesproducto. Usuario confirma198 satisfactoria (votoNo accidental) y pide máximo de implementaciones. Bloque amplio coherente B03: nieve umbral20s/visible/spaceBlend<.5/solo online, latch por ciclo guardado; meteorología en vuelo bajo candidato atómico y resource-onlyReturn sinmutarantescommit; parte físico L07x212±19 en labasociado, modal propio con entrada/cierre/fences/coldreloadcierra/sin stock; mensajes/tone490/760Hz0.1striangle0.16world desde hechos confirmados con dedupe por generación/secuencia; sensordescubierto,cable,y sujeto traje. Native40noanidar39, misma geometría y estado38interior, compat39literal delector y optin sólo nuevofresh199 o acciónB03 explícita, no retrofit de ausencia. QA completa nueva64/i686/ASanUBSan, frozen198independienteincl39etapas/ciclo, JSoriginal1750snowNotice/logBearing/useBeacon/cuerpossinretocar, OOM/IO/CAS/viajes/S0/revisitas, SDLreal modalaviso/tecladoratónpad/audioDummy/fencesF5reloadcoldboot y regresión198 adaptadasóloexpectativaversionanteriorsi procede. No segundo bloque desconectado que ponga en riesgo partidas, no microoptimización, cierreúnico≤15, no paqueteDrive.",
+  "qa_reason": "Nuevo estado persistente Native40 y meteorología/feedback/modal compartidos: matriz completa.",
+  "changes": [
+    "rounds/000199-beacon-signals.json",
+    "src/beacon_signals.hpp",
+    "src/beacon_flight_weather.hpp",
+    "src/beacon_record.hpp",
+    "src/beacon_runtime.hpp",
+    "src/beacon_surface.hpp",
+    "src/beacon_art.hpp",
+    "src/state.hpp",
+    "src/surface_state.hpp",
+    "src/ground_surface_view.hpp",
+    "src/surface_tick.hpp",
+    "src/surface_flight_owner.hpp",
+    "src/return_flight.hpp",
+    "src/expedition_handoff.hpp",
+    "src/journey.hpp",
+    "src/journey_controller.hpp",
+    "src/journey_scene.hpp",
+    "src/journey_panel.hpp",
+    "src/journey_interior_data.hpp",
+    "src/journey_interior_panels.hpp",
+    "src/journey_room_art.hpp",
+    "src/journey_visual.hpp",
+    "src/journey_host.hpp",
+    "src/journey_audio.hpp",
+    "src/journey_hud_messages.hpp",
+    "src/main.cpp",
+    "src/build_identity.hpp",
+    "tests/beacon199_tests.cpp",
+    "tests/beacon199_sdl_tests.cpp",
+    "tests/beacon199_frozen_export.cpp",
+    "tools/check-beacon199.py",
+    "tools/oracle-beacon199.cjs",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.50.md",
+    "reference/active-version.json"
+  ],
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.169.0-linux-i686.zip": "ba21d1a406c83727109a9cbf5093475415a8fe2967417b60d448c1bd18afd19d",
+    "/home/user/entregas/voyager-native-0.193.0-linux-i686.zip": "962d7b8859284c67f59749451638d2a9c75001f9972f5b4cdc5a1974ba25e34f",
+    "/home/user/entregas/voyager-native-0.196.0-linux-i686.zip": "bfde2c8d4697eca9959a45a3b9232200c1a6b343a713a7e935f54484b212066f"
+  },
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "beacon199-oracle",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-beacon199.py",
+          "oracle",
+          "{scratch}"
+        ],
+        "expect": "BEACON199_ORACLE_PASS",
+        "timeout": 3600
+      }
+    ],
+    "normal": [
+      {
+        "name": "beacon199-native",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-beacon199.py",
+          "native",
+          "{scratch}"
+        ],
+        "expect": "BEACON199_NATIVE_PASS",
+        "timeout": 3600
+      }
+    ],
+    "i686": [
+      {
+        "name": "beacon199-i686",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-beacon199.py",
+          "i686",
+          "{scratch}"
+        ],
+        "expect": "BEACON199_I686_PASS",
+        "timeout": 3600
+      }
+    ],
+    "sanitizadores": [
+      {
+        "name": "beacon199-sanitizers",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-beacon199.py",
+          "sanitizers",
+          "{scratch}"
+        ],
+        "expect": "BEACON199_SANITIZERS_PASS",
+        "timeout": 3600
+      }
+    ],
+    "sdl_gl": [
+      {
+        "name": "beacon199-sdl",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-beacon199.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "BEACON199_SDL_PASS",
+        "timeout": 3600
+      }
+    ],
+    "humo": [
+      {
+        "name": "beacon199-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-beacon199.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "BEACON199_SMOKE_PASS",
+        "timeout": 3600
+      }
+    ]
+  }
+}

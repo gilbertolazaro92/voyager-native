@@ -21,7 +21,7 @@ public:
  enum class Recovery {KeepLocal,DiscardLocal};
  enum class Action {Jump,BeginReturn,BeginTransit,CancelTransit,AcceptArrival,AcceptDeparture,DockAgain,
                     ClosePanel,ExchangeOpen,ExchangeClose,EnvironmentOpen,EnvironmentClose,
-                    VendKit,Recycle,Upgrade,Liner,Mill,BuyCore,CargoSend,CargoWithdraw,CargoMatch,CargoFavoriteEva,CargoFavoriteHold,SystemsOpen,SystemsClose,ReactorInstall,ReactorRecharge,RecoveryNext,RecoveryCollect,ActivateInitialSurface,BookRead,CounterOpen,CounterClose,BuyLot,BuyMetal,RecoverySelect,HabitatFound,GateAnswer,ChestOpen,ChestClose,ChestTake,LockerOpen,LockerClose,LockerTake,LockerPut,LockerFavorite,LockerFavoriteEva,NameOpen,NameClose,NameApply};
+                    VendKit,Recycle,Upgrade,Liner,Mill,BuyCore,CargoSend,CargoWithdraw,CargoMatch,CargoFavoriteEva,CargoFavoriteHold,SystemsOpen,SystemsClose,ReactorInstall,ReactorRecharge,RecoveryNext,RecoveryCollect,ActivateInitialSurface,BookRead,CounterOpen,CounterClose,BuyLot,BuyMetal,RecoverySelect,HabitatFound,GateAnswer,ChestOpen,ChestClose,ChestTake,LockerOpen,LockerClose,LockerTake,LockerPut,LockerFavorite,LockerFavoriteEva,NameOpen,NameClose,NameApply,BeaconLogClose};
  using Fault=JourneyRepository::Fault;
  struct Command {
   std::string habitatText; //167 bounded typed name only, never generic paths/JSON.
@@ -32,6 +32,7 @@ public:
  struct Result {
   struct MaterialRemoval {int x=0,y=0,item=-1;}; //130 confirmed plant-removal fact, not a reward claim.
   struct GroundFeedback {bool tick=false,boot=false,jump=false,land=false,excavated=false,firing=false;int tile=0,bootTile=0;double elapsed=0;uint64_t generation=0,sequence=0;std::optional<drill::Target>brokenTile;std::optional<size_t>cutTree;std::optional<MaterialRemoval>plantRemoved;JourneyUprootFeedback::Batch uprooted;};
+  beacon199::Delivery beacon;
   watchroom::Events roomEvents;
   GroundFeedback ground;
   Code code=Code::NoEffect;bool published=false,durable=false,recovered=false,pageRead=false;int discoveries=0;
@@ -62,6 +63,7 @@ private:
   const auto p=live_->phase();
   if(a==Action::HabitatFound)return p==Journey::Phase::Flight||p==Journey::Phase::Return;
   if(a==Action::GateAnswer)return p==Journey::Phase::Flight||p==Journey::Phase::Return;
+  if(a==Action::BeaconLogClose)return p==Journey::Phase::Flight||p==Journey::Phase::Return;
   if(a==Action::NameOpen||a==Action::NameClose||a==Action::NameApply)return p==Journey::Phase::Flight||p==Journey::Phase::Return;
   if(a==Action::LockerOpen||a==Action::LockerClose||a==Action::LockerTake||a==Action::LockerPut||a==Action::LockerFavorite||a==Action::LockerFavoriteEva)return p==Journey::Phase::Flight||p==Journey::Phase::Return;
   if(a==Action::ChestOpen||a==Action::ChestClose||a==Action::ChestTake)return p==Journey::Phase::Flight||p==Journey::Phase::Return;
@@ -141,12 +143,12 @@ public:
   if(sample.kind!=JourneyInput::Kind::Ready)return status(Code::InputFenced);
   const auto phase=live_->phase();
   if(phase==Journey::Phase::Arrival)return status(dirty_?Code::NeedsCheckpoint:Code::AwaitingArrival);
-  if(live_->modal()=="systems"||live_->modal()=="chest"||live_->modal()=="locker"||live_->modal()=="name")return status(Code::NoEffect);
+  if(live_->modal()=="beaconLog"||live_->modal()=="systems"||live_->modal()=="chest"||live_->modal()=="locker"||live_->modal()=="name")return status(Code::NoEffect);
   if(phase==Journey::Phase::Station&&live_->station().holding())return status(Code::NoEffect);
 
   // Conservative dirty marking precedes any potentially allocating owner action.
   // A refused action/error may leave dirty=true even when durable bytes are equal.
-  dirty_=true;
+  dirty_=true;bool beaconSaid=live_->surfaceActive()&&live_->surface().beacon()&&live_->surface().beacon()->site.said;
   if(phase==Journey::Phase::Return||(phase==Journey::Phase::Flight&&live_->surfaceActive())){
    bool active=live_->surfaceActive();const auto&ship=phase==Journey::Phase::Return?live_->returning().trajectory().ship():live_->flight().ship();
    // A landed return B enters the existing full owner; never the historical
@@ -156,7 +158,7 @@ public:
     const auto&d=live_->surface().roomGate();if(!d||(!d->result.empty()&&d->age+sample.dt>gate::closeAt(*d)))input_.fence();
     auto out=live_->stepSurface(i);Result r;r.code=Code::Applied;r.roomEvents=std::move(out.roomEvents);return r;
    }
-   if(sample.b){input_.fence();if(active){auto v=live_->surface();if(v.rooms()&&v.rooms()->inside&&([&]{bool lab=v.ruins()->sites[size_t(v.rooms()->inside->site)].kind=="lab";return std::min(std::abs(v.rooms()->inside->x-(lab?145:137)),std::abs(v.rooms()->inside->x-(lab?280:258)))<=25;})())return status(live_->chestChange(1)>=0?Code::Applied:Code::NoEffect);}return status(live_->surfaceContext()?Code::Applied:Code::NoEffect);}
+   if(sample.b){input_.fence();if(active){auto v=live_->surface();if(v.rooms()&&v.rooms()->inside&&([&]{bool lab=v.ruins()->sites[size_t(v.rooms()->inside->site)].kind=="lab";return std::min(std::abs(v.rooms()->inside->x-(lab?145:137)),std::abs(v.rooms()->inside->x-(lab?280:258)))<=25;})())return status(live_->chestChange(1)>=0?Code::Applied:Code::NoEffect);}auto signal=active?beacon199::near(live_->surface()):beacon199::Event::None;bool ok=live_->surfaceContext();Result r;r.code=ok?Code::Applied:Code::NoEffect;if(ok&&signal!=beacon199::Event::None)r.beacon={signal,input_.generation(),++feedbackStep_};return r;}
    if(sample.toggle&&active){input_.fence();return status(live_->toggleSurfaceTool()?Code::Applied:Code::NoEffect);}
    if(sample.a&&(!active||!live_->surface().access().free())){input_.fence();return status(live_->primary()?Code::Applied:Code::NoEffect);}
    if(active&&ship::accessPhase(ship.phase)){
@@ -169,7 +171,7 @@ public:
     // kernel. The fixed result batch below cannot allocate after mining.
     if(i.toolHeld&&v.access().free()&&!(v.encounter().enabled&&v.tool().fire))uproot_.capture(v.vegetation());else uproot_.clear();
     auto known=v.book().data.known.size();auto out=live_->stepSurface(i);Result result;result.code=Code::Applied;
-    result.roomEvents=std::move(out.roomEvents);result.discoveries=int(live_->surface().book().data.known.size()-known);result.ground={true,out.motion.events.boot,out.motion.events.jump,out.motion.events.land&&out.landAudible,bool(out.tool.excavated),out.tool.firing,out.tool.tile,out.bootTile};result.ground.elapsed=sample.dt;result.ground.generation=input_.generation();result.ground.sequence=++feedbackStep_;result.ground.brokenTile=out.tool.excavated;
+    if(out.beaconEvent!=beacon199::Event::None)result.beacon={out.beaconEvent,input_.generation(),++feedbackStep_};result.roomEvents=std::move(out.roomEvents);result.discoveries=int(live_->surface().book().data.known.size()-known);result.ground={true,out.motion.events.boot,out.motion.events.jump,out.motion.events.land&&out.landAudible,bool(out.tool.excavated),out.tool.firing,out.tool.tile,out.bootTile};result.ground.elapsed=sample.dt;result.ground.generation=input_.generation();result.ground.sequence=++feedbackStep_;result.ground.brokenTile=out.tool.excavated;
     result.ground.uprooted=uproot_.finish(live_->surface().world(),live_->surface().vegetation(),out.tool.excavated);
     if(out.tool.loot.changed&&out.tool.harvest){
      const auto&t=*out.tool.harvest;if(t.tree)result.ground.cutTree=t.index;
@@ -185,7 +187,7 @@ public:
   }else{
    Result r;r.code=Code::Applied;r.message=live_->stepStation(sample.dt,sample.x,sample.a,sample.b);return r;
   }
-  return status(Code::Applied);
+  Result result;result.code=Code::Applied;if(!beaconSaid&&live_->surfaceActive()&&live_->surface().beacon()&&live_->surface().beacon()->site.said)result.beacon={beacon199::Event::Snow,input_.generation(),++feedbackStep_};return result;
  }
  Result execute(const Command&c,Fault fault=Fault::None){
   // Bounded, typed UI payload. No arbitrary JSON/resources/path/token imports.
@@ -194,7 +196,7 @@ public:
    case Action::Jump:case Action::BeginReturn:case Action::BeginTransit:case Action::CancelTransit:case Action::AcceptArrival:case Action::AcceptDeparture:case Action::DockAgain:
    case Action::ClosePanel:case Action::ExchangeOpen:case Action::ExchangeClose:case Action::EnvironmentOpen:case Action::EnvironmentClose:
    case Action::CargoSend:case Action::CargoWithdraw:case Action::CargoMatch:case Action::CargoFavoriteEva:case Action::CargoFavoriteHold:
-   case Action::NameOpen:case Action::NameClose:case Action::NameApply:
+   case Action::BeaconLogClose:case Action::NameOpen:case Action::NameClose:case Action::NameApply:
    case Action::LockerOpen:case Action::LockerClose:case Action::LockerTake:case Action::LockerPut:case Action::LockerFavorite:case Action::LockerFavoriteEva:
    case Action::HabitatFound:case Action::GateAnswer:case Action::ChestOpen:case Action::ChestClose:case Action::ChestTake:
    case Action::BookRead:case Action::ActivateInitialSurface:case Action::RecoveryNext:case Action::RecoveryCollect:case Action::RecoverySelect:
@@ -223,6 +225,8 @@ public:
    dirty_=true;surface::TickInput i;i.dt=.000001;i.gateEnabled=true;i.gateInput.digits[size_t(c.cargoIndex)]=true;
    input_.fence();auto out=live_->stepSurface(i);Result r;r.code=Code::Applied;r.roomEvents=std::move(out.roomEvents);return r;
   }
+  if(live_->modal()=="beaconLog"&&c.action!=Action::BeaconLogClose)return status(Code::Refused,"Close field log first");
+  if(c.action==Action::BeaconLogClose){input_.fence();return status(live_->modal()=="beaconLog"&&live_->surfaceContext()?Code::Applied:Code::Refused);}
   bool nameAction=c.action==Action::NameOpen||c.action==Action::NameClose||c.action==Action::NameApply;
   if(live_->modal()=="name"&&(!nameAction||c.action==Action::NameOpen))return status(Code::Refused,"Close N01 name editor first");
   if(nameAction){if(c.habitatText.size()>256||(!live_->modal().empty()&&live_->modal()!="name"))return status(Code::Refused,"Invalid name command/modal");input_.fence();int op=c.action==Action::NameOpen?1:c.action==Action::NameClose?0:2;bool ok=live_->nameChange(op,c.habitatText);if(ok&&op==2)dirty_=true;return status(ok?Code::Applied:Code::Refused);}

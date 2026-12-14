@@ -68,7 +68,7 @@ class JourneyHost {
  int64_t dialogDevice_=-2;
  std::string textInput_;bool textActive_=false,textReady_=false;uint64_t textGeneration_=0;
  void syncText(){auto generation=scene_->controller().view().generation;if(generation!=textGeneration_){textGeneration_=generation;textReady_=false;}if(!textReady_&&scene_->acceptsText()&&!pointer_.left&&!pointer_.right&&std::none_of(keys_.begin(),keys_.end(),[](bool k){return k;}))textReady_=true;bool enabled=textReady_&&!closing_&&scene_->acceptsText();if(enabled!=textActive_){textActive_=enabled;if(enabled)SDL_StartTextInput();else SDL_StopTextInput();}if(!enabled)textInput_.clear();}
- std::string notice_;JourneyHUDMessages hudMessages_;
+ std::string notice_;JourneyHUDMessages hudMessages_;beacon199::Receiver beaconMessages_;
  void setNotice(std::string value,bool toast=true){
   if(value.size()>512)value.resize(512);notice_=std::move(value);
   if(toast)try{hudMessages_.push(notice_);}catch(const std::bad_alloc&){hudMessages_.clear();} // Optional display cannot invalidate a successful command.
@@ -118,6 +118,7 @@ class JourneyHost {
   else if(o.kind==JourneyScene::Kind::Failure||o.result.code==JourneyController::Code::PublishedUncertain||o.result.code==JourneyController::Code::Reloaded)autosave_.inhibit();
   audio_.sync(*scene_,closing_,&o,dt);
   audio_.materialArrivals(arrivals);
+  if(o.result.code==JourneyController::Code::Applied&&o.result.beacon.generation==scene_->controller().view().generation&&beaconMessages_.accept(o.result.beacon)){try{auto e=o.result.beacon.event;setNotice(beacon199::text(e),false);hudMessages_.push(notice_,e==beacon199::Event::Snow?0xa8e7fcff:0x98e0edff,e==beacon199::Event::Snow?3.6:3.4);}catch(const std::bad_alloc&){hudMessages_.clear();}}
   using Code=JourneyController::Code;
   if(o.kind==JourneyScene::Kind::Failure){notify("ERROR: "+o.result.message.substr(0,480));return;}
   switch(o.result.code){
@@ -400,6 +401,7 @@ public:
    surfaceFX_.draw(fluidLava,cx,cy,backgroundClock,s.spaceBlend,true,layout,width_,height_,dw,dh);
    lighting_.draw(w,crust,e,lightPose,s,backgroundClock,lamp_.on,camera,layout,width_,height_,dw,dh,daylight,rigTravel);rectBatch_.begin();
    if(j.surfaceActive()&&j.surface().habitat())habitat164::draw(j.surface().world(),*j.surface().habitat(),cx,cy,rect);
+   if(j.surfaceActive()&&!j.surface().interior()&&s.free()&&j.surface().beacon())beacon198::clipped(w,*j.surface().beacon(),j.surface().passenger(),cx,cy,[&](double x,double y,double ww,double hh,const char*c){auto rgb=startup::rgb(c);rect(x,y,ww,hh,uint32_t(rgb.r)<<24|uint32_t(rgb.g)<<16|uint32_t(rgb.b)<<8|255);});
    panel.survey.draw(j,cx,cy,rect); //163 readable above ship/trees, still no collision.
 
   }else if(j.phase()==Journey::Phase::Station){

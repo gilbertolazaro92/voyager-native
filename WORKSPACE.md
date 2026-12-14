@@ -1,3 +1,15 @@
+# Voyager Native — fuentes0.199.0 / base1.7.50 parcial
+
+**Contenido primero.** Bloque B‑03 ampliado: aviso de Alondra al aproximarse una nevada (20 s, sólo receptor en línea y mundo visible bajo), cerrojo por ciclo que persiste al guardar, meteorología también durante vuelo bajo, tarjeta física L‑07 en el laboratorio asociado y parte de campo con rumbo este/oeste y pista del cable azul. Mensajes de descubrimiento, recuperación, montaje y consulta; tonos de interacción490/760Hz, cable visible y sensor sujeto al traje al transportarlo. Sin objeto portátil, premio ni consumo de stock.
+
+**Partidas:** Native40 explícito envuelve31–38 sin anidar39 y guarda el cerrojo. Native39 se conserva literal hasta una interacción B‑03 explícita; no se añade B‑03 a mundos que no lo tenían. Guardar no conserva abierto el parte (modal efímero independiente de cofre y biblioteca). Un binario anterior199 no lee40. No se promete continuidad exacta de partículas/RNG del cielo.
+
+**Alcance:** controles reales E/X/B, ratón, pausa/foco, F5/recarga; versiones de escritorio adaptadas, no réplica Web. QA reproducible: `tools/check-beacon199.py` oracle/native/i686/sanitizers/sdl/smoke, baseline independiente198, original1750 inmutable. Resultados certificados exclusivamente por `cierres/RONDA-199.md` cuando exista. No probado: EM250/Voidmusl/FPS/audio o mando físicos, SDL32/sanitizado ni campaña completa Sol/Selene/Web. Fortalezas/oleadas/F0 aplazadas; S0 ordinaria y acceso experimental conservados. UI general pausada.
+
+**Último jugable entregado:196 i686** (no incluye197–199); sin paquete, subidaDrive ni respaldo rutinario199.
+
+## Historial anterior
+
 # Voyager Native — fuentes0.198.0 / base1.7.50 parcial
 
 **Contenido jugable primero; optimización posterior.** 198 conecta B‑03 en nuevas primeras visitas perfiladas a planetas helados ampliados: sensor realmente enterrado, retirada del hielo con la herramienta habitual, recuperación y montaje físico en el mástil. Es una pieza ambiental del mundo, no un objeto de mochila, comercio ni premio. La colocación considera el terreno nativo después de ruinas, minerales y agua; no instala el `fieldLayout` Web.

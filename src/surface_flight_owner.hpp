@@ -10,7 +10,7 @@
 // Legacy frame-only branch remains compatible;113 adds explicit complete initial
 // State/tick and Journey5 consumption through the actual PC scene.
 #include "habitat_interior.hpp"
-#include "beacon_runtime.hpp"
+#include "beacon_flight_weather.hpp"
 namespace vy::expedition {
 class StationArchive; //076 reads/restores frozen history ONLY, never a public flight import.
 class JourneyArchive; //078 unified record; no exposed physical-frame setter.
@@ -24,7 +24,7 @@ class SurfaceFlight {
   std::string raw,name;World world;SaveMeta meta;Player player;surface::Habitat habitat;surface::Systems systems;
   explicit Surface(const std::string&bytes):raw(bytes){
    auto record=parsePrototype(bytes);
-   if(record.version<24||record.version>39||!record.meta.access||!record.meta.inventory||!record.meta.cargoHold)throw std::runtime_error("Surface flight requires complete native24to39");
+   if(record.version<24||record.version>40||!record.meta.access||!record.meta.inventory||!record.meta.cargoHold)throw std::runtime_error("Surface flight requires complete native24to40");
    auto staged=surface::restore(record);name=staged.natural.name;world=std::move(staged.world);meta=std::move(staged.meta);player=staged.player;habitat=std::move(staged.habitat);systems=std::move(staged.systems);
   }
  };
@@ -111,6 +111,7 @@ public:
  const Inventory&holdStock()const{return ground_?ground_->cargoHold:*surface_->meta.cargoHold;}
  cargo::Context cargoContext()const{return cargo::ground(world(),ship(),passenger());}
  std::string cargoReason(CargoOp op,int index,int qty=1)const{
+  if(ground_&&ground_->beaconLogOpen)return "beacon-log";
   if(op!=CargoOp::Send&&op!=CargoOp::Withdraw&&op!=CargoOp::Match&&op!=CargoOp::FavoriteEva&&op!=CargoOp::FavoriteHold)return "unknown";
   if(qty!=1&&qty!=10&&qty!=64)return "amount";
   if(ground_){if((ground_->roomChest>=0||ground_->roomGate.modal))return "chest";if(ground_->rescue.phase)return "recovery";return cargo::commandReason(evaStock(),holdStock(),cargoContext(),op,index,qty);}
@@ -147,14 +148,17 @@ public:
   return result;
  }
  bool nameChange(int operation,const std::string&text={}){
+  if(ground_&&ground_->beaconLogOpen)return false;
   if(!ground_||!ship::accessPhase(ship().phase))return false;auto next=std::make_unique<surface::State>(*ground_);if(!surface::nameChange(*next,operation,text))return false;auto frame=std::make_unique<Frame>(*live_);commitGround(std::move(next),std::move(frame));return true;
  }
  int lockerChange(int operation,int slot=0,int qty=1){
+  if(ground_&&ground_->beaconLogOpen)return -1;
   if(!ground_||!ship::accessPhase(ship().phase))return -1;
   auto next=std::make_unique<surface::State>(*ground_);int n=surface::lockerChange(*next,operation,slot,qty);if(n<0)return -1;
   Quiet quiet;next->fieldBook.step(next->inventory,next->cargoHold,0,false,quiet);auto frame=std::make_unique<Frame>(*live_);commitGround(std::move(next),std::move(frame));return n;
  }
  int chestChange(int operation,int slot=0,int qty=1){
+  if(ground_&&ground_->beaconLogOpen)return -1;
   if(!ground_||!ship::accessPhase(ship().phase))return -1;
   auto next=std::make_unique<surface::State>(*ground_);int n=surface::chestChange(*next,operation,slot,qty,ground_->credits.value_or(0));if(n<0)return -1;
   Quiet quiet;next->fieldBook.step(next->inventory,next->cargoHold,0,false,quiet);auto frame=std::make_unique<Frame>(*live_);commitGround(std::move(next),std::move(frame));return n;
@@ -162,22 +166,23 @@ public:
  bool context(){
   if(!ground_)return transact([&](Frame&f){return f.ship.context(surface_->world,f.eva);});
   if(ground_->rescue.phase||(ground_->roomChest>=0||ground_->roomGate.modal))return false;
-  {auto next=std::make_unique<surface::State>(*ground_);bool inside=surface::insideRoom(*next);if((surface::nearName(*next)&&surface::nameChange(*next,1))||(surface::nearLocker(*next)&&surface::lockerChange(*next,1)>=0)||surface::habitatContext(*next)||surface::roomContext(*next)||surface::beaconContext(*next)){auto frame=std::make_unique<Frame>(*live_);frame->eva=next->player;commitGround(std::move(next),std::move(frame));return true;}if(inside)return false;}
+  {auto next=std::make_unique<surface::State>(*ground_);bool inside=surface::insideRoom(*next);if((next->beaconLogOpen&&surface::beaconContext(*next))||(surface::nearName(*next)&&surface::nameChange(*next,1))||(surface::nearLocker(*next)&&surface::lockerChange(*next,1)>=0)||surface::habitatContext(*next)||surface::roomContext(*next)||surface::beaconContext(*next)){auto frame=std::make_unique<Frame>(*live_);frame->eva=next->player;commitGround(std::move(next),std::move(frame));return true;}if(inside)return false;}
   auto frame=std::make_unique<Frame>(*live_);bool changed=frame->ship.context(world(),frame->eva);if(!changed)return false;
   auto next=std::make_unique<surface::State>(*ground_);syncGround(*next,*frame);commitGround(std::move(next),std::move(frame));return true;
  }
  bool primary(){
   if(!ground_)return transact([](Frame&f){return f.ship.primary();});
-  if(ground_->rescue.phase||surface::insideRoom(*ground_))return false;
+  if(ground_->beaconLogOpen||ground_->rescue.phase||surface::insideRoom(*ground_))return false;
   auto frame=std::make_unique<Frame>(*live_);bool changed=frame->ship.primary();if(!changed)return false;
   auto next=std::make_unique<surface::State>(*ground_);syncGround(*next,*frame);commitGround(std::move(next),std::move(frame));return true;
  }
  void step(double dt,double axisX=0,double axisY=0){
   if(!ground_){transact([&](Frame&f){f.ship.step(surface_->world,f.eva,dt,axisX,axisY);return true;});return;}
   if(!std::isfinite(dt)||dt<=0||dt>1||!std::isfinite(axisX)||!std::isfinite(axisY)||std::abs(axisX)>1||std::abs(axisY)>1)throw std::runtime_error("Invalid initial flight tick");
+  if(ground_->beaconLogOpen)return;
   if(ship::accessPhase(live_->ship.phase)){surface::TickInput i;i.dt=dt;i.drive=axisX;i.thrust=std::max(0.,-axisY);i.swim=axisY;stepSurface(i);return;}
   auto frame=std::make_unique<Frame>(*live_);frame->ship.step(world(),frame->eva,dt,axisX,axisY,surface::habitatReservations(*ground_));
-  auto next=std::make_unique<surface::State>(*ground_);if(next->habitat)next->habitat->t=habitat164::progress(next->habitat->t,dt);syncGround(*next,*frame);commitGround(std::move(next),std::move(frame));
+  auto next=std::make_unique<surface::State>(*ground_);if(next->habitat)next->habitat->t=habitat164::progress(next->habitat->t,dt);if(auto sky=surface::prepareBeaconFlightSky(*next,dt,frame->ship.x,frame->ship.spaceBlend))surface::publishBeaconFlightSky(*next,std::move(*sky));syncGround(*next,*frame);commitGround(std::move(next),std::move(frame));
  }
  using SurfaceView=GroundSurfaceView;
  bool surfaceActive()const{return bool(ground_);}
@@ -192,31 +197,35 @@ public:
   return "";
  }
  bool readBook(int id){
+  if(ground_&&ground_->beaconLogOpen)return false;
   if(id<0||!bookReason(id).empty()||!book::contains(ground_->fieldBook.data.unread,id))return false;
   epochAvailable();auto next=ground_->fieldBook;next.read(id);book::validate(next.data);
   static_assert(std::is_nothrow_move_assignable_v<book::Field>);
   ground_->fieldBook=std::move(next);++epoch_;return true;
  }
  bool foundHabitat(int slot,double offset){
+  if(ground_&&ground_->beaconLogOpen)return false;
   if(!ground_||!ship().free())return false;
   auto next=std::make_unique<surface::State>(*ground_);if(!surface::foundHabitat(*next,slot,offset))return false;
   auto frame=std::make_unique<Frame>(*live_);commitGround(std::move(next),std::move(frame));return true;
  }
  bool toggleSurfaceTool(){
+  if(ground_&&ground_->beaconLogOpen)return false;
   if(ground_&&ground_->habitatVisit)return false;
   if(!ground_||(ground_->roomChest>=0||ground_->roomGate.modal)||ground_->rescue.phase||!ground_->access.free())return false;
   auto next=std::make_unique<surface::State>(*ground_);next->encounter.unit.toggle();next->drillRun.reset();next->floraTool.reset();next->padFireAim.reset();auto frame=std::make_unique<Frame>(*live_);commitGround(std::move(next),std::move(frame));return true;
  }
  surface::TickResult stepSurface(const surface::TickInput&i){
   surface::validate(i);if(!ground_||!ship::accessPhase(ship().phase))throw std::runtime_error("No initial ground tick authority");
-  if(ground_->roomChest>=0)return {};
+  if(ground_->beaconLogOpen||ground_->roomChest>=0)return {};
   auto next=std::make_unique<surface::State>(*ground_);Strata climate;climate.p=&next->world;
   constexpr uint8_t ids[]={BIO_TEMPLATE,BIO_DESERT,BIO_TUNDRA,BIO_VOLCANIC,BIO_CRYSTAL,BIO_BARREN,BIO_PRAIRIE,BIO_HOT_WASTE,BIO_ICE_WASTE,BIO_REGOLITH};for(auto b:next->vegetation->nativeBiomes)climate.biomes.push_back(ids[int(b)]);
-  auto result=surface::advance(*next,i,[&](double x){return weather::fromVisual(climate.mixAt(x));});Quiet quiet;if(!result.gateActive)next->fieldBook.step(next->inventory,next->cargoHold,i.dt,false,quiet);
+  auto input=i;input.beaconBlend=ship().spaceBlend;auto result=surface::advance(*next,input,[&](double x){return weather::fromVisual(climate.mixAt(x));});Quiet quiet;if(!result.gateActive)next->fieldBook.step(next->inventory,next->cargoHold,i.dt,false,quiet);
   auto frame=std::make_unique<Frame>(*live_);static_cast<ship::Access&>(frame->ship)=next->access;frame->eva=next->player;frame->ship.altitudeAt(next->world);commitGround(std::move(next),std::move(frame));return result;
  }
  recovery::Context recoveryContext()const{const auto&s=*ground_;return {s.world,s.surfaceWater,s.crust,ship::foot(s.world,s.access.x),ship::footY(s.world,s.access.x),s.player.h,&s.surfaceLava};}
  std::string recoveryReason(bool collect,uint64_t id=0)const{
+  if(ground_&&ground_->beaconLogOpen)return "beacon-log";
   if(!ground_||(ground_->roomChest>=0||ground_->roomGate.modal)||ground_->rescue.phase||!ground_->access.free())return "ground-free";
   const auto&s=*ground_;if(!s.rescue.enabled||s.rescue.rows.empty())return "no-load";if(!collect)return "";
   auto*q=s.rescue.get(id);if(!q||s.rescue.selected!=id)return "selection";

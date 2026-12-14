@@ -8,10 +8,11 @@ struct JourneyHUDMessages {
  struct Toast {std::string text;uint32_t color=JourneyInk::amber;double life=0;};
  std::array<Toast,3>items{};size_t count=0;
  void clear(){for(auto&t:items)t={};count=0;}
- void push(std::string text,uint32_t color=JourneyInk::amber){
+ void push(std::string text,uint32_t color=JourneyInk::amber,double seconds=2.6){
+  if(!std::isfinite(seconds)||seconds<=0||seconds>10)throw std::runtime_error("Invalid HUD duration");
   if(text.empty())return;auto v=JourneyVisual::codepoints(text);if(v.size()>512){v.resize(509);v.insert(v.end(),{'.','.','.'});text=JourneyHUDLayout::encode(v);}
   if(count==items.size()){items[0]=std::move(items[1]);items[1]=std::move(items[2]);--count;}
-  items[count++]={std::move(text),color,2.6};
+  items[count++]={std::move(text),color,seconds};
  }
  void update(double dt,bool visible){
   if(!std::isfinite(dt)||dt<0||dt>1)throw std::runtime_error("Invalid HUD clock");if(!visible)return;

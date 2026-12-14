@@ -1,5 +1,6 @@
 #pragma once
 #include "surface_state.hpp"
+#include "beacon_signals.hpp"
 #include "vestige_room_tick.hpp"
 #include "habitat_interior.hpp"
 #include "vestige_gate.hpp"
@@ -12,15 +13,17 @@ struct TickInput {
  double dt=0,drive=0,thrust=0,swim=0;
  bool jump=false,toolHeld=false,pointer=false,pad=false,fireHeld=false;
  double toolX=0,toolY=0,width=480,height=270,followY=182;
- int weatherParticles=80;AimInput aim{{0,0,480,270},false,0,0};uint64_t generation=0;
+ int weatherParticles=80;AimInput aim{{0,0,480,270},false,0,0};uint64_t generation=0;bool beaconVisible=true;double beaconBlend=0;
 };
 struct TickResult {
+ beacon199::Event beaconEvent=beacon199::Event::None;
  bool gateActive=false;bool recovering=false,toolUsed=false,lavaEntry=false,motionWet=false,landAudible=false,freeMotion=false;
  int bootTile=0;ToolResult tool;RescueResult recovery;EncounterResult encounter;FireResult fire;VitalsResult vitals;
  watchroom::Events roomEvents;
  ship::Passenger motion;std::vector<size_t>grown;
 };
 inline void validate(const TickInput&i){
+ if(!std::isfinite(i.beaconBlend)||i.beaconBlend<0||i.beaconBlend>1)throw std::runtime_error("Invalid B03 visibility");
  tick(i.dt);axis(i.drive);axis(i.thrust);axis(i.swim);aimInput(i.aim);viewport({0,0,i.width,i.height});
  for(double n:{i.toolX,i.toolY,i.followY})if(!std::isfinite(n)||std::abs(n)>1e9)throw std::runtime_error("Invalid complete surface tick input");
  if(i.followY<0||i.followY>i.height||i.weatherParticles<0||i.weatherParticles>10000)throw std::runtime_error("Invalid complete surface tick view");
@@ -31,7 +34,7 @@ inline void validate(const TickInput&i){
 // A future Journey owner must run this on its complete staged candidate and then
 // publish/archive environment and current resources together before enabling EVA.
 template<class ClimateAt>TickResult advance(State&s,const TickInput&i,ClimateAt climateAt,const suit::Capabilities&caps={}){
- validate(i);TickResult out;
+ validate(i);TickResult out;if(s.beaconLogOpen)return out;bool covered=s.beacon&&s.beacon->site.stage=="field"&&!beacon::uncovered(s.world,s.beacon->site);
  if(s.roomGate.modal||(i.gateEnabled&&gateEligible(s))){auto e=roomGateStep(s,i.dt,i.gateInput);out.gateActive=true;out.roomEvents=std::move(e.audio);return out;}
  auto b=s.body();b.capabilities=caps;
  s.clock+=i.dt;s.played+=i.dt;if(s.habitat)s.habitat->t=habitat164::progress(s.habitat->t,i.dt);
@@ -60,6 +63,7 @@ template<class ClimateAt>TickResult advance(State&s,const TickInput&i,ClimateAt 
  out.grown=grow(s.vegetation->nativeTrees,i.dt);
  s.weather.step(s.world,i.dt,s.cameraX,s.cameraY,climateAt(s.access.aboard()?s.access.x:s.player.x),i.weatherParticles);
  wildlife(s.ecosystem(),{i.dt,i.width,i.height,s.weather.kind==weather::Rain,s.weather.active,s.weather.intensity,s.weather.next-s.weather.t});
+ if(s.beacon){if(covered&&out.tool.excavated&&beacon::uncovered(s.world,s.beacon->site))out.beaconEvent=beacon199::Event::Found;if(beacon199::snow(*s.beacon,s.weather,i.beaconVisible,i.beaconBlend))out.beaconEvent=beacon199::Event::Snow;}
  s.drillRun.finish(i.dt);return out;
 }
 } // namespace vy::surface

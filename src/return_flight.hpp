@@ -2,7 +2,7 @@
 #include "station_archive.hpp"
 #include "surface_tick.hpp"
 #include "habitat_interior.hpp"
-#include "beacon_runtime.hpp"
+#include "beacon_flight_weather.hpp"
 namespace vy::expedition {
 class JourneyArchive;
 //090 The settled station owns ALL extended resources; trajectory owns ONLY
@@ -88,12 +88,13 @@ class ReturnFlight {
   frame->ship.step(surface_->world,frame->eva,dt,x,y,surface::habitatReservations(*surface_));SurfaceFlight::validate(*frame);
   if(frame->eva.fuel!=resources().state().jetFuel)throw std::runtime_error("Return physics changed captive EVA resources");
   auto access=static_cast<const ship::Access&>(frame->ship);
+  auto sky=surface::prepareBeaconFlightSky(*surface_,dt,frame->ship.x,frame->ship.spaceBlend);
   auto pending=departure_->prepareReturnedService(dt);
   std::optional<Current>next;
   if(pending.result.changed)next.emplace(project(*surface_,*pending.resources.delivery,*trajectory_));
   // No throw after the first owner commit; retained environment backing stays put.
   if(next){departure_->publishReturned(std::move(pending));publishCurrent(*surface_,std::move(*next));}
-  trajectory_->live_.swap(frame);physical(*surface_,*trajectory_->live_,std::move(access));if(surface_->habitat)surface_->habitat->t=habitat164::progress(surface_->habitat->t,dt);
+  trajectory_->live_.swap(frame);physical(*surface_,*trajectory_->live_,std::move(access));if(sky)surface::publishBeaconFlightSky(*surface_,std::move(*sky));if(surface_->habitat)surface_->habitat->t=habitat164::progress(surface_->habitat->t,dt);
  }
  //110 A complete mutable candidate, never caller-supplied resources. Existing
  // UI context stays fenced until scene binding; the bounded owner API below is
@@ -121,13 +122,13 @@ class ReturnFlight {
  surface::TickResult stepGround(const surface::TickInput&i){
   surface::validate(i);
   if(!surfaceActive_||!arrived()||outbound_||!ship::accessPhase(trajectory_->ship().phase))throw std::runtime_error("No active returned ground simulation");
-  if(systemsOpen_||surface_->roomChest>=0)return {};
+  if(systemsOpen_||surface_->beaconLogOpen||surface_->roomChest>=0)return {};
   auto candidate=std::make_unique<surface::State>(*surface_);
   // Reuse the exact App biome blending algorithm, with CPU-only owned data.
   // No terrain generation, art field construction or external climate callback.
   Strata climate;climate.p=&candidate->world;constexpr uint8_t ids[]={BIO_TEMPLATE,BIO_DESERT,BIO_TUNDRA,BIO_VOLCANIC,BIO_CRYSTAL,BIO_BARREN,BIO_PRAIRIE,BIO_HOT_WASTE,BIO_ICE_WASTE,BIO_REGOLITH};
   for(auto b:candidate->vegetation->nativeBiomes)climate.biomes.push_back(ids[int(b)]);
-  auto input=i;if(!resources().state().toolAvailable)input.toolHeld=input.fireHeld=false;
+  auto input=i;input.beaconBlend=trajectory_->ship().spaceBlend;if(!resources().state().toolAvailable)input.toolHeld=input.fireHeld=false;
   auto result=surface::advance(*candidate,input,[&](double x){return weather::fromVisual(climate.mixAt(x));},capabilities());
   SilentBook quiet;if(!result.gateActive)candidate->fieldBook.step(candidate->inventory,candidate->cargoHold,i.dt,false,quiet);
   auto frame=std::make_unique<SurfaceFlight::Frame>(*trajectory_->live_);
@@ -190,6 +191,9 @@ class ReturnFlight {
  ReturnFlight(std::unique_ptr<StationExpedition>s,std::unique_ptr<SurfaceFlight>f):departure_(std::move(s)),trajectory_(std::move(f)){
   surface_=trajectory_->materialize();
   current(*surface_,*departure_,*trajectory_);syncPhysical();
+  //199 A live Native40 online sky must travel in the existing full environment
+  // envelope even before the first ramp opening; never lose a warning in v2.
+  surfaceActive_=surface_->beacon&&surface_->beacon->signals&&beacon198::online(*surface_->beacon);
  }
 public:
  // Read-only borrowed view. No mutable State, generic callback, Native writer,
@@ -200,14 +204,17 @@ public:
  //110 Explicit model API, NOT connected to the old UI B/context action yet.
  // No raw State/token/pose/resource import. Exit and boarding use actual physics.
  bool nameChange(int operation,const std::string&text={}){
+  if(surface_&&surface_->beaconLogOpen)return false;
   if(!surfaceActive_||!arrived()||outbound_||systemsOpen_||!surface_||!ship::accessPhase(trajectory_->ship().phase))return false;auto next=std::make_unique<surface::State>(*surface_);if(!surface::nameChange(*next,operation,text))return false;auto frame=std::make_unique<SurfaceFlight::Frame>(*trajectory_->live_);commitSurface(std::move(next),std::move(frame));return true;
  }
  int lockerChange(int operation,int slot=0,int qty=1){
+  if(surface_&&surface_->beaconLogOpen)return -1;
   if(!surfaceActive_||!arrived()||outbound_||systemsOpen_||!surface_||!ship::accessPhase(trajectory_->ship().phase))return -1;
   auto next=std::make_unique<surface::State>(*surface_);int n=surface::lockerChange(*next,operation,slot,qty);if(n<0)return -1;
   SilentBook quiet;next->fieldBook.step(next->inventory,next->cargoHold,0,false,quiet);auto frame=std::make_unique<SurfaceFlight::Frame>(*trajectory_->live_);commitSurface(std::move(next),std::move(frame));return n;
  }
  int chestChange(int operation,int slot=0,int qty=1){
+  if(surface_&&surface_->beaconLogOpen)return -1;
   if(!surfaceActive_||!arrived()||outbound_||systemsOpen_)return -1;
   auto next=std::make_unique<surface::State>(*surface_);int n=surface::chestChange(*next,operation,slot,qty,resources().state().work.credits);if(n<0)return -1;
   SilentBook quiet;next->fieldBook.step(next->inventory,next->cargoHold,0,false,quiet);auto frame=std::make_unique<SurfaceFlight::Frame>(*trajectory_->live_);commitSurface(std::move(next),std::move(frame));return n;
@@ -215,17 +222,19 @@ public:
  bool surfaceContext(){
   if(!arrived()||outbound_||systemsOpen_||surface_->rescue.phase||(!surfaceActive_&&!cabinReady()))return false;
   if((surface_->roomChest>=0||surface_->roomGate.modal))return false;
-  if(surfaceActive_){auto next=std::make_unique<surface::State>(*surface_);bool inside=surface::insideRoom(*next);if((surface::nearName(*next)&&surface::nameChange(*next,1))||(surface::nearLocker(*next)&&surface::lockerChange(*next,1)>=0)||surface::habitatContext(*next)||surface::roomContext(*next)||surface::beaconContext(*next)){auto frame=std::make_unique<SurfaceFlight::Frame>(*trajectory_->live_);frame->eva=next->player;commitSurface(std::move(next),std::move(frame));return true;}if(inside)return false;}
+  if(surfaceActive_){auto next=std::make_unique<surface::State>(*surface_);bool inside=surface::insideRoom(*next);if((next->beaconLogOpen&&surface::beaconContext(*next))||(surface::nearName(*next)&&surface::nameChange(*next,1))||(surface::nearLocker(*next)&&surface::lockerChange(*next,1)>=0)||surface::habitatContext(*next)||surface::roomContext(*next)||surface::beaconContext(*next)){auto frame=std::make_unique<SurfaceFlight::Frame>(*trajectory_->live_);frame->eva=next->player;commitSurface(std::move(next),std::move(frame));return true;}if(inside)return false;}
   bool changed=physicalChange([&](SurfaceFlight::Frame&f){return f.ship.context(surface_->world,f.eva);});
   if(changed)surfaceActive_=true;return changed;
  }
  surface::TickResult stepSurface(const surface::TickInput&i){return stepGround(i);}
  bool foundHabitat(int slot,double offset){
+  if(surface_&&surface_->beaconLogOpen)return false;
   if(!surfaceActive_||!arrived()||outbound_||systemsOpen_||!trajectory_->ship().free())return false;
   auto next=std::make_unique<surface::State>(*surface_);if(!surface::foundHabitat(*next,slot,offset))return false;
   auto frame=std::make_unique<SurfaceFlight::Frame>(*trajectory_->live_);commitSurface(std::move(next),std::move(frame));return true;
  }
  bool toggleSurfaceTool(){
+  if(surface_&&surface_->beaconLogOpen)return false;
   if(surface_->habitatVisit)return false;
   if(!surfaceActive_||!arrived()||outbound_||systemsOpen_||(surface_->roomChest>=0||surface_->roomGate.modal)||surface_->rescue.phase||!surface_->access.free()||!resources().tool())return false;
   auto candidate=std::make_unique<surface::State>(*surface_);candidate->encounter.unit.toggle();candidate->drillRun.reset();candidate->floraTool.reset();candidate->padFireAim.reset();
@@ -270,12 +279,14 @@ public:
   return "";
  }
  bool readBook(int id){
+  if(surface_&&surface_->beaconLogOpen)return false;
   if(id<0||!bookReason(id).empty()||!book::contains(surface_->fieldBook.data.unread,id))return false;
   auto next=surface_->fieldBook;next.read(id);book::validate(next.data);
   static_assert(std::is_nothrow_move_assignable_v<book::Field>);
   surface_->fieldBook=std::move(next);return true; // No Session resource/frame changes.
  }
  std::string recoveryReason(bool collect,uint64_t id=0)const{
+  if(surface_&&surface_->beaconLogOpen)return "beacon-log";
   if(!surfaceActive_||!arrived()||outbound_||systemsOpen_||(surface_->roomChest>=0||surface_->roomGate.modal)||!surface_->access.free()||surface_->rescue.phase)return "ground-free";
   const auto&s=*surface_;if(!s.rescue.enabled||s.rescue.rows.empty())return "no-load";
   if(!collect)return "";
@@ -338,6 +349,7 @@ public:
   auto c=trajectory_->cargoContext();c.free=false;c.aboard=cargoReady();return c;
  }
  std::string cargoReason(cargo::Operation op,int index,int qty=1)const{
+  if(surface_&&surface_->beaconLogOpen)return "beacon-log";
   if((surface_->roomChest>=0||surface_->roomGate.modal))return "chest";
   if(!cargoPanelReady())return "return-cabin";
   return cargo::commandReason(evaStock(),holdStock(),cargoContext(),op,index,qty);
@@ -360,7 +372,7 @@ public:
  void step(double dt,double x=0,double y=0){
   if(!std::isfinite(dt)||dt<=0||dt>1||!std::isfinite(x)||!std::isfinite(y)||std::abs(x)>1||std::abs(y)>1)throw std::runtime_error("Invalid return flight input");
   if(outbound_)throw std::runtime_error("Flight suspended during repeat transit");
-  if(systemsOpen_)return; // modal suspends physical clock/fuel, including direct owner calls
+  if(systemsOpen_||surface_->beaconLogOpen)return; // modal suspends physical clock/fuel, including direct owner calls
   if(!arrived()){elapsed_=std::min(DURATION,elapsed_+dt);return;}
   if(surfaceActive_&&ship::accessPhase(trajectory_->ship().phase)){
    surface::TickInput i;i.dt=dt;i.drive=x;i.thrust=-y;i.swim=y;i.aim.view={surface_->cameraX,surface_->cameraY,480,270};

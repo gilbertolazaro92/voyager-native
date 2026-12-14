@@ -24,6 +24,7 @@ struct Vegetation {
 // another owner, transfer receipt, or borrowed liquid peer may be stored here.
 // Fields remain explicit so existing App ordering/feedback does not change.
 struct StateData {
+ bool beaconLogOpen=false; //199 ephemeral reading modal; archive closes it.
  std::optional<beacon198::Record>beacon;
  World world;ship::Passenger player;ship::Access access;
  PlanetIdentity activeIdentity;std::optional<catalog::Origin>catalogueOrigin;std::string planetName;
