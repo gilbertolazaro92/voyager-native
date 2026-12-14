@@ -1,12 +1,16 @@
-# Voyager Native0.205.0 — base1.7.57 (migración parcial)
+# Voyager Native0.206.0 — base1.7.57 (migración parcial)
 
 Fuente1757 verificada:763archivos,754iguales/7modificados/2nuevos/1retirado frente1756. Delta y restauración offline exacta en `reference/BASE-MIGRATION-1757-205.md`; plan activo `PLAN-1x1-1.7.57.md`.
 
 Implementación205: lema original «Descubre el universo» / «Discover the universe» en portada, Jugar y fondo congelado de intro; sexto preset visible comoOriginal enajustes y pausa, sin alterar IDsupremo ni valores. No se activan automáticamente cachés/índices/perfilador/calidadadaptativa. No paridadglobal.
 
-Limpieza autorizada: subset1756 duplicado retirado con recuperación32/32 desdeGit; deltas y corpus con dependencias se conservan. Mantenimiento previo incorpora fixtures201 sin ejecutables y sus rutasQA. No nuevas compilaciones distribuidas ni subidaDrive por rutina; la última entrega203 está archivada enDrive y ya no local. Guardados, tres resoluciones480×272/800×450/960×540,3manuales+AUTO y6legacy conservados. F0/fortalezas/oleadas aplazados; contenido antes de optimización.
+Limpieza autorizada: subset1756 duplicado retirado con recuperación32/32 desdeGit; deltas y corpus con dependencias se conservan. Mantenimiento previo incorpora fixtures201 sin ejecutables y sus rutasQA. No nuevas compilaciones distribuidas ni subidaDrive por rutina; la última entrega203 está archivada enDrive y ya no local. Guardados, tres resoluciones480×272/800×450/960×540,3manuales+AUTO y6legacy conservados. F0/fortalezas/oleadas aplazados; optimización gráfica como primera prioridad.
 
 Resultados ejecutados y límites sólo en `cierres/RONDA-205.md` cuando exista. QA elegida: restauración yrechazos, oráculo1757, CPU203, Appreal yHostSDL/GLconguardar/recargar. Sin i686/SAN por cambios detexto/presentación sin dueños/formatos. No hardware/FPS/paridadglobal.
+
+## Contextos gráficos206
+
+Mezcla de biomas sin Strata temporal ni asignaciones, caché por contenido/ancho/foco y112filasRGBA del cielo por entradas exactas. Integrado en fondoHost y mezclador estático de clima; sin reducir calidad ni cambiar simulación/guardados. Memoria adicional acotada8752bytes por fondoCPU64. No implementa todo52 ni índices53/55. Contrato y pruebas: `reference/BACKGROUND-CACHE-206.md`; resultados finales y límites en `cierres/RONDA-206.md`. CPU64/i686/sanitizadores, comandos205 independientes, comparaciónHostRGBA y regresión203; sin promesaFPS físico, paquete o Drive.
 
 ## Historial anterior
 

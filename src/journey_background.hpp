@@ -2,6 +2,7 @@
 #include "journey_visual.hpp"
 #include "native_background.hpp"
 #include "journey_sky.hpp"
+#include "journey_background_cache.hpp"
 namespace vy::expedition {
 //121 Presentation cache only. No World/State pointer, resource, RNG, clock or GL owner retained.
 // Exact existing sky/sun/cloud commands; existing generated horizon bands. Not final scene parity.
@@ -10,6 +11,7 @@ class JourneyBackground {
  struct Band {landscape::Band art;uint64_t age=0;};
  std::map<Key,Band>bands_;
  uint64_t age_=0;
+ JourneyBiomeContext mixContext_;JourneySkyRows skyRows_;
  atmosphere::Field atmosphere_;
  bool atmosphereReady_=false;
  uint32_t atmosphereSeed_=0;
@@ -63,8 +65,8 @@ class JourneyBackground {
   panorama_.set(std::move(next));panoramaBottom_=bottom;lastA_=first;lastB_=second;lastMix_=t;
  }
  public:
- struct Stats {size_t bands;uint64_t bandBuilds,frameBuilds,panoramaRevisions;};
- Stats stats()const{return {bands_.size(),bandBuilds_,frameBuilds_,panorama_.revisions};}
+ struct Stats {size_t bands;uint64_t bandBuilds,frameBuilds,panoramaRevisions,mixBuilds,mixHits,skyBuilds,skyHits;};
+ Stats stats()const{auto m=mixContext_.stats();auto s=skyRows_.stats();return {bands_.size(),bandBuilds_,frameBuilds_,panorama_.revisions,m.builds,m.hits,s.builds,s.hits};}
  static int settingsQuality(){
   const char*x=std::getenv("XDG_CONFIG_HOME"),*home=std::getenv("HOME");
   if((!x||!*x)&&(!home||!*home))return 1;
@@ -72,22 +74,17 @@ class JourneyBackground {
   return std::clamp(loadConfig(root/"voyager-native-prototype/settings.txt").quality,0,5); // read only
  }
  static BiomeMix mix(const World&w,const std::vector<generation::Biome>&biomes,double focus){
-  if(w.cols<16||w.cols>2048||biomes.size()!=size_t(w.cols)||!std::isfinite(focus)||std::abs(focus)>1e12)throw std::runtime_error("Invalid background biomes");
-  Strata view;view.p=&w;view.biomes.reserve(biomes.size());
-  constexpr uint8_t ids[]={BIO_TEMPLATE,BIO_DESERT,BIO_TUNDRA,BIO_VOLCANIC,BIO_CRYSTAL,BIO_BARREN,BIO_PRAIRIE,BIO_HOT_WASTE,BIO_ICE_WASTE,BIO_REGOLITH};
-  for(auto b:biomes){if(int(b)<0||int(b)>=10)throw std::runtime_error("Invalid background biome ID");view.biomes.push_back(ids[int(b)]);}
-  return view.mixAt(focus); // exact existing native blending, no art fields or world materialization
+  return JourneyBiomeContext::sample(w,biomes,focus); //206 Same stable blend, no temporary Strata/heap.
  }
  template<class Rect,class Clouds=std::nullptr_t>void draw(const World&w,const std::vector<generation::Biome>&biomes,double clock,double focus,double cx,double cy,double space,int quality,Rect rect,JourneySky*celestial=nullptr,double altitude=0,double solarLight=1,Clouds cloudDraw=nullptr){
   for(double v:{clock,focus,cx,cy,space})if(!std::isfinite(v)||std::abs(v)>1e12)throw std::runtime_error("Invalid background coordinates");
   if(clock<0||space<0||space>1||quality<0||quality>5||w.rows<1||w.surface.size()!=size_t(w.cols))throw std::runtime_error("Invalid background state");
-  auto m=mix(w,biomes,focus);const auto&q=qualities[quality];double hour=wrap(12+clock/60,24.);auto day=cycle(hour);
+  auto m=mixContext_.get(w,biomes,focus);const auto&q=qualities[quality];double hour=wrap(12+clock/60,24.);auto day=cycle(hour);
   if(!atmosphereReady_||atmosphereSeed_!=w.seed){
    atmosphere::Field next;next.generate(w.seed,480,270);atmosphere_=std::move(next);atmosphereSeed_=w.seed;atmosphereReady_=true;
   }
   auto emit=[&](double x,double y,double width,double height,RGB c,double a){rect(x,y,width,height,rgba(c,a));};
-  auto skyDay=day;skyDay.stars=0;
-  background::sky(674,445,atmosphere_,q.stars,[&](double x,double y,double width,double height,RGB c,double a){emit(x,y,width,height,colorMix(c,{5,9,20},space),a);},cy,m,skyDay);
+  skyRows_.draw(m,day.light,space,rect); //206 Exact opaque gradient; stars remain a separate uncached pass.
   atmosphere_.starRects(674,445,cy,q.stars,std::max(day.stars,space),emit);
   if(space>=1)return;
   auto fade=[&](double x,double y,double width,double height,RGB c,double a){emit(x,y,width,height,c,a*(1-space));};

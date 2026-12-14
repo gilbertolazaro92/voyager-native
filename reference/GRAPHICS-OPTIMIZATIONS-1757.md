@@ -1,7 +1,7 @@
 # Inventario y prioridad gráfica — bases1.7.51–1.7.57
 
 ## Orden expresa posterior a ronda205
-El usuario pregunta si están localizadas las optimizaciones gráficas de las últimas bases y pide implementarlas ya como prioridad. **Optimización gráfica pasa a primera prioridad**, sustituyendo la orden anterior de contenido antes de optimización. No se han implementado nuevos cambios de render por crear este inventario; HEAD funcional continúa en ronda205.
+El usuario pregunta si están localizadas las optimizaciones gráficas de las últimas bases y pide implementarlas ya como prioridad. **Optimización gráfica pasa a primera prioridad**, sustituyendo la orden anterior de contenido antes de optimización. El inventario por sí solo no implementó render. Ronda206 añade la adaptación parcial de contextos indicada abajo; no equivale a todos los bloques.
 
 Fuente: clasificación verificada BASE-MIGRATION-1756-204.md y notas originales consolidadas `base1757-source205/docs/IMPLEMENTACION-1.7.37-1.7.57.md`. Código completo original reconstruible offline con `tools/restore-base1757.py NEW_DEST`; no necesita descargar otra vez. El subset1756 retirado se recupera con `tools/restore-reference204.py NEW_DEST` si se necesita aislar la referencia anterior.
 
@@ -30,3 +30,6 @@ JourneyBackground conserva bandas/frames/panorama; JourneySky conserva imágenes
 Prioridad a optimizaciones que mantengan calidad e imagen. Elegir plan206 antes de editar producto, QA proporcional con comparación independiente contra205, frío/caliente, cambios de planeta/calidad/cámara, recarga y memoria/invalidación. Sanitizadores/i686 cuando el cambio afecte memoria o índices; SDL/GL real cuando cambie render. Guardados y resolución aprobada intactos. Medir por separado CPUaislada yframecompleto; Mesa no certifica FPS de EM250/GMA950. No prometer porcentajes de mejora antes de medir. Sin jugable/ZIP/Drive por rutina y retirar sólo ejecutables temporales propios después de conservar evidencias.
 
 Esta lista localiza todos los bloques documentados51–57. No sustituye una auditoría exhaustiva de cada función ni prueba que estén todos integrados. Contenido, miniaturas y resto de interfaz pasan a segundo plano; F0/fortalezas/oleadas siguen aplazados y S0 ordinaria incluida.
+
+## Adaptación206
+`JourneyBackground`: mezcla sinStrata temporal/heap, caché1entrada porvalores completos/ancho/foco y112filasRGBA porbiomix/luz/fundido exactos. Mezclador estático también consumido porclima. Bandas/frames/cuerpos anteriores intactos; ≤10KiB extra porHost. Contrato `BACKGROUND-CACHE-206.md`, resultados en cierre206. Adaptación parcial52, no perfil/arcoWeb completo. Próximos53/55 siguen sin implementar.

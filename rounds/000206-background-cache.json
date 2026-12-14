@@ -1,0 +1,55 @@
+{
+  "id": "206",
+  "tag": "ronda-206",
+  "closure": "cierres/RONDA-206.md",
+  "shared_owners": false,
+  "planning_note": "ANTESproducto. Usuario optimizaciongrafica primeraprioridad yContinua. Bloque52nativo:contextobiomasallocfreeconpesosestablesexactos+cache1entrada porcontenidovector/ancho/focus noidentidadpuntero;filascielogradiente112RGBA exactasporbiomix/daylight/space. No duplicarbandasframespanoramaexistentes. SoloJourneyBackgroundconsumerystaticmixclimate, sinduenos/state/strata/main/inputsformatos. Statsread-only QA, boundedarrays<=10KiB/host,peso10biomas, sinheapvalidpath. MatrizCPU64/i686/sanporarrays/cacheinvalidaciones; comparar205literalCG++generadodesdeGit,sinreinterpretaroraculosWeb. Comandosfullbgexactos;SDLsamecontextHostref205/fases/resoluciones/coldwarm+UI203F5AUTOlegacySelene. CPUO2 yframeparesalternados,nopromesaFPS. baselinecache206-devantesproducto;sinpaquete/Drive,preservarlogsQAyeliminarejecutablespropiosdespues.",
+  "changed": "Contexto de biomas sin Strata temporal ni heap, cache exacta acotada por contenido/ancho/foco y 112 filas RGBA del cielo reutilizadas por mezcla/luz/fundido. Background y clima nativos conservan orden/valores. Fuentes0.206.0/base1757 parcial.",
+  "not_tested": "Port completo52, arco orbital/perfil Web, indices53/55, ajustes51, profiler54, correccion56global, hardwareEM250/GMA950/FPS/audio/mando fisicos, SDL32san ycampanaWeb. No paquetejugable/subidaDrive.",
+  "risks": "Comparacion de contenido completa detecta mutaciones in-place sin revision delmodelo. Caches privadas sin punterosWorld; claveexacta sin cuantizar. Mejoraaislada CPU no equivale a FPS; solo declarar los tiempos medidos.",
+  "next": "Prioridadgrafica vigente: indicesvegetacion53 yproximidad55 con orden/empates/invalidation/costura intactos; completar caches52faltantes segunmedicion. Mantenercalidad yresoluciones, F0/fortalezasoleadas aplazados.",
+  "changes": [
+    "rounds/000206-background-cache.json",
+    "src/build_identity.hpp",
+    "src/journey_background.hpp",
+    "src/journey_background_cache.hpp",
+    "tests/cache206_tests.cpp",
+    "tests/cache206_sdl_tests.cpp",
+    "tools/check-cache206.py",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.57.md",
+    "reference/active-version.json",
+    "reference/GRAPHICS-OPTIMIZATIONS-1757.md",
+    "reference/BACKGROUND-CACHE-206.md"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "cache206-cpu-matrix-and-render",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-cache206.py",
+          "focused",
+          "{scratch}"
+        ],
+        "expect": "CACHE206_FOCUSED_PASS",
+        "timeout": 3200
+      }
+    ],
+    "humo": [
+      {
+        "name": "cache206-host-save-resume",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-cache206.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "CACHE206_SMOKE_PASS",
+        "timeout": 1800
+      }
+    ]
+  }
+}
