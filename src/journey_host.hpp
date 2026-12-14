@@ -16,6 +16,7 @@
 #include "journey_room_art.hpp"
 #include "journey_habitat_art.hpp"
 #include "hardware_report.hpp"
+#include "journey_rect_batch_gl.hpp"
 #include "save_exchange.hpp"
 #include "build_identity.hpp"
 #include "journey_scene.hpp"
@@ -47,6 +48,7 @@ class JourneyHost {
  std::unique_ptr<JourneyScene>scene_;
  SDL_Window*window_;
  pc::Devices devices_;
+ JourneyRectBatchGL rectBatch_;
  JourneyVisual visual_;JourneyVisual::Sprite bookSprite_,gearSprite_,atlasSprite_,orbitSprite_,signalSprite_,suitSprite_;uint64_t suitFlames_=0;
  JourneyHarvestFX harvest_;JourneyHarvestGL harvestGL_;JourneyMaterialFX materials_;
  JourneyCloudsGL clouds_;JourneySky sky_;JourneySolarLight solar_;JourneyBackground background_;JourneyTerrainGL terrain_;JourneyLightingGL lighting_;JourneySurfaceFXGL surfaceFX_;JourneyLamp lamp_;bool lampGesture_=false;int visualQuality_=1;
@@ -159,6 +161,8 @@ public:
  }
  JourneyHost(const JourneyHost&)=delete;JourneyHost&operator=(const JourneyHost&)=delete;
  const JourneyScene&scene()const{return *scene_;}
+ struct RenderStats193{uint64_t batches,quads;};
+ RenderStats193 renderStats193()const{return {rectBatch_.draws,rectBatch_.quads};}
  JourneyCloudsGL::Stats cloudStats()const{return clouds_.stats();}
  JourneyBackground::Stats backgroundStats()const{return background_.stats();}
  JourneyTerrain::Stats terrainStats()const{return terrain_.cacheStats();}
@@ -281,9 +285,8 @@ public:
   auto rect=[&](double x,double y,double w,double h,uint32_t c){
    c=(c&0xffffff00u)|uint32_t(jr((c&255)*presentationAlpha));
    double l=std::max(x,clip.x),r=std::min(x+w,clip.x+clip.w),t=std::max(y,clip.y),b=std::min(y+h,clip.y+clip.h);if(l>=r||t>=b)return;
-   glColor4ub(c>>24,(c>>16)&255,(c>>8)&255,c&255);
    l=layout.offsetX+l*layout.scale;r=layout.offsetX+r*layout.scale;t=layout.offsetY+t*layout.scale;b=layout.offsetY+b*layout.scale;
-   glVertex2d(l,t);glVertex2d(r,t);glVertex2d(r,b);glVertex2d(l,b);
+   rectBatch_.rect(l,t,r,b,c);
   };
   JourneyText textRaster(layout.scale,layout.offsetX,layout.offsetY,width_,height_,dw,dh);
   auto glyphs=[&](const std::vector<uint32_t>&chars,double x,double y,uint32_t color){
@@ -301,9 +304,10 @@ public:
   // Eye-space clipping survives nested scissor/matrix passes and keeps the
   // full-width uniform world zoom inside the UI's letterbox (GL1.4, no FBO).
   const auto ui=panel.layout;double left=ui.offsetX,right=left+960*ui.scale,top=ui.offsetY,bottom=top+540*ui.scale;
+  rectBatch_.bounds(left,top,right,bottom);
   const GLdouble planes[4][4]={{1,0,0,-left},{-1,0,0,right},{0,1,0,-top},{0,-1,0,bottom}};
   for(int n=0;n<4;++n){glClipPlane(GL_CLIP_PLANE0+n,planes[n]);glEnable(GL_CLIP_PLANE0+n);}
-  glBegin(GL_QUADS);rect(0,0,674,540,0x0c1b2aff);clip={0,0,674,445};
+  rectBatch_.begin();rect(0,0,674,540,0x0c1b2aff);clip={0,0,674,445};
   const auto&j=scene_->controller().journey();
   if(j.surfaceActive()&&j.surface().habitatVisit()){JourneyHabitatArt::draw(j.surface(),lamp_.on,rect,text);
   }else if(j.surfaceActive()&&j.surface().rooms()&&j.surface().rooms()->inside){JourneyRoomArt::draw(j.surface(),lamp_.on,rect,text);
@@ -320,12 +324,12 @@ public:
     // There is no retained meteorological owner in pre-ground historicalFlight.
     // Read live/returned weather when present, otherwise explicit calm, no RNG.
     if(j.surfaceActive()||j.phase()==Journey::Phase::Return){const auto&v=j.surface().weather();cloudWeather.kind=v.kind;cloudWeather.intensity=v.intensity;cloudWeather.wind=v.wind;}
-    glEnd();clouds_.draw(w.seed,mix,camera.x-337,backgroundClock,skyAltitude,s.spaceBlend,cloudWeather,visualQuality_,layout,width_,height_,dw,dh);glBegin(GL_QUADS);
+    rectBatch_.end();clouds_.draw(w.seed,mix,camera.x-337,backgroundClock,skyAltitude,s.spaceBlend,cloudWeather,visualQuality_,layout,width_,height_,dw,dh);rectBatch_.begin();
    });
    double cx=camera.x-337,cy=camera.y;
    //122 Native terrain consumes retained pristine crust and CURRENT edited tiles; never a new Planet.
    const auto&crust=j.surfaceActive()?j.surface().crust():f.habitat().crust;
-   glEnd();terrain_.draw(w,crust,biomes,cx,cy,visualQuality_,layout.offsetX,layout.offsetY,layout.scale);glBegin(GL_QUADS);
+   rectBatch_.end();terrain_.draw(w,crust,biomes,cx,cy,visualQuality_,layout.offsetX,layout.offsetY,layout.scale);rectBatch_.begin();
    harvest_.drawBlocks(cx,cy,w.width(),rect);
    const auto&fluidWater=j.surfaceActive()?j.surface().water():f.retainedSystems().water;
    const auto&fluidLava=j.surfaceActive()?j.surface().lava():f.retainedSystems().lava;
@@ -335,9 +339,9 @@ public:
    // trees. Historical pre-ground flight has no Weather owner: explicit calm.
    const double canopyWind=(j.surfaceActive()||j.phase()==Journey::Phase::Return)?j.surface().weather().wind:0;
    if(j.surfaceActive())visual_.habitatImage(j.surface(),camera,rect,backgroundClock,canopyWind);else visual_.habitatImage(f,camera,rect,backgroundClock,canopyWind);
-   glEnd();harvestGL_.draw(harvest_,visual_,w,camera,layout,width_,height_,dw,dh,backgroundClock,canopyWind);glBegin(GL_QUADS);
+   rectBatch_.end();harvestGL_.draw(harvest_,visual_,w,camera,layout,width_,height_,dw,dh,backgroundClock,canopyWind);rectBatch_.begin();
    JourneySurfaceFX::water(fluidWater,cx,cy,backgroundClock,rect);
-   glEnd();surfaceFX_.draw(fluidLava,cx,cy,backgroundClock,s.spaceBlend,false,layout,width_,height_,dw,dh);glBegin(GL_QUADS);
+   rectBatch_.end();surfaceFX_.draw(fluidLava,cx,cy,backgroundClock,s.spaceBlend,false,layout,width_,height_,dw,dh);rectBatch_.begin();
    JourneySurfaceFX::frost(fluidWater,cx,cy,rect);
    if(j.surfaceActive()&&s.spaceBlend<1){auto v=j.surface();JourneyEnvironment::climate(w,biomes,v.weather(),s.free()?v.passenger().x:s.x,cx,cy,visualQuality_,[&](double x,double y,double ww,double hh,uint32_t c){rect(x,y,ww,hh,(c&0xffffff00u)|uint32_t(jr((c&255)*(1-s.spaceBlend))));});}
    double rigTravel=workRig_.position(s,backgroundClock,daylight,panel.state.generation,int(j.phase()));
@@ -383,25 +387,25 @@ public:
      combat::rgba(hand.data.data(),hand.w,hand.h,jr(grip[0])-24*e.facing,jr(grip[1])-26,e.facing,toolRect);
     }
    }
-   glEnd();if(!s.inOrbit)JourneyLightingGL::solar(daylight,backgroundClock,s.spaceBlend,layout,width_,height_,dw,dh);
-   glBegin(GL_QUADS);JourneyEnvironment::tint(backgroundClock,s.spaceBlend,rect);glEnd();
+   rectBatch_.end();if(!s.inOrbit)JourneyLightingGL::solar(daylight,backgroundClock,s.spaceBlend,layout,width_,height_,dw,dh);
+   rectBatch_.begin();JourneyEnvironment::tint(backgroundClock,s.spaceBlend,rect);rectBatch_.end();
    surfaceFX_.draw(fluidLava,cx,cy,backgroundClock,s.spaceBlend,true,layout,width_,height_,dw,dh);
-   lighting_.draw(w,crust,e,lightPose,s,backgroundClock,lamp_.on,camera,layout,width_,height_,dw,dh,daylight,rigTravel);glBegin(GL_QUADS);
+   lighting_.draw(w,crust,e,lightPose,s,backgroundClock,lamp_.on,camera,layout,width_,height_,dw,dh,daylight,rigTravel);rectBatch_.begin();
    if(j.surfaceActive()&&j.surface().habitat())habitat164::draw(j.surface().world(),*j.surface().habitat(),cx,cy,rect);
    panel.survey.draw(j,cx,cy,rect); //163 readable above ship/trees, still no collision.
 
   }else if(j.phase()==Journey::Phase::Station){
    const auto&v=j.station().session().yard().visit();auto cam=deck139::camera(v);double scale=cam.scale;
    bool exterior=station138::air(v);double progress=station138::progress(v),deckAlpha=station138::overlay(v);auto at=station138::poseAt(674,445,progress);
-   glEnd();stationGL_.ensure(v.def());stationGL_.sky(layout);if(exterior)stationGL_.hull(layout,at);glBegin(GL_QUADS);
+   rectBatch_.end();stationGL_.ensure(v.def());stationGL_.sky(layout);if(exterior)stationGL_.hull(layout,at);rectBatch_.begin();
    if(exterior){
     for(int k=1;k<=6;++k){double q=k/7.;auto g=station138::poseAt(674,445,q);bool on=int(std::floor(v.clock*3))%7==k-1||std::abs(q-progress)<.11;for(int dy:{5,11}){rect(jr(g.px-1),jr(g.py+dy),3,1,0x704938ff);rect(jr(g.px),jr(g.py+dy-1),2,1,on?0xffdc91ff:0xc2804eff);}}
     if(std::sin(v.clock*3)>.33)rect(jr(at.x+at.k*32),jr(at.top+(68-v.def().hull[1])*at.k),2,2,0xffe2a8ff);
     auto p=station138::attitude(v,progress);visual_.articulatedImage(p);double vs=station138::mix(std::min(.4,674./1320),at.k*.215,station138::smooth(progress)),bob=v.stage=="hold"?std::sin(v.clock*1.12)*1.3:0;visual_.vessel.draw(rect,at.px-140*vs,at.py+bob-128*vs,vs);
    }
    if(deckAlpha>0){
-   if(exterior){glEnd();stationGL_.sky(layout,deckAlpha);glBegin(GL_QUADS);}presentationAlpha=deckAlpha;
-   deckGL_.architecture(v,cam,rect);glEnd();deckGL_.ensure(v.def(),v.cell());deckGL_.draw(layout,cam,deckAlpha);glBegin(GL_QUADS);deckGL_.dynamic(v,cam,rect);
+   if(exterior){rectBatch_.end();stationGL_.sky(layout,deckAlpha);rectBatch_.begin();}presentationAlpha=deckAlpha;
+   deckGL_.architecture(v,cam,rect);rectBatch_.end();deckGL_.ensure(v.def(),v.cell());deckGL_.draw(layout,cam,deckAlpha);rectBatch_.begin();deckGL_.dynamic(v,cam,rect);
    services140::visit(v,cam,rect);
    if(v.node=="D0"){
     if(v.stage=="berth"||v.stage=="walk"||v.stage=="board"||v.stage=="exit"){
@@ -414,8 +418,8 @@ public:
    }presentationAlpha=1;
 
   } // Transit, pending arrival and return status are drawn in logical UI below.
-  glEnd();for(int n=0;n<4;++n)glDisable(GL_CLIP_PLANE0+n);
-  layout=panel.layout;textRaster=JourneyText(layout.scale,layout.offsetX,layout.offsetY,width_,height_,dw,dh);clip={0,0,960,540};glBegin(GL_QUADS);
+  rectBatch_.end();for(int n=0;n<4;++n)glDisable(GL_CLIP_PLANE0+n);
+  layout=panel.layout;textRaster=JourneyText(layout.scale,layout.offsetX,layout.offsetY,width_,height_,dw,dh);clip={0,0,960,540};rectBatch_.begin();
   if(panel.route.active||panel.actionSheet()){
    JourneyText consoleText(layout.scale*2,layout.offsetX,layout.offsetY,width_,height_,dw,dh);
    auto cr=[&](double x,double y,double w,double h,uint32_t c){rect(x*2,y*2,w*2,h*2,c);};
@@ -479,7 +483,7 @@ public:
    auto pt=[&](const std::string&s,double x,double y,double w,uint32_t c){pauseText.draw(JourneyVisual::codepoints(s),x,y,{x,y,w,9},[&](double xx,double yy,double ww,double hh){pr(xx,yy,ww,hh,c);});};
    if(closing_)JourneyPause::close(closeSelection_,closeReady_,pr,pt,notice_);else JourneyPause::panel(panel,pr,pt,notice_);
   }
-  glEnd();glDisable(GL_BLEND);
+  rectBatch_.end();glDisable(GL_BLEND);
  }
 };
 inline std::string readJourneyNative(const std::string&path){

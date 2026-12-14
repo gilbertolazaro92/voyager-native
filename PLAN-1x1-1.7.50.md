@@ -1,3 +1,9 @@
+# Prioridad vigente193 — rendimiento, interfaz pausada
+
+Orden posterior del usuario: resolver el rendimiento del juego principal169 en EM250 (<10FPS); no limitarse al análisis.193 optimiza envío y rasterizado de rectángulos sin bajar resolución/arte ni cambiar dueños o partidas. QA: diferenciales RGBA exactos, microcasos GL de alpha/fracciones/capacidad/estados, fases actuales y carga–guardado–reanudación. La medición local sirve para verificar la optimización, NO para afirmar FPS físicos; comprobar en Atom/GMA950 antes de dar por resuelto el reporte. No continuar interfaz ni accesibilidad ni eliminar acceso experimental. Cierre ligero, sin distribución rutinaria.
+
+## Plan de integración anterior — interfaz pausada
+
 # Plan vigente del port PC — referencia1.7.50
 
 ## Base y estado
