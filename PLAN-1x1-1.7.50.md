@@ -1,3 +1,7 @@
+# Histórico1750 — plan activo trasladado a PLAN-1x1-1.7.56.md en204
+
+Este archivo conserva las decisiones y el historial anteriores; no se eliminan originales ni pendientes al actualizar la guía. La adopción1756 es parcial, con el comportamiento nativo203 preservado.
+
 # Voyager Native0.203.0 — resoluciones y continuidad de pausa
 
 Petición203: retirar **640×360** del selector interno, conservar **480×272, 800×450 y 960×540**. El tamaño físico de ventana sigue independiente y se puede redimensionar libremente. IDs de preferencias históricos conservados:3/5/6; el retirado4 migra a800×450 (ID5 al guardar), sin reinterpretar5como960 ni tocar calidad/zoom/audio/partidas. Configuraciones históricas0–3 siguen en el mínimo; entradas inválidas no sustituyen la última válida.

@@ -1,3 +1,9 @@
+# Orden vigente204 — actualizar base1.7.56
+
+El usuario pidió actualizar a base1.7.56 y confirmó que acababa de subir el proyecto aDrive. Usar esa fuente verificada, no sustituirla por1.7.55. Actualizar referencia/identidad/planificación de la migración sin afirmar port global ni revertir las decisiones203(resoluciones),202(pausa/bancos) o anteriores de exclusiónF0/fortalezas/oleadas. Conservar partidas/originales/QA/entregas y consultar nuevas dudas de diseño. No nueva compilación/ZIP/subida ni limpieza solicitadas por esta orden; la entrega20364 solicitada antes ya está terminada y se conserva.
+
+## Historial anterior
+
 # Orden vigente203 — quitar640×360 y continuar implementaciones
 
 Retirar únicamente la opción de resolución interna640×360 y dejar480×272/800×450/960×540; conservar IDs previos y resto de preferencias/partidas. Continuar implementaciones autorizadas de pausa/UI original a ritmo alto seguro: metadatos reales de guardado, filaAUTO original y navegaciónAudio. Sin nueva entrega/ZIP/Drive implícitos; preservar bancos/históricos/QA. Consultar dudas nuevas de diseño o lógica, no pedir autorización archivo a archivo.

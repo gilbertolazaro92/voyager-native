@@ -1,0 +1,104 @@
+{
+  "id": "204",
+  "tag": "ronda-204",
+  "closure": "cierres/RONDA-204.md",
+  "shared_owners": false,
+  "planning_note": "ANTESproducto204. Orden adoptarbase1.7.56. Usuario confirmoZIPrecienDrive; id1LkesIqLtMl1oatLVM5A-zG1U_xWvHJi2 size6679074 md5c39506b559c8d773a56c6524d5551ac5 SHA3ebe6df069e301e70bea668bedf22688dc668d45d813b5bb28b91db23e2d3795. CRC762PASS package1756. Frente1750:728same23changed11new4removed. Actualizarreferencia+identidadNOportglobal; srcsoloidentity. NoejecutarJS/Pythonoriginal; preservar1750completo+oraculos, registrarretiradossinborrarhistoricos. DeltaTAR34archivosincluyegenerados,subset32. Mantenerresoluciones203 y fueraF0fortalezasoleadas. NativosolarLight/GL yaadmiteLowLightSurface,NOaplicardoblementeparche1756sinoraculo. QAfocoauditoriarestauracion/scope/CPU203/SDL203+save/recarga; no32sanporcambioidentidadsolo. Sinpaquete/subida; entregable20364bitconservado.",
+  "changed": "Adoptada base1.7.56 como referencia parcial: ZIP verificado, delta1750 e inventario762archivos, restauracion exacta y clasificacion51–56. Identidad0.204.0/base1756; solo build_identity cambia en src. Partidas, tres resoluciones y contenido203 sin alterar.",
+  "not_tested": "Port funcional1756 completo, optimizaciones Web, profiler/calidad adaptativa, equivalencia global del haz1756, fortalezas/oleadas/F0, hardware/FPS/audio/mando fisicos. No nueva distribucion; el ZIP203 conserva base1750. Sin repetir i686/SAN por identidad solamente.",
+  "risks": "Base significa guia de migracion, no funciones Web automaticamente integradas. Los cuatro retirados originales no se borran del historial1750. Resoluciones480x272/800x450/960x540 se preservan. LowLightSurface nativo ya existente requiere auditoria diferencial, no doble parche.",
+  "next": "Continuar UI/contenido ordinario y auditar equivalencia del haz1756; priorizar contenido, optimizacion despues. Consultar cambios graficos/adaptativos nuevos; no reintroducir640x360 ni F0fortalezasoleadas.",
+  "changes": [
+    "src/build_identity.hpp",
+    "reference/active-version.json",
+    "reference/BASE-1756-DELTA-204.json",
+    "reference/base1756-delta204.tar.xz",
+    "reference/BASE-MIGRATION-1756-204.md",
+    "PLAN-1x1-1.7.56.md",
+    "PLAN-1x1-1.7.50.md",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "tools/restore-base1756.py",
+    "tools/check-base1756-204.py",
+    "rounds/000204-base1756.json",
+    "reference/base1756-source204/README.md",
+    "reference/base1756-source204/make.py",
+    "reference/base1756-source204/package.json",
+    "reference/base1756-source204/src/core/effects.js",
+    "reference/base1756-source204/src/core/engine.js",
+    "reference/base1756-source204/src/core/renderer.js",
+    "reference/base1756-source204/src/game/changelog.js",
+    "reference/base1756-source204/src/game/headlamp_art.js",
+    "reference/base1756-source204/src/game/land_horizon.js",
+    "reference/base1756-source204/src/game/land_strata.js",
+    "reference/base1756-source204/src/game/render.js",
+    "reference/base1756-source204/src/game/scene_game.js",
+    "reference/base1756-source204/src/game/settings_panel.js",
+    "reference/base1756-source204/src/game/texts.js",
+    "reference/base1756-source204/src/game/vegetation.js",
+    "reference/base1756-source204/src/game/world.js",
+    "reference/base1756-source204/src/main.js",
+    "reference/base1756-source204/test/estacion_fortaleza.js",
+    "reference/base1756-source204/test/linterna.js",
+    "reference/base1756-source204/test/preferencia_portal.js",
+    "reference/base1756-source204/test/smoke.js",
+    "reference/base1756-source204/docs/IMPLEMENTACION-1.7.37-1.7.56.md",
+    "reference/base1756-source204/docs/PRUEBAS-1.7.51.md",
+    "reference/base1756-source204/docs/PRUEBAS-1.7.52.md",
+    "reference/base1756-source204/docs/PRUEBAS-1.7.53.md",
+    "reference/base1756-source204/docs/PRUEBAS-1.7.54.md",
+    "reference/base1756-source204/docs/PRUEBAS-1.7.55.md",
+    "reference/base1756-source204/docs/PRUEBAS-1.7.56.md",
+    "reference/base1756-source204/src/core/diagnostics.js",
+    "reference/base1756-source204/test/arboles_indice.js",
+    "reference/base1756-source204/test/diagnostics.js",
+    "reference/base1756-source204/test/vegetacion_indice.js"
+  ],
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.169.0-linux-i686.zip": "ba21d1a406c83727109a9cbf5093475415a8fe2967417b60d448c1bd18afd19d",
+    "/home/user/entregas/voyager-native-0.193.0-linux-i686.zip": "962d7b8859284c67f59749451638d2a9c75001f9972f5b4cdc5a1974ba25e34f",
+    "/home/user/entregas/voyager-native-0.196.0-linux-i686.zip": "bfde2c8d4697eca9959a45a3b9232200c1a6b343a713a7e935f54484b212066f",
+    "/home/user/entregas/voyager-native-0.201.0-linux-x86_64.zip": "729d7fc62f4688ac2e49c7f1343fc01473cdec4c200701edd524a68f55b736d0",
+    "/home/user/entregas/voyager-native-0.203.0-linux-x86_64.zip": "b5e5c07811d22fac724ad0adb48ce2b5a5bc7f4f4c07f618cd3094ce97cb36f6"
+  },
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "base1756-audit",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-base1756-204.py",
+          "audit",
+          "{scratch}"
+        ],
+        "expect": "BASE1756_204_AUDIT_PASS",
+        "timeout": 1200
+      },
+      {
+        "name": "base1756-native",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-base1756-204.py",
+          "native",
+          "{scratch}"
+        ],
+        "expect": "BASE1756_204_NATIVE_PASS",
+        "timeout": 1800
+      }
+    ],
+    "humo": [
+      {
+        "name": "base1756-host",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-base1756-204.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "BASE1756_204_SDL_PASS",
+        "timeout": 1800
+      }
+    ]
+  }
+}

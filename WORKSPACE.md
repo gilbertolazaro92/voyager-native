@@ -1,3 +1,13 @@
+# Voyager Native0.204.0 — base1.7.56 adoptada (migración parcial)
+
+Actualización de referencia solicitada: original1.7.56 descargado y verificado; inventario762archivos con728iguales/23modificados/11nuevos/4retirados frente1750. Delta completo y restauración offline; originales1750/oráculos/retirados conservados. Detalles: `reference/BASE-MIGRATION-1756-204.md`. Plan activo: `PLAN-1x1-1.7.56.md`.
+
+**No es un port funcional completo1756.** Sólo cambia `build_identity.hpp` en el código nativo; simulación, render, economía, preferencias y partidas siguen como203. Las novedades gráficas/cachés/índices/perfilador51–55 quedan clasificadas, no activadas automáticamente. Para el haz1756, JourneySolarLight/GL ya contemplaLowLightSurface: auditar equivalencia y App antes de aplicar otro parche. No se prometen mejorasFPS.
+
+Se mantienen las tres resoluciones480×272/800×450/960×540(sin640×360), banco nuevo3manuales+AUTO conlegacy6protegidas, pausa/inventario originales y diagnósticos en terminal. Fortalezas/oleadas/F0 siguen aplazados; S0 ordinaria conservada. Última entrega: **0.203.0 Linux64/base1.7.50**, ZIP intacto; esta actualización no recompila/sube automáticamente204. QA proporcional de referencia/scope/restauración, CPU203 e integraciónSDL/F5/recarga/Selene; resultados sólo en cierre204 cuando exista, no hardware ni paridadglobalWeb.
+
+## Historial anterior
+
 # Voyager Native0.203.0 — resoluciones y continuidad de pausa
 
 Petición203: retirar **640×360** del selector interno, conservar **480×272, 800×450 y 960×540**. El tamaño físico de ventana sigue independiente y se puede redimensionar libremente. IDs de preferencias históricos conservados:3/5/6; el retirado4 migra a800×450 (ID5 al guardar), sin reinterpretar5como960 ni tocar calidad/zoom/audio/partidas. Configuraciones históricas0–3 siguen en el mínimo; entradas inválidas no sustituyen la última válida.
