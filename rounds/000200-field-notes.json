@@ -1,0 +1,129 @@
+{
+  "id": "200",
+  "tag": "ronda-200",
+  "closure": "cierres/RONDA-200.md",
+  "shared_owners": true,
+  "changed": "Rastros cruzados entre sitios reales L07/D12/B03: red por identidad, partes dinamicos y lectura persistente, repetidor B03 y tarjetas de ambos interiores. Native41 explicito, ausencia historica y recursos preservados.",
+  "not_tested": "EM250/Voidmusl/FPS/audio o mando fisicos; App completo, SDL32/sanitizado, Sol/Selene/fieldLayout/campanaWeb completos, fortalezas/oleadas/F0, red social. Sin paquete o Drive200.",
+  "risks": "Native41 requiere lector200. Red solo en nuevas superficies perfiladas elegibles, sin adopcion historica. Version nativa estricta contra registros corruptos; arte/textosPC adaptados, no importador Web.",
+  "next": "Continuar contenido jugable: Selene y dependencias ordinarias pendientes; optimizacion despues.",
+  "planning_note": "PREVIO200 antes de producto. Usuario pide ritmo alto de contenido hasta limite prudente; roadmap orientativo no obliga gastar2-4rondas si cabe circuito completo. Implementar field_notes original1750 sobre puntos nativos existentes, preferencia centroB03/dome/lab y desempate localeCompare explicito IDsASCII; no nuevos destinos, no terreno ni recompensas. Native41 envuelve31..40 una sola vez con provenance y enlacesboundedvalidos/unique/selfrejected, lecturas staged y captura/resume, no retrofits. ModalbeaconLog199 ampliado a partesL07/D12 sin confluir cofre/inventario; lectura marca read durable; B03online relay heading4s y read. Viajes/S0/Return/guardas/legacy39/40/IOOOMCAS. QA matrizcompleta proporcional: nueva suite200 centrada en nuevos codecs/regresiones199relevantes y viaje199literal; baseline independiente199 de Native31..40/Journey, oraculo JS inmutable fieldNotes/writeNotes/noteText/relay, SDLnuevo real walk/readF5reload/pad/focus/modal/relay+console182regresion. No repetir enormes oraculos157-160 ya199 salvo necesidad, no declararlos ejecutados200. No huellasdecorativas/optimizacion/UIgeneral/fortalezas. Cierreunico<=15lineas. AmpliacionpreviaaeditarReturn: mismaEnvironment debe sellar presencia/provenance/topologia de red, permitiendo solo evolucion read. Guardasin nuevasautoridades.",
+  "qa_reason": "SaveMeta/State y Native41 con lectura persistente y consumidores compartidos requieren matriz completa, centrada en los cambios y su frontera.",
+  "changes": [
+    "rounds/000200-field-notes.json",
+    "src/field_notes.hpp",
+    "src/field_notes_runtime.hpp",
+    "src/state.hpp",
+    "src/surface_state.hpp",
+    "src/surface_new_game.hpp",
+    "src/ground_surface_view.hpp",
+    "src/beacon_runtime.hpp",
+    "src/return_flight.hpp",
+    "src/surface_flight_owner.hpp",
+    "src/expedition_handoff.hpp",
+    "src/journey_controller.hpp",
+    "src/journey_host.hpp",
+    "src/journey_interior_data.hpp",
+    "src/journey_interior_panels.hpp",
+    "src/journey_panel.hpp",
+    "src/journey_room_art.hpp",
+    "src/journey_visual.hpp",
+    "src/main.cpp",
+    "src/build_identity.hpp",
+    "tests/notes200_tests.cpp",
+    "tests/notes200_sdl_tests.cpp",
+    "tests/notes200_frozen_export.cpp",
+    "tools/check-notes200.py",
+    "tools/oracle-notes200.cjs",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.50.md",
+    "reference/active-version.json"
+  ],
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.169.0-linux-i686.zip": "ba21d1a406c83727109a9cbf5093475415a8fe2967417b60d448c1bd18afd19d",
+    "/home/user/entregas/voyager-native-0.193.0-linux-i686.zip": "962d7b8859284c67f59749451638d2a9c75001f9972f5b4cdc5a1974ba25e34f",
+    "/home/user/entregas/voyager-native-0.196.0-linux-i686.zip": "bfde2c8d4697eca9959a45a3b9232200c1a6b343a713a7e935f54484b212066f"
+  },
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "notes200-oracle",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-notes200.py",
+          "oracle",
+          "{scratch}"
+        ],
+        "expect": "NOTES200_ORACLE_PASS",
+        "timeout": 3600
+      }
+    ],
+    "normal": [
+      {
+        "name": "notes200-native",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-notes200.py",
+          "native",
+          "{scratch}"
+        ],
+        "expect": "NOTES200_NATIVE_PASS",
+        "timeout": 3600
+      }
+    ],
+    "i686": [
+      {
+        "name": "notes200-i686",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-notes200.py",
+          "i686",
+          "{scratch}"
+        ],
+        "expect": "NOTES200_I686_PASS",
+        "timeout": 3600
+      }
+    ],
+    "sanitizadores": [
+      {
+        "name": "notes200-sanitizers",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-notes200.py",
+          "sanitizers",
+          "{scratch}"
+        ],
+        "expect": "NOTES200_SANITIZERS_PASS",
+        "timeout": 3600
+      }
+    ],
+    "sdl_gl": [
+      {
+        "name": "notes200-sdl",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-notes200.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "NOTES200_SDL_PASS",
+        "timeout": 3600
+      }
+    ],
+    "humo": [
+      {
+        "name": "notes200-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-notes200.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "NOTES200_SMOKE_PASS",
+        "timeout": 3600
+      }
+    ]
+  }
+}

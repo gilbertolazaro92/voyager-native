@@ -1,3 +1,9 @@
+# Ronda200 — red de rastros entre emplazamientos reales
+
+Unidad200: `field_notes`1750 sobre anclas nativas ya existentes; red determinista por ID, centro B03 preferido o galería/puesto próximo al acceso, enlaces envueltos por el horizonte y pistas según tipo de destino. ParteL07, placaD12 y repetidorB03 consumidos por controles reales. Lectura durable por fuente, sin marcar el objetivo ni recursos. Native41 explícito y bounded, no retrofit, conserva parte histórico199 sin red. Integración SaveMeta/State/capture/Journey/Return y guardas de topología. Original1750 independiente, frozen199, fallos de asignación/corrupción, viajesS0/Return, SDL/F5/recarga y regresión consola182; resultados sólo cierre200. Contenido primero, no optimización/huellas/UIgeneral. Siguiente: Selene y dependencias ordinarias aún no completas; no introducir fortalezas/oleadas/F0. Sin nuevo paquete/Drive ni promesa hardware/paridadWeb.
+
+## Historial previo (no lista vigente de pendientes)
+
 # Voyager Native — fuentes0.199.0 / base1.7.50 parcial
 
 **Contenido primero.** Bloque B‑03 ampliado: aviso de Alondra al aproximarse una nevada (20 s, sólo receptor en línea y mundo visible bajo), cerrojo por ciclo que persiste al guardar, meteorología también durante vuelo bajo, tarjeta física L‑07 en el laboratorio asociado y parte de campo con rumbo este/oeste y pista del cable azul. Mensajes de descubrimiento, recuperación, montaje y consulta; tonos de interacción490/760Hz, cable visible y sensor sujeto al traje al transportarlo. Sin objeto portátil, premio ni consumo de stock.

@@ -3,6 +3,7 @@
 #include "core.hpp"
 #include "habitat_record.hpp"
 #include "beacon_record.hpp"
+#include "field_notes.hpp"
 #include "habitat_visit.hpp"
 #include "habitat_locker.hpp"
 #include "habitat_name.hpp"
@@ -204,6 +205,7 @@ inline void saveConfig(const Config &c) {
 // continuation. v12 natural relief stamp. v11 finite boot marks. v8 access; v9 generated flora; v10
 // planted trees with exact growth time.
 struct SaveMeta {
+  std::optional<notes200::Record> fieldNotes;
   std::optional<beacon198::Record> beacon;
   std::optional<std::string> habitatName; //167 per-world, not player/region identity.
   std::optional<Inventory> habitatLocker; //166 environmental stock, not portable Session storage.
@@ -242,6 +244,7 @@ struct SaveMeta {
 };
 struct SaveRecord {
   int version = 1, cols = 0, rows = 0;
+  int notesLayout = 0; //41 wraps exactly31..40, never another41.
   int beaconLayout = 0; //39 wraps complete31..38 once.
   int habitatNameLayout = 0; //38 wraps only35/36/37.
   int habitatLockerLayout = 0; //37 inner exactly35 or36.
@@ -277,9 +280,15 @@ inline void validateBeacon(const SaveMeta&m,const std::vector<size_t>&broken={})
  if(m.habitat&&beacon::beaconReserve(base.world,m.beacon->site,m.habitat->x,68))throw std::runtime_error("N01 overlaps B03 reserve");
  for(auto k:broken)if(k>=base.world.tiles.size()||beacon198::foot(base.world,&*m.beacon,int(k%base.world.cols),int(k/base.world.cols),base.world.surface))throw std::runtime_error("B03 protected support excavated");
 }
+inline void validateNotes(const SaveMeta&m){if(!m.fieldNotes)return;if(!m.origin||!m.ruins)throw std::runtime_error("Field notes need origin and exteriors");auto base=regenerate(m.identity);notes200::validate(*m.fieldNotes,base.world,*m.origin,*m.ruins,m.beacon);}
 inline SaveRecord parsePrototype(const std::string &raw) {
   if (raw.size() > 4 * 1024 * 1024)
     throw std::runtime_error("Save too large");
+  if(raw.rfind("VOYAGER-NATIVE-PROTOTYPE 41\n",0)==0){
+    auto end=raw.find("\nNATIVE_BYTES ");if(end==std::string::npos)throw std::runtime_error("Missing field notes payload");auto line=raw.find('\n',end+1);if(line==std::string::npos)throw std::runtime_error("Missing field notes bytes");std::string tag;size_t bytes;uint64_t checksum;std::istringstream h(raw.substr(end+1,line-end-1));
+    if(!(h>>tag>>bytes>>checksum)||tag!="NATIVE_BYTES"||!bytes||bytes!=raw.size()-line-1)throw std::runtime_error("Invalid field notes size");h>>std::ws;if(!h.eof())throw std::runtime_error("Trailing field notes header");auto inner=raw.substr(line+1);std::istringstream ih(inner);int version=0;ih>>tag>>version;
+    if(!ih||tag!="VOYAGER-NATIVE-PROTOTYPE"||version<31||version>40||saveChecksum(raw.substr(0,end)+"\n"+inner)!=checksum)throw std::runtime_error("Invalid field notes inner/checksum");auto r=parsePrototype(inner);std::istringstream ext(raw.substr(28,end-28));r.meta.fieldNotes=notes200::read(ext);ext>>std::ws;if(!ext.eof())throw std::runtime_error("Trailing field notes rows");validateNotes(r.meta);r.notesLayout=r.version;r.version=41;return r;
+  }
   if(raw.rfind("VOYAGER-NATIVE-PROTOTYPE 39\n",0)==0||raw.rfind("VOYAGER-NATIVE-PROTOTYPE 40\n",0)==0){
     bool signals=raw.rfind("VOYAGER-NATIVE-PROTOTYPE 40\n",0)==0;
     auto end=raw.find("\nNATIVE_BYTES ");if(end==std::string::npos)throw std::runtime_error("Missing B03 payload");auto line=raw.find('\n',end+1);if(line==std::string::npos)throw std::runtime_error("Missing B03 bytes");std::string tag;size_t bytes;uint64_t checksum;std::istringstream h(raw.substr(end+1,line-end-1));
@@ -665,6 +674,9 @@ inline SaveRecord readPrototype(const std::filesystem::path &path) {
 }
 inline std::string serializePrototype(const World &w, const Player &p, const int *bag,
                                       const SaveMeta *metadata = nullptr) {
+  if(metadata&&metadata->fieldNotes){
+    validateNotes(*metadata);auto old=*metadata;old.fieldNotes.reset();auto inner=serializePrototype(w,p,bag,&old);auto base=parsePrototype(inner);if(base.version<31||base.version>40)throw std::runtime_error("Field notes require complete31..40");std::ostringstream head;head<<"VOYAGER-NATIVE-PROTOTYPE 41\n";notes200::write(head,*metadata->fieldNotes);auto prefix=head.str();auto out=prefix+"NATIVE_BYTES "+std::to_string(inner.size())+" "+std::to_string(saveChecksum(prefix+inner))+"\n"+inner;if(out.size()>4*1024*1024)throw std::runtime_error("Field notes size limit");return out;
+  }
   if(metadata&&metadata->beacon){
     validateBeacon(*metadata);auto old=*metadata;old.beacon.reset();auto inner=serializePrototype(w,p,bag,&old);auto base=parsePrototype(inner);if(base.version<31||base.version>38)throw std::runtime_error("B03 requires complete31..38");validateBeacon(*metadata,base.broken);std::ostringstream head;head<<std::setprecision(17)<<"VOYAGER-NATIVE-PROTOTYPE "<<(metadata->beacon->signals?40:39)<<"\n";beacon198::write(head,*metadata->beacon,w.cols,w.rows);auto prefix=head.str();auto out=prefix+"NATIVE_BYTES "+std::to_string(inner.size())+" "+std::to_string(saveChecksum(prefix+inner))+"\n"+inner;if(out.size()>4*1024*1024)throw std::runtime_error("B03 size limit");return out;
   }
@@ -962,6 +974,7 @@ inline void savePrototype(const std::filesystem::path &path, const World &w, con
 }
 inline void applyPrototype(SaveRecord r, World &w, Player &p, int *bag,
                            SaveMeta *metadata = nullptr) {
+  if(r.version==41){if(!metadata||!r.meta.fieldNotes||r.notesLayout<31||r.notesLayout>40)throw std::runtime_error("Invalid typed field notes owner");validateNotes(r.meta);r.version=r.notesLayout;}else if(r.meta.fieldNotes||r.notesLayout)throw std::runtime_error("Unexpected field notes extension");
   if(r.version==39||r.version==40){if(!metadata||!r.meta.beacon||r.meta.beacon->signals!=(r.version==40)||r.beaconLayout<31||r.beaconLayout>38)throw std::runtime_error("Invalid typed B03 owner");validateBeacon(r.meta,r.broken);r.version=r.beaconLayout;}
   else if(r.meta.beacon||r.beaconLayout)throw std::runtime_error("Unexpected B03 extension");
   rooms::validateCash(r.meta.credits,r.meta.rooms?&*r.meta.rooms:nullptr,r.meta.ruins?&*r.meta.ruins:nullptr,r.meta.origin?std::optional<uint32_t>{catalog::originBody(*r.meta.origin).seed}:std::nullopt);

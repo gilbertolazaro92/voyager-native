@@ -1,3 +1,9 @@
+# Vigente200 — ritmo alto y contenido jugable primero
+
+El usuario reitera continuar la siguiente ronda con ritmo alto hasta el límite prudente de errores, y confirma prioridad de mecánicas/objetivos/progresión sobre huellas decorativas u optimización. Bloque200: red de rastros entre emplazamientos existentesL07/D12/B03, partes consultables y lecturas persistentes, enlace físico real sin inventar objetivos ni premios. QA completa por Native41 y estado compartido; proteger partidas, históricos y entregas. No paquete/Drive rutinario. UI general pausada, accesibilidad descartada, fortalezas/oleadas/F0 aplazadas; S0 ordinaria y acceso experimental conservados. Roadmap orientativo, no porcentaje ni compromiso de campaña completa.
+
+## Historial previo
+
 # Vigente199 — bloque máximo coherente de contenido
 
 El usuario confirma198 satisfactoria y pide la siguiente ronda con la máxima cantidad de implementaciones posible. Alcance199: B03 nieve persistente, vuelo bajo, parte físico/modal L07 con rumbo, feedback y arte del sensor/cable; integridad y compatibilidad antes de añadir otro bloque desconectado. QA completa por Native40/estado compartido. Conservar históricos, partidas, entregas y acceso experimental. Contenido antes de optimización; UIgeneral pausada/accesibilidad descartada. Fortalezas/oleadas/F0 aplazadas, S0 ordinaria incluida. Sin paquete ni Drive rutinario; no afirmar campaña completa ni hardware probado.

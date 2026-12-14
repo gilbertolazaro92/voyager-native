@@ -32,7 +32,7 @@ public:
  struct Result {
   struct MaterialRemoval {int x=0,y=0,item=-1;}; //130 confirmed plant-removal fact, not a reward claim.
   struct GroundFeedback {bool tick=false,boot=false,jump=false,land=false,excavated=false,firing=false;int tile=0,bootTile=0;double elapsed=0;uint64_t generation=0,sequence=0;std::optional<drill::Target>brokenTile;std::optional<size_t>cutTree;std::optional<MaterialRemoval>plantRemoved;JourneyUprootFeedback::Batch uprooted;};
-  beacon199::Delivery beacon;
+  beacon199::Delivery beacon;std::string trailHeading;
   watchroom::Events roomEvents;
   GroundFeedback ground;
   Code code=Code::NoEffect;bool published=false,durable=false,recovered=false,pageRead=false;int discoveries=0;
@@ -158,7 +158,7 @@ public:
     const auto&d=live_->surface().roomGate();if(!d||(!d->result.empty()&&d->age+sample.dt>gate::closeAt(*d)))input_.fence();
     auto out=live_->stepSurface(i);Result r;r.code=Code::Applied;r.roomEvents=std::move(out.roomEvents);return r;
    }
-   if(sample.b){input_.fence();if(active){auto v=live_->surface();if(v.rooms()&&v.rooms()->inside&&([&]{bool lab=v.ruins()->sites[size_t(v.rooms()->inside->site)].kind=="lab";return std::min(std::abs(v.rooms()->inside->x-(lab?145:137)),std::abs(v.rooms()->inside->x-(lab?280:258)))<=25;})())return status(live_->chestChange(1)>=0?Code::Applied:Code::NoEffect);}auto signal=active?beacon199::near(live_->surface()):beacon199::Event::None;bool ok=live_->surfaceContext();Result r;r.code=ok?Code::Applied:Code::NoEffect;if(ok&&signal!=beacon199::Event::None)r.beacon={signal,input_.generation(),++feedbackStep_};return r;}
+   if(sample.b){input_.fence();if(active){auto v=live_->surface();if(v.rooms()&&v.rooms()->inside&&([&]{bool lab=v.ruins()->sites[size_t(v.rooms()->inside->site)].kind=="lab";return std::min(std::abs(v.rooms()->inside->x-(lab?145:137)),std::abs(v.rooms()->inside->x-(lab?280:258)))<=25;})())return status(live_->chestChange(1)>=0?Code::Applied:Code::NoEffect);}auto signal=active?beacon199::near(live_->surface()):beacon199::Event::None;auto relay=active?notes200::relay(live_->surface()):std::string{};bool ok=live_->surfaceContext();Result r;r.code=ok?Code::Applied:Code::NoEffect;if(ok)r.trailHeading=std::move(relay);if(ok&&signal!=beacon199::Event::None)r.beacon={signal,input_.generation(),++feedbackStep_};return r;}
    if(sample.toggle&&active){input_.fence();return status(live_->toggleSurfaceTool()?Code::Applied:Code::NoEffect);}
    if(sample.a&&(!active||!live_->surface().access().free())){input_.fence();return status(live_->primary()?Code::Applied:Code::NoEffect);}
    if(active&&ship::accessPhase(ship.phase)){

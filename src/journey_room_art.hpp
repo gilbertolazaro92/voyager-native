@@ -20,7 +20,7 @@ struct JourneyRoomArt {
   auto name=lab?"L-07 / ARCHIVO":"D-12 / CAMARA";text(name,(W/2-fr.origin)*fr.sc-60,(fr.floor-106)*fr.sc,0xa8d8c9ff);
   // Physical chests: L07 credits and D12 materials share the same range gate.
   for(double x:lab?std::array<double,2>{145,280}:std::array<double,2>{137,258}){R(x-12,-18,24,15,0x4b5657ff);R(x-12,-18,24,2,0x92a79aff);R(x-2,-16,4,7,0xa29574ff);text(lab?"E / CR":"E / COFRE",(x-fr.origin)*fr.sc-15,(fr.floor+20)*fr.sc,0x9aa5a3ff);}
-  if(beacon199::bearing(v.world(),v.beacon(),v.ruins(),v.rooms())){double x=beacon::LOG_X-11;R(x,-30,22,22,0x14222cff);R(x+1,-29,20,19,0x667d80ff);R(x+3,-27,16,14,0xe7d9b4ff);R(x+6,-29,10,4,0xd4a06eff);for(int k=0;k<3;++k)R(x+6,-22+k*3,10-k*2,1,0x344b50ff);text("E / PARTE",(beacon::LOG_X-fr.origin)*fr.sc-20,(fr.floor+20)*fr.sc,0xaddfe3ff);}
+  if(notes200::room(v)||beacon199::bearing(v.world(),v.beacon(),v.ruins(),v.rooms())){double x=beacon::LOG_X-11;R(x,-30,22,22,0x14222cff);R(x+1,-29,20,19,0x667d80ff);R(x+3,-27,16,14,lab?0xe7d9b4ff:0xefac67ff);R(x+6,-29,10,4,0xd4a06eff);for(int k=0;k<3;++k)R(x+6,-22+k*3,10-k*2,1,0x344b50ff);text(lab?"E / PARTE":"E / PLACA",(beacon::LOG_X-fr.origin)*fr.sc-20,(fr.floor+20)*fr.sc,0xaddfe3ff);}
   const watchroom::Runtime*z=v.roomRuntime()?&*v.roomRuntime():nullptr;auto b=watchroom::watchShape(g,z?std::optional<watchroom::RuntimeView>{{z->t,z->x}}:std::nullopt);const auto&def=watchroom::definition(q.kind);
   if(z)watchfx162::warning(g,*z,R);
   if(def.rail){R(def.mount-47,-66,96,4,0x101c26ff);R(def.mount-45,-66,92,1,0x95b5aaff);R(b.x-3,-62,6,b.y+53,0x657f7aff);}

@@ -1,3 +1,15 @@
+# Voyager Native — fuentes0.200.0 / base1.7.50 parcial
+
+**Contenido jugable primero.** Rastros cruzados enlazan emplazamientos reales L‑07, D‑12 y B‑03. Parte físico en laboratorio y placa de sondeo en galería (x212±19); E/X/B consulta un rumbo este/oeste que envuelve el horizonte y una pista del acceso, pozo o sensor del destino. La baliza en línea transmite su rastro hacia otro puesto. No se inventan objetivos ni se descubren o leen destinos por consultar una fuente; sin recompensas ni cambios de stock.
+
+**Persistencia:** red por IDs estables, un enlace por emisor; lectura durable por fuente. Native41 explícito envuelve31–40 una sola vez, valida procedencia y enlaces, conserva red al viajar/S0/Return. Ausencia histórica preservada: no adopta redes al cargar mundos antiguos. El parte199 de B‑03 sigue accesible sin red. El modal se cierra al recargar, no se olvida la lectura. Un lector anterior200 no lee41. No es importador de partidas Web.
+
+**Controles y límites:** reutiliza el modal propio199 con guardadoF5, pausa/foco, ratón y mando virtual; no es UI general nueva. Textos y arte adaptados al escritorio. QA reproducible `tools/check-notes200.py` oracle/native/i686/sanitizers/sdl/smoke, baseline199 independiente y original1750 inmutable. Sólo `cierres/RONDA-200.md`, cuando exista, certifica resultados ejecutados. No probado: EM250/Voidmusl/FPS/audio/mando físicos, SDL32/sanitizado ni campaña completa Sol/Selene/Web. Fortalezas/oleadas/F0 aplazadas; S0 ordinaria y acceso experimental conservados. UI general pausada; optimización posterior al contenido.
+
+**Último jugable entregado:196 i686** (no incluye197–200). Sin paquete ni subidaDrive rutinaria200.
+
+## Historial anterior
+
 # Voyager Native — fuentes0.199.0 / base1.7.50 parcial
 
 **Contenido primero.** Bloque B‑03 ampliado: aviso de Alondra al aproximarse una nevada (20 s, sólo receptor en línea y mundo visible bajo), cerrojo por ciclo que persiste al guardar, meteorología también durante vuelo bajo, tarjeta física L‑07 en el laboratorio asociado y parte de campo con rumbo este/oeste y pista del cable azul. Mensajes de descubrimiento, recuperación, montaje y consulta; tonos de interacción490/760Hz, cable visible y sensor sujeto al traje al transportarlo. Sin objeto portátil, premio ni consumo de stock.

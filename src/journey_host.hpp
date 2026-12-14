@@ -119,6 +119,7 @@ class JourneyHost {
   audio_.sync(*scene_,closing_,&o,dt);
   audio_.materialArrivals(arrivals);
   if(o.result.code==JourneyController::Code::Applied&&o.result.beacon.generation==scene_->controller().view().generation&&beaconMessages_.accept(o.result.beacon)){try{auto e=o.result.beacon.event;setNotice(beacon199::text(e),false);hudMessages_.push(notice_,e==beacon199::Event::Snow?0xa8e7fcff:0x98e0edff,e==beacon199::Event::Snow?3.6:3.4);}catch(const std::bad_alloc&){hudMessages_.clear();}}
+  if(o.result.code==JourneyController::Code::Applied&&!o.result.trailHeading.empty())try{setNotice(o.result.trailHeading,false);hudMessages_.push(notice_,0xa4ded8ff,4.);}catch(const std::bad_alloc&){hudMessages_.clear();}
   using Code=JourneyController::Code;
   if(o.kind==JourneyScene::Kind::Failure){notify("ERROR: "+o.result.message.substr(0,480));return;}
   switch(o.result.code){

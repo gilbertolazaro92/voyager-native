@@ -24,6 +24,7 @@ struct Vegetation {
 // another owner, transfer receipt, or borrowed liquid peer may be stored here.
 // Fields remain explicit so existing App ordering/feedback does not change.
 struct StateData {
+ std::optional<notes200::Record>fieldNotes;
  bool beaconLogOpen=false; //199 ephemeral reading modal; archive closes it.
  std::optional<beacon198::Record>beacon;
  World world;ship::Passenger player;ship::Access access;
@@ -63,7 +64,7 @@ private:
  //109 This assembler accepts only already-restored values inside the owner chain.
  // Raw/untrusted data still goes through restore()/stage(), never this shortcut.
  static State assemble(const PlanetIdentity&identity,const std::string&name,World edited,const SaveMeta&meta,Habitat habitat,Systems systems,double width,double height){
-  State s;s.beacon=meta.beacon;s.activeIdentity=identity;s.catalogueOrigin=meta.origin;s.credits=meta.credits;s.habitat=meta.habitat;s.habitatVisit=meta.habitatVisit;s.habitatLocker=meta.habitatLocker;s.habitatName=meta.habitatName;s.planetName=name;
+  State s;s.fieldNotes=meta.fieldNotes;s.beacon=meta.beacon;s.activeIdentity=identity;s.catalogueOrigin=meta.origin;s.credits=meta.credits;s.habitat=meta.habitat;s.habitatVisit=meta.habitatVisit;s.habitatLocker=meta.habitatLocker;s.habitatName=meta.habitatName;s.planetName=name;
   s.world=std::move(edited);s.player=std::move(systems.passenger);s.access=std::move(systems.access);
   s.inventory=std::move(systems.inventory);s.cargoHold=std::move(systems.cargo);s.fieldBook=std::move(systems.book);
   s.surfaceShipX=systems.anchorX;s.trail=std::move(systems.trail);s.prairieLife=std::move(systems.prairie);s.sailLife=std::move(systems.sails);
@@ -92,7 +93,7 @@ public:
  // restart exactly as before App restore; this is NOT a complete Journey codec.
  // Capture is const: adjust a local access record, never move the live owner.
  SaveMeta capture(bool relief,uint64_t timestamp)const{
-  const auto&v=*vegetation;SaveMeta m;if(beacon)m.beacon=beacon198::capture(*beacon,weather);m.habitatName=habitatName;m.habitatLocker=habitatLocker;m.habitatVisit=habitatVisit;m.habitat=habitat;m.credits=credits;m.identity=activeIdentity;m.origin=catalogueOrigin;m.inventory=inventory;m.cargoHold=cargoHold;
+  const auto&v=*vegetation;SaveMeta m;m.fieldNotes=fieldNotes;if(beacon)m.beacon=beacon198::capture(*beacon,weather);m.habitatName=habitatName;m.habitatLocker=habitatLocker;m.habitatVisit=habitatVisit;m.habitat=habitat;m.credits=credits;m.identity=activeIdentity;m.origin=catalogueOrigin;m.inventory=inventory;m.cargoHold=cargoHold;
   m.flora=ecology::capture(v.nativeTrees,v.nativePlants,floraRandom.a);m.garden=cultivation::capture(v.nativeTrees);
   m.trail=trail.save();m.relief=relief;m.prairie=prairieLife;m.sails=sail::capture(sailLife,v.nativeTrees);m.book=fieldBook.capture(inventory,cargoHold);
   m.rooms=rooms;m.ruins=ruins;m.geodes=geodes;m.probes=probeField;m.meadow=meadowWatch;m.iolite=ioliteVeins;m.heat=heatVeins;m.water=surfaceWater;m.lava=surfaceLava;

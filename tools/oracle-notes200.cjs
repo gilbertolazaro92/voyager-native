@@ -1,0 +1,17 @@
+// Executes original1750 field_notes unmodified; compares keys/parameters for
+// localized PC prose (ASCII accent fallback), not a translated formula clone.
+const fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('crypto');
+const B=path.resolve(process.argv[2]),input=process.argv[3],out=process.argv[4],cache=new Map(),context=vm.createContext({console});
+function load(p){p=path.resolve(p);if(!p.startsWith(B+path.sep))throw Error('Outside original');if(cache.has(p))return cache.get(p);const m=new vm.SourceTextModule(fs.readFileSync(p,'utf8'),{identifier:p,context});cache.set(p,m);return m;}
+function eq(a,b){if(JSON.stringify(a)!==JSON.stringify(b))throw Error(JSON.stringify({a,b}));}
+(async()=>{const m=load(path.join(B,'src/game/field_notes.js'));await m.link((s,r)=>load(path.resolve(path.dirname(r.identifier),s)));await m.evaluate();const v=m.namespace;let worlds=0,positive=0,texts=0,restores=0,relays=0;
+for(const line of fs.readFileSync(input,'utf8').trim().split('\n')){const s=JSON.parse(line);eq([...s.ids].sort((a,b)=>a.localeCompare(b)),s.idOrder);s.planet.notes=v.fieldNotes(s,null,null,false);eq(s.planet.notes?v.writeNotes(s):null,s.expected);++worlds;if(!s.planet.notes)continue;++positive;
+ const saved=v.writeNotes(s);for(const info of s.texts){const q=s.planet.notes.get(info.from);s.game={i18n:{t:(key,vars)=>({key,vars})}};const t=v.noteText(s,q),dir=info.dir==='oeste'?'trWest':'trEast',detailDir=info.detailDir==='oeste'?'trWest':'trEast';eq(t.stamp,info.stamp);eq(t.heading,{key:info.headingKey,vars:{dir:{key:dir},site:info.target}});eq(t.detail.key,info.detailKey);if(t.detail.vars)eq(t.detail.vars,{dir:{key:detailDir}});q.read=true;texts++;}
+ const read=v.writeNotes(s);s.planet.notes=v.fieldNotes(s,{fieldNotes:read},null,true);eq(v.writeNotes(s),read);restores++;
+ // reorder anchors cannot retarget known rows; noncanonical/legacy loading never seeds
+ s.ruins.reverse();s.planet.notes=v.fieldNotes(s,{fieldNotes:read},null,true);eq(v.writeNotes(s),read);restores++;
+ eq(v.fieldNotes(s,null,null,true),null);eq(v.fieldNotes(s,{fieldNotes:{...saved,seed:saved.seed+1}},null,true),null);eq(v.fieldNotes(s,null,{entry:{v:1,firstSurface:true}},false),null);restores+=3;
+ s.planet.notes=v.fieldNotes(s,{fieldNotes:saved},null,true);if(s.planet.beacon){let toast=null;s.game={i18n:{t:(key,vars)=>({key,vars})}};s.hud={toast:(heading,color,life)=>{toast=heading;eq(color,'#a4ded8');eq(life,4);}};s.planet.beacon.stage='field';eq(v.relayNote(s),false);s.planet.beacon.stage='online';eq(v.relayNote(s),true);const q=s.planet.notes.get('B:'+s.planet.beacon.tx);eq(q.read,true);eq(toast,v.noteText(s,q).heading);relays++;}
+}
+if(worlds<40||positive<10||texts<40||relays<1)throw Error('empty corpus');const hashes=Object.fromEntries([...cache.keys()].sort().map(p=>[path.relative(B,p),crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex')]));fs.writeFileSync(out,JSON.stringify({worlds,positive,texts,restores,relays,source_sha256:hashes,method:'Unmodified original1750 fieldNotes/writeNotes/roomNote/noteText/relayNote on existing native anchors. Prose compared by localization key and exact direction/site parameters, ASCII PC text. Not Web save importer or global campaign parity.'},null,2)+'\n');console.log(`NOTES200_ORIGINAL1750_PASS worlds=${worlds} positive=${positive} texts=${texts} restores=${restores} relays=${relays}`);
+})().catch(e=>{console.error(e);process.exit(1);});

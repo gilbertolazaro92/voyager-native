@@ -105,7 +105,7 @@ class ReturnFlight {
   if(s.world.seed!=w.seed||s.world.cols!=w.cols||s.world.rows!=w.rows||s.world.original!=w.original||
      s.activeIdentity.terrain!=m.identity.terrain||!s.catalogueOrigin||!m.origin||
      !(*s.catalogueOrigin==*m.origin)||
-     s.surfaceShipX!=old.anchorX||bool(s.beacon)!=bool(m.beacon)||(s.beacon&&(s.beacon->site.tx!=m.beacon->site.tx||s.beacon->site.lead!=m.beacon->site.lead))||bool(s.ruins)!=bool(old.ruins)||bool(s.geodes)!=bool(old.geodes)||bool(s.ioliteVeins)!=bool(old.iolite)||bool(s.meadowWatch)!=bool(old.meadow)||bool(s.probeField)!=bool(old.probes)||
+     s.surfaceShipX!=old.anchorX||!notes200::sameTopology(s.fieldNotes,m.fieldNotes)||bool(s.beacon)!=bool(m.beacon)||(s.beacon&&(s.beacon->site.tx!=m.beacon->site.tx||s.beacon->site.lead!=m.beacon->site.lead))||bool(s.ruins)!=bool(old.ruins)||bool(s.geodes)!=bool(old.geodes)||bool(s.ioliteVeins)!=bool(old.iolite)||bool(s.meadowWatch)!=bool(old.meadow)||bool(s.probeField)!=bool(old.probes)||
      s.rescue.enabled!=old.returns.first.enabled||s.encounter.enabled!=old.combat.enabled||s.encounter.patrolEnabled!=old.combat.patrolEnabled||
      s.surfaceWater.enabled!=old.water.enabled||s.surfaceLava.enabled!=old.lava.enabled)
    throw std::runtime_error("Returned environment identity or feature presence changed");

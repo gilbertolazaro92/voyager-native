@@ -237,7 +237,7 @@ struct JourneyPanel {
    add(Kind::Checkpoint,"Guardar partida / no guarda plano",ui);
    add(Kind::Reload,"Recargar partida / cierra plano",ui&&!out.state.dirty&&!out.state.blocked);
   }else if(out.modal=="beaconLog"){
-   out.title="PARTE DE CAMPO / L-07";out.location="B-03 / veleta y sensor enterrado";command("Cerrar parte / E-X-B",Controller::Action::BeaconLogClose,true);add(out.state.paused?Kind::Resume:Kind::Pause,out.state.paused?"Continuar":"Pausar",ui);add(Kind::Checkpoint,"Guardar / el parte se cierra al cargar",ui);add(Kind::Reload,"Recargar partida",ui&&!out.state.dirty&&!out.state.blocked);
+   out.title="RASTROS / PARTE DE CAMPO";out.location="L-07 / D-12 / B-03";command("Cerrar parte / E-X-B",Controller::Action::BeaconLogClose,true);add(out.state.paused?Kind::Resume:Kind::Pause,out.state.paused?"Continuar":"Pausar",ui);add(Kind::Checkpoint,"Guardar / el parte se cierra al cargar",ui);add(Kind::Reload,"Recargar partida",ui&&!out.state.dirty&&!out.state.blocked);
   }else if(out.modal=="passcode"){
    const auto&d=*journey.surface().roomGate();out.title="CUSTODIO / "+d.model;out.location=!d.result.empty()?(d.result=="cleared"?"ACEPTADA / custodio desactivado":"DENEGADA / defensa activa"):d.age<gate::readyAt(d)?"Sincronizando canal...":"Una respuesta / sin reintento";
    for(int k=0;k<3;++k){command(std::to_string(k+1)+" / "+d.codes.labels[size_t(k)],Controller::Action::GateAnswer,d.armed&&d.result.empty()&&d.age>=gate::readyAt(d));out.buttons.back().cargoIndex=k;}
