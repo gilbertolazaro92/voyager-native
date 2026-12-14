@@ -1,0 +1,61 @@
+{
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.169.0-linux-i686.zip": "ba21d1a406c83727109a9cbf5093475415a8fe2967417b60d448c1bd18afd19d",
+    "/home/user/entregas/voyager-native-0.193.0-linux-i686.zip": "962d7b8859284c67f59749451638d2a9c75001f9972f5b4cdc5a1974ba25e34f"
+  },
+  "id": "196",
+  "tag": "ronda-196",
+  "closure": "cierres/RONDA-196.md",
+  "shared_owners": false,
+  "planning_note": "PREVIO196: usuario autoriza siguiente lote seguro y pide contadorFPSHUD sin solaparse. Implementar medidor pequeño por intervalos de presentaciones reales(SDLPerformanceCounter despuésSwap), refresco0.5s, sin usar dt simulado/clamp ni glFinish/esperas/IO. Host.presented(seconds) read-only efímero; draw sólo lee para conservar determinismo. Reiniciar foco/minimizar/restaurar; ocultar juntoHUD en panel/modal/close. Reservar badge lógico480x270 x204y4w72h12, separado deubicación/combustible y añadido occupied ANTES avisos/ambiente. Texto inicialFPS--, un decimal<10, entero resto, cap9999+; clásico ya mideFPS en App, conservar su slot reservado162,4,156,12 y F2 usando mismoformatoacotado, sin tocar main/propietarios. QA CPU reloj60/30/8.5/variable/bloqueos/invalidos/overflow/foco y layout/tamaños/páginas; ABI32/san explícitos por contador numérico. SDLHost literal195 conHUD195 renombrado: imagen fuera badge idéntica, badge visible dentro y desaparece enmodal/pausa; inyección timestamps postpresentación, saves exactos; screenshots960/640/320/odd+inspecciónvisual;182literal+humo. No nueva optimizaciónarriesgada de render en esta ronda ni ZIP/Drive/jugable.",
+  "changed": "Contador FPS del HUD con tiempo real entre presentaciones, actualización estable y reinicio al volver del foco; espacio reservado sin solapamiento. Formato acotado compartido con HUD clásico, sin modificar simulación ni partidas.",
+  "not_tested": "EM250/Atom/GMA950 físicos, FPS allí, SDLGL i686/sanitizado, audio/mando físicos y campaña completa. Sin nuevo jugable196.",
+  "risks": "FPS mide cadencia de presentaciones de la aplicación, no refresco físico del monitor. El HUD se oculta con paneles modales. No implica mejora de rendimiento global.",
+  "next": "Continuar rendimiento del juego principal con costes medidos y verificar contador/fluidez en EM250; interfaz general sigue pausada.",
+  "changes": [
+    "rounds/000196-fps-hud.json",
+    "src/fps_counter.hpp",
+    "src/fps_hud.hpp",
+    "src/journey_host.hpp",
+    "src/journey_hud.hpp",
+    "src/classic_hud.hpp",
+    "src/build_identity.hpp",
+    "tests/fps196_tests.cpp",
+    "tests/fps196_sdl_tests.cpp",
+    "tools/check-fps196.py",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.50.md",
+    "reference/active-version.json"
+  ],
+  "qa_reason": "Reloj efímero/layout HUD privados, sin dueños compartidos: CPU64/i686/san numérico, SDLGL diferenciación195 fuera badge/visibilidad/resize/foco/save y182literal/humo. No matriz rutinaria ni build jugable.",
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "fps196-focused",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-fps196.py",
+          "focused",
+          "{scratch}"
+        ],
+        "expect": "FPS196_FOCUSED_PASS",
+        "timeout": 2400
+      }
+    ],
+    "humo": [
+      {
+        "name": "fps196-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-fps196.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "FPS196_SMOKE_PASS",
+        "timeout": 2400
+      }
+    ]
+  }
+}

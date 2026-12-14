@@ -56,6 +56,7 @@ class JourneyHost {
  JourneyStationGL stationGL_;JourneyDeckGL deckGL_;
  JourneyAudio audio_;JourneyWorkRig workRig_;JourneySkyAltitude skyAltitude_;
  JourneyAutosave autosave_;
+ pc::FpsCounter fps_;
  bool autosaveSuspend_=false;
  bool muteHeld_=false,audioGesture_=false;
  std::array<bool,SDL_NUM_SCANCODES>keys_{};
@@ -191,6 +192,10 @@ public:
  JourneyAudio::Stats audioStats(){return audio_.stats();}
  void toggleAudioMute(){audio_.toggleMute();}
  ~JourneyHost(){if(textActive_)SDL_StopTextInput();audio_.silence();}
+ // Called by the presentation loop, not draw()/frame(): QA and simulation
+ // never fabricate FPS from forced frame budgets or bounded physics dt.
+ void presented(double seconds){if(scene_->controller().view().focused)fps_.presented(seconds);else fps_.reset();}
+ const pc::FpsCounter&fpsCounter()const{return fps_;}
  bool quitting()const{return quit_;}bool closing()const{return closing_;}
  const std::string&notice()const{return notice_;}
  const JourneyHUDMessages&hudMessages()const{return hudMessages_;}
@@ -207,6 +212,7 @@ public:
   const Uint32 id=SDL_GetWindowID(window_);
   if(e.type==SDL_TEXTINPUT&&e.text.windowID==id){if(textActive_&&!closing_&&textGeneration_==scene_->controller().view().generation&&scene_->acceptsText()){size_t n=strnlen(e.text.text,sizeof e.text.text);if(n<sizeof e.text.text&&textInput_.size()+n<=256)textInput_.append(e.text.text,n);}return;}
   if(e.type==SDL_WINDOWEVENT&&e.window.windowID==id){
+   if(e.window.event==SDL_WINDOWEVENT_FOCUS_LOST||e.window.event==SDL_WINDOWEVENT_FOCUS_GAINED||e.window.event==SDL_WINDOWEVENT_MINIMIZED||e.window.event==SDL_WINDOWEVENT_RESTORED)fps_.reset();
    textInput_.clear();
    lamp_.fence();workRig_.fence();
    if(e.window.event==SDL_WINDOWEVENT_CLOSE)requestQuit();
@@ -430,7 +436,7 @@ public:
    JourneyText hudText(layout.scale*2,layout.offsetX,layout.offsetY,width_,height_,dw,dh);
    auto hr=[&](double x,double y,double w,double h,uint32_t c){rect(x*2,y*2,w*2,h*2,c);};
    auto ht=[&](const std::string&s,double x,double y,uint32_t c){hudText.draw(JourneyVisual::codepoints(s),x,y,{0,0,480,270},[&](double xx,double yy,double w,double h){hr(xx,yy,w,h,c);});};
-   auto audio=audio_.stats();JourneyHUD::draw(j,panel,lamp_.on,audio.muted,audio.available,notice_,hr,ht,&hudMessages_);
+   auto audio=audio_.stats();JourneyHUD::draw(j,panel,lamp_.on,audio.muted,audio.available,notice_,hr,ht,&hudMessages_,fps_.label());
    // Preserve confirmed material flyers: their origins are historic world-view
    // coordinates; their new destination is the real bag control, not SACO text.
    const double zoom=960./674.;auto wl=layout.world();
@@ -528,6 +534,7 @@ inline int journeyEntry(int argc,char**argv){
     double drawBegin=report?report->elapsed():0;host.draw();
     if(glGetError()!=GL_NO_ERROR)throw std::runtime_error("Journey OpenGL error");
     double drawEnd=report?report->elapsed():0;SDL_GL_SwapWindow(window);
+    if(!frameOption)host.presented(double(SDL_GetPerformanceCounter())/double(SDL_GetPerformanceFrequency()));
     if(report)report->frame(drawBegin-updateBegin,drawEnd-drawBegin,report->elapsed()-drawEnd);
     if((frameOption&&++rendered>=frames)||(probeSeconds>0&&report->elapsed()>=probeSeconds))break;SDL_Delay(1);
    }

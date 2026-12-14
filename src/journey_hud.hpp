@@ -6,6 +6,7 @@
 #include <sstream>
 #include "exposure.hpp"
 #include "journey_hud_messages.hpp"
+#include "fps_hud.hpp"
 namespace vy::expedition {
 // hud.js/panel_ink.js 1.7.50, adapted to existing PC actions. All coordinates
 // below are the original logical480x270 visor, independent of world zoom.
@@ -51,6 +52,7 @@ struct JourneyHUD {
  static Overlays overlays(const Journey&j,const JourneyPanel&p,const JourneyHUDMessages&messages){
   Overlays out;out.hint=L::hint(JourneyVisual::guidance(j,p));out.cover=cover(j);
   out.occupied={{4,4,132,24},{4,29,132,21},{352,4,124,24},{440,30,36,16},{352,50,60,16},{416,50,60,16},{4,256,472,11}};
+  auto fps=FpsHUD::bounds();out.occupied.push_back({fps.x,fps.y,fps.w,fps.h});
   auto stock=samples(j.evaStock());out.occupied.push_back(stock.w?L::Rect{double(stock.x),30,double(stock.w),16}:L::Rect{352,30,86,16});
   if(j.surfaceActive()){out.occupied.push_back({4,52,132,23});out.occupied.push_back({352,69,124,13});if(!j.surface().recovery().rows.empty())out.occupied.push_back({4,116,472,16});}
   if(out.hint.h)out.occupied.push_back(out.hint);
@@ -60,11 +62,12 @@ struct JourneyHUD {
   for(size_t n=messages.count;n>0;--n){const auto&t=messages.items[n-1];if(auto r=L::notice(t.text,out.occupied)){out.cards.push_back({*r,t});out.occupied.push_back(*r);}}
   return out;
  }
- template<class F,class T>static void draw(const Journey&j,const JourneyPanel&p,bool lamp,bool muted,bool available,const std::string&notice,F f,T text,const JourneyHUDMessages*messages=nullptr){
+ template<class F,class T>static void draw(const Journey&j,const JourneyPanel&p,bool lamp,bool muted,bool available,const std::string&notice,F f,T text,const JourneyHUDMessages*messages=nullptr,const std::string&fps="FPS --"){
   auto box=[&](double x,double y,double w,double h){U::plate(f,x,y,w,h,0x16262ceb);};
   auto label=[&](std::string s,double x,double y,uint32_t c,int cols){auto v=JourneyVisual::codepoints(s);if(int(v.size())>cols){v.resize(std::max(0,cols-3));v.insert(v.end(),{'.','.','.'});}std::string out;for(auto ch:v){if(ch<128)out+=char(ch);else if(ch<2048){out+=char(0xc0|(ch>>6));out+=char(0x80|(ch&63));}else if(ch<65536){out+=char(0xe0|(ch>>12));out+=char(0x80|((ch>>6)&63));out+=char(0x80|(ch&63));}else out+='?';}text(out,x,y,c);};
   std::string location=p.location;
   if(j.surfaceActive()&&!p.roomInterior){const auto&origin=j.phase()==Journey::Phase::Return?j.returning().trajectory().retainedMeta().origin:j.flight().retainedMeta().origin;if(origin)location=worldName(*origin);}
+  FpsHUD::draw(fps,f,text);
   box(4,4,132,24);U::sign(f,"location",8,8,U::warm);label(location,19,8,U::sun,12);
   if(j.surfaceActive()){
    double hour=wrap(12+j.surface().clock()/60,24.);int hh=int(hour),mm=int((hour-hh)*60);

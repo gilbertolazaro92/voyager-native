@@ -1,3 +1,7 @@
+# Orden vigente196 — siguiente ronda y contadorFPS sin solapamientos
+
+El usuario pide seguir implementando bloques amplios hasta el límite seguro y añadir contadorFPS alHUD sin cubrir elementos existentes. Excepción concreta a la interfaz general pausada: placa superior central propia y reservada, cadencia real de presentación, muestreo estable, formato legible incluso<10FPS y reinicio alvolver del foco. Sin alterar simulación/partidas ni ocultar controles; se oculta junto alHUD tras paneles. No atribuir mejora de rendimiento al mero contador. Mantener prioridad EM250 y sin nueva distribución rutinaria.
+
 # Orden vigente195 — siguiente lote amplio hasta el límite seguro
 
 Continuar implementaciones con rendimiento primero y UI pausada. No aceptar cambios visibles para ganar velocidad: scissor195 se descartó tras fallar RGBA exacto. Se integra optimizaciónCPU de alfa uniforme/identidad y descarte previo, con límites de rendimiento explícitos; el fallo físicoEM250 sigue abierto, no basta una operaciónCPU más rápida. Mantener partidas, modelos, calidad y acceso experimental; sin nuevo jugable/ZIP/subida rutinaria. Limpieza y respaldo193+194 previos ya completados, no reabrirlos.

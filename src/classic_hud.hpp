@@ -49,7 +49,7 @@ struct ClassicHUD {
   if(s.encounter.enabled)readout(f,text,9,41,"shield",es?"ESCUDO":"SHIELD",sh,U::mint);else{text(es?"ESCUDO":"SHIELD",19,41,U::dim);text("--",119,41,U::dim);}
   box(352,4,124,24);bool aboard=s.access.aboard();U::sign(f,aboard?"ship":"jet",356,8,aboard?U::warm:U::mint);text(aboard?(es?"NAVE":"SHIP"):"JET",367,8,U::dim);
   int fuel=int(std::round(std::clamp(aboard?s.access.fuel:s.player.fuel,0.,100.)));auto percent=std::to_string(fuel)+"%";text(percent,471-C::width(percent),8,fuel<25?U::red:U::type);label(aboard?s.access.phase:(es?"EXTERIOR":"OUTSIDE"),357,18,64,U::type);U::gauge(f,425,19,46,fuel/100.,fuel<25?U::red:U::mint);
-  box(162,4,156,12);label(fps>=0&&std::isfinite(fps)?std::to_string(int(std::round(fps)))+" FPS / F2":"CLASICO / " VY_PORT_VERSION,168,7,144,U::dim);
+  box(162,4,156,12);label(fps>=0&&std::isfinite(fps)?pc::FpsCounter::text(fps)+" / F2":"CLASICO / " VY_PORT_VERSION,168,7,144,U::dim);
   auto stock=H::samples(s.inventory);if(stock.w){box(stock.x,50,stock.w,16);for(auto c:stock.chips){expedition::JourneyPack::icon(c.id,stock.x+c.x,52,f);text(std::to_string(c.count),stock.x+c.x+13,54,U::type);}if(stock.remaining){int x=stock.chips.empty()?stock.x+3:stock.x+stock.chips.back().x+stock.chips.back().w;text("+"+std::to_string(stock.remaining),x+2,54,U::warm);}}
   // I is an informational key legend, not a new inert mouse button.
   box(440,50,36,16);U::sign(f,"bag",442,54,U::warm);text("[I]",454,55,U::type);

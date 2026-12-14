@@ -1,3 +1,7 @@
+#196 — contadorFPS presentado, HUD sin solapamientos
+
+Implementar medidor efímero de cadencia real deSwapWindow, no ticks de simulación: refresco0.5s, decimal<10, esperaFPS-- y reinicio de foco/minimización. Placa lógica204,4,72,12 en hueco superiorcentral; reservar antes de avisos/cobertura, ocultar con paneles. Clásico conserva su espacio existente yF2 con formato común acotado. Mantener main/propietarios/guardados literales195 y no añadir consultasGPU/esperas/IO. QA reloj64/i686/san, reserva de todos los obstáculos y avisos,264RGBAcontra195 fuera deplaca,320/640/960/odd/HiDPI, bucleSDL/Swap real, foco y182literal/humoF5reload. No se cambia otraUI ni se promete soluciónFPS. Próximo: costes medidos del frame principal y validación físicaEM250.
+
 #195 — alfaCPU exacto; recorteGL alternativo rechazado
 
 Lote seguro195: probar scissor con nearest/alpha/rotaciones y bordes físicos enteros; al detectar diferencias, retirar por completo el candidato de runtime y mantener planos194. Integrar alternativaCPU acotada: camino identidad sin redondeo, LUT256 para fundido uniforme y cálculo de color sólo tras descarte. No omitir alpha0 ni alterar currentColor. Comparación194 literal deHost y helpers, resizeHost real incluyendo641/1366,264frames por renderer llvmpipe/softpipe; CPU64/i686/san,5paresalternados y regresión182/carga/F5/reload. Sin promesa deFPSglobal: ahorroCPU aislado no certifica frame ni EM250. Siguiente: costes medidos del frame principal manteniendo calidad; interfaz sigue pausada.
