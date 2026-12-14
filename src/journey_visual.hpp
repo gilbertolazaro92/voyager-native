@@ -107,13 +107,15 @@ struct JourneyVisual {
    if(y-cy < -32||y-cy>445+520)return;
    wrappedCopies(cx,w.width(),x,margin,[&](double sx){draw(sx,y-cy);});
   };
-  for(size_t i:treeIndex207.candidates(trees,w.width(),cx-520,674+1040)){const auto&t=trees[i];if(t.cut)continue;
+  const auto*treeCandidates=treeIndex207.tryCandidates(trees,w.width(),cx-520,674+1040);
+  for(size_t k=0;k<(treeCandidates?treeCandidates->size():trees.size());++k){size_t i=treeCandidates?(*treeCandidates)[k]:k;const auto&t=trees[i];if(t.cut)continue;
    copies(t.x,t.y,520,[&](double x,double y){auto&image=treeImage(t,forest[i],breeze(t,time,wind));if(x-image.ax>674||x-image.ax+image.sprite.pixels.w<0||y-image.ay>445||y-image.ay+image.sprite.pixels.h<0)return;
     if(botany::canopyKind(t.kind))botany::roots(w,t,[&](int u,int v,RGB c){rect(jr(x)+u,jr(y)+v,1,1,uint32_t(c.r)<<24|uint32_t(c.g)<<16|uint32_t(c.b)<<8|255);});
     image.sprite.draw(rect,jr(x)-image.ax,jr(y)-image.ay,1);
    });
   }
-  for(size_t i:plantIndex207.candidates(plants,w.width(),cx-24,674+48))if(const auto&p=plants[i];!p.cut)copies(p.x,p.y,24,[&](double x,double y){auto&image=plantImage(p);image.sprite.draw(rect,jr(x)-image.ax,jr(y)-image.ay,1);});
+  const auto*plantCandidates=plantIndex207.tryCandidates(plants,w.width(),cx-24,674+48);
+  for(size_t k=0;k<(plantCandidates?plantCandidates->size():plants.size());++k){size_t i=plantCandidates?(*plantCandidates)[k]:k;const auto&p=plants[i];if(!p.cut)copies(p.x,p.y,24,[&](double x,double y){auto&image=plantImage(p);image.sprite.draw(rect,jr(x)-image.ax,jr(y)-image.ay,1);});}
   //124 Fluids/frost now belong to the native Host surface-FX passes, never two overlays.
  }
  ship::CabinCompositor cabin;Sprite vessel,actor;

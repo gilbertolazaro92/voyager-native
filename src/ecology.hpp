@@ -94,8 +94,8 @@ inline Loot undermine(const World &w, std::vector<generation::Tree> &trees,
   tx = wrapi(tx, w.cols);
   if(treeIndex&&treeIndex==plantIndex)throw std::runtime_error("Flora indices must be distinct");
   // Complete both fallible queries before changing vegetation or inventory.
-  const auto*treeCandidates=treeIndex?&treeIndex->candidates(trees,w.width(),tx*TILE,TILE):nullptr;
-  const auto*plantCandidates=plantIndex?&plantIndex->candidates(plants,w.width(),tx*TILE,TILE):nullptr;
+  const auto*treeCandidates=treeIndex?treeIndex->tryCandidates(trees,w.width(),tx*TILE,TILE):nullptr;
+  const auto*plantCandidates=plantIndex?plantIndex->tryCandidates(plants,w.width(),tx*TILE,TILE):nullptr;
   auto tree=[&](size_t i){auto&t=trees[i];
     if (!t.cut && int(std::floor(t.x / TILE)) == tx && int(std::floor(t.y / TILE)) == ty) {
       t.cut = 1;

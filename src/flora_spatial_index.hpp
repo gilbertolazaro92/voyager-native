@@ -1,6 +1,7 @@
 #pragma once
 #include "world_generation.hpp"
 #include <numeric>
+#include <new>
 namespace vy {
 //207 Derived circular x-index shared by presentation and read-only selection.
 // Values, NOT model addresses/revisions: equal-sized external edits are detected.
@@ -10,11 +11,18 @@ class FloraSpatialIndex {
  std::vector<size_t> offsets_,items_,selected_;
  double width_=0,left_=0,span_=0;size_t buckets_=0;
  bool ready_=false,queryReady_=false;
- uint64_t builds_=0,hits_=0,queries_=0;
+ uint64_t builds_=0,hits_=0,queries_=0,fallbacks_=0;
+ bool fallback_=false;size_t fallbackTotal_=0;
  size_t bucket(double x)const{return std::min(buckets_-1,size_t(wrap(x,width_)/width_*buckets_));}
  public:
- struct Stats {uint64_t builds,hits,queries;size_t candidates,total,buckets;};
- Stats stats()const{return {builds_,hits_,queries_,selected_.size(),x_.size(),buckets_};}
+ struct Stats {uint64_t builds,hits,queries;size_t candidates,total,buckets;uint64_t fallbacks;};
+ Stats stats()const{return {builds_,hits_,queries_,fallback_?fallbackTotal_:selected_.size(),fallback_?fallbackTotal_:x_.size(),buckets_,fallbacks_};}
+ //209 Return nullptr to request the exact unindexed traversal. Only query/build
+ // allocations are caught, NEVER sink exceptions after output/gameplay starts.
+ template<class Entities>const std::vector<size_t>*tryCandidates(const Entities&entities,double width,double left,double span){
+  try{const auto&result=candidates(entities,width,left,span);fallback_=false;return &result;}
+  catch(const std::bad_alloc&){fallback_=true;fallbackTotal_=entities.size();++fallbacks_;return nullptr;}
+ }
  template<class Entities>void sync(const Entities&entities,double width){
   if(!std::isfinite(width)||width<16||width>1e12||entities.size()>1000000)throw std::runtime_error("Invalid flora index geometry");
   bool same=ready_&&width_==width&&x_.size()==entities.size();

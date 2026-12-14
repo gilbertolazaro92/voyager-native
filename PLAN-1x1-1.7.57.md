@@ -1,4 +1,4 @@
-# Plan activo — base1.7.57 / fuentes0.208.0, migración parcial
+# Plan activo — base1.7.57 / fuentes0.209.0, migración parcial
 
 ## Orden vigente
 Actualizar a1.7.57, retirar referencias antiguas innecesarias y continuar implementaciones. Orden posterior a205: optimización gráfica como primera prioridad (sustituye contenido antes de optimización). Consultar dudas de diseño/lógica, no autorización archivo por archivo. Fortalezas/oleadas/F0 siguen aplazados; S0 ordinaria incluida; accesibilidad descartada.
@@ -18,6 +18,9 @@ Contextos auxiliares de fondo integrados: mezcla alloc-free con caché exacta po
 
 ## Bloque208
 Diagnóstico54 optativoHost implementado (terminal, 6temporizadores×240, percentiles, contadores reales). Auditoría52/56 distingue cachesyaexistentes, arcoWeb sinconsumidor yLowLightAppclásico noadaptado. Ver `reference/GRAPHICS-DIAGNOSTICS-208.md`. No cierre global detodaslasoptimizaciones.
+
+## Bloque209
+Fallback exacto alrecorridooriginal antebad_alloc deíndicesopcionales, antesdecallbacks; preservaloot/flags despuésdeexcavar. No rollbackficticiodelterreno. CPU64/32/SAN yreutilización SDL208conF5/cargafría; contrato `reference/FLORA-FALLBACK-209.md`.
 
 ## Siguientes bloques
 - Selector de partidas: miniaturas reales todavía pendientes. Diseñar captura sin bloquear/contaminar el guardado, límites y publicación segura antes de incorporar datos nuevos. No confundir con migración/importación de partidasWeb.

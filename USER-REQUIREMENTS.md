@@ -864,3 +864,6 @@ Orden expresa: continuar e intentar terminar todas las optimizaciones gráficas.
 
 ## Ronda208 — diagnóstico opcional y pendientes honestos
 Host expone 240muestras/6timersCPU/p95p99 ycontadoresreales aterminal medianteVOYAGER_DIAGNOSTICS=1, sinHUD/persistencia/defaultscambiados. Consultar contratoGRAPHICS-DIAGNOSTICS-208 ycierre208. Auditoría52:perfilconstexpr ycontextosCanvasinexistentes; arcoWebaúnsinarte.56JourneycubiertoperoAppclásiconoadaptado. Intentar acabartodo NOautoriza llamar terminados51/55global/52arco/56global sinintegrarlos niprobarlos. No escala inerte ni calidadadaptativa automática.
+
+## Ronda209 — optimización opcional sin fallos nuevos de cosecha
+Elíndice es una optimización:no reservarmemoria no debe interrumpir la socavación después deexcavar. Antebad_alloc alconsultarlo, recorrercoleccióncompleta conreglasoriginales, sinaproximar ni repetircalls/loot. ContratoFLORA-FALLBACK-209 yQApropia; noalterarpruebashistóricas207 paraocultarelcontratoOOMsustituido. Siguenpendientes51/52arco/55otros/56Appclásico.

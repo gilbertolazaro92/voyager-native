@@ -35,9 +35,9 @@ struct Tool {
       return Target{tree, i, int(std::floor(wrap(xx, w.width()) / TILE)),
                     int(std::floor(yy / TILE))};
     };
-    const auto& treeCandidates=treeIndex207.candidates(trees,w.width(),x-100,200);
-    for (size_t k = treeCandidates.size(); k-- > 0;) {
-      size_t i=treeCandidates[k];
+    const auto* treeCandidates=treeIndex207.tryCandidates(trees,w.width(),x-100,200);
+    for (size_t k = treeCandidates?treeCandidates->size():trees.size(); k-- > 0;) {
+      size_t i=treeCandidates?(*treeCandidates)[k]:k;
       const auto &t = trees[i];
       double dx = wrapDelta(t.x, x, w.width()), dy = y - t.y;
       if (t.cut || std::abs(dx) > 100 || dy < -125 || dy > 2)
@@ -52,9 +52,9 @@ struct Tool {
           return make(true, i, t.x, t.y);
       }
     }
-    const auto& plantCandidates=plantIndex207.candidates(plants,w.width(),x-12,24);
-    for (size_t k = plantCandidates.size(); k-- > 0;) {
-      size_t i=plantCandidates[k];
+    const auto* plantCandidates=plantIndex207.tryCandidates(plants,w.width(),x-12,24);
+    for (size_t k = plantCandidates?plantCandidates->size():plants.size(); k-- > 0;) {
+      size_t i=plantCandidates?(*plantCandidates)[k]:k;
       const auto &p = plants[i];
       double dx = wrapDelta(p.x, x, w.width()), dy = y - p.y;
       if (p.cut || p.drop.empty() || std::abs(dx) > 12 || dy < -16 || dy > 2)

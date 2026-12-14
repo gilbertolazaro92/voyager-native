@@ -1,0 +1,56 @@
+{
+  "id": "209",
+  "tag": "ronda-209",
+  "closure": "cierres/RONDA-209.md",
+  "shared_owners": false,
+  "planning_note": "ANTESproducto. Revisionpost207/208detectariesgodeOOMindicenuevo DURANTE socavacion:surface::tool yaquito terrain antesllamarecology::undermine, prequeriesstagedsoloenunderminEnoesrollbackterrain. Priorizar seguridadoptimizacionantesdecerrarrespuesta. APItryCandidatescapturasolobad_allocANTESsinkcallbackydevuelvenullpararecorridoliteralcompleto, noomitirniaproximar. Integrartoolpoint/render/undermine, fallbackstatscorrectos totals; no allocations porfallback. APIcandidatesestricta sigueigual207. Tests209CPU64/32/SANfailallocatorinclpunto/comandos/lootpostexcavacion/normalrecovery, original206oraculosy207index/renderregresionliteral;historialtestsharvest207OOMthrowsnocambiarlosniejecutarcomocontratonuevo. ReusarSDL208conrefHost208literal ydiag/F5coldsave, defaultsnoimagen. SinApp/State/formatos/cambiosmecanicos,manerafuncionaantecacheOOMvuelvelineal. Otros51/52/55/56nohacerclaims.",
+  "changed": "Fallback exacto al recorrido original si un indice de vegetacion no puede reservar memoria, antes de emitir comandos o alterar inventario/cortes. Seleccion, render y socavacion conservan resultados tambien con asignador bloqueado; stats reflejan fallback. Fuentes0.209.0.",
+  "not_tested": "Todas las optimizaciones restantes51/52arco/55otros/56Appclasico, falloOOMglobaldelprocesoGL/driver o deartes originales, hardware/FPS/mandoaudio fisicos, SDL32SAN ycampanaWeb. Sin paquete ni Drive.",
+  "risks": "Solo se captura bad_alloc al consultar el indice opcional, nunca excepciones de un sink despuesdecomenzar a pintar o premiar. Fallback lineal puede ser mas lento pero no baja calidad ni cambia mecanica. Los otros consumidores originales pueden aun reservar memoria.",
+  "next": "Prioridad pendiente opciones51/rendererinterno/adaptativo optin, rutaAppclasica56y53 yotrosconsumidores55; noafirmarterminadas todas por207-209. Mantenerdefaults/simulacion/partidas.",
+  "changes": [
+    "rounds/000209-flora-fallback.json",
+    "src/flora_spatial_index.hpp",
+    "src/journey_visual.hpp",
+    "src/vegetation_tool.hpp",
+    "src/ecology.hpp",
+    "src/build_identity.hpp",
+    "tests/flora209_tests.cpp",
+    "tools/check-flora209.py",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.57.md",
+    "reference/active-version.json",
+    "reference/GRAPHICS-OPTIMIZATIONS-1757.md",
+    "reference/FLORA-FALLBACK-209.md"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "flora209-focused",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-flora209.py",
+          "focused",
+          "{scratch}"
+        ],
+        "expect": "FLORA209_FOCUSED_PASS",
+        "timeout": 2400
+      }
+    ],
+    "humo": [
+      {
+        "name": "flora209-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-flora209.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "FLORA209_SMOKE_PASS",
+        "timeout": 2400
+      }
+    ]
+  }
+}

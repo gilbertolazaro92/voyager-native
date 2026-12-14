@@ -5,7 +5,7 @@ El usuario pregunta si están localizadas las optimizaciones gráficas de las ú
 
 Fuente: clasificación verificada BASE-MIGRATION-1756-204.md y notas originales consolidadas `base1757-source205/docs/IMPLEMENTACION-1.7.37-1.7.57.md`. Código completo original reconstruible offline con `tools/restore-base1757.py NEW_DEST`; no necesita descargar otra vez. El subset1756 retirado se recupera con `tools/restore-reference204.py NEW_DEST` si se necesita aislar la referencia anterior.
 
-| Base | Bloque localizado | Archivos originales principales | Estado nativo208 / comprobación pendiente |
+| Base | Bloque localizado | Archivos originales principales | Estado nativo209 / comprobación pendiente |
 |---|---|---|---|
 |1.7.51|Perfil gráfico independiente, controles de efectos y resolución; límite de presentación30/45/60/ilimitado y calidad adaptativa optativa|src/core/effects.js, src/core/engine.js, src/game/settings_panel.js, src/main.js|Presets/ajustes nativos existentes no equivalen al bloqueWeb completo. Pendiente adaptación. No reintroducir640×360 ni cambiar simulación/entrada. Consultar dudas de nuevos controles/comportamiento.|
 |1.7.52|Reutilizar perfil gráfico, filas geométricas de arco planetario y contextos auxiliares de horizonte|src/core/effects.js, src/core/renderer.js, src/game/land_horizon.js, src/game/render.js|Perfil nativoconstexpr, bandas/frames/panorama ytexturas existentes; contexto/filascielo206. Auditoría208:arco orbitalWeb aún sinarte nativo, no caché sinconsumidor. Noport52global.|
@@ -39,3 +39,6 @@ Render53 yselección/socavación55 indexados con contenido dex comprobado ysin c
 
 ## Diagnóstico y auditoría208
 54adaptadoHost optin conCPUsubmit separado deGPU/FPS;52/56 auditadosporfunción ypendientes delimitados. No confundir tablasconstexpr conobjetosWeb asignados, nioptimizararcoWeb inexistente enelrendernativo. Quedan51, Appclásico53/56 yotrosconsumidores55; no afirmar que toda la lista está terminada.
+
+## Robustez209
+Índicesderender/hit/soporte vuelvenalrecorridooriginal sibad_allocimpideconsulta; sinomitirniaproximar, ni capturar/repetircallbacksyainiciados. Corrigeelriesgodeintroducirunfallodespuésdeexcavarporunacachéopcional. FLORA-FALLBACK-209.md delimitaQAyelcontratoOOMnuevo. No completaopciones51 niotrosbloquespendientes.
