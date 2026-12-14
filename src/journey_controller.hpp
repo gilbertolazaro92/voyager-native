@@ -32,6 +32,7 @@ public:
  struct Result {
   struct MaterialRemoval {int x=0,y=0,item=-1;}; //130 confirmed plant-removal fact, not a reward claim.
   struct GroundFeedback {bool tick=false,boot=false,jump=false,land=false,excavated=false,firing=false;int tile=0,bootTile=0;double elapsed=0;uint64_t generation=0,sequence=0;std::optional<drill::Target>brokenTile;std::optional<size_t>cutTree;std::optional<MaterialRemoval>plantRemoved;JourneyUprootFeedback::Batch uprooted;};
+  selene201::Delivery selene;
   beacon199::Delivery beacon;std::string trailHeading;
   watchroom::Events roomEvents;
   GroundFeedback ground;
@@ -148,7 +149,7 @@ public:
 
   // Conservative dirty marking precedes any potentially allocating owner action.
   // A refused action/error may leave dirty=true even when durable bytes are equal.
-  dirty_=true;bool beaconSaid=live_->surfaceActive()&&live_->surface().beacon()&&live_->surface().beacon()->site.said;
+  dirty_=true;bool seleneSeen=live_->surfaceActive()&&live_->surface().selene()&&live_->surface().selene()->seen;bool beaconSaid=live_->surfaceActive()&&live_->surface().beacon()&&live_->surface().beacon()->site.said;
   if(phase==Journey::Phase::Return||(phase==Journey::Phase::Flight&&live_->surfaceActive())){
    bool active=live_->surfaceActive();const auto&ship=phase==Journey::Phase::Return?live_->returning().trajectory().ship():live_->flight().ship();
    // A landed return B enters the existing full owner; never the historical
@@ -158,7 +159,7 @@ public:
     const auto&d=live_->surface().roomGate();if(!d||(!d->result.empty()&&d->age+sample.dt>gate::closeAt(*d)))input_.fence();
     auto out=live_->stepSurface(i);Result r;r.code=Code::Applied;r.roomEvents=std::move(out.roomEvents);return r;
    }
-   if(sample.b){input_.fence();if(active){auto v=live_->surface();if(v.rooms()&&v.rooms()->inside&&([&]{bool lab=v.ruins()->sites[size_t(v.rooms()->inside->site)].kind=="lab";return std::min(std::abs(v.rooms()->inside->x-(lab?145:137)),std::abs(v.rooms()->inside->x-(lab?280:258)))<=25;})())return status(live_->chestChange(1)>=0?Code::Applied:Code::NoEffect);}auto signal=active?beacon199::near(live_->surface()):beacon199::Event::None;auto relay=active?notes200::relay(live_->surface()):std::string{};bool ok=live_->surfaceContext();Result r;r.code=ok?Code::Applied:Code::NoEffect;if(ok)r.trailHeading=std::move(relay);if(ok&&signal!=beacon199::Event::None)r.beacon={signal,input_.generation(),++feedbackStep_};return r;}
+   if(sample.b){input_.fence();if(active){auto v=live_->surface();if(v.rooms()&&v.rooms()->inside&&([&]{bool lab=v.ruins()->sites[size_t(v.rooms()->inside->site)].kind=="lab";return std::min(std::abs(v.rooms()->inside->x-(lab?145:137)),std::abs(v.rooms()->inside->x-(lab?280:258)))<=25;})())return status(live_->chestChange(1)>=0?Code::Applied:Code::NoEffect);}auto site=active?selene201::near(live_->surface()):selene201::Event::None;auto signal=active?beacon199::near(live_->surface()):beacon199::Event::None;auto relay=active?notes200::relay(live_->surface()):std::string{};bool ok=live_->surfaceContext();Result r;r.code=ok?Code::Applied:Code::NoEffect;if(ok){r.trailHeading=std::move(relay);if(site!=selene201::Event::None)r.selene={site,input_.generation(),++feedbackStep_};}if(ok&&signal!=beacon199::Event::None)r.beacon={signal,input_.generation(),++feedbackStep_};return r;}
    if(sample.toggle&&active){input_.fence();return status(live_->toggleSurfaceTool()?Code::Applied:Code::NoEffect);}
    if(sample.a&&(!active||!live_->surface().access().free())){input_.fence();return status(live_->primary()?Code::Applied:Code::NoEffect);}
    if(active&&ship::accessPhase(ship.phase)){
@@ -171,7 +172,7 @@ public:
     // kernel. The fixed result batch below cannot allocate after mining.
     if(i.toolHeld&&v.access().free()&&!(v.encounter().enabled&&v.tool().fire))uproot_.capture(v.vegetation());else uproot_.clear();
     auto known=v.book().data.known.size();auto out=live_->stepSurface(i);Result result;result.code=Code::Applied;
-    if(out.beaconEvent!=beacon199::Event::None)result.beacon={out.beaconEvent,input_.generation(),++feedbackStep_};result.roomEvents=std::move(out.roomEvents);result.discoveries=int(live_->surface().book().data.known.size()-known);result.ground={true,out.motion.events.boot,out.motion.events.jump,out.motion.events.land&&out.landAudible,bool(out.tool.excavated),out.tool.firing,out.tool.tile,out.bootTile};result.ground.elapsed=sample.dt;result.ground.generation=input_.generation();result.ground.sequence=++feedbackStep_;result.ground.brokenTile=out.tool.excavated;
+    if(out.seleneEvent!=selene201::Event::None)result.selene={out.seleneEvent,input_.generation(),++feedbackStep_};if(out.beaconEvent!=beacon199::Event::None)result.beacon={out.beaconEvent,input_.generation(),++feedbackStep_};result.roomEvents=std::move(out.roomEvents);result.discoveries=int(live_->surface().book().data.known.size()-known);result.ground={true,out.motion.events.boot,out.motion.events.jump,out.motion.events.land&&out.landAudible,bool(out.tool.excavated),out.tool.firing,out.tool.tile,out.bootTile};result.ground.elapsed=sample.dt;result.ground.generation=input_.generation();result.ground.sequence=++feedbackStep_;result.ground.brokenTile=out.tool.excavated;
     result.ground.uprooted=uproot_.finish(live_->surface().world(),live_->surface().vegetation(),out.tool.excavated);
     if(out.tool.loot.changed&&out.tool.harvest){
      const auto&t=*out.tool.harvest;if(t.tree)result.ground.cutTree=t.index;
@@ -187,7 +188,7 @@ public:
   }else{
    Result r;r.code=Code::Applied;r.message=live_->stepStation(sample.dt,sample.x,sample.a,sample.b);return r;
   }
-  Result result;result.code=Code::Applied;if(!beaconSaid&&live_->surfaceActive()&&live_->surface().beacon()&&live_->surface().beacon()->site.said)result.beacon={beacon199::Event::Snow,input_.generation(),++feedbackStep_};return result;
+  Result result;result.code=Code::Applied;if(!seleneSeen&&live_->surfaceActive()&&live_->surface().selene()&&live_->surface().selene()->seen)result.selene={selene201::Event::Found,input_.generation(),++feedbackStep_};if(!beaconSaid&&live_->surfaceActive()&&live_->surface().beacon()&&live_->surface().beacon()->site.said)result.beacon={beacon199::Event::Snow,input_.generation(),++feedbackStep_};return result;
  }
  Result execute(const Command&c,Fault fault=Fault::None){
   // Bounded, typed UI payload. No arbitrary JSON/resources/path/token imports.

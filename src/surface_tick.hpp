@@ -16,6 +16,7 @@ struct TickInput {
  int weatherParticles=80;AimInput aim{{0,0,480,270},false,0,0};uint64_t generation=0;bool beaconVisible=true;double beaconBlend=0;
 };
 struct TickResult {
+ selene201::Event seleneEvent=selene201::Event::None;
  beacon199::Event beaconEvent=beacon199::Event::None;
  bool gateActive=false;bool recovering=false,toolUsed=false,lavaEntry=false,motionWet=false,landAudible=false,freeMotion=false;
  int bootTile=0;ToolResult tool;RescueResult recovery;EncounterResult encounter;FireResult fire;VitalsResult vitals;
@@ -63,6 +64,7 @@ template<class ClimateAt>TickResult advance(State&s,const TickInput&i,ClimateAt 
  out.grown=grow(s.vegetation->nativeTrees,i.dt);
  s.weather.step(s.world,i.dt,s.cameraX,s.cameraY,climateAt(s.access.aboard()?s.access.x:s.player.x),i.weatherParticles);
  wildlife(s.ecosystem(),{i.dt,i.width,i.height,s.weather.kind==weather::Rain,s.weather.active,s.weather.intensity,s.weather.next-s.weather.t});
+ if(s.selene&&s.vital.health>0&&i.beaconVisible&&i.beaconBlend<.5&&selene201::survey(*s.selene,s.world,s.access.aboard()?s.access.x:s.player.x,s.access.aboard()?s.access.y:s.player.y))out.seleneEvent=selene201::Event::Found;
  if(s.beacon){if(covered&&out.tool.excavated&&beacon::uncovered(s.world,s.beacon->site))out.beaconEvent=beacon199::Event::Found;if(beacon199::snow(*s.beacon,s.weather,i.beaconVisible,i.beaconBlend))out.beaconEvent=beacon199::Event::Snow;}
  s.drillRun.finish(i.dt);return out;
 }

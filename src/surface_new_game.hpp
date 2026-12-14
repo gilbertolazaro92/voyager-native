@@ -67,6 +67,7 @@ inline FreshGame prepareFresh(const Config&config,const std::optional<catalog::O
   if(exteriors){if(!origin||!meta.geodes||!meta.iolite)throw std::runtime_error("Missing exterior origin/geology");meta.ruins=ruins::generate(planet,*origin,landing,*meta.heat,*meta.iolite,*meta.geodes,origin->stellar&&origin->stellar->star==0?2:1);ruins::install(next,*meta.ruins);}
   if(exteriors)meta.beacon=beacon198::generate(planet,next,*origin,landing,*meta.heat,*meta.iolite,*meta.geodes,*meta.ruins,*meta.water);
   if(exteriors)meta.fieldNotes=notes200::generate(next,*origin,*meta.ruins,meta.beacon,ship::foot(next,landing));
+  if(exteriors&&selene201::eligible(*origin)){meta.selene=selene201::canonical(planet,*origin);selene201::install(next,*meta.selene);}
   return {std::move(planet),std::move(next),eva,{},std::move(meta)};
 }
 // All existing systems are materialized before capture, just as App installation.

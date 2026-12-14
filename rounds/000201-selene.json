@@ -1,0 +1,130 @@
+{
+  "id": "201",
+  "tag": "ronda-201",
+  "closure": "cierres/RONDA-201.md",
+  "shared_owners": true,
+  "changed": "Selene jugable en su luna real G00: emplazamiento original reutilizado, cristal extraible/faceta, descubrimiento, consola consume1cristal una vez, feedback/arte/navegacion y Native42 sin retrofit; entregaLinux64 solicitada tras cierre.",
+  "not_tested": "EM250/Voidmusl/FPS/audio o mando fisicos, SDL32/sanitizado; campañaSol/Webcompleta, luces Selene pixel-exact/no nueva UIgeneral/fortalezas/oleadas/F0. No subidaDrive solicitada.",
+  "risks": "Native42 requiere lector201; Selene solo primeras superficies elegibles de su luna G00 real, nunca inferida por nombre ni adoptada al cargar. ArtePC adaptado, no importadorWeb ni fieldLayout global.",
+  "next": "Completar contenido ordinario Sol/superficie pendiente segun original1750, manteniendo optimizacion despues.",
+  "planning_note": "PREVIO201 antesproducto, usuario pide alto ritmo y jugable64esta vez. UnidadcompletaSelene1750aprovecha field::placeSelene YAexistente(expedition_field.hpp) en naturalANTESexcavacion; elegibilidad sys.selene real soloHOME/G00, no inventar Selene extrasolar. Native42 outer31..41 una vez; guarda seed/origin/canonicalanchors y seen/online validos. Para innerwriter normalizar SOLO oreintacta a overlayprevio, sin normalizar hoyos ni terreno; apply42 instala13 DESPUES overlays nativosANTESbroken. Originallayout sobre basenativa oracle independiente; NOimportarfieldLayoutcompleto. Newfresh Selene despues overlaysnativos para no cambiarrecetas antiguas; reservas/construccion yfaceta realcrystal13 item10. atConsoleground21x19/nohielo/interno/rescue/modal/onlineboarding guard; actor actual inventory.remove10,1 staged con settledReturn ystockEpoch/fieldBook habituales. Survey245x178, feedback confirmado ydedupgenserial; render/navegacion adaptadas sinUIgeneralnueva. QAcompleta por guardadoeconomia/owners: fokoracle/native/i686/san/SDL/humo; baseline200independienteNative41/Journey + frozen199deqa200SINmodificar; JSONoraculooriginalSeleneSite constructor/facet/survey/interact/load/save. Pruebasminewithdrawone/flags/legacy/corruption/OOM/IOCAS/viajesS0revisitaReturn. Compilar64cerrada201 ypaquete nuevoFUERArepo, fuentes exactas/assets/lanzadores/instrucciones/demos NOpartidasusuario; ZIPextraidocotejado, ELF64/ABI/ldd/smokeapp ymanager ydemo nuevaF5/recargaarnes. Noi686jugable, noDrive; conservar196yQA. Cierreunico<=15lineascommit/tag. Entrega64postcierre con logQA nosegundoacta ni mutacionproducto.",
+  "qa_reason": "Native42 y consumo stock actual precisan matriz completa, nuevas pruebas focales sin repetir enormes oraculos157-160 independientes ya cerrados.",
+  "changes": [
+    "rounds/000201-selene.json",
+    "src/selene_record.hpp",
+    "src/selene_runtime.hpp",
+    "src/selene_art.hpp",
+    "src/state.hpp",
+    "src/surface_state.hpp",
+    "src/surface_new_game.hpp",
+    "src/surface_runtime.hpp",
+    "src/surface_tick.hpp",
+    "src/ground_surface_view.hpp",
+    "src/surface_flight_owner.hpp",
+    "src/return_flight.hpp",
+    "src/expedition_handoff.hpp",
+    "src/journey_controller.hpp",
+    "src/journey_host.hpp",
+    "src/journey_audio.hpp",
+    "src/journey_visual.hpp",
+    "src/main.cpp",
+    "src/build_identity.hpp",
+    "tests/selene201_tests.cpp",
+    "tests/selene201_sdl_tests.cpp",
+    "tests/selene201_frozen_export.cpp",
+    "tools/check-selene201.py",
+    "tools/oracle-selene201.cjs",
+    "tools/build-linux64-201.py",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.50.md",
+    "reference/active-version.json",
+    "src/habitat_foundation.hpp"
+  ],
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.169.0-linux-i686.zip": "ba21d1a406c83727109a9cbf5093475415a8fe2967417b60d448c1bd18afd19d",
+    "/home/user/entregas/voyager-native-0.193.0-linux-i686.zip": "962d7b8859284c67f59749451638d2a9c75001f9972f5b4cdc5a1974ba25e34f",
+    "/home/user/entregas/voyager-native-0.196.0-linux-i686.zip": "bfde2c8d4697eca9959a45a3b9232200c1a6b343a713a7e935f54484b212066f"
+  },
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "selene201-oracle",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-selene201.py",
+          "oracle",
+          "{scratch}"
+        ],
+        "expect": "SELENE201_ORACLE_PASS",
+        "timeout": 3600
+      }
+    ],
+    "normal": [
+      {
+        "name": "selene201-native",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-selene201.py",
+          "native",
+          "{scratch}"
+        ],
+        "expect": "SELENE201_NATIVE_PASS",
+        "timeout": 3600
+      }
+    ],
+    "i686": [
+      {
+        "name": "selene201-i686",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-selene201.py",
+          "i686",
+          "{scratch}"
+        ],
+        "expect": "SELENE201_I686_PASS",
+        "timeout": 3600
+      }
+    ],
+    "sanitizadores": [
+      {
+        "name": "selene201-sanitizers",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-selene201.py",
+          "sanitizers",
+          "{scratch}"
+        ],
+        "expect": "SELENE201_SANITIZERS_PASS",
+        "timeout": 3600
+      }
+    ],
+    "sdl_gl": [
+      {
+        "name": "selene201-sdl",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-selene201.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "SELENE201_SDL_PASS",
+        "timeout": 3600
+      }
+    ],
+    "humo": [
+      {
+        "name": "selene201-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-selene201.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "SELENE201_SMOKE_PASS",
+        "timeout": 3600
+      }
+    ]
+  }
+}

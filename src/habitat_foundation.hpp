@@ -8,6 +8,7 @@ inline habitat163::Snapshot habitatSnapshot(const State&v){
  for(const auto&t:v.vegetation->nativePlants)if(!t.cut)s.plants.push_back(t.x);
  if(v.encounter.post)s.post=v.encounter.post->base;
  if(v.beacon){auto&q=v.beacon->site;s.reserved.push_back({wrap(q.x+q.lead*TILE/2,v.world.width()),std::abs(q.lead)*TILE/2+TILE,true});}
+ if(v.selene){auto&q=*v.selene;s.reserved.push_back({q.x,88,true});s.reserved.push_back({wrap(q.habX+80,v.world.width()),92,true});s.reserved.push_back({(q.tx+.5)*TILE,16,true});}
  if(v.ruins)for(const auto&r:v.ruins->sites)s.reserved.push_back({r.x,r.kind=="lab"?61.:40.});
  if(v.ioliteVeins)for(const auto&q:v.ioliteVeins->veins)if(v.world.at(q.tx,q.ty)==14)s.veins.push_back(q.x);
  return s;

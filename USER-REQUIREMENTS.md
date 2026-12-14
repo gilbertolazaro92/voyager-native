@@ -1,3 +1,9 @@
+# Vigente201 — contenido amplio y jugable64 solicitado
+
+El usuario pide continuar una ronda con ritmo alto hasta el límite prudente de errores y esta vez compilar64bits para probarla. Autoriza jugable Linux x86_64 al cerrar las fuentes nuevas201, no repetir la entrega196 ni sustituir partidas/ejecutables previos; no solicita subidaDrive. Bloque coherente: Selene original en su luna G00 real, extracción de cristal y activación persistente con consumo de recursos actuales. Contenido antes de optimización/huellas cosméticas; QA completa por persistencia/economía/dueños. Conservar históricos/QA/originales/partidas/entregas y experimental. UI general pausada, accesibilidad descartada, fortalezas/oleadas/F0 aplazadas y S0 ordinaria incluida. No afirmar campaña ni hardware completos.
+
+## Historial previo
+
 # Vigente200 — ritmo alto y contenido jugable primero
 
 El usuario reitera continuar la siguiente ronda con ritmo alto hasta el límite prudente de errores, y confirma prioridad de mecánicas/objetivos/progresión sobre huellas decorativas u optimización. Bloque200: red de rastros entre emplazamientos existentesL07/D12/B03, partes consultables y lecturas persistentes, enlace físico real sin inventar objetivos ni premios. QA completa por Native41 y estado compartido; proteger partidas, históricos y entregas. No paquete/Drive rutinario. UI general pausada, accesibilidad descartada, fortalezas/oleadas/F0 aplazadas; S0 ordinaria y acceso experimental conservados. Roadmap orientativo, no porcentaje ni compromiso de campaña completa.

@@ -17,7 +17,7 @@ class Handoff {
  static J inv(const Inventory&i){auto a=catalog::array();for(auto&s:i.slots){if(!s){a.values.push_back({});continue;}auto q=catalog::object();catalog::put(q,"id",catalog::json(items::catalog[s.id].id));catalog::put(q,"n",catalog::json(s.n));catalog::put(q,"favorite",catalog::json(s.favorite));a.values.push_back(q);}return a;}
  static void bind(const std::string&raw,const yard::Session&s){
   // parse/apply reuse the native recipe and broken-cell ledger; NEVER fresh fieldLayout.
-  auto r=parsePrototype(raw);need(r.version>=25&&r.version<=41&&r.meta.origin&&r.meta.inventory&&r.meta.cargoHold&&r.meta.access&&r.meta.returns&&r.meta.combat);
+  auto r=parsePrototype(raw);need(r.version>=25&&r.version<=42&&r.meta.origin&&r.meta.inventory&&r.meta.cargoHold&&r.meta.access&&r.meta.returns&&r.meta.combat);
   auto p=planetForRecord(r);Player e;e.spawn(p.world);int bag[5]{};SaveMeta restored;applyPrototype(r,p.world,e,bag,&restored);
   auto payload=yard::SessionArchive::payload(s);need(payload.get(u"systemSeed").number==r.meta.origin->systemSeed);auto&o=payload.get(u"origin");auto&st=o.get(u"state");need(equal(inv(*r.meta.inventory),st.get(u"eva").get(u"slots"))&&equal(inv(*r.meta.cargoHold),st.get(u"cargo").get(u"slots")));
   auto&v=st.get(u"vitals");need(v.get(u"health").number==r.meta.returns->second.health&&v.get(u"shield").number==r.meta.combat->shield.value&&v.get(u"shieldRechargeDelay").number==r.meta.combat->shield.delay&&v.get(u"jetFuel").number==r.fuel);

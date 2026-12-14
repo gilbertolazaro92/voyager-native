@@ -3,6 +3,7 @@
 #include "surface_tick.hpp"
 #include "habitat_interior.hpp"
 #include "beacon_flight_weather.hpp"
+#include "selene_runtime.hpp"
 namespace vy::expedition {
 class JourneyArchive;
 //090 The settled station owns ALL extended resources; trajectory owns ONLY
@@ -94,7 +95,7 @@ class ReturnFlight {
   if(pending.result.changed)next.emplace(project(*surface_,*pending.resources.delivery,*trajectory_));
   // No throw after the first owner commit; retained environment backing stays put.
   if(next){departure_->publishReturned(std::move(pending));publishCurrent(*surface_,std::move(*next));}
-  trajectory_->live_.swap(frame);physical(*surface_,*trajectory_->live_,std::move(access));if(sky)surface::publishBeaconFlightSky(*surface_,std::move(*sky));if(surface_->habitat)surface_->habitat->t=habitat164::progress(surface_->habitat->t,dt);
+  trajectory_->live_.swap(frame);physical(*surface_,*trajectory_->live_,std::move(access));if(surface_->selene&&trajectory_->ship().spaceBlend<.5)selene201::survey(*surface_->selene,surface_->world,trajectory_->ship().x,trajectory_->ship().y);if(sky)surface::publishBeaconFlightSky(*surface_,std::move(*sky));if(surface_->habitat)surface_->habitat->t=habitat164::progress(surface_->habitat->t,dt);
  }
  //110 A complete mutable candidate, never caller-supplied resources. Existing
  // UI context stays fenced until scene binding; the bounded owner API below is
@@ -105,7 +106,7 @@ class ReturnFlight {
   if(s.world.seed!=w.seed||s.world.cols!=w.cols||s.world.rows!=w.rows||s.world.original!=w.original||
      s.activeIdentity.terrain!=m.identity.terrain||!s.catalogueOrigin||!m.origin||
      !(*s.catalogueOrigin==*m.origin)||
-     s.surfaceShipX!=old.anchorX||!notes200::sameTopology(s.fieldNotes,m.fieldNotes)||bool(s.beacon)!=bool(m.beacon)||(s.beacon&&(s.beacon->site.tx!=m.beacon->site.tx||s.beacon->site.lead!=m.beacon->site.lead))||bool(s.ruins)!=bool(old.ruins)||bool(s.geodes)!=bool(old.geodes)||bool(s.ioliteVeins)!=bool(old.iolite)||bool(s.meadowWatch)!=bool(old.meadow)||bool(s.probeField)!=bool(old.probes)||
+     s.surfaceShipX!=old.anchorX||!selene201::same(s.selene,m.selene)||!notes200::sameTopology(s.fieldNotes,m.fieldNotes)||bool(s.beacon)!=bool(m.beacon)||(s.beacon&&(s.beacon->site.tx!=m.beacon->site.tx||s.beacon->site.lead!=m.beacon->site.lead))||bool(s.ruins)!=bool(old.ruins)||bool(s.geodes)!=bool(old.geodes)||bool(s.ioliteVeins)!=bool(old.iolite)||bool(s.meadowWatch)!=bool(old.meadow)||bool(s.probeField)!=bool(old.probes)||
      s.rescue.enabled!=old.returns.first.enabled||s.encounter.enabled!=old.combat.enabled||s.encounter.patrolEnabled!=old.combat.patrolEnabled||
      s.surfaceWater.enabled!=old.water.enabled||s.surfaceLava.enabled!=old.lava.enabled)
    throw std::runtime_error("Returned environment identity or feature presence changed");
@@ -193,7 +194,7 @@ class ReturnFlight {
   current(*surface_,*departure_,*trajectory_);syncPhysical();
   //199 A live Native40 online sky must travel in the existing full environment
   // envelope even before the first ramp opening; never lose a warning in v2.
-  surfaceActive_=surface_->beacon&&surface_->beacon->signals&&beacon198::online(*surface_->beacon);
+  surfaceActive_=surface_->selene.has_value()||(surface_->beacon&&surface_->beacon->signals&&beacon198::online(*surface_->beacon));
  }
 public:
  // Read-only borrowed view. No mutable State, generic callback, Native writer,
@@ -222,7 +223,7 @@ public:
  bool surfaceContext(){
   if(!arrived()||outbound_||systemsOpen_||surface_->rescue.phase||(!surfaceActive_&&!cabinReady()))return false;
   if((surface_->roomChest>=0||surface_->roomGate.modal))return false;
-  if(surfaceActive_){auto next=std::make_unique<surface::State>(*surface_);bool inside=surface::insideRoom(*next);if((next->beaconLogOpen&&surface::beaconContext(*next))||(surface::nearName(*next)&&surface::nameChange(*next,1))||(surface::nearLocker(*next)&&surface::lockerChange(*next,1)>=0)||surface::habitatContext(*next)||surface::roomContext(*next)||surface::beaconContext(*next)){auto frame=std::make_unique<SurfaceFlight::Frame>(*trajectory_->live_);frame->eva=next->player;commitSurface(std::move(next),std::move(frame));return true;}if(inside)return false;}
+  if(surfaceActive_){auto next=std::make_unique<surface::State>(*surface_);bool inside=surface::insideRoom(*next);if((next->beaconLogOpen&&surface::beaconContext(*next))||(surface::nearName(*next)&&surface::nameChange(*next,1))||(surface::nearLocker(*next)&&surface::lockerChange(*next,1)>=0)||surface::habitatContext(*next)||surface::roomContext(*next)||selene201::context(*next)!=selene201::Event::None||surface::beaconContext(*next)){auto frame=std::make_unique<SurfaceFlight::Frame>(*trajectory_->live_);frame->eva=next->player;commitSurface(std::move(next),std::move(frame));return true;}if(inside)return false;}
   bool changed=physicalChange([&](SurfaceFlight::Frame&f){return f.ship.context(surface_->world,f.eva);});
   if(changed)surfaceActive_=true;return changed;
  }

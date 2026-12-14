@@ -4,6 +4,7 @@
 #include "habitat_record.hpp"
 #include "beacon_record.hpp"
 #include "field_notes.hpp"
+#include "selene_record.hpp"
 #include "habitat_visit.hpp"
 #include "habitat_locker.hpp"
 #include "habitat_name.hpp"
@@ -205,6 +206,7 @@ inline void saveConfig(const Config &c) {
 // continuation. v12 natural relief stamp. v11 finite boot marks. v8 access; v9 generated flora; v10
 // planted trees with exact growth time.
 struct SaveMeta {
+  std::optional<selene201::Record> selene;
   std::optional<notes200::Record> fieldNotes;
   std::optional<beacon198::Record> beacon;
   std::optional<std::string> habitatName; //167 per-world, not player/region identity.
@@ -244,6 +246,7 @@ struct SaveMeta {
 };
 struct SaveRecord {
   int version = 1, cols = 0, rows = 0;
+  int seleneLayout = 0; //42 wraps31..41, never another42.
   int notesLayout = 0; //41 wraps exactly31..40, never another41.
   int beaconLayout = 0; //39 wraps complete31..38 once.
   int habitatNameLayout = 0; //38 wraps only35/36/37.
@@ -281,9 +284,15 @@ inline void validateBeacon(const SaveMeta&m,const std::vector<size_t>&broken={})
  for(auto k:broken)if(k>=base.world.tiles.size()||beacon198::foot(base.world,&*m.beacon,int(k%base.world.cols),int(k/base.world.cols),base.world.surface))throw std::runtime_error("B03 protected support excavated");
 }
 inline void validateNotes(const SaveMeta&m){if(!m.fieldNotes)return;if(!m.origin||!m.ruins)throw std::runtime_error("Field notes need origin and exteriors");auto base=regenerate(m.identity);notes200::validate(*m.fieldNotes,base.world,*m.origin,*m.ruins,m.beacon);}
+inline void validateSelene(const SaveMeta&m){if(!m.selene)return;if(!m.origin||!m.ruins||!m.geodes||!m.iolite||!m.heat)throw std::runtime_error("Selene needs complete origin/geology");auto base=regenerate(m.identity);selene201::validate(*m.selene,base,*m.origin);if(m.habitat&&selene201::reserve(base.world,*m.selene,m.habitat->x,73))throw std::runtime_error("N01 overlaps Selene reserve");}
 inline SaveRecord parsePrototype(const std::string &raw) {
   if (raw.size() > 4 * 1024 * 1024)
     throw std::runtime_error("Save too large");
+  if(raw.rfind("VOYAGER-NATIVE-PROTOTYPE 42\n",0)==0){
+    auto end=raw.find("\nNATIVE_BYTES ");if(end==std::string::npos)throw std::runtime_error("Missing Selene payload");auto line=raw.find('\n',end+1);if(line==std::string::npos)throw std::runtime_error("Missing Selene bytes");std::string tag;size_t bytes;uint64_t checksum;std::istringstream h(raw.substr(end+1,line-end-1));
+    if(!(h>>tag>>bytes>>checksum)||tag!="NATIVE_BYTES"||!bytes||bytes!=raw.size()-line-1)throw std::runtime_error("Invalid Selene size");h>>std::ws;if(!h.eof())throw std::runtime_error("Trailing Selene header");auto inner=raw.substr(line+1);std::istringstream ih(inner);int version=0;ih>>tag>>version;
+    if(!ih||tag!="VOYAGER-NATIVE-PROTOTYPE"||version<31||version>41||saveChecksum(raw.substr(0,end)+"\n"+inner)!=checksum)throw std::runtime_error("Invalid Selene inner/checksum");auto r=parsePrototype(inner);std::istringstream ext(raw.substr(28,end-28));r.meta.selene=selene201::read(ext,r.meta.identity.options.seed);ext>>std::ws;if(!ext.eof())throw std::runtime_error("Trailing Selene fields");validateSelene(r.meta);r.seleneLayout=r.version;r.version=42;return r;
+  }
   if(raw.rfind("VOYAGER-NATIVE-PROTOTYPE 41\n",0)==0){
     auto end=raw.find("\nNATIVE_BYTES ");if(end==std::string::npos)throw std::runtime_error("Missing field notes payload");auto line=raw.find('\n',end+1);if(line==std::string::npos)throw std::runtime_error("Missing field notes bytes");std::string tag;size_t bytes;uint64_t checksum;std::istringstream h(raw.substr(end+1,line-end-1));
     if(!(h>>tag>>bytes>>checksum)||tag!="NATIVE_BYTES"||!bytes||bytes!=raw.size()-line-1)throw std::runtime_error("Invalid field notes size");h>>std::ws;if(!h.eof())throw std::runtime_error("Trailing field notes header");auto inner=raw.substr(line+1);std::istringstream ih(inner);int version=0;ih>>tag>>version;
@@ -551,6 +560,7 @@ inline SaveRecord parsePrototype(const std::string &raw) {
     if(r.meta.iolite)io::install(candidate,*r.meta.iolite);
     if(r.meta.geodes)vesper::install(candidate,*r.meta.geodes);
     if(r.meta.ruins)ruins::install(candidate,*r.meta.ruins);
+    if(r.meta.selene)selene201::install(candidate,*r.meta.selene);
     for (auto k : r.broken) {
       if (!candidate.tiles[k] || candidate.tiles[k] == 9)
         throw std::runtime_error("Invalid water terrain edit");
@@ -674,6 +684,11 @@ inline SaveRecord readPrototype(const std::filesystem::path &path) {
 }
 inline std::string serializePrototype(const World &w, const Player &p, const int *bag,
                                       const SaveMeta *metadata = nullptr) {
+  if(metadata&&metadata->selene){
+    validateSelene(*metadata);auto old=*metadata;old.selene.reset();auto natural=regenerate(metadata->identity);auto under=natural.world;heat::install(under,*metadata->heat);io::install(under,*metadata->iolite);vesper::install(under,*metadata->geodes);ruins::install(under,*metadata->ruins);const auto&q=*metadata->selene;auto index=size_t(q.ty)*w.cols+q.tx;
+    if(!under.tiles.at(index)||under.tiles.at(index)==9||(w.tiles.at(index)!=0&&w.tiles.at(index)!=13))throw std::runtime_error("Invalid Selene vein backing");auto normalized=w;if(normalized.tiles.at(index))normalized.tiles[index]=under.tiles.at(index); // Only an intact forced cell: never refill a mined cell.
+    auto inner=serializePrototype(normalized,p,bag,&old);auto base=parsePrototype(inner);if(base.version<31||base.version>41)throw std::runtime_error("Selene needs complete31..41");std::ostringstream head;head<<std::setprecision(17)<<"VOYAGER-NATIVE-PROTOTYPE 42\n";selene201::write(head,q,w.seed);auto prefix=head.str();auto out=prefix+"NATIVE_BYTES "+std::to_string(inner.size())+" "+std::to_string(saveChecksum(prefix+inner))+"\n"+inner;if(out.size()>4*1024*1024)throw std::runtime_error("Selene size limit");return out;
+  }
   if(metadata&&metadata->fieldNotes){
     validateNotes(*metadata);auto old=*metadata;old.fieldNotes.reset();auto inner=serializePrototype(w,p,bag,&old);auto base=parsePrototype(inner);if(base.version<31||base.version>40)throw std::runtime_error("Field notes require complete31..40");std::ostringstream head;head<<"VOYAGER-NATIVE-PROTOTYPE 41\n";notes200::write(head,*metadata->fieldNotes);auto prefix=head.str();auto out=prefix+"NATIVE_BYTES "+std::to_string(inner.size())+" "+std::to_string(saveChecksum(prefix+inner))+"\n"+inner;if(out.size()>4*1024*1024)throw std::runtime_error("Field notes size limit");return out;
   }
@@ -974,6 +989,7 @@ inline void savePrototype(const std::filesystem::path &path, const World &w, con
 }
 inline void applyPrototype(SaveRecord r, World &w, Player &p, int *bag,
                            SaveMeta *metadata = nullptr) {
+  if(r.version==42){if(!metadata||!r.meta.selene||r.seleneLayout<31||r.seleneLayout>41)throw std::runtime_error("Invalid typed Selene owner");validateSelene(r.meta);r.version=r.seleneLayout;}else if(r.meta.selene||r.seleneLayout)throw std::runtime_error("Unexpected Selene extension");
   if(r.version==41){if(!metadata||!r.meta.fieldNotes||r.notesLayout<31||r.notesLayout>40)throw std::runtime_error("Invalid typed field notes owner");validateNotes(r.meta);r.version=r.notesLayout;}else if(r.meta.fieldNotes||r.notesLayout)throw std::runtime_error("Unexpected field notes extension");
   if(r.version==39||r.version==40){if(!metadata||!r.meta.beacon||r.meta.beacon->signals!=(r.version==40)||r.beaconLayout<31||r.beaconLayout>38)throw std::runtime_error("Invalid typed B03 owner");validateBeacon(r.meta,r.broken);r.version=r.beaconLayout;}
   else if(r.meta.beacon||r.beaconLayout)throw std::runtime_error("Unexpected B03 extension");
@@ -1051,6 +1067,7 @@ inline void applyPrototype(SaveRecord r, World &w, Player &p, int *bag,
   if(r.meta.iolite)io::install(candidate,*r.meta.iolite);
     if(r.meta.geodes)vesper::install(candidate,*r.meta.geodes);
     if(r.meta.ruins)ruins::install(candidate,*r.meta.ruins);
+    if(r.meta.selene)selene201::install(candidate,*r.meta.selene);
   for (auto n : r.broken) {
     if (n >= candidate.tiles.size() || candidate.tiles[n] == 0 || candidate.tiles[n] == 9)
       throw std::runtime_error("Invalid changed tile");

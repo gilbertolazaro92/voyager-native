@@ -14,6 +14,7 @@
 #include "habitat_art.hpp"
 #include "vestige_exterior_art.hpp"
 #include "beacon_art.hpp"
+#include "selene_art.hpp"
 #include "journey_room_art.hpp"
 #include "journey_habitat_art.hpp"
 #include "hardware_report.hpp"
@@ -68,7 +69,8 @@ class JourneyHost {
  int64_t dialogDevice_=-2;
  std::string textInput_;bool textActive_=false,textReady_=false;uint64_t textGeneration_=0;
  void syncText(){auto generation=scene_->controller().view().generation;if(generation!=textGeneration_){textGeneration_=generation;textReady_=false;}if(!textReady_&&scene_->acceptsText()&&!pointer_.left&&!pointer_.right&&std::none_of(keys_.begin(),keys_.end(),[](bool k){return k;}))textReady_=true;bool enabled=textReady_&&!closing_&&scene_->acceptsText();if(enabled!=textActive_){textActive_=enabled;if(enabled)SDL_StartTextInput();else SDL_StopTextInput();}if(!enabled)textInput_.clear();}
- std::string notice_;JourneyHUDMessages hudMessages_;beacon199::Receiver beaconMessages_;
+ std::string notice_;JourneyHUDMessages hudMessages_;selene201::Receiver seleneMessages_;
+ beacon199::Receiver beaconMessages_;
  void setNotice(std::string value,bool toast=true){
   if(value.size()>512)value.resize(512);notice_=std::move(value);
   if(toast)try{hudMessages_.push(notice_);}catch(const std::bad_alloc&){hudMessages_.clear();} // Optional display cannot invalidate a successful command.
@@ -118,6 +120,7 @@ class JourneyHost {
   else if(o.kind==JourneyScene::Kind::Failure||o.result.code==JourneyController::Code::PublishedUncertain||o.result.code==JourneyController::Code::Reloaded)autosave_.inhibit();
   audio_.sync(*scene_,closing_,&o,dt);
   audio_.materialArrivals(arrivals);
+  if(o.result.code==JourneyController::Code::Applied&&o.result.selene.generation==scene_->controller().view().generation&&seleneMessages_.accept(o.result.selene))try{auto e=o.result.selene.event;setNotice(selene201::text(e),false);hudMessages_.push(notice_,e==selene201::Event::Found||e==selene201::Event::Needs||e==selene201::Event::Import?0xffcd80ff:0xa5f6d9ff,e==selene201::Event::Found?3.2:3.7);}catch(const std::bad_alloc&){hudMessages_.clear();}
   if(o.result.code==JourneyController::Code::Applied&&o.result.beacon.generation==scene_->controller().view().generation&&beaconMessages_.accept(o.result.beacon)){try{auto e=o.result.beacon.event;setNotice(beacon199::text(e),false);hudMessages_.push(notice_,e==beacon199::Event::Snow?0xa8e7fcff:0x98e0edff,e==beacon199::Event::Snow?3.6:3.4);}catch(const std::bad_alloc&){hudMessages_.clear();}}
   if(o.result.code==JourneyController::Code::Applied&&!o.result.trailHeading.empty())try{setNotice(o.result.trailHeading,false);hudMessages_.push(notice_,0xa4ded8ff,4.);}catch(const std::bad_alloc&){hudMessages_.clear();}
   using Code=JourneyController::Code;
@@ -367,6 +370,7 @@ public:
       if(q.id==v.recovery().selected){rect(p.first-12,p.second-22,25,2,0xf4cf82ff);text("#"+std::to_string(q.id),p.first+14,p.second-22,0xf4cf82ff);}
      }
     }
+    if(v.selene()){selene201::draw(w,*v.selene(),cx,cy,674,445,emit);auto&q=*v.selene();double sx=jr(wrapDelta(cx,q.habX,w.width())),sy=jr(w.surfaceAt(q.habX+64)-cy)-61;if(q.seen&&sx> -40&&sx<640&&sy>0&&sy<430)text("SELENE 01",sx+12,sy,q.online?0x97f4d5ff:0xeac181ff);}
     if(v.beacon())beacon198::draw(w,*v.beacon(),cx,cy,674,445,emit);
     if(v.ruins())ruins::draw(w,*v.ruins(),cx,cy,674,445,emit);
     if(v.geodes())vesper::draw(w,*v.geodes(),cx,cy,674,445,emit);

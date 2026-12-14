@@ -1,3 +1,15 @@
+# Voyager Native — fuentes0.201.0 / base1.7.50 parcial
+
+**Contenido jugable primero: Selene.** Puesto integrado en su luna real del sistema de origen G00, no añadido a sistemas extrasolares. Emplazamiento determinista original ya preparado ahora tiene consumidor real: descubrimiento, eco/rumbo en la ayuda, módulos y plataforma adaptados al terreno, consola y veta de cristal visible. Extrae el cristal con la herramienta habitual, vuelve a la consola e instala con E/X. Consume un cristal actual una sola vez; si la veta se agotó, pide traer cristal de otra veta. No regala materiales ni abre un interior N01 ficticio.
+
+**Persistencia Native42:** conserva anclas verificadas, descubrimiento, activación y excavaciones al guardar, viajar/S0 y volver. Se inserta la veta sólo en nuevas superficies elegibles; cargar una partida histórica no instala Selene ni repone minerales. Native42 envuelve una sola vez el estado completo31–41; sólo su celda forzada intacta se normaliza para el formato interior, nunca se rellenan hoyos. Una versión anterior201 no lee42. Persisten los rastros L07/D12/B03 de200 y el acceso experimental.
+
+**Controles y entrega:** teclado, ratón, mando virtual y F5/recarga mediante Host SDL existente. Arte y sonido adaptados al escritorio, no réplica píxel/onda. El usuario pidió compilar64 para probar; `tools/build-linux64-201.py` prepara el ZIP Linux x86_64 sólo desde el cierre201, sin reemplazar196 ni subirDrive. El paquete incluirá un escenario nuevo junto a la consola, sin cristal regalado, con carpeta de prueba exclusiva. Los resultados y requisitos ABI reales quedan en los logs de entrega y su manifiesto, no se presuponen por las pruebas de arneses.
+
+QA reproducible: `tools/check-selene201.py` oracle/native/i686/sanitizers/sdl/smoke. Original1750 inmutable SeleneSite/Ship sobre bases nativas; comparación de interacciones, corruptos/IO/CAS/OOM y vuelta S0/Return. Baseline200 independiente41/31 y registros40/38 seleccionados de la evidencia200 (no toda la matriz histórica repetida). Sólo `cierres/RONDA-201.md`, cuando exista, certifica ejecución. No probado: EM250/Voidmusl/FPS/audio/mando físicos, SDL32/sanitizado ni campaña completa Sol/Web. Fortalezas/oleadas/F0 aplazadas; S0 ordinaria incluida, UI general pausada y optimización posterior.
+
+## Historial anterior
+
 # Voyager Native — fuentes0.200.0 / base1.7.50 parcial
 
 **Contenido jugable primero.** Rastros cruzados enlazan emplazamientos reales L‑07, D‑12 y B‑03. Parte físico en laboratorio y placa de sondeo en galería (x212±19); E/X/B consulta un rumbo este/oeste que envuelve el horizonte y una pista del acceso, pozo o sensor del destino. La baliza en línea transmite su rastro hacia otro puesto. No se inventan objetivos ni se descubren o leen destinos por consultar una fuente; sin recompensas ni cambios de stock.

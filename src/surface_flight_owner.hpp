@@ -11,6 +11,7 @@
 // State/tick and Journey5 consumption through the actual PC scene.
 #include "habitat_interior.hpp"
 #include "beacon_flight_weather.hpp"
+#include "selene_runtime.hpp"
 namespace vy::expedition {
 class StationArchive; //076 reads/restores frozen history ONLY, never a public flight import.
 class JourneyArchive; //078 unified record; no exposed physical-frame setter.
@@ -24,7 +25,7 @@ class SurfaceFlight {
   std::string raw,name;World world;SaveMeta meta;Player player;surface::Habitat habitat;surface::Systems systems;
   explicit Surface(const std::string&bytes):raw(bytes){
    auto record=parsePrototype(bytes);
-   if(record.version<24||record.version>41||!record.meta.access||!record.meta.inventory||!record.meta.cargoHold)throw std::runtime_error("Surface flight requires complete native24to41");
+   if(record.version<24||record.version>42||!record.meta.access||!record.meta.inventory||!record.meta.cargoHold)throw std::runtime_error("Surface flight requires complete native24to42");
    auto staged=surface::restore(record);name=staged.natural.name;world=std::move(staged.world);meta=std::move(staged.meta);player=staged.player;habitat=std::move(staged.habitat);systems=std::move(staged.systems);
   }
  };
@@ -166,7 +167,7 @@ public:
  bool context(){
   if(!ground_)return transact([&](Frame&f){return f.ship.context(surface_->world,f.eva);});
   if(ground_->rescue.phase||(ground_->roomChest>=0||ground_->roomGate.modal))return false;
-  {auto next=std::make_unique<surface::State>(*ground_);bool inside=surface::insideRoom(*next);if((next->beaconLogOpen&&surface::beaconContext(*next))||(surface::nearName(*next)&&surface::nameChange(*next,1))||(surface::nearLocker(*next)&&surface::lockerChange(*next,1)>=0)||surface::habitatContext(*next)||surface::roomContext(*next)||surface::beaconContext(*next)){auto frame=std::make_unique<Frame>(*live_);frame->eva=next->player;commitGround(std::move(next),std::move(frame));return true;}if(inside)return false;}
+  {auto next=std::make_unique<surface::State>(*ground_);bool inside=surface::insideRoom(*next);if((next->beaconLogOpen&&surface::beaconContext(*next))||(surface::nearName(*next)&&surface::nameChange(*next,1))||(surface::nearLocker(*next)&&surface::lockerChange(*next,1)>=0)||surface::habitatContext(*next)||surface::roomContext(*next)||selene201::context(*next)!=selene201::Event::None||surface::beaconContext(*next)){auto frame=std::make_unique<Frame>(*live_);frame->eva=next->player;commitGround(std::move(next),std::move(frame));return true;}if(inside)return false;}
   auto frame=std::make_unique<Frame>(*live_);bool changed=frame->ship.context(world(),frame->eva);if(!changed)return false;
   auto next=std::make_unique<surface::State>(*ground_);syncGround(*next,*frame);commitGround(std::move(next),std::move(frame));return true;
  }
@@ -182,7 +183,7 @@ public:
   if(ground_->beaconLogOpen)return;
   if(ship::accessPhase(live_->ship.phase)){surface::TickInput i;i.dt=dt;i.drive=axisX;i.thrust=std::max(0.,-axisY);i.swim=axisY;stepSurface(i);return;}
   auto frame=std::make_unique<Frame>(*live_);frame->ship.step(world(),frame->eva,dt,axisX,axisY,surface::habitatReservations(*ground_));
-  auto next=std::make_unique<surface::State>(*ground_);if(next->habitat)next->habitat->t=habitat164::progress(next->habitat->t,dt);if(auto sky=surface::prepareBeaconFlightSky(*next,dt,frame->ship.x,frame->ship.spaceBlend))surface::publishBeaconFlightSky(*next,std::move(*sky));syncGround(*next,*frame);commitGround(std::move(next),std::move(frame));
+  auto next=std::make_unique<surface::State>(*ground_);if(next->habitat)next->habitat->t=habitat164::progress(next->habitat->t,dt);if(auto sky=surface::prepareBeaconFlightSky(*next,dt,frame->ship.x,frame->ship.spaceBlend))surface::publishBeaconFlightSky(*next,std::move(*sky));syncGround(*next,*frame);if(next->selene&&frame->ship.spaceBlend<.5)selene201::survey(*next->selene,next->world,frame->ship.x,frame->ship.y);commitGround(std::move(next),std::move(frame));
  }
  using SurfaceView=GroundSurfaceView;
  bool surfaceActive()const{return bool(ground_);}
