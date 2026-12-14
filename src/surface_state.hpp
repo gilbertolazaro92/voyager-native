@@ -24,6 +24,7 @@ struct Vegetation {
 // another owner, transfer receipt, or borrowed liquid peer may be stored here.
 // Fields remain explicit so existing App ordering/feedback does not change.
 struct StateData {
+ std::optional<beacon198::Record>beacon;
  World world;ship::Passenger player;ship::Access access;
  PlanetIdentity activeIdentity;std::optional<catalog::Origin>catalogueOrigin;std::string planetName;
  feedback::Trail trail;std::vector<float>crust;
@@ -61,7 +62,7 @@ private:
  //109 This assembler accepts only already-restored values inside the owner chain.
  // Raw/untrusted data still goes through restore()/stage(), never this shortcut.
  static State assemble(const PlanetIdentity&identity,const std::string&name,World edited,const SaveMeta&meta,Habitat habitat,Systems systems,double width,double height){
-  State s;s.activeIdentity=identity;s.catalogueOrigin=meta.origin;s.credits=meta.credits;s.habitat=meta.habitat;s.habitatVisit=meta.habitatVisit;s.habitatLocker=meta.habitatLocker;s.habitatName=meta.habitatName;s.planetName=name;
+  State s;s.beacon=meta.beacon;s.activeIdentity=identity;s.catalogueOrigin=meta.origin;s.credits=meta.credits;s.habitat=meta.habitat;s.habitatVisit=meta.habitatVisit;s.habitatLocker=meta.habitatLocker;s.habitatName=meta.habitatName;s.planetName=name;
   s.world=std::move(edited);s.player=std::move(systems.passenger);s.access=std::move(systems.access);
   s.inventory=std::move(systems.inventory);s.cargoHold=std::move(systems.cargo);s.fieldBook=std::move(systems.book);
   s.surfaceShipX=systems.anchorX;s.trail=std::move(systems.trail);s.prairieLife=std::move(systems.prairie);s.sailLife=std::move(systems.sails);
@@ -73,7 +74,7 @@ private:
   s.vegetation->nativeBiomes=std::move(habitat.biomes);s.vegetation->sterile=habitat.sterile;
   s.vegetation->nativeTrees=std::move(habitat.trees);s.vegetation->nativePlants=std::move(habitat.plants);s.vegetation->forestTrees=std::move(habitat.forest);
   s.clock=meta.clock;s.played=meta.played;s.cameraX=meta.cameraX;s.cameraY=meta.cameraY;
-  s.weather.reset(s.world,width,height);return s;
+  s.weather.reset(s.world,width,height);if(s.beacon)beacon198::resume(*s.beacon,s.weather);return s;
  }
 public:
  static State stage(const generation::Planet&planet,World edited,const SaveMeta&meta,Habitat habitat,Systems systems,double width=480,double height=270){
@@ -83,14 +84,14 @@ public:
  static State open(const std::string&raw,double width=480,double height=270){auto r=restore(raw);return stage(r.natural,std::move(r.world),r.meta,std::move(r.habitat),std::move(r.systems),width,height);}
  void replace(const std::string&raw,double width=480,double height=270){auto staged=open(raw,width,height);swap(staged);}
  Body body(){return {world,access,player,surfaceWater,surfaceLava,thermalContact,thermalMarks,rescue,vital,encounter,inventory,crust};}
- ToolView toolView(){auto&v=*vegetation;return {world,player,inventory,v.nativeTrees,v.nativePlants,v.forestTrees,v.treeLibrary,floraRandom,drillRun,floraTool,surfaceWater,surfaceLava,heatVeins,ioliteVeins,geodes?&*geodes:nullptr,ruins?&*ruins:nullptr,habitat?&*habitat:nullptr};}
+ ToolView toolView(){auto&v=*vegetation;return {world,player,inventory,v.nativeTrees,v.nativePlants,v.forestTrees,v.treeLibrary,floraRandom,drillRun,floraTool,surfaceWater,surfaceLava,heatVeins,ioliteVeins,geodes?&*geodes:nullptr,ruins?&*ruins:nullptr,habitat?&*habitat:nullptr,beacon?&*beacon:nullptr,&crust};}
  Ecosystem ecosystem(){auto&v=*vegetation;return {world,v.nativeBiomes,v.nativePlants,v.nativeTrees,prairieLife,sailLife,sailHabitat,v.treeLibrary,access,player,encounter};}
  int yield(int tile)const{if(tile==14&&ioliteVeins&&catalogueOrigin)return field::amountOfVein(catalog::originBody(*catalogueOrigin));return tileYield(tile,activeIdentity.options.type);}
  // Existing Native metadata only. Viewport defaults/weather and transient input
  // restart exactly as before App restore; this is NOT a complete Journey codec.
  // Capture is const: adjust a local access record, never move the live owner.
  SaveMeta capture(bool relief,uint64_t timestamp)const{
-  const auto&v=*vegetation;SaveMeta m;m.habitatName=habitatName;m.habitatLocker=habitatLocker;m.habitatVisit=habitatVisit;m.habitat=habitat;m.credits=credits;m.identity=activeIdentity;m.origin=catalogueOrigin;m.inventory=inventory;m.cargoHold=cargoHold;
+  const auto&v=*vegetation;SaveMeta m;if(beacon)m.beacon=beacon198::capture(*beacon,weather);m.habitatName=habitatName;m.habitatLocker=habitatLocker;m.habitatVisit=habitatVisit;m.habitat=habitat;m.credits=credits;m.identity=activeIdentity;m.origin=catalogueOrigin;m.inventory=inventory;m.cargoHold=cargoHold;
   m.flora=ecology::capture(v.nativeTrees,v.nativePlants,floraRandom.a);m.garden=cultivation::capture(v.nativeTrees);
   m.trail=trail.save();m.relief=relief;m.prairie=prairieLife;m.sails=sail::capture(sailLife,v.nativeTrees);m.book=fieldBook.capture(inventory,cargoHold);
   m.rooms=rooms;m.ruins=ruins;m.geodes=geodes;m.probes=probeField;m.meadow=meadowWatch;m.iolite=ioliteVeins;m.heat=heatVeins;m.water=surfaceWater;m.lava=surfaceLava;

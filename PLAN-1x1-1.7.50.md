@@ -1,3 +1,9 @@
+#198 — B‑03 físico en nuevas superficies heladas ampliadas
+
+Integración de contenido prioritario: generación sólo fresh perfilado frozen ampliado, sensor enterrado→recuperado→montado, receptor por mundo sin ítem portátil, reservas/apoyos y meteorología local persistente Native39. Sin retrofit histórico ni paridad global fieldLayout/Sol/Selene. Pendiente B03: aviso global nieve y rumbo L07. Matriz completa64/i686/ASanUBSan/oráculo original1750/baseline197/IO/OOM/CAS/viajes/revisitas/S0/SDLminería-E-mando virtual-foco-pausa-F5-recarga-salida. Autoridad resultados: cierre único198 cuando exista. Sin ZIP/Drive rutinarios; último jugable196 conservado. Fortalezas/oleadas/F0 aplazadas, interfaz general pausada, accesibilidad descartada. Optimizar después.
+
+## Historial previo
+
 #197 — contenido jugable: anfitrionesL07/D12 en primeras visitasG00
 
 Prioridad explícita posterior196: contenido antes de optimización. Selección original1750 sponsors→canHost→fallbacklab/dome sobre reservas nativas inmutables de ancho base; excluir fortalezas y no introducirfieldLayoutWeb/Selene. Integrar en creación realFreshOrigin/primer destino, no sólo consulta. Sellar VESTIGES31rev2 sóloG00nuevo y conservarrev1literal enpartidas. Baseline196independiente+CPU64/i686/san+oráculoJSsobre reservasnativas+OOM/IO/CAS/corrupción+viajes/revisitasS0+HostGLconentradaF5reloadsalida yregresióncontroles. Sin nuevojugable197. Entrega196i686yaDriveverificada no repetir. Pendientes siguientes: demás contenido ordinario y Sol/especiales autorizados; no optimizar por rutina ni anunciar totalidad.

@@ -4,7 +4,7 @@
   "technical_notes": "reference/BASE-MIGRATION-1750-145.md",
   "previous_version": "1.7.37",
   "previous_directory": "reference/base137-source126",
-  "port_source_version": "0.197.0",
+  "port_source_version": "0.198.0",
   "scope": "GUIDE_1_7_50_REFERENCE_ADOPTED_145_NATIVE_IMPLEMENTATION_INHERITED_THROUGH_144_NO_NEW_GAMEPLAY_FORTRESSES_WAVES_F0_DEFERRED",
   "source_drive_id": "10x_WwacT3yig1SOJwcsZ9AFCG3xPQGon",
   "source_archive": "VOYAGER_1.7.50_proyecto.zip",
@@ -374,5 +374,11 @@
     "size": 4093818,
     "md5": "4b760ac30dea20cea5b0220b10468b1d",
     "abi": "GLIBC2.38_GLIBCXX3.4.32_CXXABI1.3.15_SSE2_NOT_VOIDMUSL_OR_EM250_TESTED"
+  },
+  "beacon198": {
+    "scope": "NEW_PROFILED_EXPANDED_FROZEN_PLANETS_ONLY_PHYSICAL_DIG_LIFT_FIT_PER_WORLD_RECEIVER",
+    "save": "NATIVE39_WRAPS_COMPLETE31_TO38_NO_RETROFIT_LOCAL_ONLINE_SKY",
+    "pending": "GLOBAL_SNOW_NOTICE_AND_L07_LOG_BEARING_NOT_COMPLETE_B03_SOL_SELENE",
+    "delivery": "LAST_PLAYABLE196_UNCHANGED_NO198_PACKAGE_OR_DRIVE"
   }
 }

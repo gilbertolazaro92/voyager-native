@@ -7,6 +7,7 @@ class GroundSurfaceView {
   const surface::State&s_;suit::Capabilities caps_;
   GroundSurfaceView(const surface::State&s,suit::Capabilities c):s_(s),caps_(c){}
  public:
+  const std::optional<beacon198::Record>&beacon()const{return s_.beacon;}
   const std::optional<std::string>&habitatName()const{return s_.habitatName;}
   const std::optional<Inventory>&habitatLocker()const{return s_.habitatLocker;}
   const std::optional<habitat165::Visit>&habitatVisit()const{return s_.habitatVisit;}

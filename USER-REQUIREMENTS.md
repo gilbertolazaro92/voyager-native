@@ -1,3 +1,9 @@
+# Vigente198 — continuidad de contenido jugable
+
+Se mantiene la prioridad expresa de contenido antes de optimización y la autorización para editar fuentes normales sin volver a pedir permiso. B03 físico/per-world en nuevas superficies heladas ampliadas, sin adoptar partidas antiguas; avisos globales nieve y rumbo L07 siguen pendientes. Conservar geometría/recursos/historia/entregas/QA. Validación completa por estado y Native39; cierre único≤15líneas. No paquete198, backup completo ni subidaDrive implícitos. Último jugable196 ya entregado/verificado, sin repetir. UIgeneral pausada, accesibilidad descartada; fortalezas/oleadas/F0 aplazadas, S0 ordinaria incluida, accesoexperimental conservado. No afirmar B03/Sol/Selene/campaña completos ni hardware/FPS probado.
+
+## Historial previo
+
 # Orden vigente posterior196 — contenido primero y entrega i686 solicitada
 
 El usuario prioriza contenido jugable y pospone optimización hasta integrar los sistemas. Pedido: compilar la última cerrada196 a i686, guardar enDrive y continuar implementaciones. Entrega196 completada y cotejada (tamaño/MD5 remoto); no repetir subida ni borrar entregas previas. No implica compilar197 automáticamente. Conservar simulación, arte y partidas; corregir bloqueos o fallos de integridad durante contenido. UI general sigue pausada, accesibilidad descartada; fortalezas/oleadas/F0 aplazadas y S0 normal incluida.

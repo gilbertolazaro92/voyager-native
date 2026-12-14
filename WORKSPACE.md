@@ -1,3 +1,17 @@
+# Voyager Native — fuentes0.198.0 / base1.7.50 parcial
+
+**Contenido jugable primero; optimización posterior.** 198 conecta B‑03 en nuevas primeras visitas perfiladas a planetas helados ampliados: sensor realmente enterrado, retirada del hielo con la herramienta habitual, recuperación y montaje físico en el mástil. Es una pieza ambiental del mundo, no un objeto de mochila, comercio ni premio. La colocación considera el terreno nativo después de ruinas, minerales y agua; no instala el `fieldLayout` Web.
+
+**Persistencia y protección:** Native39 envuelve una sola vez el estado completo Native31–38 y sella geometría, fase y cielo local en línea (precipitación, reloj, próximo cambio e intensidad). Reserva de construcción/amarre y apoyos protegidos; integración en SurfaceFlight y Return con viajes/revisitas. Ausencia histórica preservada sin adopción al cargar. Un lector anterior198 rechaza Native39; conservar el ejecutable compatible. No es importador de partidas Web ni promesa de simulación idéntica de partículas/RNG meteorológico tras recargar.
+
+**Frontera:** B‑03 aún parcial: faltan los avisos globales de nieve y el rumbo en la bitácora L‑07. Sol/Selene/campaña y fortalezas/oleadas/F0 no se dan por completos; S0 ordinaria sigue incluida. Arte nativo adaptado, interfaz general pausada y accesibilidad descartada por orden del usuario. La ronda197 de anfitrionesG00 se conserva sin alterar mundos antiguos.
+
+QA reproducible: `tools/check-beacon198.py` (oracle/native/i686/sanitizers/sdl/smoke). Oráculo original1750 sobre snapshots nativos, baseline independiente197, corrupción tipada/CRC/OOM/IO/CAS, viajes y Host SDL real. Sólo `cierres/RONDA-198.md`, cuando exista, certifica los resultados. No se afirma hardwareEM250, Voidmusl, FPS, audio/mando físicos ni SDL32/sanitizado.
+
+**Último jugable entregado:196 i686**; no incluye197/198. Entrega196 y enlaceDrive ya verificados se conservan: sin nuevo ZIP, subida ni respaldo completo rutinario.
+
+## Historial anterior (prioridades y pendientes de su fecha)
+
 # Voyager Native — fuentes0.197.0 / base1.7.50 parcial
 
 **Prioridad vigente: contenido jugable; optimización después**, por orden posterior del usuario. Interfaz general pausada y accesibilidad descartada; se conserva el contadorFPS196. Fortalezas, oleadas yF0 siguen aplazados; S0 ordinaria no está excluida.

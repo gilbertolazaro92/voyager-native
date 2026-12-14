@@ -6,7 +6,7 @@ namespace vy::habitat163 {
 inline constexpr std::array<int,4> FEET{{-41,-25,25,42}};
 inline constexpr int HATCH=-56;
 struct Site {double x=0,habX=0,oreX=0;};
-struct Reservation {double x=0,radius=0;};
+struct Reservation {double x=0,radius=0;bool inclusive=false;};
 // Borrowed terrain with explicit current occupants. No owner, stock, RNG or IO.
 struct Snapshot {
  const World&w;double playerX=0,playerY=0,playerWidth=12,shipX=0;
@@ -31,7 +31,7 @@ inline Plan footprint(const Snapshot&s,double rawX){
  else if(gap(s.shipX)<160)p.why="habShip";
  else if(gap(s.playerX)<64)p.why="habBoots";
  else if(s.site&&(gap(s.site->x)<177||(wrapDelta(s.site->habX,p.x,s.w.width())>-69&&wrapDelta(s.site->habX,p.x,s.w.width())<275)||gap(s.site->oreX)<74))p.why="habSite";
- else if(std::any_of(s.reserved.begin(),s.reserved.end(),[&](auto r){return gap(r.x)<68+r.radius;}))p.why="vBlocked";
+ else if(std::any_of(s.reserved.begin(),s.reserved.end(),[&](auto r){return r.inclusive?gap(r.x)<=68+r.radius:gap(r.x)<68+r.radius;}))p.why="vBlocked";
  else if(s.post&&gap(*s.post)<95)p.why="habSite";
  else if(hi-(p.y+7)>32||*std::max_element(p.feet.begin(),p.feet.end())-p.y>38||p.door-p.y>32)p.why="habSlope";
  else if(std::abs(s.w.surfaceAt(p.x-76)-p.door)>16||std::any_of(s.plants.begin(),s.plants.end(),[&](double x){return std::abs(wrapDelta(p.x+HATCH,x,s.w.width()))<17;}))p.why="habEntry";

@@ -2,6 +2,7 @@
 #include "station_archive.hpp"
 #include "surface_tick.hpp"
 #include "habitat_interior.hpp"
+#include "beacon_runtime.hpp"
 namespace vy::expedition {
 class JourneyArchive;
 //090 The settled station owns ALL extended resources; trajectory owns ONLY
@@ -103,7 +104,7 @@ class ReturnFlight {
   if(s.world.seed!=w.seed||s.world.cols!=w.cols||s.world.rows!=w.rows||s.world.original!=w.original||
      s.activeIdentity.terrain!=m.identity.terrain||!s.catalogueOrigin||!m.origin||
      !(*s.catalogueOrigin==*m.origin)||
-     s.surfaceShipX!=old.anchorX||bool(s.ruins)!=bool(old.ruins)||bool(s.geodes)!=bool(old.geodes)||bool(s.ioliteVeins)!=bool(old.iolite)||bool(s.meadowWatch)!=bool(old.meadow)||bool(s.probeField)!=bool(old.probes)||
+     s.surfaceShipX!=old.anchorX||bool(s.beacon)!=bool(m.beacon)||(s.beacon&&(s.beacon->site.tx!=m.beacon->site.tx||s.beacon->site.lead!=m.beacon->site.lead))||bool(s.ruins)!=bool(old.ruins)||bool(s.geodes)!=bool(old.geodes)||bool(s.ioliteVeins)!=bool(old.iolite)||bool(s.meadowWatch)!=bool(old.meadow)||bool(s.probeField)!=bool(old.probes)||
      s.rescue.enabled!=old.returns.first.enabled||s.encounter.enabled!=old.combat.enabled||s.encounter.patrolEnabled!=old.combat.patrolEnabled||
      s.surfaceWater.enabled!=old.water.enabled||s.surfaceLava.enabled!=old.lava.enabled)
    throw std::runtime_error("Returned environment identity or feature presence changed");
@@ -214,7 +215,7 @@ public:
  bool surfaceContext(){
   if(!arrived()||outbound_||systemsOpen_||surface_->rescue.phase||(!surfaceActive_&&!cabinReady()))return false;
   if((surface_->roomChest>=0||surface_->roomGate.modal))return false;
-  if(surfaceActive_){auto next=std::make_unique<surface::State>(*surface_);bool inside=surface::insideRoom(*next);if((surface::nearName(*next)&&surface::nameChange(*next,1))||(surface::nearLocker(*next)&&surface::lockerChange(*next,1)>=0)||surface::habitatContext(*next)||surface::roomContext(*next)){auto frame=std::make_unique<SurfaceFlight::Frame>(*trajectory_->live_);frame->eva=next->player;commitSurface(std::move(next),std::move(frame));return true;}if(inside)return false;}
+  if(surfaceActive_){auto next=std::make_unique<surface::State>(*surface_);bool inside=surface::insideRoom(*next);if((surface::nearName(*next)&&surface::nameChange(*next,1))||(surface::nearLocker(*next)&&surface::lockerChange(*next,1)>=0)||surface::habitatContext(*next)||surface::roomContext(*next)||surface::beaconContext(*next)){auto frame=std::make_unique<SurfaceFlight::Frame>(*trajectory_->live_);frame->eva=next->player;commitSurface(std::move(next),std::move(frame));return true;}if(inside)return false;}
   bool changed=physicalChange([&](SurfaceFlight::Frame&f){return f.ship.context(surface_->world,f.eva);});
   if(changed)surfaceActive_=true;return changed;
  }

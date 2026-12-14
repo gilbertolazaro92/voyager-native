@@ -1,0 +1,128 @@
+{
+  "id": "198",
+  "tag": "ronda-198",
+  "closure": "cierres/RONDA-198.md",
+  "shared_owners": true,
+  "changed": "Baliza B-03 en primeras visitas heladas ampliadas: sensor enterrado, excavación, recuperación y montaje físicos, reservas y persistencia Native39. Lectura meteorológica local, sin inventario alternativo ni adopción de mundos históricos.",
+  "not_tested": "EM250/Voidmusl, FPS/audio/mando físicos, SDL i686/sanitizado, campaña Web completa. Arte B03 nativo adaptado; sin avisos globales de nieve ni bitácora L07 de rumbo. Jugable entregado196 no incluye198. App completo (sólo sintaxis y guardia de rechazo39 en demo). Suite histórica52 no ejecutada: corpus beacon-1.6.7 ausente; se usa oráculo original1750 nuevo y pruebas198 de integración, sin modificar aserciones52.",
+  "risks": "Native39 requiere lector198; superficie histórica permanece sin baliza. Se integra B03 sobre reservas/líquidos nativos, no paridad global fieldLayout. Sin fortalezas/oleadas/F0.",
+  "next": "Continuar contenido ordinario pendiente y señales/avisos B03, preservando partidas; optimización posterior por prioridad del usuario.",
+  "planning_note": "PREVIO198 antesproducto. Integrar kernelice_beacon existente en consumidorREALFresh/SurfaceFlight/Return, no móduloaislado. Mayorbloqueprudente B03físico conpersistencia+protecciones+hints+representación. Version39wrapper sobre31..38 noanidado; geometríafit canónica sobrecrustnatural, biomaeligibilidad yfuentesoriginal1750. Estadofield/carried/online ambientalnoitemportable; cieloonline enrecordtipado, tiempoactual capturado; sin premio/spend/recurso duplicado. Apoyoprotegido antesdespuésyreservasfundación/amarre. Antiguosbyteexactos noinferencia, fuera frozenampliadonooptin. Oráculooriginalice_beacon sobre snapshotsnativos+fixtureshistóricosCPU. QA completafresh64/i686/ASanUBSan, typed/CRC/OOM/IO/CAS/DirectorySync, old197Native/Journey yviajes/revisitas/S0, escenaSDLrealE/minería/foco/pausa/pad/F5/reload/exit. Avisosglobales+rumboL07pendientessiguiente, noseprometecompletoB03. No paqueterutina niDrive. Revisióndeseguridad198: demoApp debe rechazarmeta.beacon igualqueinteriores/N01paranoperderestadoalguardar; únicoajustemain guardiaderechazo, noUI/contentdemofalsa. SintaxisAppenQA humo. ReservasB03 originales inclusivas a68: extiendereservaN01conflaginclusive defaultfalseparapreservarhistóricos; lector yfundación usanidénticafronteraevitandosaveslegalesrechazados.",
+  "qa_reason": "Nueva geometría ambiental y estado persistente compartidos requieren matriz completa.",
+  "changes": [
+    "rounds/000198-ice-beacon.json",
+    "src/beacon_record.hpp",
+    "src/beacon_surface.hpp",
+    "src/beacon_runtime.hpp",
+    "src/beacon_art.hpp",
+    "src/state.hpp",
+    "src/surface_state.hpp",
+    "src/surface_new_game.hpp",
+    "src/surface_runtime.hpp",
+    "src/surface_flight_owner.hpp",
+    "src/expedition_handoff.hpp",
+    "src/return_flight.hpp",
+    "src/ground_surface_view.hpp",
+    "src/habitat_foundation.hpp",
+    "src/journey_host.hpp",
+    "src/journey_visual.hpp",
+    "src/build_identity.hpp",
+    "tests/beacon198_tests.cpp",
+    "tests/beacon198_sdl_tests.cpp",
+    "tools/check-beacon198.py",
+    "tools/oracle-beacon198.cjs",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.50.md",
+    "reference/active-version.json",
+    "src/journey_recovery_index.hpp",
+    "src/main.cpp",
+    "src/habitat_survey.hpp"
+  ],
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.169.0-linux-i686.zip": "ba21d1a406c83727109a9cbf5093475415a8fe2967417b60d448c1bd18afd19d",
+    "/home/user/entregas/voyager-native-0.193.0-linux-i686.zip": "962d7b8859284c67f59749451638d2a9c75001f9972f5b4cdc5a1974ba25e34f",
+    "/home/user/entregas/voyager-native-0.196.0-linux-i686.zip": "bfde2c8d4697eca9959a45a3b9232200c1a6b343a713a7e935f54484b212066f"
+  },
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "beacon198-oracle",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-beacon198.py",
+          "oracle",
+          "{scratch}"
+        ],
+        "expect": "BEACON198_ORACLE_PASS",
+        "timeout": 3600
+      }
+    ],
+    "normal": [
+      {
+        "name": "beacon198-native",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-beacon198.py",
+          "native",
+          "{scratch}"
+        ],
+        "expect": "BEACON198_NATIVE_PASS",
+        "timeout": 3600
+      }
+    ],
+    "i686": [
+      {
+        "name": "beacon198-i686",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-beacon198.py",
+          "i686",
+          "{scratch}"
+        ],
+        "expect": "BEACON198_I686_PASS",
+        "timeout": 3600
+      }
+    ],
+    "sanitizadores": [
+      {
+        "name": "beacon198-sanitizers",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-beacon198.py",
+          "sanitizers",
+          "{scratch}"
+        ],
+        "expect": "BEACON198_SANITIZERS_PASS",
+        "timeout": 3600
+      }
+    ],
+    "sdl_gl": [
+      {
+        "name": "beacon198-sdl",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-beacon198.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "BEACON198_SDL_PASS",
+        "timeout": 3600
+      }
+    ],
+    "humo": [
+      {
+        "name": "beacon198-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-beacon198.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "BEACON198_SMOKE_PASS",
+        "timeout": 3600
+      }
+    ]
+  }
+}

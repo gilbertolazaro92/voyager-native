@@ -2,6 +2,7 @@
 #include "actor_feedback.hpp"
 #include "core.hpp"
 #include "habitat_record.hpp"
+#include "beacon_record.hpp"
 #include "habitat_visit.hpp"
 #include "habitat_locker.hpp"
 #include "habitat_name.hpp"
@@ -203,6 +204,7 @@ inline void saveConfig(const Config &c) {
 // continuation. v12 natural relief stamp. v11 finite boot marks. v8 access; v9 generated flora; v10
 // planted trees with exact growth time.
 struct SaveMeta {
+  std::optional<beacon198::Record> beacon;
   std::optional<std::string> habitatName; //167 per-world, not player/region identity.
   std::optional<Inventory> habitatLocker; //166 environmental stock, not portable Session storage.
   std::optional<habitat165::Visit> habitatVisit;
@@ -240,6 +242,7 @@ struct SaveMeta {
 };
 struct SaveRecord {
   int version = 1, cols = 0, rows = 0;
+  int beaconLayout = 0; //39 wraps complete31..38 once.
   int habitatNameLayout = 0; //38 wraps only35/36/37.
   int habitatLockerLayout = 0; //37 inner exactly35 or36.
   bool habitatVisitLayout = false; //36 requires exactly35 inside, never recursive36.
@@ -269,9 +272,20 @@ inline void validateHabitatVisit(const SaveMeta&m){
  if(!m.habitatVisit)return;habitat165::validate(*m.habitatVisit);
  if(!m.habitat||m.habitat->t!=1||!m.access||!m.access->access.free()||!m.returns||!m.returns->first.enabled||m.returns->first.phase||!m.returns->second.enabled||m.returns->second.health<=0||(m.rooms&&m.rooms->inside))throw std::runtime_error("Habitat visit has no free completed owner");
 }
+inline void validateBeacon(const SaveMeta&m,const std::vector<size_t>&broken={}){
+ if(!m.beacon)return;if(!m.origin||!m.ruins)throw std::runtime_error("B03 missing full origin/exteriors");auto base=regenerate(m.identity);beacon198::validate(*m.beacon,base,*m.origin,*m.ruins);
+ if(m.habitat&&beacon::beaconReserve(base.world,m.beacon->site,m.habitat->x,68))throw std::runtime_error("N01 overlaps B03 reserve");
+ for(auto k:broken)if(k>=base.world.tiles.size()||beacon198::foot(base.world,&*m.beacon,int(k%base.world.cols),int(k/base.world.cols),base.world.surface))throw std::runtime_error("B03 protected support excavated");
+}
 inline SaveRecord parsePrototype(const std::string &raw) {
   if (raw.size() > 4 * 1024 * 1024)
     throw std::runtime_error("Save too large");
+  if(raw.rfind("VOYAGER-NATIVE-PROTOTYPE 39\n",0)==0){
+    auto end=raw.find("\nNATIVE_BYTES ");if(end==std::string::npos)throw std::runtime_error("Missing B03 payload");auto line=raw.find('\n',end+1);if(line==std::string::npos)throw std::runtime_error("Missing B03 bytes");std::string tag;size_t bytes;uint64_t checksum;std::istringstream h(raw.substr(end+1,line-end-1));
+    if(!(h>>tag>>bytes>>checksum)||tag!="NATIVE_BYTES"||!bytes||bytes!=raw.size()-line-1)throw std::runtime_error("Invalid B03 size");h>>std::ws;if(!h.eof())throw std::runtime_error("Trailing B03 header");auto inner=raw.substr(line+1);std::istringstream ih(inner);int version=0;ih>>tag>>version;
+    if(!ih||tag!="VOYAGER-NATIVE-PROTOTYPE"||version<31||version>38||saveChecksum(raw.substr(0,end)+"\n"+inner)!=checksum)throw std::runtime_error("Invalid B03 inner/checksum");auto r=parsePrototype(inner);std::istringstream ext(raw.substr(28,end-28));auto rec=beacon198::read(ext,r.cols,r.rows);ext>>std::ws;if(!ext.eof())throw std::runtime_error("Trailing B03 fields");
+    if(!r.meta.origin||!r.meta.ruins)throw std::runtime_error("B03 missing origin");rec.site=beacon198::canonical(rec,regenerate(r.meta.identity),*r.meta.origin,*r.meta.ruins);r.meta.beacon=std::move(rec);validateBeacon(r.meta,r.broken);r.beaconLayout=r.version;r.version=39;return r;
+  }
   if(raw.rfind("VOYAGER-NATIVE-PROTOTYPE 38\n",0)==0){
     auto end=raw.find("\nNATIVE_BYTES ");if(end==std::string::npos)throw std::runtime_error("Missing name payload");std::istringstream ext(raw.substr(28,end-28));std::string tag,name;int rev;
     if(!(ext>>tag>>rev>>std::quoted(name))||tag!="HABNAME38"||rev!=1||!habitat167::canonical(name))throw std::runtime_error("Invalid name row");ext>>std::ws;if(!ext.eof())throw std::runtime_error("Trailing name fields");
@@ -650,6 +664,9 @@ inline SaveRecord readPrototype(const std::filesystem::path &path) {
 }
 inline std::string serializePrototype(const World &w, const Player &p, const int *bag,
                                       const SaveMeta *metadata = nullptr) {
+  if(metadata&&metadata->beacon){
+    validateBeacon(*metadata);auto old=*metadata;old.beacon.reset();auto inner=serializePrototype(w,p,bag,&old);auto base=parsePrototype(inner);if(base.version<31||base.version>38)throw std::runtime_error("B03 requires complete31..38");validateBeacon(*metadata,base.broken);std::ostringstream head;head<<std::setprecision(17)<<"VOYAGER-NATIVE-PROTOTYPE 39\n";beacon198::write(head,*metadata->beacon,w.cols,w.rows);auto prefix=head.str();auto out=prefix+"NATIVE_BYTES "+std::to_string(inner.size())+" "+std::to_string(saveChecksum(prefix+inner))+"\n"+inner;if(out.size()>4*1024*1024)throw std::runtime_error("B03 size limit");return out;
+  }
   if(metadata&&metadata->habitatName){
     validateHabitatName(*metadata);auto old=*metadata;old.habitatName.reset();auto inner=serializePrototype(w,p,bag,&old);int v=parsePrototype(inner).version;if(v<35||v>37)throw std::runtime_error("Name requires Native35/36/37");std::ostringstream head;head<<"VOYAGER-NATIVE-PROTOTYPE 38\nHABNAME38 1 "<<std::quoted(*metadata->habitatName)<<'\n';auto prefix=head.str();auto out=prefix+"NATIVE_BYTES "+std::to_string(inner.size())+" "+std::to_string(saveChecksum(prefix+inner))+"\n"+inner;if(out.size()>4*1024*1024)throw std::runtime_error("Name size limit");return out;
   }
@@ -944,6 +961,8 @@ inline void savePrototype(const std::filesystem::path &path, const World &w, con
 }
 inline void applyPrototype(SaveRecord r, World &w, Player &p, int *bag,
                            SaveMeta *metadata = nullptr) {
+  if(r.version==39){if(!metadata||!r.meta.beacon||r.beaconLayout<31||r.beaconLayout>38)throw std::runtime_error("Invalid typed B03 owner");validateBeacon(r.meta,r.broken);r.version=r.beaconLayout;}
+  else if(r.meta.beacon||r.beaconLayout)throw std::runtime_error("Unexpected B03 extension");
   rooms::validateCash(r.meta.credits,r.meta.rooms?&*r.meta.rooms:nullptr,r.meta.ruins?&*r.meta.ruins:nullptr,r.meta.origin?std::optional<uint32_t>{catalog::originBody(*r.meta.origin).seed}:std::nullopt);
   if(r.version==38){if(!metadata||!r.meta.habitatName||r.habitatNameLayout<35||r.habitatNameLayout>37)throw std::runtime_error("Invalid typed name owner");validateHabitatName(r.meta);r.version=r.habitatNameLayout;}
   else if(r.meta.habitatName||r.habitatNameLayout)throw std::runtime_error("Unexpected name extension");

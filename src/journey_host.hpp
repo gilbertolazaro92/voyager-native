@@ -13,6 +13,7 @@
 #include "journey_bench.hpp"
 #include "habitat_art.hpp"
 #include "vestige_exterior_art.hpp"
+#include "beacon_art.hpp"
 #include "journey_room_art.hpp"
 #include "journey_habitat_art.hpp"
 #include "hardware_report.hpp"
@@ -364,6 +365,7 @@ public:
       if(q.id==v.recovery().selected){rect(p.first-12,p.second-22,25,2,0xf4cf82ff);text("#"+std::to_string(q.id),p.first+14,p.second-22,0xf4cf82ff);}
      }
     }
+    if(v.beacon())beacon198::draw(w,*v.beacon(),cx,cy,674,445,emit);
     if(v.ruins())ruins::draw(w,*v.ruins(),cx,cy,674,445,emit);
     if(v.geodes())vesper::draw(w,*v.geodes(),cx,cy,674,445,emit);
     prairie::draw(v.prairie(),w,cx,cy,674,445,emit);sail::draw(v.sails(),w,cx,cy,674,445,emit);

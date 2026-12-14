@@ -10,6 +10,7 @@
 // Legacy frame-only branch remains compatible;113 adds explicit complete initial
 // State/tick and Journey5 consumption through the actual PC scene.
 #include "habitat_interior.hpp"
+#include "beacon_runtime.hpp"
 namespace vy::expedition {
 class StationArchive; //076 reads/restores frozen history ONLY, never a public flight import.
 class JourneyArchive; //078 unified record; no exposed physical-frame setter.
@@ -23,7 +24,7 @@ class SurfaceFlight {
   std::string raw,name;World world;SaveMeta meta;Player player;surface::Habitat habitat;surface::Systems systems;
   explicit Surface(const std::string&bytes):raw(bytes){
    auto record=parsePrototype(bytes);
-   if(record.version<24||record.version>38||!record.meta.access||!record.meta.inventory||!record.meta.cargoHold)throw std::runtime_error("Surface flight requires complete native24to38");
+   if(record.version<24||record.version>39||!record.meta.access||!record.meta.inventory||!record.meta.cargoHold)throw std::runtime_error("Surface flight requires complete native24to39");
    auto staged=surface::restore(record);name=staged.natural.name;world=std::move(staged.world);meta=std::move(staged.meta);player=staged.player;habitat=std::move(staged.habitat);systems=std::move(staged.systems);
   }
  };
@@ -161,7 +162,7 @@ public:
  bool context(){
   if(!ground_)return transact([&](Frame&f){return f.ship.context(surface_->world,f.eva);});
   if(ground_->rescue.phase||(ground_->roomChest>=0||ground_->roomGate.modal))return false;
-  {auto next=std::make_unique<surface::State>(*ground_);bool inside=surface::insideRoom(*next);if((surface::nearName(*next)&&surface::nameChange(*next,1))||(surface::nearLocker(*next)&&surface::lockerChange(*next,1)>=0)||surface::habitatContext(*next)||surface::roomContext(*next)){auto frame=std::make_unique<Frame>(*live_);frame->eva=next->player;commitGround(std::move(next),std::move(frame));return true;}if(inside)return false;}
+  {auto next=std::make_unique<surface::State>(*ground_);bool inside=surface::insideRoom(*next);if((surface::nearName(*next)&&surface::nameChange(*next,1))||(surface::nearLocker(*next)&&surface::lockerChange(*next,1)>=0)||surface::habitatContext(*next)||surface::roomContext(*next)||surface::beaconContext(*next)){auto frame=std::make_unique<Frame>(*live_);frame->eva=next->player;commitGround(std::move(next),std::move(frame));return true;}if(inside)return false;}
   auto frame=std::make_unique<Frame>(*live_);bool changed=frame->ship.context(world(),frame->eva);if(!changed)return false;
   auto next=std::make_unique<surface::State>(*ground_);syncGround(*next,*frame);commitGround(std::move(next),std::move(frame));return true;
  }

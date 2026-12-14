@@ -21,7 +21,8 @@ inline Signal summary(const catalog::Origin&o,int width,const recovery::Row&r,bo
 inline void interior(Signal&s,const rooms::Record*r){if(auto*l=rooms::locator(r,s.key.id)){s.kind="interior "+r->guards.at(size_t(l->site)).kind+" / camara "+std::to_string(l->site);s.depth=0;s.anchor.reset();}}
 inline std::vector<Signal> inert(const std::string&raw){
  size_t at=raw.find("\nRETURN19 ");if(at==std::string::npos)return {};
- std::istringstream header(raw.substr(0,raw.find('\n',raw.find('\n')+1)));std::string tag;int native=0,width=0,height=0;uint32_t seed=0;header>>tag>>native>>seed>>width>>height;
+ auto baseAt=raw.rfind("VOYAGER-NATIVE-PROTOTYPE ");if(baseAt==std::string::npos)throw std::runtime_error("Recovery index missing Native header");
+ auto first=raw.find('\n',baseAt);std::istringstream header(raw.substr(baseAt,raw.find('\n',first+1)-baseAt));std::string tag;int native=0,width=0,height=0;uint32_t seed=0;header>>tag>>native>>seed>>width>>height;
  size_t c=raw.find("\nCATALOG26 ");if(c==std::string::npos)c=raw.find("\nCATALOG25 ");if(c==std::string::npos)throw std::runtime_error("Recovery index lacks origin");
  std::istringstream provenance(raw.substr(c+1,raw.find('\n',c+1)-c-1));catalog::Origin o;int rev=0;provenance>>tag>>rev>>o.systemSeed>>o.body;o.recipe=tag=="CATALOG26"?2:1;
  if(rev>=3){catalog::StellarOrigin star;provenance>>star.galaxySeed>>star.star;o.stellar=star;}if(rev==4){int v=0,w=0;uint32_t s=0;provenance>>v>>s>>w;o.surfaceWidth=w;}

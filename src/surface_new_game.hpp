@@ -1,5 +1,6 @@
 #pragma once
 #include "surface_state.hpp"
+#include "beacon_surface.hpp"
 #include "catalog_surface_game.hpp"
 //117 Shared CPU recipe lifted verbatim from App::newGame116. Fresh games ONLY;
 // no loader, legacy activation, runtime tick or restored terrain enters here.
@@ -64,6 +65,7 @@ inline FreshGame prepareFresh(const Config&config,const std::optional<catalog::O
   if(origin&&meta.iolite&&config.catalogWatch&&meadow::available(*origin)){meta.meadow=meadow::generate(planet,*origin,landing,*meta.heat,*meta.iolite);meadow::append(meta.combat->robots,*meta.meadow);}
   if(origin&&meta.iolite&&config.catalogProbe&&probes::available(*origin)){meta.probes=probes::generate(planet,*origin,landing,*meta.heat,*meta.iolite);meta.combat->post=probes::place(planet,*origin,landing);meta.combat->robots=probes::roster(planet,*origin,landing);}
   if(exteriors){if(!origin||!meta.geodes||!meta.iolite)throw std::runtime_error("Missing exterior origin/geology");meta.ruins=ruins::generate(planet,*origin,landing,*meta.heat,*meta.iolite,*meta.geodes,origin->stellar&&origin->stellar->star==0?2:1);ruins::install(next,*meta.ruins);}
+  if(exteriors)meta.beacon=beacon198::generate(planet,next,*origin,landing,*meta.heat,*meta.iolite,*meta.geodes,*meta.ruins,*meta.water);
   return {std::move(planet),std::move(next),eva,{},std::move(meta)};
 }
 // All existing systems are materialized before capture, just as App installation.
