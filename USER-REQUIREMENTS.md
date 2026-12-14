@@ -1,3 +1,11 @@
+# Orden vigente posterior196 — contenido primero y entrega i686 solicitada
+
+El usuario prioriza contenido jugable y pospone optimización hasta integrar los sistemas. Pedido: compilar la última cerrada196 a i686, guardar enDrive y continuar implementaciones. Entrega196 completada y cotejada (tamaño/MD5 remoto); no repetir subida ni borrar entregas previas. No implica compilar197 automáticamente. Conservar simulación, arte y partidas; corregir bloqueos o fallos de integridad durante contenido. UI general sigue pausada, accesibilidad descartada; fortalezas/oleadas/F0 aplazadas y S0 normal incluida.
+
+Bloque197: anfitriones de vestigiosL07/D12 para primeras visitasG00, sobre reservas nativas de ancho base y con sustitutos deterministas. Versionar receta de geometría; nunca alterar mundos históricos al cargar. Reutilizar interiores/stock/CR autorizados, sin bases especiales ni obsequios nuevos. Matriz completa por geometría persistente y compatibilidad; cierre único ligero. No declarar Sol completo, paridad global ni hardware probado.
+
+## Órdenes anteriores — las prioridades posteriores prevalecen
+
 # Orden vigente196 — siguiente ronda y contadorFPS sin solapamientos
 
 El usuario pide seguir implementando bloques amplios hasta el límite seguro y añadir contadorFPS alHUD sin cubrir elementos existentes. Excepción concreta a la interfaz general pausada: placa superior central propia y reservada, cadencia real de presentación, muestreo estable, formato legible incluso<10FPS y reinicio alvolver del foco. Sin alterar simulación/partidas ni ocultar controles; se oculta junto alHUD tras paneles. No atribuir mejora de rendimiento al mero contador. Mantener prioridad EM250 y sin nueva distribución rutinaria.

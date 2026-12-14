@@ -63,7 +63,7 @@ inline FreshGame prepareFresh(const Config&config,const std::optional<catalog::O
   meta.combat=combat::Field{};meta.combat->enabled=true;meta.combat->post=origin?std::optional<combat::Post>{}:combat::place(planet,ship::foot(next,landing));meta.combat->patrolEnabled=true;meta.combat->robots=origin?catalog::surfaceRoster(planet,landing,*origin):combat::createRoster(next,(planet.options.type=="scorched"||planet.options.type=="frozen")?2:0,ship::foot(next,landing),meta.combat->post);
   if(origin&&meta.iolite&&config.catalogWatch&&meadow::available(*origin)){meta.meadow=meadow::generate(planet,*origin,landing,*meta.heat,*meta.iolite);meadow::append(meta.combat->robots,*meta.meadow);}
   if(origin&&meta.iolite&&config.catalogProbe&&probes::available(*origin)){meta.probes=probes::generate(planet,*origin,landing,*meta.heat,*meta.iolite);meta.combat->post=probes::place(planet,*origin,landing);meta.combat->robots=probes::roster(planet,*origin,landing);}
-  if(exteriors){if(!origin||!meta.geodes||!meta.iolite)throw std::runtime_error("Missing exterior origin/geology");meta.ruins=ruins::generate(planet,*origin,landing,*meta.heat,*meta.iolite,*meta.geodes);ruins::install(next,*meta.ruins);}
+  if(exteriors){if(!origin||!meta.geodes||!meta.iolite)throw std::runtime_error("Missing exterior origin/geology");meta.ruins=ruins::generate(planet,*origin,landing,*meta.heat,*meta.iolite,*meta.geodes,origin->stellar&&origin->stellar->star==0?2:1);ruins::install(next,*meta.ruins);}
   return {std::move(planet),std::move(next),eva,{},std::move(meta)};
 }
 // All existing systems are materialized before capture, just as App installation.

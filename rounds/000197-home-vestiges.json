@@ -1,0 +1,123 @@
+{
+  "id": "197",
+  "tag": "ronda-197",
+  "closure": "cierres/RONDA-197.md",
+  "shared_owners": true,
+  "planning_note": "PLANPREVIO197. PrioridadposteriorusuarioCONTENIDOantesoptimizar. Build/Drive196 ya completadofuera Git, no repetir. Nuevo contenido: G00/Sol primeras visitas perfiladas explicitashorizons/exteriors eligen anfitriones L07/D12 mediante sponsors+fallback original1750sobre terrenosBASE y reservas NATIVAS inmutables; no invocarfieldLayoutWeb ni generar/instalarSelene/fortalezas. Primero preferido luegoorden de catálogo,canHostlabantesdome; excluirfortalezas deliberadamente. Representantesensitio físicamenteválido, noen todosmundos, probabilidadordinariaenresto. Integrar recetageometría2 sellada enVESTIGES31 2: lectoracepta1/2,normaliza identidadsegúnrecetaguardada; antiguas1inmutables/nooptinalcargar. Receta2sóloG00 y origenperfiladoexplícito; fueraG00conserva1. MismosNative31..38envoltorios, lectorviejo rechaza rev2; documentar requerir197. Nuevo contenido reusa interiors/custodios/cajas/CR/diálogoyaexistentes, sin duplicar recursos. No rediseñarUI ni alterar combate/paquetes/renombrado. Extra-horizontes yausa vestigeBudget enkernel157: NO recontarlocomoimplementación nueva. OraclehomeHosts(originalfunctionbodyintacto)+sponsors/canHost/placeVestigesJSoriginal sobre snapshotsnativos exportados, hashfuentes145; kernelgeometry157oracleprevio96sin cambios. Matriz porque geometría ambientalguardada: CPU64/i686/san+validaciónbaselines196, malformedrev/tipado/CRC/IO/OOM/publicación; SDLprimeraccesorealpuerta ysave/reload/interior/cofres/salida/límites/generationfences; humo. ConservarZIP169/193/196; sin nuevojugable197. Cierreligero14líneas commit/tag. Si resultado no cabe reducirbloque antes de relajarQA. QAprimera197-jrlop46t: oráculo+CPU64+i686+ASanUBSanPASS reales; SDLfallóaserciónsalida delarnés. No cambiarruntime niCPU/oráculo. Para NOrepetir matriz costosa, verificarSHAlogs+inputsantesdespués completos y permitir SÓLOtestSDL197 yverificadornuevo como diferencias; SDLyhumo rerunfresh. Verificación se etiqueta VERIFIED_REUSE, NO ejecuciónnueva. DiagnósticoSDL: canalpasscode161 automático era precondición omitida; nofalloproducto. Arnés197 ahora contesta porSDL yusa targetsactualesGUI182, pad+salidafísica. Regresiónpre161obsoleta sustituida porconsole182literal salvoidentidad; verificador normaliza SÓLOesas3líneasdelrunnercontraSHAanterior. Evidenciamatrizprevia persistente enqa197/matriz-previa, sinELF. Runtime/CPU/oráculos no cambiaron.",
+  "changed": "Primeras visitas G00: selección determinista de anfitriones L-07/D-12 con sustitución si no cabe la huella, sobre reservas nativas. Receta de geometría2 persistente; mundos históricos no se regeneran ni reciben contenido al cargar.",
+  "not_tested": "EM250/Atom/GMA950 físicos, FPS/audio/mando físicos, SDL i686/sanitizado, campaña completa, Sol/Selene/B03 completos ni paridad global. Jugable entregado196 no incluye197.",
+  "risks": "VESTIGES31 revisión2 requiere lector197; no migrar partidas antiguas ni prometer representante donde ningún suelo lo admite. Reservas nativas difieren de Web y fortalezas siguen excluidas.",
+  "next": "Continuar contenido jugable ordinario y sistemas especiales pendientes, preservando mundos/recursos; optimización global después por nueva prioridad del usuario.",
+  "changes": [
+    "rounds/000197-home-vestiges.json",
+    "src/vestige_surface.hpp",
+    "src/vestige_home.hpp",
+    "src/surface_new_game.hpp",
+    "src/build_identity.hpp",
+    "tests/home197_tests.cpp",
+    "tests/home197_sdl_tests.cpp",
+    "tools/oracle-home197.cjs",
+    "tools/check-home197.py",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.50.md",
+    "reference/active-version.json",
+    "tests/home197_frozen_export.cpp",
+    "tools/reuse-home197.py"
+  ],
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.169.0-linux-i686.zip": "ba21d1a406c83727109a9cbf5093475415a8fe2967417b60d448c1bd18afd19d",
+    "/home/user/entregas/voyager-native-0.193.0-linux-i686.zip": "962d7b8859284c67f59749451638d2a9c75001f9972f5b4cdc5a1974ba25e34f",
+    "/home/user/entregas/voyager-native-0.196.0-linux-i686.zip": "bfde2c8d4697eca9959a45a3b9232200c1a6b343a713a7e935f54484b212066f"
+  },
+  "qa_reason": "Geometría nueva persistente en mismo registro autoritativo; revisión compartida exige matriz completa, no sólo presentación. Baselines196byteexactos, reloj/recursos/regresiones deinteriores, oracleoriginalsnapshots explícitos, OOM/IO ySDL real.",
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "home197-oracle-verified-reuse",
+        "argv": [
+          "{python}",
+          "{root}/tools/reuse-home197.py",
+          "/home/user/qa197/matriz-previa",
+          "oracle",
+          "0a8c2ae93cc3074932a6db7ffe9cb58929c47de1a260046dd67fc71a64494aee",
+          "80953fba02691cd25fc70f13def136651ef44fc5dbbfd332ee4287d67cf79c7a"
+        ],
+        "expect": "HOME197_ORACLE_VERIFIED_REUSE_PASS",
+        "timeout": 60
+      }
+    ],
+    "normal": [
+      {
+        "name": "home197-native-verified-reuse",
+        "argv": [
+          "{python}",
+          "{root}/tools/reuse-home197.py",
+          "/home/user/qa197/matriz-previa",
+          "native",
+          "ba63b507f1f6a247f479f21e919865bf20de7d54f082ac8c0545e0b2998f2ba7",
+          "80953fba02691cd25fc70f13def136651ef44fc5dbbfd332ee4287d67cf79c7a"
+        ],
+        "expect": "HOME197_NATIVE_VERIFIED_REUSE_PASS",
+        "timeout": 60
+      }
+    ],
+    "i686": [
+      {
+        "name": "home197-i686-verified-reuse",
+        "argv": [
+          "{python}",
+          "{root}/tools/reuse-home197.py",
+          "/home/user/qa197/matriz-previa",
+          "i686",
+          "9d1a5c764f7ceacff92a1071c963cf8986351d4ecbc6d50b305ce2cb7f1a5e29",
+          "80953fba02691cd25fc70f13def136651ef44fc5dbbfd332ee4287d67cf79c7a"
+        ],
+        "expect": "HOME197_I686_VERIFIED_REUSE_PASS",
+        "timeout": 60
+      }
+    ],
+    "sanitizadores": [
+      {
+        "name": "home197-sanitizers-verified-reuse",
+        "argv": [
+          "{python}",
+          "{root}/tools/reuse-home197.py",
+          "/home/user/qa197/matriz-previa",
+          "sanitizers",
+          "490501ed15fac699f7c67a956f18f934faa6508b20732cae942e4f8ad71adc94",
+          "80953fba02691cd25fc70f13def136651ef44fc5dbbfd332ee4287d67cf79c7a"
+        ],
+        "expect": "HOME197_SANITIZERS_VERIFIED_REUSE_PASS",
+        "timeout": 60
+      }
+    ],
+    "sdl_gl": [
+      {
+        "name": "home197-sdl",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-home197.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "HOME197_SDL_PASS",
+        "timeout": 3600
+      }
+    ],
+    "humo": [
+      {
+        "name": "home197-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-home197.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "HOME197_SMOKE_PASS",
+        "timeout": 3600
+      }
+    ]
+  }
+}

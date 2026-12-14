@@ -1,3 +1,9 @@
+#197 — contenido jugable: anfitrionesL07/D12 en primeras visitasG00
+
+Prioridad explícita posterior196: contenido antes de optimización. Selección original1750 sponsors→canHost→fallbacklab/dome sobre reservas nativas inmutables de ancho base; excluir fortalezas y no introducirfieldLayoutWeb/Selene. Integrar en creación realFreshOrigin/primer destino, no sólo consulta. Sellar VESTIGES31rev2 sóloG00nuevo y conservarrev1literal enpartidas. Baseline196independiente+CPU64/i686/san+oráculoJSsobre reservasnativas+OOM/IO/CAS/corrupción+viajes/revisitasS0+HostGLconentradaF5reloadsalida yregresióncontroles. Sin nuevojugable197. Entrega196i686yaDriveverificada no repetir. Pendientes siguientes: demás contenido ordinario y Sol/especiales autorizados; no optimizar por rutina ni anunciar totalidad.
+
+## Planes anteriores — históricos
+
 #196 — contadorFPS presentado, HUD sin solapamientos
 
 Implementar medidor efímero de cadencia real deSwapWindow, no ticks de simulación: refresco0.5s, decimal<10, esperaFPS-- y reinicio de foco/minimización. Placa lógica204,4,72,12 en hueco superiorcentral; reservar antes de avisos/cobertura, ocultar con paneles. Clásico conserva su espacio existente yF2 con formato común acotado. Mantener main/propietarios/guardados literales195 y no añadir consultasGPU/esperas/IO. QA reloj64/i686/san, reserva de todos los obstáculos y avisos,264RGBAcontra195 fuera deplaca,320/640/960/odd/HiDPI, bucleSDL/Swap real, foco y182literal/humoF5reload. No se cambia otraUI ni se promete soluciónFPS. Próximo: costes medidos del frame principal y validación físicaEM250.

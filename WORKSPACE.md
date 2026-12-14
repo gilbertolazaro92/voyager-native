@@ -1,3 +1,17 @@
+# Voyager Native — fuentes0.197.0 / base1.7.50 parcial
+
+**Prioridad vigente: contenido jugable; optimización después**, por orden posterior del usuario. Interfaz general pausada y accesibilidad descartada; se conserva el contadorFPS196. Fortalezas, oleadas yF0 siguen aplazados; S0 ordinaria no está excluida.
+
+197 conecta la selección de anfitriones de **L-07/D-12 en nuevas primeras visitas de G00**: preferencia determinista, sustitución si el relieve no admite la huella y ausencia explícita si no cabe en ningún candidato. Se sondea el terreno de **ancho base**, no el ampliado ni el mundo excavado del jugador. Las reservas son las nativas ya existentes (nave, minerales, fauna y robots); no se instala `fieldLayout` Web, Selene ni fortalezas como efecto secundario. Los sitios usan las puertas, interiores, custodios, cofres y créditos integrados anteriormente. No es Sol completo ni un sistema nuevo de recompensas.
+
+**Partidas:** `VESTIGES31 2` sella la nueva receta sólo al crear exteriors perfiladosG00. El lector conserva también la receta1 y valida cada mundo según su receta guardada. No se regeneran exteriores antiguos, no se amplían horizontes históricos y no se añade contenido al cargar. Los envoltorios Native31–38 yJourney siguen existentes; los lectores anteriores a197 rechazan la revisión2. No abrir una partida nueva197 con un binario196.
+
+QA reproducible en `tools/check-home197.py`: oráculo original1.7.50 de selección/emplazamientos sobre reservas nativas explícitas (incluye sustitutos, ningún candidato y orden de visita); baseline independiente196, CPU64/i686/ASanUBSan, corrupción/IO/OOM, viajes/revisitas/S0 yHost SDL/GL real con carga–entrada–F5–recarga–salida. El cierre `cierres/RONDA-197.md` es la autoridad de resultados, no esta descripción del contrato. No se afirma paridad global Web ni prueba físicaEM250.
+
+**Último jugable entregado:196 i686**, compilado a petición y verificado enDrive: [descargar](https://drive.google.com/file/d/15TBy-7MC6oCMirFVK1MAh-DH_5dUm2Fs/view). ZIP4093818bytes, SHA256`bfde2c8d4697eca9959a45a3b9232200c1a6b343a713a7e935f54484b212066f`; requiereGLIBC2.38/GLIBCXX3.4.32/SSE2, EM250/Voidmusl no probados. **No incluye197**. Se conservan entregas anteriores; sin nueva distribución197 ni respaldo completo rutinario.
+
+## Historial anterior (prioridades y pendientes de su fecha)
+
 # Voyager Native — estado de fuentes0.196.0
 
 Fuentes **0.196.0 / base1.7.50 parcial**. **Prioridad: rendimiento del juego principal en EM250; interfaz general pausada**, con la excepción explícita del contadorFPS solicitado196. El HUD normal muestra **FPS** en una placa propia superior central (204,4,72,12 sobre visor480x270), separada de ubicación/reloj, salud, combustible y controles. El espacio se reserva antes de colocar avisos y cobertura ambiental. Se oculta junto con el HUD al abrir paneles/pausa/cierre; no se superpone a éstos. El HUD clásico conserva su placa existente y leyendaF2, con el mismo formato acotado.
