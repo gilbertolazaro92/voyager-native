@@ -26,7 +26,10 @@ if mode=='audit':
  # Old references remain byteexact against prior closed source; no old oracle repointed.
  oldPaths=subprocess.check_output(['git','ls-tree','-r','--name-only','ronda-203','reference/base1750-source145','reference/BASE-1750-DELTA-145.json','reference/base1750-delta145.tar.xz','tools/oracle-pause202.cjs','tools/oracle-ui203.cjs'],cwd=R,text=True).splitlines()
  for n in oldPaths:assert (R/n).read_bytes()==subprocess.check_output(['git','show','ronda-203:'+n],cwd=R),n
- subset=R/'reference/base1756-source204';expected={r['path']:r['new_sha256']for r in meta['files']if r['status']!='same'and r['path']not in ('index.html','voyager.xdc')};got={str(p.relative_to(subset)):sha(p)for p in subset.rglob('*')if p.is_file()};assert expected==got and len(got)==32
+ subset=R/'reference/base1756-source204'
+ if not subset.exists():
+  subset=S/'retired-subset204';run('recover-retired-subset',[sys.executable,R/'tools/restore-reference204.py',subset],'REFERENCE204_RESTORED_PASS files=32')
+ expected={r['path']:r['new_sha256']for r in meta['files']if r['status']!='same'and r['path']not in ('index.html','voyager.xdc')};got={str(p.relative_to(subset)):sha(p)for p in subset.rglob('*')if p.is_file()};assert expected==got and len(got)==32
  run('restore-offline-without-cache',[sys.executable,R/'tools/restore-base1756.py',S/'original1756'],'ORIGINAL1756_RESTORED_PASS files=762')
  output={str(p.relative_to(S/'original1756')):sha(p)for p in (S/'original1756').rglob('*')if p.is_file()};assert output=={r['path']:r['new_sha256']for r in meta['files']};assert json.loads((S/'original1756/package.json').read_text())['version']=='1.7.56'
  run('refuse-existing',[sys.executable,R/'tools/restore-base1756.py',S/'original1756'],success=False);assert output=={str(p.relative_to(S/'original1756')):sha(p)for p in (S/'original1756').rglob('*')if p.is_file()}
@@ -39,7 +42,7 @@ if mode=='audit':
   else:raise AssertionError(name)
  cpp=S/'identity.cpp';cpp.write_text('#include "src/build_identity.hpp"\n#include <string>\n#include <iostream>\nint main(){if(std::string(vy::build::base)!="1.7.56"||std::string(vy::build::version)!="0.204.0")return 1;std::cout<<VY_BUILD_TITLE<<" BASE1756_IDENTITY_PASS\\n";}\n');run('identity-build',['g++','-std=c++17','-I',R,cpp,'-o',S/'identity']);run('identity',[S/'identity'],'BASE1756_IDENTITY_PASS')
 elif mode=='native':
- Z=Path('/home/user/entregas/voyager-native-0.201.0-linux-x86_64.zip');assert sha(Z)=='729d7fc62f4688ac2e49c7f1343fc01473cdec4c200701edd524a68f55b736d0'
+ Z=R/'reference/frozen201-data-only.zip';assert sha(Z)=='9bf411712ae3b04e89690520671fa3fd07f141596f24546b20bee9049b5e4f84'
  with zipfile.ZipFile(Z)as z:
   for src,dst in [('selene.native','frozen201.native'),('selene.vyjourney','frozen201.journey')]:
    names=[n for n in z.namelist()if n.endswith('/demo/'+src)];assert len(names)==1;(S/dst).write_bytes(z.read(names[0]))

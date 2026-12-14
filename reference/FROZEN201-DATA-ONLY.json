@@ -1,0 +1,16 @@
+{
+  "source_zip_sha256": "729d7fc62f4688ac2e49c7f1343fc01473cdec4c200701edd524a68f55b736d0",
+  "source_tag": "ronda-201",
+  "fixture_zip_sha256": "9bf411712ae3b04e89690520671fa3fd07f141596f24546b20bee9049b5e4f84",
+  "members": {
+    "voyager-native-0.201.0-linux-x86_64/demo/selene.native": {
+      "bytes": 1465,
+      "sha256": "2a60cca892d0619be43f84542b31570cb6b6cfc024086af6f0c7500805ac8a55"
+    },
+    "voyager-native-0.201.0-linux-x86_64/demo/selene.vyjourney": {
+      "bytes": 2397,
+      "sha256": "f0bccc41a54022bdc7af85d1e5c07b2fb0de4a6efc201d2a57781c181b6f5370"
+    }
+  },
+  "note": "Literal original demo bytes; no executable. Tool paths/hash only changed; tests/src/assertions unchanged."
+}

@@ -25,7 +25,7 @@ if mode=='oracle':
 elif mode in ('native','i686','sanitizers'):
  prior=parent/'pause202-oracle';assert before==json.loads((prior/'inputs.json').read_text())
  # Frozen42 full records from the independently built/preserved201 distribution.
- Z=Path('/home/user/entregas/voyager-native-0.201.0-linux-x86_64.zip');assert sha(Z)=='729d7fc62f4688ac2e49c7f1343fc01473cdec4c200701edd524a68f55b736d0'
+ Z=R/'reference/frozen201-data-only.zip';assert sha(Z)=='9bf411712ae3b04e89690520671fa3fd07f141596f24546b20bee9049b5e4f84'
  with zipfile.ZipFile(Z)as z:
   for src,dst in [('selene.native','frozen201.native'),('selene.vyjourney','frozen201.journey')]:
    names=[n for n in z.namelist()if n.endswith('/demo/'+src)];assert len(names)==1;(S/dst).write_bytes(z.read(names[0]))

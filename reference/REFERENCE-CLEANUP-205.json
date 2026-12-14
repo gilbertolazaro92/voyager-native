@@ -1,0 +1,9 @@
+{
+  "retired_reference": "reference/base1756-source204",
+  "files": 32,
+  "bytes": 720734,
+  "recovery": "python3 tools/restore-reference204.py NEW_DEST",
+  "recovery_verified": "32/32 SHA256 MATCH local pinned commit",
+  "drive_archive": "1XW33jRrq3tg2L4WDkWu5ae8cloV1Wndp",
+  "retained": "All required historical corpora, original137 and delta1750/1756; active1757 subset created in205."
+}
