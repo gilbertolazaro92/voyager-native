@@ -9,6 +9,7 @@ struct Target {
   int x = 0, y = 0;
 };
 struct Tool {
+  FloraSpatialIndex treeIndex207,plantIndex207;
   std::optional<Target> target, ray, completed;
   bool stopped = false, firing = false;
   double progress = 0;
@@ -34,7 +35,9 @@ struct Tool {
       return Target{tree, i, int(std::floor(wrap(xx, w.width()) / TILE)),
                     int(std::floor(yy / TILE))};
     };
-    for (size_t i = trees.size(); i-- > 0;) {
+    const auto& treeCandidates=treeIndex207.candidates(trees,w.width(),x-100,200);
+    for (size_t k = treeCandidates.size(); k-- > 0;) {
+      size_t i=treeCandidates[k];
       const auto &t = trees[i];
       double dx = wrapDelta(t.x, x, w.width()), dy = y - t.y;
       if (t.cut || std::abs(dx) > 100 || dy < -125 || dy > 2)
@@ -49,7 +52,9 @@ struct Tool {
           return make(true, i, t.x, t.y);
       }
     }
-    for (size_t i = plants.size(); i-- > 0;) {
+    const auto& plantCandidates=plantIndex207.candidates(plants,w.width(),x-12,24);
+    for (size_t k = plantCandidates.size(); k-- > 0;) {
+      size_t i=plantCandidates[k];
       const auto &p = plants[i];
       double dx = wrapDelta(p.x, x, w.width()), dy = y - p.y;
       if (p.cut || p.drop.empty() || std::abs(dx) > 12 || dy < -16 || dy > 2)

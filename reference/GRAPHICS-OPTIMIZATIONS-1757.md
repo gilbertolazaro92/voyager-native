@@ -5,13 +5,13 @@ El usuario pregunta si están localizadas las optimizaciones gráficas de las ú
 
 Fuente: clasificación verificada BASE-MIGRATION-1756-204.md y notas originales consolidadas `base1757-source205/docs/IMPLEMENTACION-1.7.37-1.7.57.md`. Código completo original reconstruible offline con `tools/restore-base1757.py NEW_DEST`; no necesita descargar otra vez. El subset1756 retirado se recupera con `tools/restore-reference204.py NEW_DEST` si se necesita aislar la referencia anterior.
 
-| Base | Bloque localizado | Archivos originales principales | Estado nativo205 / comprobación pendiente |
+| Base | Bloque localizado | Archivos originales principales | Estado nativo207 / comprobación pendiente |
 |---|---|---|---|
 |1.7.51|Perfil gráfico independiente, controles de efectos y resolución; límite de presentación30/45/60/ilimitado y calidad adaptativa optativa|src/core/effects.js, src/core/engine.js, src/game/settings_panel.js, src/main.js|Presets/ajustes nativos existentes no equivalen al bloqueWeb completo. Pendiente adaptación. No reintroducir640×360 ni cambiar simulación/entrada. Consultar dudas de nuevos controles/comportamiento.|
 |1.7.52|Reutilizar perfil gráfico, filas geométricas de arco planetario y contextos auxiliares de horizonte|src/core/effects.js, src/core/renderer.js, src/game/land_horizon.js, src/game/render.js|Renombre visualSupremo→Original hecho205. Nativo ya tiene cachés propias; pendiente inventariar correspondencias y portar sólo lo que falta, sin cachés duplicadas.|
-|1.7.53|Buckets circulares para candidatos visibles de árboles y plantas, manteniendo orden original|src/game/vegetation.js, src/game/render.js|Pendiente. JourneyVisual::habitatImage recorre colecciones completas; preservar orden, solapamientos, repeticiones en mundos estrechos y margen de copa/raíces.|
+|1.7.53|Buckets circulares para candidatos visibles de árboles y plantas, manteniendo orden original|src/game/vegetation.js, src/game/render.js|Integrado207 en JourneyVisual::habitatImage: buckets circulares, márgenes520/24, orden y filtros originales, invalidación por valoresx/cantidad/ancho. Appclásico no indexado. Ver FLORA-INDEX-207.md.|
 |1.7.54|Perfilador opcional, ventana240muestras, p95/p99, métricas de render/Strata/candidatos|src/core/diagnostics.js y puntos de medición de engine/render/land_strata|Pendiente; herramienta de medida, no una mejoraFPS por sí misma. Inactivo por defecto, acotado, sin persistencia; salida a terminalLinux, no consola dentro del juego.|
-|1.7.55|Índices por columna para treeNear/treesInColumn y actualización tras plantar/talar/sustituir colecciones|src/game/world.js, src/game/vegetation.js|Pendiente. Localizar consumidor nativo preciso antes de tocar lógica; verificar primer elemento en empate, envoltura, listas reemplazadas y replantado. No confundir búsqueda de render con selección/minado ni cambiar dueños/partidas por atajo.|
+|1.7.55|Índices por columna para treeNear/treesInColumn y actualización tras plantar/talar/sustituir colecciones|src/game/world.js, src/game/vegetation.js|Parcial207:Toolpoint ysoportealsocavar usan candidatos, conservando selección INVERSA nativa, loot ysiembra/compacción posteriores. Noexiste treeNear nativo igual alWeb; siembra/aves/atraque aún sin acelerar. No cambiar empates nativos para copiar otraAPI.|
 |1.7.56|Haz de linterna también en LowLightSurface diurna, misma oclusión|src/game/headlamp_art.js|Es corrección visual, no optimización de rendimiento. JourneySolarLight/LightingGL ya contempla LowLightSurface; pendiente auditoría de equivalencia y rutaApp, no duplicar el parche.|
 |1.7.57|Lema bilingüe de portada|src/game/texts.js|Hecho205. No introduce otro bloque de rendimiento.|
 
@@ -33,3 +33,6 @@ Esta lista localiza todos los bloques documentados51–57. No sustituye una audi
 
 ## Adaptación206
 `JourneyBackground`: mezcla sinStrata temporal/heap, caché1entrada porvalores completos/ancho/foco y112filasRGBA porbiomix/luz/fundido exactos. Mezclador estático también consumido porclima. Bandas/frames/cuerpos anteriores intactos; ≤10KiB extra porHost. Contrato `BACKGROUND-CACHE-206.md`, resultados en cierre206. Adaptación parcial52, no perfil/arcoWeb completo. Próximos53/55 siguen sin implementar.
+
+## Adaptación207
+Render53 yselección/socavación55 indexados con contenido dex comprobado ysin cambiar filtros/art/loot. Otros consumidores55 yAppclásico no indexados. Ver FLORA-INDEX-207.md y cierre207. Prioridad siguiente:auditoría52/56 ydiagnóstico54; opciones51 requieren bloque propio sin cambiar defaults ni simulación.

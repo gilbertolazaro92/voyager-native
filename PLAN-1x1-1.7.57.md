@@ -1,4 +1,4 @@
-# Plan activo — base1.7.57 / fuentes0.206.0, migración parcial
+# Plan activo — base1.7.57 / fuentes0.207.0, migración parcial
 
 ## Orden vigente
 Actualizar a1.7.57, retirar referencias antiguas innecesarias y continuar implementaciones. Orden posterior a205: optimización gráfica como primera prioridad (sustituye contenido antes de optimización). Consultar dudas de diseño/lógica, no autorización archivo por archivo. Fortalezas/oleadas/F0 siguen aplazados; S0 ordinaria incluida; accesibilidad descartada.
@@ -12,6 +12,9 @@ Actualizar a1.7.57, retirar referencias antiguas innecesarias y continuar implem
 
 ## Bloque206
 Contextos auxiliares de fondo integrados: mezcla alloc-free con caché exacta por contenido y112filasRGBA de cielo. Ver `reference/BACKGROUND-CACHE-206.md`. Cierre206 requiere CPU64/i686/SAN, comandos205 yHostRGBA exactos, humo203 conguardar/recargar. No declarar todo52 implementado.
+
+## Bloque207
+Índice circular de render53 y equivalentes de selección/socavación55 integrados, no treeNearWeb inventado. Contrato `reference/FLORA-INDEX-207.md`; verificar comandos/píxeles206, CPU64/32/SAN, OOM, cosecha/replantado y humo203. Otros consumidores55 (siembra/aves/atraque) no acelerados por declaración.
 
 ## Siguientes bloques
 - Selector de partidas: miniaturas reales todavía pendientes. Diseñar captura sin bloquear/contaminar el guardado, límites y publicación segura antes de incorporar datos nuevos. No confundir con migración/importación de partidasWeb.

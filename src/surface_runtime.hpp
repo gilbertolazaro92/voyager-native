@@ -98,7 +98,7 @@ template<class Yield>ToolResult tool(ToolView v,const ToolInput&i,Yield yield,do
    if(out.tile){
     v.water.frost.terrain(v.water,w,wrapi(result->x,w.cols),result->y);
     water::openedLiquids(w,v.water,v.lava,result->y*w.cols+wrapi(result->x,w.cols));v.water.frost.sync(v.water,w);
-    ecology::undermine(w,v.trees,v.plants,v.bag,result->x,result->y);out.excavated=result;
+    ecology::undermine(w,v.trees,v.plants,v.bag,result->x,result->y,&v.flora.treeIndex207,&v.flora.plantIndex207);out.excavated=result;
    }else d.stopped=true;
   }
  }

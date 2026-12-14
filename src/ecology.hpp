@@ -1,6 +1,7 @@
 #pragma once
 #include "inventory.hpp"
 #include "world_generation.hpp"
+#include "flora_spatial_index.hpp"
 namespace vy::ecology {
 // Generated vegetation only: no planting, growth, fire, regrowth or travelling ecology.
 struct State {
@@ -87,16 +88,24 @@ inline Loot collect(generation::Plant &p, Inventory &bag) {
   return out;
 }
 inline Loot undermine(const World &w, std::vector<generation::Tree> &trees,
-                      std::vector<generation::Plant> &plants, Inventory &bag, int tx, int ty) {
+                      std::vector<generation::Plant> &plants, Inventory &bag, int tx, int ty,
+                      FloraSpatialIndex*treeIndex=nullptr,FloraSpatialIndex*plantIndex=nullptr) {
   Loot out;
   tx = wrapi(tx, w.cols);
-  for (auto &t : trees)
+  if(treeIndex&&treeIndex==plantIndex)throw std::runtime_error("Flora indices must be distinct");
+  // Complete both fallible queries before changing vegetation or inventory.
+  const auto*treeCandidates=treeIndex?&treeIndex->candidates(trees,w.width(),tx*TILE,TILE):nullptr;
+  const auto*plantCandidates=plantIndex?&plantIndex->candidates(plants,w.width(),tx*TILE,TILE):nullptr;
+  auto tree=[&](size_t i){auto&t=trees[i];
     if (!t.cut && int(std::floor(t.x / TILE)) == tx && int(std::floor(t.y / TILE)) == ty) {
       t.cut = 1;
       out.changed = true;
       out.wood += bag.add(8, 2);
     }
-  for (auto &p : plants)
+  };
+  if(treeCandidates)for(size_t i:*treeCandidates)tree(i);
+  else for(size_t i=0;i<trees.size();++i)tree(i);
+  auto plant=[&](size_t i){auto&p=plants[i];
     if (!p.cut && int(std::floor(p.x / TILE)) == tx && int(std::floor(p.y / TILE)) == ty) {
       auto n = collect(p, bag);
       if (p.drop.empty())
@@ -105,6 +114,9 @@ inline Loot undermine(const World &w, std::vector<generation::Tree> &trees,
       out.fiber += n.fiber;
       out.crystal += n.crystal;
     }
+  };
+  if(plantCandidates)for(size_t i:*plantCandidates)plant(i);
+  else for(size_t i=0;i<plants.size();++i)plant(i);
   return out;
 }
 } // namespace vy::ecology

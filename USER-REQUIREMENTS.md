@@ -858,3 +858,6 @@ QA y límites: `cierres/RONDA-192.md` y `reference/INTERFACE-AUDIT-192.md`. Orá
 
 ## Ronda206 — primera adaptación gráfica prioritaria
 Contextos de biomas y112filasRGBA del cielo integrados enJourneyBackground, con mezcla estática sinheap usada también porclima. Claves porcontenido completo/ancho/foco ymezcla/luz/space exactos; memoria acotada, sin cambiar calidad/simulación/resoluciones/guardados. Contrato `reference/BACKGROUND-CACHE-206.md`; cierre206 ylogs identifican resultados reales. No completar por declaración bloques52/53/55; prioridad siguiente índices53/55. Sinjugable/Drive ni afirmacionesFPS físico.
+
+## Ronda207 — vegetación indexada
+Orden expresa: continuar e intentar terminar todas las optimizaciones gráficas. Bloque207 aplica buckets circulares al render53 yselección/socavación nativas55, manteniendoorden, costuras, reglas dehit nativas, talados/replantados yloot. No confundir APIWebnearest con elhitinverso nativo. ContratoFLORA-INDEX-207 y cierre207 delimitan pruebas. Restantes51/52/54/56 yotros consumidores55 deben revisarse, no declararse hechos por terminar207.

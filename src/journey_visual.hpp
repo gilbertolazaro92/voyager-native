@@ -7,9 +7,11 @@
 #include "prairie_art.hpp"
 #include "sail_art.hpp"
 #include "combat_art.hpp"
+#include "flora_spatial_index.hpp"
 namespace vy::expedition {
 //083 Presentation only. No scene/controller mutation, clock, GL object or resource owner.
 struct JourneyVisual {
+ FloraSpatialIndex treeIndex207,plantIndex207;
  struct Camera {
   double x=0,y=0,width=0;
   std::pair<double,double> point(double wx,double wy)const{return {337+wrapDelta(x,wx,width),wy-y};}
@@ -105,13 +107,13 @@ struct JourneyVisual {
    if(y-cy < -32||y-cy>445+520)return;
    wrappedCopies(cx,w.width(),x,margin,[&](double sx){draw(sx,y-cy);});
   };
-  for(size_t i=0;i<trees.size();++i){const auto&t=trees[i];if(t.cut)continue;
+  for(size_t i:treeIndex207.candidates(trees,w.width(),cx-520,674+1040)){const auto&t=trees[i];if(t.cut)continue;
    copies(t.x,t.y,520,[&](double x,double y){auto&image=treeImage(t,forest[i],breeze(t,time,wind));if(x-image.ax>674||x-image.ax+image.sprite.pixels.w<0||y-image.ay>445||y-image.ay+image.sprite.pixels.h<0)return;
     if(botany::canopyKind(t.kind))botany::roots(w,t,[&](int u,int v,RGB c){rect(jr(x)+u,jr(y)+v,1,1,uint32_t(c.r)<<24|uint32_t(c.g)<<16|uint32_t(c.b)<<8|255);});
     image.sprite.draw(rect,jr(x)-image.ax,jr(y)-image.ay,1);
    });
   }
-  for(const auto&p:plants)if(!p.cut)copies(p.x,p.y,24,[&](double x,double y){auto&image=plantImage(p);image.sprite.draw(rect,jr(x)-image.ax,jr(y)-image.ay,1);});
+  for(size_t i:plantIndex207.candidates(plants,w.width(),cx-24,674+48))if(const auto&p=plants[i];!p.cut)copies(p.x,p.y,24,[&](double x,double y){auto&image=plantImage(p);image.sprite.draw(rect,jr(x)-image.ax,jr(y)-image.ay,1);});
   //124 Fluids/frost now belong to the native Host surface-FX passes, never two overlays.
  }
  ship::CabinCompositor cabin;Sprite vessel,actor;
