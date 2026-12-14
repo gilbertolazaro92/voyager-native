@@ -61,12 +61,16 @@ inline int percent(double v, int fallback = 100) {
   return std::isfinite(v) ? int(std::floor(clamp(v, 0., 100.) + .5)) : fallback;
 }
 // Internal raster sizes; never SDL window sizes. Logical UI remains 16:9.
-// Legacy on-disk IDs stay stable: 0..3 -> minimum; 4/5/6 -> 640/800/960.
+// Stable on-disk IDs: 0..3 -> minimum; retired4 -> 800; 5/6 -> 800/960.
 struct InternalResolution {
   int w, h;
 };
-inline constexpr std::array<InternalResolution, 4> internalResolutions{
-    {{480, 272}, {640, 360}, {800, 450}, {960, 540}}};
+inline constexpr std::array<InternalResolution, 3> internalResolutions{
+    {{480, 272}, {800, 450}, {960, 540}}};
+// Do not serialize vector positions: removing a choice must not renumber old IDs.
+inline constexpr std::array<int,3> internalResolutionIds{{3,5,6}};
+inline int resolutionDiskId(int index){return internalResolutionIds[clamp(index,0,int(internalResolutionIds.size())-1)];}
+inline int resolutionFromDiskId(int id){return id<=3?0:id<=5?1:2;}
 inline constexpr int defaultResolution = 0;
 struct Config {
   uint32_t seed = 12345;
@@ -125,7 +129,7 @@ inline Config loadConfig(const std::filesystem::path &path) {
       c.fps = v == 60 ? 60 : 30;
     else if (key == "internalResolution") {
       if (v == std::floor(v) && v >= 0 && v <= 6)
-        c.resolution = std::max(0, int(v) - 3);
+        c.resolution = resolutionFromDiskId(int(v));
     } else if (key == "zoom")
       c.zoom = int(std::floor(clamp(v, 75., 180.) + .5));
     else
@@ -178,7 +182,7 @@ inline void atomicWrite(const std::filesystem::path &path, const std::string &te
 inline void saveConfig(const Config &c, const std::filesystem::path &path) {
   std::ostringstream out;
   out << "quality " << c.quality << "\nfps " << c.fps << "\nzoom " << c.zoom << '\n';
-  out << "internalResolution " << (clamp(c.resolution, 0, int(internalResolutions.size()) - 1) + 3)
+  out << "internalResolution " << resolutionDiskId(c.resolution)
       << '\n';
   if (!validPlanetType(c.planetType))
     throw std::runtime_error("Invalid planet recipe");

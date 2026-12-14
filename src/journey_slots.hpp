@@ -6,6 +6,7 @@
 #include <dirent.h>
 #include <sys/syscall.h>
 #include <linux/fs.h>
+#include <ctime>
 namespace vy::expedition {
 // Dedicated slots. Native/default-App slots are NEVER opened for writing.
 class JourneySlots {
@@ -19,7 +20,7 @@ class JourneySlots {
 public:
  static constexpr int COUNT=6;
  enum class Status {Empty,Valid,Invalid};
- struct Slot {Status status=Status::Empty;std::string title="VACIA",detail;};
+ struct Slot {Status status=Status::Empty;std::string title="VACIA",detail,date,time;};
  enum class SourceKind {Native,Journey};
  struct ExportPreview {int slot=-1;std::string bytes,summary;};
  struct Preview {std::string path,bytes,summary;int version=0;SourceKind kind=SourceKind::Native;std::shared_ptr<const std::string>sourceToken;size_t entry=0;};
@@ -70,7 +71,11 @@ public:
  std::array<Slot,COUNT>scan()const{
   std::array<Slot,COUNT>slots;
   for(int i=0;i<COUNT;++i){auto n=name(i);struct stat s{};if(::fstatat(root_.n,n.c_str(),&s,AT_SYMLINK_NOFOLLOW)!=0){if(errno==ENOENT)continue;slots[i]={Status::Invalid,"ERROR DE LECTURA","Sin permiso o directorio inaccesible"};continue;}
-   try{need(S_ISDIR(s.st_mode),"No es directorio propio regular");FD d(::openat(root_.n,n.c_str(),O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC));need(d.n>=0,"Directorio de ranura inaccesible");FD f(::openat(d.n,JourneyCodec::FILE_NAME,O_RDONLY|O_NOFOLLOW|O_NONBLOCK|O_CLOEXEC));auto raw=readFD(f.n,JourneyArchive::MAX_BYTES);auto j=JourneyArchive::decode(raw);slots[i]={Status::Valid,phaseName(*j),"Registro valido; abrir no cambia la partida"};}
+   try{need(S_ISDIR(s.st_mode),"No es directorio propio regular");FD d(::openat(root_.n,n.c_str(),O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC));need(d.n>=0,"Directorio de ranura inaccesible");FD f(::openat(d.n,JourneyCodec::FILE_NAME,O_RDONLY|O_NOFOLLOW|O_NONBLOCK|O_CLOEXEC));auto raw=readFD(f.n,JourneyArchive::MAX_BYTES);auto j=JourneyArchive::decode(raw);slots[i]={Status::Valid,phaseName(*j),"Registro valido; abrir no cambia la partida"};
+    // Metadata only, from the SAME opened file as the decoded record. Never a
+    // new game sidecar, never a fabricated Web date or a write while scanning.
+    struct stat stamp{};if(::fstat(f.n,&stamp)==0){std::time_t seconds=stamp.st_mtim.tv_sec;std::tm local{};char date[32]{},time[16]{};if(::localtime_r(&seconds,&local)&&std::strftime(date,sizeof date,"%d/%m/%Y",&local)&&std::strftime(time,sizeof time,"%H:%M",&local)){slots[i].date=date;slots[i].time=time;slots[i].detail=slots[i].date+" "+slots[i].time+" / Registro completo";}}
+}
    catch(const std::exception&e){slots[i]={Status::Invalid,"OCUPADA / NO ABRIR",e.what()};}
   }return slots;
  }

@@ -1,3 +1,13 @@
+# Voyager Native0.203.0 — resoluciones y continuidad de pausa
+
+Petición203: retirar **640×360** del selector interno, conservar **480×272, 800×450 y 960×540**. El tamaño físico de ventana sigue independiente y se puede redimensionar libremente. IDs de preferencias históricos conservados:3/5/6; el retirado4 migra a800×450 (ID5 al guardar), sin reinterpretar5como960 ni tocar calidad/zoom/audio/partidas. Configuraciones históricas0–3 siguen en el mínimo; entradas inválidas no sustituyen la última válida.
+
+Continuación UI: selector de pausa muestra fecha/hora local REAL de modificación del archivo Journey validado, no tiempo de partida ni fechaWeb inventada. Se obtiene del mismo descriptor leído, sin escribir ni añadir sidecars; el título también recibe el dato. AUTO tiene fila de texto sin miniatura como el original y sigue ausente de Guardar. Audio indica1/2–2/2; teclado/rueda cambian página y Volver está disponible en la segunda. Miniaturas reales aún pendientes; no borrado ni importaciónWeb añadidos sin consulta.
+
+Conserva banco normal3manuales+AUTO, carga deAUTO/legacy6en copia exclusiva, diagnósticos sólo en terminal, pistas originales y Experimental secundario. Sin nuevo esquemaJourney/Native ni cambios de economía/terreno. QA203: migración/roundtrip/históricos/CAS/IO/fecha/FD64–i686–ASanUBSan, geometría del selector contra1750 inmutable, regresión202/Selene enSDL, y App real con ratón/teclado/resize/ciclos/reinicio/ID4. Sólo el cierre203 certifica los resultados ejecutados. Sin paquete ni subidaDrive solicitados;201distribuida permanece intacta y no incluye202/203. Hardware y paridadglobalWeb no certificados.
+
+## Historial anterior
+
 # Voyager Native0.202.0 — pausa y presentación original (base1750 parcial)
 
 Cambio solicitado por el usuario: Esc/P/Start abre una única pausa con Continuar, Guardar partida, Cargar partida, Ajustes, Radar y Salir al menú; las operaciones exclusivas del port quedan bajo Experimental. Tab/I/Select abren/cerran el inventario, como controls.js1750. M/Y abre el mapa, no silencia ni guarda; F5 conserva guardado rápido actual. El ratón sobre PAUSA abre esa misma pausa. Se mantiene cierre seguro antes de salir y regreso al título/gestor por el bucle vigente; el ejecutable directo termina al cerrar su sesión.

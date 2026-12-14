@@ -1,0 +1,116 @@
+{
+  "id": "203",
+  "tag": "ronda-203",
+  "closure": "cierres/RONDA-203.md",
+  "shared_owners": true,
+  "changed": "Retira640x360 manteniendo480x272/800x450/960x540 e IDs historicos; migraID4 a800x450. Selector con fecha/hora real del archivo y AUTO sin miniatura, paginacionAudio visible; preserva bancos y regresiones202.",
+  "not_tested": "Hardware/EM250/FPS, audio/mando fisicos, musl y SDL32. Miniaturas reales y paridad globalWeb pendientes. Sin paquete ni Drive solicitados.",
+  "risks": "Fechas son mtime local del registro, no tiempo de juego ni fecha Web. Retirar un preset no limita resize fisico de ventana. Sin esquemaJourney/Native nuevo; auto separado y seislegacy conservados.",
+  "next": "Continuar interfaz original y contenido ordinario pendiente; optimizar despues, sin rutina de paquetes ni cierres anteriores.",
+  "planning_note": "Usuario203 elimina640x360 y conserva demas; continua implementaciones. Migracion conservadora hacia800x450 e IDs3/5/6 estables (4 retirado). Continuar UI203 en alcance202: metadatos reales sin sidecar, filaAUTO original sin thumb; Audio pagina visible. No borrar historicos/QA/pruebas antiguas ni partidas. Baseline202 antesproducto cache/ui203-dev. Pruebas config64/32/SAN, oracle slots1750 original y202, SDL real202+203, App real interaccionresolucion y humo. Fecha declarada usuario2026-12-03; no usar reloj sistema para metadatos nuevos de plan.",
+  "qa_reason": "Native42 y consumo stock actual precisan matriz completa, nuevas pruebas focales sin repetir enormes oraculos157-160 independientes ya cerrados.",
+  "changes": [
+    "src/state.hpp",
+    "src/journey_slots.hpp",
+    "src/pause202.hpp",
+    "src/build_identity.hpp",
+    "tests/pause202_sdl_tests.cpp",
+    "README.md",
+    "WORKSPACE.md",
+    "PLAN-1x1-1.7.50.md",
+    "USER-REQUIREMENTS.md",
+    "reference/active-version.json",
+    "tests/ui203_tests.cpp",
+    "tests/ui203_sdl_tests.cpp",
+    "tests/resolution203_interactive.py",
+    "tools/oracle-ui203.cjs",
+    "tools/check-ui203.py",
+    "rounds/000203-ui.json"
+  ],
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.169.0-linux-i686.zip": "ba21d1a406c83727109a9cbf5093475415a8fe2967417b60d448c1bd18afd19d",
+    "/home/user/entregas/voyager-native-0.193.0-linux-i686.zip": "962d7b8859284c67f59749451638d2a9c75001f9972f5b4cdc5a1974ba25e34f",
+    "/home/user/entregas/voyager-native-0.196.0-linux-i686.zip": "bfde2c8d4697eca9959a45a3b9232200c1a6b343a713a7e935f54484b212066f",
+    "/home/user/entregas/voyager-native-0.201.0-linux-x86_64.zip": "729d7fc62f4688ac2e49c7f1343fc01473cdec4c200701edd524a68f55b736d0"
+  },
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "ui203-oracle",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-ui203.py",
+          "oracle",
+          "{scratch}"
+        ],
+        "expect": "UI203_ORACLE_PASS",
+        "timeout": 3600
+      }
+    ],
+    "normal": [
+      {
+        "name": "ui203-native",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-ui203.py",
+          "native",
+          "{scratch}"
+        ],
+        "expect": "UI203_NATIVE_PASS",
+        "timeout": 3600
+      }
+    ],
+    "i686": [
+      {
+        "name": "ui203-i686",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-ui203.py",
+          "i686",
+          "{scratch}"
+        ],
+        "expect": "UI203_I686_PASS",
+        "timeout": 3600
+      }
+    ],
+    "sanitizadores": [
+      {
+        "name": "ui203-sanitizers",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-ui203.py",
+          "sanitizers",
+          "{scratch}"
+        ],
+        "expect": "UI203_SANITIZERS_PASS",
+        "timeout": 3600
+      }
+    ],
+    "sdl_gl": [
+      {
+        "name": "ui203-sdl",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-ui203.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "UI203_SDL_PASS",
+        "timeout": 3600
+      }
+    ],
+    "humo": [
+      {
+        "name": "ui203-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-ui203.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "UI203_SMOKE_PASS",
+        "timeout": 3600
+      }
+    ]
+  }
+}

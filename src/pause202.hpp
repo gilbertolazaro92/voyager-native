@@ -42,10 +42,15 @@ struct Pause202 {
  template<class R,class T>void draw(const Config&cfg,bool muted,bool radar,R r,T t)const{
   using I=JourneyInk;auto all=rows(cfg,muted,radar);
   if(slotPage()){r(0,0,480,270,0x05070fe6);JourneyPause::text(t,heading(),120,7,350,I::warm);I::action(r,6,4,56,14,selected==all.size()-1);JourneyPause::text(t,"VOLVER",10,7,50,I::type);r(10,22,460,16,0x294742ff);JourneyPause::text(t,page==Page::LegacyLoad?"ANTERIORES / SOLO CARGA":"LOCALES / PARTIDA COMPLETA",16,26,448,I::type);
-   for(size_t i=0;i+1<all.size();++i){auto a=hitRow(all.size(),i);r(a.x,a.y,a.w,a.h,i==selected?0x7ee7ef29:0x141a2c8c);if(i==selected)r(a.x,a.y,2,a.h,I::mint);r(16,a.y+2,53,30,I::well);r(16,a.y+2,53,1,I::seam);JourneyPause::text(t,"-",41,a.y+13,20,I::dim);JourneyPause::text(t,i==3&&page!=Page::LegacyLoad?"AUTOGUARDADO":"ESPACIO "+std::to_string(i+1),79,a.y+4,380,all[i].enabled?I::type:I::dim);JourneyPause::text(t,slots[i].status==JourneySlots::Status::Empty?"VACIO":slots[i].title,79,a.y+17,380,I::dim);}
+   for(size_t i=0;i+1<all.size();++i){auto a=hitRow(all.size(),i);bool automatic=i==3&&page!=Page::LegacyLoad;const auto&slot=slots[i];r(a.x,a.y,a.w,a.h,i==selected?0x7ee7ef29:0x141a2c8c);if(i==selected)r(a.x,a.y,2,a.h,I::mint);
+    if(!automatic){r(16,a.y+2,53,30,I::well);r(16,a.y+2,53,1,I::seam);r(16,a.y+31,53,1,I::seam);r(16,a.y+2,1,30,I::seam);r(68,a.y+2,1,30,I::seam);JourneyPause::text(t,"-",41,a.y+13,20,I::dim);}
+    double tx=automatic?16:79;JourneyPause::text(t,automatic?"AUTOGUARDADO":"ESPACIO "+std::to_string(i+1),tx,a.y+4,470-tx,all[i].enabled?I::type:I::dim);
+    JourneyPause::text(t,slot.status==JourneySlots::Status::Empty?"VACIO":slot.status==JourneySlots::Status::Invalid?"NO COMPATIBLE":slot.date.empty()?"FECHA NO DISPONIBLE":slot.date+"  "+slot.time,tx,a.y+15,470-tx,I::dim);
+    if(slot.status==JourneySlots::Status::Valid)JourneyPause::text(t,slot.title,tx,a.y+25,470-tx,I::dim);
+   }
    if(!status.empty())JourneyPause::text(t,status,8,258,464,I::warm);return;}
   r(0,0,480,270,JourneyPause::overlay);size_t count=all.size(),first=selected/8*8,last=std::min(count,first+8);int stride=std::min(24,int(232/std::max(size_t(1),last-first)));double ph=(last-first)*stride+24,y=std::floor((270-ph)/2);
-  I::plate(r,127,y,227,ph,I::caseInk,0xa7b2aaff);for(int j=0;j<7;++j){r(137,y+7+j,2,1,I::warm);r(140,y+7+j,2,1,I::warm);}JourneyPause::text(t,heading(),149,y+7,165,I::sun);
+  I::plate(r,127,y,227,ph,I::caseInk,0xa7b2aaff);for(int j=0;j<7;++j){r(137,y+7+j,2,1,I::warm);r(140,y+7+j,2,1,I::warm);}JourneyPause::text(t,heading(),149,y+7,count>8?120:165,I::sun);if(count>8)JourneyPause::text(t,std::to_string(first/8+1)+"/"+std::to_string((count+7)/8),310,y+7,36,I::dim);
   for(size_t i=first;i<last;++i){auto a=row(last-first,i-first);I::action(r,a.x,a.y,a.w,a.h,i==selected);JourneyPause::text(t,all[i].label,a.x+8,a.y+std::floor(a.h/2)-4,a.w-16,all[i].enabled?(i==selected?I::black:I::type):I::dim);}
   if(!status.empty())JourneyPause::text(t,status,8,258,464,I::warm);
  }

@@ -1,3 +1,9 @@
+# Orden vigente203 — quitar640×360 y continuar implementaciones
+
+Retirar únicamente la opción de resolución interna640×360 y dejar480×272/800×450/960×540; conservar IDs previos y resto de preferencias/partidas. Continuar implementaciones autorizadas de pausa/UI original a ritmo alto seguro: metadatos reales de guardado, filaAUTO original y navegaciónAudio. Sin nueva entrega/ZIP/Drive implícitos; preservar bancos/históricos/QA. Consultar dudas nuevas de diseño o lógica, no pedir autorización archivo a archivo.
+
+## Historial anterior
+
 # Orden vigente202: interfaz original prioritaria
 
 El usuario pide corregir menús de Tab/Esc para usar pausa normalVoyager y mandar los diagnósticos nativos a la terminalLinux donde ejecuta jugar.sh, NO a una consola dentro del juego. Eligió preservar avisos/pistas originales y funciónTaboriginal (inventario). Ante consulta eligió integrar Ajustes+Radar reales, Experimental como submenú secundario y selector de ranuras de guardar/cargar, no placeholders ni sólo partidaactual. Consulta adicional APROBADA: banco normal NUEVO de tres manuales+autoguardado separado, conservar seis expediciones previas en Experimental sin mover ni sobrescribir. Conectar título y pausa con ese banco. Consultar dudas de diseño/lógica. Esta orden supera UIgeneralpausada para este bloque; mantener protección de guardados, historiaGit, QA, originales y entregas. No nuevo paquete/Drive solicitado aquí; no repetir201 ni limpieza global.
