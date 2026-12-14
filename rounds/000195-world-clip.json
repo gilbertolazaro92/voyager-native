@@ -1,0 +1,64 @@
+{
+  "id": "195",
+  "tag": "ronda-195",
+  "closure": "cierres/RONDA-195.md",
+  "shared_owners": false,
+  "planning_note": "PLAN PREVIO195. Usuario pide seguir bloques amplios seguros; interfazPAUSADA, rendimiento primero, sin nueva distribución/Driveporrutina.194redujo88→1drawsterrenopeorNOmejoraframeglobal. Siguientehipótesis concreta: cuatroGL_CLIP_PLANE activos enpasadastexturizadas/luces/árboles puedenencarecerraster/TNL; noafirmarcausafísica. SustituirrecorteUIporGLscissorSÓLOsibordesUI caen enpixelesfísicosenteros, paraevitarambigüedadesmedia-muestra; conservarexactocamino194conplanosparabordesfraccionales/viewportinválido. ClaseprivadaHostWorldClipconRAIIrestaurascissor ydeshabilitaplanosalsalircomoantes,mismasecuacionesglClipPlanepararestantesstate. Hijosclouds/solar/light/surfaceFXintersectansuscissorsconparentUIcapturado;harvestcapturaparentUNAvez, cada secciónindependiente,noreduciracumulativamente. DefinirfunciónCPUintersecciónint64overflow-safe yselectorviewport/windowHighDPI. NOtocarrectbatch,terreno,UV,arte,CPUowners,inputs/save/main. CompararRGBA194vs195helpersLITERALESrenombradosenmismoTU(no compararmismoshelpersmodificados), bancos132+fases/sizesfraccionales/windowodd64064196010241366/dpiCPU. MicroGLrecorteparent/hijos/restauración/matrices/triángulos/texturasnearest/alpha yseccioneshermanas;100kCPU64/i686/sanintersecciones/NaN/intlimits. GLfoco/humo182literalcarga/guarda. Medir5paresalternadosO2singleLLvmpipe, ycontrolsoftpipesi viable, no reclamarFPSGMA. SiUIscissordifiereRGBAexacto, descartarloenscratch/norelajaroráculo; elegirunfallbackconservadormáslimitadoantescerrar, no confirmaroptimizaciónsólomenosAPIs. Crearplanantesediciones, cierreúnico<=15líneascommit/tag195,noBin/ZIP/Drive automático.",
+  "changed": "Descartado scissor por diferencias RGBA; optimización CPU conservadora de alfa: identidad sin redondeo, tabla de256 para opacidad uniforme y descarte previo. RecorteGL194 intacto; regresión de resize real y candidato rechazado sólo en tests.",
+  "not_tested": "EM250/Atom/GMA950 físicos, driver y FPS allí, SDLGL i686/sanitizado, audio/mando físicos y campaña completa. CPU i686/san sí dentro de enfocada; no nuevo jugable195.",
+  "risks": "La LUT conserva el redondeo original y no omite alpha0 ni currentColor. GananciaCPU aislada no certifica mejora del frame ni hardware EM250; scissor rechazado no entra en producción.",
+  "next": "Continuar optimizaciones de costes medidos CPU/fill del frame principal, preservando calidad y partidas; comprobar EM250 sin certificarlo por Mesa. Interfaz pausada.",
+  "changes": [
+    "rounds/000195-world-clip.json",
+    "src/journey_host.hpp",
+    "src/build_identity.hpp",
+    "tests/clip195_tests.cpp",
+    "tests/clip195_sdl_tests.cpp",
+    "tools/check-clip195.py",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.50.md",
+    "reference/active-version.json",
+    "src/journey_rect_alpha.hpp",
+    "tests/clip195_rejected.hpp"
+  ],
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.169.0-linux-i686.zip": "ba21d1a406c83727109a9cbf5093475415a8fe2967417b60d448c1bd18afd19d",
+    "/home/user/entregas/voyager-native-0.193.0-linux-i686.zip": "962d7b8859284c67f59749451638d2a9c75001f9972f5b4cdc5a1974ba25e34f"
+  },
+  "qa_reason": "CambioCPUalpha privado:3268197checks64/i686/san,264Host+21microRGBAexactos194porllvmpipe/softpipe y182literal/humoF5reload.12casosdelcandidatoscissorRECHAZADOreportandiferencias,sinpasarproducción.5paresHosty5paresmicroCPU;noafirmargananciaFPSglobal.",
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "clip195-focused",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-clip195.py",
+          "focused",
+          "{scratch}"
+        ],
+        "expect": "CLIP195_FOCUSED_PASS",
+        "timeout": 2400
+      }
+    ],
+    "normal": [],
+    "i686": [],
+    "sanitizadores": [],
+    "sdl_gl": [],
+    "humo": [
+      {
+        "name": "clip195-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-clip195.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "CLIP195_SMOKE_PASS",
+        "timeout": 2400
+      }
+    ]
+  },
+  "pivot_note": "ANTES del segundo lote: CPU600021x3PASS pero primer microGL detecta6bytes/2pixeles/worst104 con scissor integral en quad girado nearest+alpha. RECHAZADO sin tolerancia. Restaurar Host+4helpers194 literalmente excepto optimizacionCPU alfa: identidad sin redondeo, LUT256 por alfa uniforme de cubierta y descarte antes del color. Conservar candidato SOLO en tests para reproducir diferencias; ampliar resize real y comparacion RGBA264frames +182/humo. No medir ni anunciar rendimiento de candidato rechazado. Benchmark alphaCPU y5paresHost; no reclamar mas FPS si no mejora global."
+}

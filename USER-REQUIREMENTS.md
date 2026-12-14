@@ -1,3 +1,7 @@
+# Orden vigente195 — siguiente lote amplio hasta el límite seguro
+
+Continuar implementaciones con rendimiento primero y UI pausada. No aceptar cambios visibles para ganar velocidad: scissor195 se descartó tras fallar RGBA exacto. Se integra optimizaciónCPU de alfa uniforme/identidad y descarte previo, con límites de rendimiento explícitos; el fallo físicoEM250 sigue abierto, no basta una operaciónCPU más rápida. Mantener partidas, modelos, calidad y acceso experimental; sin nuevo jugable/ZIP/subida rutinaria. Limpieza y respaldo193+194 previos ya completados, no reabrirlos.
+
 # Orden vigente — limpieza respaldada y continuación194
 
 El usuario autoriza retirar lo no imprescindible del workspace, respaldar el resto en Drive y continuar con bloques de implementación amplios pero seguros. Antes de borrar material único, respaldo remoto cotejado. Conservar historia, referencias/oráculos necesarios, partidas y entregas; preservar dependencias de pruebas aunque vivan bajo `qa/`.194 continúa rendimiento del terreno, **no reanuda interfaz** ni accesibilidad. No afirmar rendimiento físico del EM250 sin prueba allí. Entrega193 i686 solicitada y producida; no se crea otro jugable por rutina.

@@ -1,3 +1,7 @@
+#195 — alfaCPU exacto; recorteGL alternativo rechazado
+
+Lote seguro195: probar scissor con nearest/alpha/rotaciones y bordes físicos enteros; al detectar diferencias, retirar por completo el candidato de runtime y mantener planos194. Integrar alternativaCPU acotada: camino identidad sin redondeo, LUT256 para fundido uniforme y cálculo de color sólo tras descarte. No omitir alpha0 ni alterar currentColor. Comparación194 literal deHost y helpers, resizeHost real incluyendo641/1366,264frames por renderer llvmpipe/softpipe; CPU64/i686/san,5paresalternados y regresión182/carga/F5/reload. Sin promesa deFPSglobal: ahorroCPU aislado no certifica frame ni EM250. Siguiente: costes medidos del frame principal manteniendo calidad; interfaz sigue pausada.
+
 #194 — terreno agrupado y respaldo operativo
 
 Continuar rendimiento (interfaz pausada): agrupar XY/UV del terreno en128quads fijos, flush antes de cambiar atlas, mantener geometría/UV/cache/modelos literales y ahorrar modulación blanca. QA exacta contra193: superficies/fases, fracciones, costuras, profundidad, edición, modos de textura, evicción y estadosGL heredados; carga/guardado/reanudación en regresión. Medir medianas alternadas, no equiparar menos llamadas a más FPS físicos. Limpieza respaldada y cotejada en Drive antes de borrar; dependencias históricas de pruebas se conservan. Último jugable193, no distribución194 automática.

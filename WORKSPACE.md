@@ -1,6 +1,10 @@
-# Voyager Native — estado de fuentes0.194.0
+# Voyager Native — estado de fuentes0.195.0
 
-Fuentes **0.194.0 / base1.7.50 parcial**. **Interfaz pausada; prioridad: rendimiento del juego principal en EM250.**193 agrupó los rectángulos y evitó mezcla/interpolación redundantes;194 agrupa el atlas de terreno con un buffer XY/UV fijo de128quads, respeta cada subida parcial y evita modulación blanca innecesaria. No baja resolución ni cambia arte, simulación, acciones o partidas. QA compara RGBA exacto contra193 en superficies/fases y páginas frías/calientes/editadas/reutilizadas; véase `cierres/RONDA-194.md`. Reducir envíos GL no equivale a certificar FPS en Atom/GMA950: el fallo físico reportado sigue pendiente de medir allí. Último jugable entregado: **193 i686**; no hay jugable194 automático. Limpieza y respaldo previos autorizados, con índice externo `respaldo193/`.
+Fuentes **0.195.0 / base1.7.50 parcial**. **Interfaz pausada; prioridad: rendimiento del juego principal en EM250.**195 evita el redondeo de opacidad en el camino identidad, usa una tabla de256 valores para fundidos uniformes de cubierta y descarta rectángulos fuera de vista antes de calcular su color. Conserva el redondeo original, alpha0 y currentColor; no reduce resolución/arte ni altera simulación, controles o partidas.193–194 conservan sus agrupaciones de rectángulos y terreno.
+
+**Optimización rechazada:** sustituir planosGL por scissor produjo diferencias de píxeles incluso con bordes físicos enteros. El candidato queda sólo como prueba negativa, sin inclusión desde producción; Host y los cuatro helpers mantienen el recorte194. La prueba nueva actualiza por evento real tanto la proyecciónHost como laScene en cada resize, incluyendo ventanas impares; no reescribe QA histórica. Comparación literal194:264fotogramas completos y21microcasos exactos por renderer llvmpipe/softpipe, CPU64/i686/ASanUBSan y carga–F5–reanudación182. Resultado oficial en `cierres/RONDA-195.md`; las mediciones de5pares son locales y **no demuestran una mejora global de FPS ni resuelven el reporte físicoEM250**. La ganancia de la operaciónCPU aislada no se presenta como ganancia del juego.
+
+Último jugable entregado: **193 i686**; sin nueva distribución195 automática. Respaldo193+incremental194 ya verificado, no repetido. Pendiente: continuar sobre costes medidos del frame y validar en Atom/GMA950, conservando calidad y partidas. Accesibilidad descartada por orden del usuario, no es requisito pendiente.
 
 ## Historial de integración
 

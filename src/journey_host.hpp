@@ -17,6 +17,7 @@
 #include "journey_habitat_art.hpp"
 #include "hardware_report.hpp"
 #include "journey_rect_batch_gl.hpp"
+#include "journey_rect_alpha.hpp"
 #include "save_exchange.hpp"
 #include "build_identity.hpp"
 #include "journey_scene.hpp"
@@ -281,12 +282,11 @@ public:
   glDisable(GL_DEPTH_TEST);glDisable(GL_TEXTURE_2D);glDisable(GL_SCISSOR_TEST);glDisable(GL_BLEND);glClearColor(.02f,.03f,.05f,1);glClear(GL_COLOR_BUFFER_BIT);
   auto panel=scene_->panel();auto layout=panel.layout.world();
   JourneyPanel::Rect clip{0,0,960,540};
-  double presentationAlpha=1;
+  JourneyRectAlpha presentationAlpha;
   auto rect=[&](double x,double y,double w,double h,uint32_t c){
-   c=(c&0xffffff00u)|uint32_t(jr((c&255)*presentationAlpha));
    double l=std::max(x,clip.x),r=std::min(x+w,clip.x+clip.w),t=std::max(y,clip.y),b=std::min(y+h,clip.y+clip.h);if(l>=r||t>=b)return;
    l=layout.offsetX+l*layout.scale;r=layout.offsetX+r*layout.scale;t=layout.offsetY+t*layout.scale;b=layout.offsetY+b*layout.scale;
-   rectBatch_.rect(l,t,r,b,c);
+   rectBatch_.rect(l,t,r,b,presentationAlpha.apply(c));
   };
   JourneyText textRaster(layout.scale,layout.offsetX,layout.offsetY,width_,height_,dw,dh);
   auto glyphs=[&](const std::vector<uint32_t>&chars,double x,double y,uint32_t color){
@@ -404,7 +404,7 @@ public:
     auto p=station138::attitude(v,progress);visual_.articulatedImage(p);double vs=station138::mix(std::min(.4,674./1320),at.k*.215,station138::smooth(progress)),bob=v.stage=="hold"?std::sin(v.clock*1.12)*1.3:0;visual_.vessel.draw(rect,at.px-140*vs,at.py+bob-128*vs,vs);
    }
    if(deckAlpha>0){
-   if(exterior){rectBatch_.end();stationGL_.sky(layout,deckAlpha);rectBatch_.begin();}presentationAlpha=deckAlpha;
+   if(exterior){rectBatch_.end();stationGL_.sky(layout,deckAlpha);rectBatch_.begin();}presentationAlpha.set(deckAlpha);
    deckGL_.architecture(v,cam,rect);rectBatch_.end();deckGL_.ensure(v.def(),v.cell());deckGL_.draw(layout,cam,deckAlpha);rectBatch_.begin();deckGL_.dynamic(v,cam,rect);
    services140::visit(v,cam,rect);
    if(v.node=="D0"){
@@ -415,7 +415,7 @@ public:
    if(auto near=v.near()){rect(cam.x(near->x)-13,cam.y(4),26,3,0x99e3dbff);text("E / X",cam.x(near->x)-14,cam.y(14),0x99e3dbff);}
    if(v.walk()||(v.stage=="exit"&&v.progress()>.31)||(v.stage=="board"&&v.progress()<.69)){eva::Pose pose;pose.time=v.clock;pose.walk=v.eva.walk;pose.phase=v.eva.phase;pose.direction=v.eva.facing;visual_.evaImage(pose);double es=.7*scale;visual_.actor.draw(rect,cam.x(v.eva.x)-42*es,cam.y(v.eva.y)-73*es,es);}
    deckGL_.dust(v,cam,rect);
-   }presentationAlpha=1;
+   }presentationAlpha.set(1);
 
   } // Transit, pending arrival and return status are drawn in logical UI below.
   rectBatch_.end();for(int n=0;n<4;++n)glDisable(GL_CLIP_PLANE0+n);
