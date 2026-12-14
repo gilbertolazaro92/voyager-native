@@ -1,0 +1,62 @@
+{
+  "id": "194",
+  "tag": "ronda-194",
+  "closure": "cierres/RONDA-194.md",
+  "shared_owners": false,
+  "planning_note": "PLAN PREVIO producto194. Usuario autoriza limpieza+respaldoDrive+ritmo alto en bloques seguros. Limpieza verificada remoto103749947bytes/MD5381f...: índiceexternorespaldo193, fuentes193recuperadasenGitbeabfe0/tag193sinreescribirhistoria. Interfaz siguePAUSADA, accesibilidadfueraalcance, rendimientoEM250primero. Bloque coherente: JourneyTerrainGL atlasexistente emite ~88quads/calldraw separadasframe; sustituirporbufferCPUXYUVdouble acotado128quads/512vertices yclientarraysGL1.1, flushANTESdecadaTexSubImage para preservarorden/reuse/vecinosatlas yalcambio/capacidad/final. Mismosvértices/UV/texturas/cacheowners; nocropUVnuevo/texturassprites/shaders/VBO/FBO. Color blanco fijo: GL_FLAT y únicamente si envMODULATE usarREPLACE para evitarvariantesinterp/modulaciónblanca redundantes; restaurarenv/shade/arrays/currentTexCoord. Statsreadonly draws/quads. No ordenarprimitivas/ni omitiralpha/ni bajarresolución. BufferCPU64/i686/ASanUBSan; SDLrefTerrain193literalrenombradoenTUyRefHost193literalusaRefTerrain; fullframeexact192coverage132casosduplicadaanuevotest194sinmodificartests193; microterrain frío/caliente/evicción/ediciones/biomas/calidad/UVfraction/worldseam/GLstates, textureupdatesnocollapsarestado. BenchmismocontextoO2unhilo ycontrolmem/llamadas, sin extrapolarFPSAtom. Reg182literal+humocarga/guarda. CompilarejecutableQA,nootrodistribuible. Cierreúnico<=15líneas/commit/tag194; sinZIPjugablenuevoniroutineDrivealterminar, respaldoincrementalfuentes194sólosolicitudactualbackupsiyahechoantesnolorepetir. QAdev1detectódependenciaQAreturn106-support.cppeliminadadurantelimpeza;restauradaexactadeDrivejunto73fixturesreferenciadas, SHAarchivoenterocotejado, sinreconstruir/relajartests. QAdev2corrigiófixtureRestored→State::openynombrestats193intacto. QAdev3PASS500784CPU64/i686/san,76microframes+132Hostexactos,1315SDL+1821620GL0;terrainaislado2.82099→2.68918ms,88draw→1warm;fullHost14.2972→14.7268ms(noafirmarmejoraentera). MediciónFINALampliar5paresalternadosmediana paraevitarorden/ruido;documentarrealinclusosinmejoraframe. Cuerpoyspritesliterales193,NOprototiposdescartados. Corpusdeberállena128slotsyrestauraarrays/env/shade/UVconmodosMODULATE/ADD/DECAL/REPLACE.",
+  "changed": "Terreno del juego normal: buffer XY/UV acotado, envíos GL agrupados sin reordenar subidas al atlas y eliminación de modulación blanca redundante; resolución, arte y partidas intactos.",
+  "not_tested": "EM250/Atom/GMA950 físicos, FPS allí, audio/mando físicos y campaña completa. No se distribuye nuevo jugable194; la entrega193 se conserva.",
+  "risks": "La reducción de envíos GL no garantiza la misma ganancia en todos los drivers. Se preservan los subidos parciales y el orden para evitar texturas de páginas reutilizadas.",
+  "next": "Medir la entrega193 en EM250; continuar sólo con cuellos verificados, manteniendo la interfaz pausada. No dar por corregido el fallo físico por Mesa.",
+  "protect_files": {
+    "/home/user/entregas/voyager-native-0.169.0-linux-i686.zip": "ba21d1a406c83727109a9cbf5093475415a8fe2967417b60d448c1bd18afd19d",
+    "/home/user/entregas/voyager-native-0.193.0-linux-i686.zip": "962d7b8859284c67f59749451638d2a9c75001f9972f5b4cdc5a1974ba25e34f"
+  },
+  "changes": [
+    "rounds/000194-terrain-batch.json",
+    "src/texture_quad_batch.hpp",
+    "src/journey_terrain_gl.hpp",
+    "src/build_identity.hpp",
+    "tests/terrain194_tests.cpp",
+    "tests/terrain194_sdl_tests.cpp",
+    "tools/check-terrain194.py",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.50.md",
+    "reference/active-version.json"
+  ],
+  "qa_reason": "Nuevo buffer render-only con riesgo de orden entre geometría y subida parcial: CPU acotación/UV/instrucciones32/san, framebufferGL completo contra193 y microcasos de atlas/estados, regresión182 literal y humo. No dueños compartidos ni matriz de campaña.",
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "terrain194-focused",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-terrain194.py",
+          "focused",
+          "{scratch}"
+        ],
+        "expect": "TERRAIN194_FOCUSED_PASS",
+        "timeout": 2400
+      }
+    ],
+    "normal": [],
+    "i686": [],
+    "sanitizadores": [],
+    "sdl_gl": [],
+    "humo": [
+      {
+        "name": "terrain194-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-terrain194.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "TERRAIN194_SMOKE_PASS",
+        "timeout": 2400
+      }
+    ]
+  }
+}

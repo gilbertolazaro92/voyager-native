@@ -1,3 +1,7 @@
+#194 — terreno agrupado y respaldo operativo
+
+Continuar rendimiento (interfaz pausada): agrupar XY/UV del terreno en128quads fijos, flush antes de cambiar atlas, mantener geometría/UV/cache/modelos literales y ahorrar modulación blanca. QA exacta contra193: superficies/fases, fracciones, costuras, profundidad, edición, modos de textura, evicción y estadosGL heredados; carga/guardado/reanudación en regresión. Medir medianas alternadas, no equiparar menos llamadas a más FPS físicos. Limpieza respaldada y cotejada en Drive antes de borrar; dependencias históricas de pruebas se conservan. Último jugable193, no distribución194 automática.
+
 # Prioridad vigente193 — rendimiento, interfaz pausada
 
 Orden posterior del usuario: resolver el rendimiento del juego principal169 en EM250 (<10FPS); no limitarse al análisis.193 optimiza envío y rasterizado de rectángulos sin bajar resolución/arte ni cambiar dueños o partidas. QA: diferenciales RGBA exactos, microcasos GL de alpha/fracciones/capacidad/estados, fases actuales y carga–guardado–reanudación. La medición local sirve para verificar la optimización, NO para afirmar FPS físicos; comprobar en Atom/GMA950 antes de dar por resuelto el reporte. No continuar interfaz ni accesibilidad ni eliminar acceso experimental. Cierre ligero, sin distribución rutinaria.

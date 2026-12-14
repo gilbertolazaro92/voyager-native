@@ -1,6 +1,6 @@
-# Voyager Native — estado de fuentes0.193.0
+# Voyager Native — estado de fuentes0.194.0
 
-Fuentes **0.193.0 / base1.7.50 parcial**. **Interfaz pausada por orden del usuario; prioridad: rendimiento del juego principal en EM250.** Se agrupan los rectángulos en arrays GL1.1 acotados, se conservan los sprites originales y se evita mezcla/interpolación innecesaria en rectángulos opacos. No se reduce resolución, arte ni legibilidad; no cambian simulación, acciones ni formatos de partida. Comparación de imagen exacta y regresión real de carga/guardado; véase `cierres/RONDA-193.md`. Las medidas locales no certifican FPS en Atom/GMA950: el fallo físico reportado sigue pendiente de comprobar allí. Accesibilidad fuera del trabajo solicitado. Último jugable169; no se ha distribuido otro por rutina.
+Fuentes **0.194.0 / base1.7.50 parcial**. **Interfaz pausada; prioridad: rendimiento del juego principal en EM250.**193 agrupó los rectángulos y evitó mezcla/interpolación redundantes;194 agrupa el atlas de terreno con un buffer XY/UV fijo de128quads, respeta cada subida parcial y evita modulación blanca innecesaria. No baja resolución ni cambia arte, simulación, acciones o partidas. QA compara RGBA exacto contra193 en superficies/fases y páginas frías/calientes/editadas/reutilizadas; véase `cierres/RONDA-194.md`. Reducir envíos GL no equivale a certificar FPS en Atom/GMA950: el fallo físico reportado sigue pendiente de medir allí. Último jugable entregado: **193 i686**; no hay jugable194 automático. Limpieza y respaldo previos autorizados, con índice externo `respaldo193/`.
 
 ## Historial de integración
 

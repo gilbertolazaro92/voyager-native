@@ -1,3 +1,7 @@
+# Orden vigente — limpieza respaldada y continuación194
+
+El usuario autoriza retirar lo no imprescindible del workspace, respaldar el resto en Drive y continuar con bloques de implementación amplios pero seguros. Antes de borrar material único, respaldo remoto cotejado. Conservar historia, referencias/oráculos necesarios, partidas y entregas; preservar dependencias de pruebas aunque vivan bajo `qa/`.194 continúa rendimiento del terreno, **no reanuda interfaz** ni accesibilidad. No afirmar rendimiento físico del EM250 sin prueba allí. Entrega193 i686 solicitada y producida; no se crea otro jugable por rutina.
+
 # Prioridad vigente posterior192 — rendimiento antes de retomar interfaz
 
 El usuario pausa explícitamente la interfaz y ordena **resolver el mal rendimiento**, no entregar sólo un análisis. El reporte es del **juego principal169 en EM250, menos de10FPS**, no de Expediciones; no atribuir causa al hardware, HUD o driver sin evidencia. Accesibilidad descartada por el usuario: no usarla como bloqueo ni siguiente tarea. Conservar acceso experimental y partidas.193 optimiza el renderer compartido por Jugar/Nueva partida sin alterar mecánicas ni formatos ni reducir calidad; prueba local no equivale a validación Atom/GMA950. Sin nuevo jugable/ZIP/Drive rutinario. Los órdenes anteriores «interfaz primero» quedan sustituidos por éste.
