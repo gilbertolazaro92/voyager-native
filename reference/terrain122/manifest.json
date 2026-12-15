@@ -1,0 +1,1425 @@
+{
+  "version": "1.6.14",
+  "kind": "NEW122 independent originalJS fields+RGBA sampled pages, not regenerated historical terrain-generation corpus",
+  "renderer": "@napi-rs/canvas; unpremultiplied RGBA transparent channels may differ; compare alpha exact, RGB opaque exact, translucent bounded like historical native tests",
+  "types": 7,
+  "pages": 168,
+  "biomeNames": [
+    "PRAIRIE",
+    "HOT_WASTE",
+    "ICE_WASTE",
+    "REGOLITH",
+    "TEMPLATE",
+    "DESERT",
+    "TUNDRA",
+    "VOLCANIC",
+    "CRYSTAL",
+    "BARREN"
+  ],
+  "sources": {
+    "reference/original-1.6.14/src/game/eva_model.js": "f5e25b2ce1e2323465c3a93436fd53eef7989ac91e04dcabeea1debe0cc812db",
+    "reference/original-1.6.14/src/game/expedition_log.js": "bb3d7e9c686b4eb80e46e022b9d0de06670eea6b1522f67af8e5a39993dd3867",
+    "reference/original-1.6.14/src/game/land_caves.js": "91cd376d0a57197fb4098f14b546fe0e04a1b64021f93c7af452481d1bcefde5",
+    "reference/original-1.6.14/src/game/land_ink.js": "2b66d66bcc52f2cc0a48d2dfffb1fa151d22409f3a5ebc70779c9d2dfdc39c72",
+    "reference/original-1.6.14/src/game/land_strata.js": "b94084edf7c1456eadc2d9ee29be0ed313f6fb021d2c3c4f7ffbd79dade308fa",
+    "reference/original-1.6.14/src/game/orbital_climate.js": "e1387e34f4240597b0e683fd9ba0bd46d9d10aaa90aa356a89c9be9b0a986ebd",
+    "reference/original-1.6.14/src/game/pilot_livery.js": "fc3b7d104294b0cb27b87f54e74e3f5125561bd1c73b357ecacabae84688d5b1",
+    "reference/original-1.6.14/src/game/util.js": "9c5394c6c56571ada18e04623602a2a2bea1bac15c2c2545968222419758e818",
+    "reference/original-1.6.14/src/game/world.js": "ef69d28736a74600aabe9acd7a24fb4a06e7d8f8837cd4db04579dcd40dfcd64"
+  },
+  "cases": [
+    {
+      "file": "normal.bin",
+      "sha256": "86c3e51abf7d81de7e223ce49b3bcb07db6d9a390f3f0c2a71d5c9e23afe67b7",
+      "bytes": 276740,
+      "samples": [
+        {
+          "changed": 0,
+          "detail": 1,
+          "cx": 0,
+          "cy": 16,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 1,
+          "cx": 8,
+          "cy": 16,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 1,
+          "cx": 8,
+          "cy": 18,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 1,
+          "cx": 8,
+          "cy": 28,
+          "w": 48,
+          "h": 16
+        },
+        {
+          "changed": 0,
+          "detail": 2,
+          "cx": 0,
+          "cy": 16,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 2,
+          "cx": 8,
+          "cy": 16,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 2,
+          "cx": 8,
+          "cy": 18,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 2,
+          "cx": 8,
+          "cy": 28,
+          "w": 48,
+          "h": 16
+        },
+        {
+          "changed": 0,
+          "detail": 3,
+          "cx": 0,
+          "cy": 16,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 3,
+          "cx": 8,
+          "cy": 16,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 3,
+          "cx": 8,
+          "cy": 18,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 3,
+          "cx": 8,
+          "cy": 28,
+          "w": 48,
+          "h": 16
+        },
+        {
+          "changed": 1,
+          "detail": 1,
+          "cx": 0,
+          "cy": 16,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 1,
+          "cx": 8,
+          "cy": 16,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 1,
+          "cx": 8,
+          "cy": 18,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 1,
+          "cx": 8,
+          "cy": 28,
+          "w": 48,
+          "h": 16
+        },
+        {
+          "changed": 1,
+          "detail": 2,
+          "cx": 0,
+          "cy": 16,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 2,
+          "cx": 8,
+          "cy": 16,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 2,
+          "cx": 8,
+          "cy": 18,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 2,
+          "cx": 8,
+          "cy": 28,
+          "w": 48,
+          "h": 16
+        },
+        {
+          "changed": 1,
+          "detail": 3,
+          "cx": 0,
+          "cy": 16,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 3,
+          "cx": 8,
+          "cy": 16,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 3,
+          "cx": 8,
+          "cy": 18,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 3,
+          "cx": 8,
+          "cy": 28,
+          "w": 48,
+          "h": 16
+        }
+      ]
+    },
+    {
+      "file": "desert.bin",
+      "sha256": "d3bbee17b333433a5623c75b6489381f9b642b1db0981f58fe6042a8a0a4070d",
+      "bytes": 301316,
+      "samples": [
+        {
+          "changed": 0,
+          "detail": 1,
+          "cx": 0,
+          "cy": 17,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 1,
+          "cx": 4,
+          "cy": 17,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 1,
+          "cx": 8,
+          "cy": 19,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 1,
+          "cx": 8,
+          "cy": 28,
+          "w": 48,
+          "h": 16
+        },
+        {
+          "changed": 0,
+          "detail": 2,
+          "cx": 0,
+          "cy": 17,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 2,
+          "cx": 4,
+          "cy": 17,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 2,
+          "cx": 8,
+          "cy": 19,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 2,
+          "cx": 8,
+          "cy": 28,
+          "w": 48,
+          "h": 16
+        },
+        {
+          "changed": 0,
+          "detail": 3,
+          "cx": 0,
+          "cy": 17,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 3,
+          "cx": 4,
+          "cy": 17,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 3,
+          "cx": 8,
+          "cy": 19,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 3,
+          "cx": 8,
+          "cy": 28,
+          "w": 48,
+          "h": 16
+        },
+        {
+          "changed": 1,
+          "detail": 1,
+          "cx": 0,
+          "cy": 17,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 1,
+          "cx": 4,
+          "cy": 17,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 1,
+          "cx": 8,
+          "cy": 19,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 1,
+          "cx": 8,
+          "cy": 28,
+          "w": 48,
+          "h": 16
+        },
+        {
+          "changed": 1,
+          "detail": 2,
+          "cx": 0,
+          "cy": 17,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 2,
+          "cx": 4,
+          "cy": 17,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 2,
+          "cx": 8,
+          "cy": 19,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 2,
+          "cx": 8,
+          "cy": 28,
+          "w": 48,
+          "h": 16
+        },
+        {
+          "changed": 1,
+          "detail": 3,
+          "cx": 0,
+          "cy": 17,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 3,
+          "cx": 4,
+          "cy": 17,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 3,
+          "cx": 8,
+          "cy": 19,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 3,
+          "cx": 8,
+          "cy": 28,
+          "w": 48,
+          "h": 16
+        }
+      ]
+    },
+    {
+      "file": "barren.bin",
+      "sha256": "3384ecdbe29d79a447c9cb2a83c354050b17ffdefdbc6044171d84c325b5e64e",
+      "bytes": 301316,
+      "samples": [
+        {
+          "changed": 0,
+          "detail": 1,
+          "cx": 0,
+          "cy": 18,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 1,
+          "cx": 3,
+          "cy": 17,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 1,
+          "cx": 8,
+          "cy": 20,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 1,
+          "cx": 8,
+          "cy": 28,
+          "w": 48,
+          "h": 16
+        },
+        {
+          "changed": 0,
+          "detail": 2,
+          "cx": 0,
+          "cy": 18,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 2,
+          "cx": 3,
+          "cy": 17,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 2,
+          "cx": 8,
+          "cy": 20,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 2,
+          "cx": 8,
+          "cy": 28,
+          "w": 48,
+          "h": 16
+        },
+        {
+          "changed": 0,
+          "detail": 3,
+          "cx": 0,
+          "cy": 18,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 3,
+          "cx": 3,
+          "cy": 17,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 3,
+          "cx": 8,
+          "cy": 20,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 3,
+          "cx": 8,
+          "cy": 28,
+          "w": 48,
+          "h": 16
+        },
+        {
+          "changed": 1,
+          "detail": 1,
+          "cx": 0,
+          "cy": 18,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 1,
+          "cx": 3,
+          "cy": 17,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 1,
+          "cx": 8,
+          "cy": 20,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 1,
+          "cx": 8,
+          "cy": 28,
+          "w": 48,
+          "h": 16
+        },
+        {
+          "changed": 1,
+          "detail": 2,
+          "cx": 0,
+          "cy": 18,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 2,
+          "cx": 3,
+          "cy": 17,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 2,
+          "cx": 8,
+          "cy": 20,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 2,
+          "cx": 8,
+          "cy": 28,
+          "w": 48,
+          "h": 16
+        },
+        {
+          "changed": 1,
+          "detail": 3,
+          "cx": 0,
+          "cy": 18,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 3,
+          "cx": 3,
+          "cy": 17,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 3,
+          "cx": 8,
+          "cy": 20,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 3,
+          "cx": 8,
+          "cy": 28,
+          "w": 48,
+          "h": 16
+        }
+      ]
+    },
+    {
+      "file": "garden.bin",
+      "sha256": "7fd1c069a5d39a5888a7e68004db8e25dd4dde2fdb4ae5c3dcddbf06319968b4",
+      "bytes": 301316,
+      "samples": [
+        {
+          "changed": 0,
+          "detail": 1,
+          "cx": 0,
+          "cy": 16,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 1,
+          "cx": 1,
+          "cy": 17,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 1,
+          "cx": 8,
+          "cy": 18,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 1,
+          "cx": 8,
+          "cy": 28,
+          "w": 48,
+          "h": 16
+        },
+        {
+          "changed": 0,
+          "detail": 2,
+          "cx": 0,
+          "cy": 16,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 2,
+          "cx": 1,
+          "cy": 17,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 2,
+          "cx": 8,
+          "cy": 18,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 2,
+          "cx": 8,
+          "cy": 28,
+          "w": 48,
+          "h": 16
+        },
+        {
+          "changed": 0,
+          "detail": 3,
+          "cx": 0,
+          "cy": 16,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 3,
+          "cx": 1,
+          "cy": 17,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 3,
+          "cx": 8,
+          "cy": 18,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 3,
+          "cx": 8,
+          "cy": 28,
+          "w": 48,
+          "h": 16
+        },
+        {
+          "changed": 1,
+          "detail": 1,
+          "cx": 0,
+          "cy": 16,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 1,
+          "cx": 1,
+          "cy": 17,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 1,
+          "cx": 8,
+          "cy": 18,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 1,
+          "cx": 8,
+          "cy": 28,
+          "w": 48,
+          "h": 16
+        },
+        {
+          "changed": 1,
+          "detail": 2,
+          "cx": 0,
+          "cy": 16,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 2,
+          "cx": 1,
+          "cy": 17,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 2,
+          "cx": 8,
+          "cy": 18,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 2,
+          "cx": 8,
+          "cy": 28,
+          "w": 48,
+          "h": 16
+        },
+        {
+          "changed": 1,
+          "detail": 3,
+          "cx": 0,
+          "cy": 16,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 3,
+          "cx": 1,
+          "cy": 17,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 3,
+          "cx": 8,
+          "cy": 18,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 3,
+          "cx": 8,
+          "cy": 28,
+          "w": 48,
+          "h": 16
+        }
+      ]
+    },
+    {
+      "file": "scorched.bin",
+      "sha256": "fde27a8a92333fca5d63179ef29807e82d33eb2da6a757b611fea7770ffae7b7",
+      "bytes": 301316,
+      "samples": [
+        {
+          "changed": 0,
+          "detail": 1,
+          "cx": 0,
+          "cy": 18,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 1,
+          "cx": 6,
+          "cy": 18,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 1,
+          "cx": 8,
+          "cy": 20,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 1,
+          "cx": 8,
+          "cy": 28,
+          "w": 48,
+          "h": 16
+        },
+        {
+          "changed": 0,
+          "detail": 2,
+          "cx": 0,
+          "cy": 18,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 2,
+          "cx": 6,
+          "cy": 18,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 2,
+          "cx": 8,
+          "cy": 20,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 2,
+          "cx": 8,
+          "cy": 28,
+          "w": 48,
+          "h": 16
+        },
+        {
+          "changed": 0,
+          "detail": 3,
+          "cx": 0,
+          "cy": 18,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 3,
+          "cx": 6,
+          "cy": 18,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 3,
+          "cx": 8,
+          "cy": 20,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 3,
+          "cx": 8,
+          "cy": 28,
+          "w": 48,
+          "h": 16
+        },
+        {
+          "changed": 1,
+          "detail": 1,
+          "cx": 0,
+          "cy": 18,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 1,
+          "cx": 6,
+          "cy": 18,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 1,
+          "cx": 8,
+          "cy": 20,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 1,
+          "cx": 8,
+          "cy": 28,
+          "w": 48,
+          "h": 16
+        },
+        {
+          "changed": 1,
+          "detail": 2,
+          "cx": 0,
+          "cy": 18,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 2,
+          "cx": 6,
+          "cy": 18,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 2,
+          "cx": 8,
+          "cy": 20,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 2,
+          "cx": 8,
+          "cy": 28,
+          "w": 48,
+          "h": 16
+        },
+        {
+          "changed": 1,
+          "detail": 3,
+          "cx": 0,
+          "cy": 18,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 3,
+          "cx": 6,
+          "cy": 18,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 3,
+          "cx": 8,
+          "cy": 20,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 3,
+          "cx": 8,
+          "cy": 28,
+          "w": 48,
+          "h": 16
+        }
+      ]
+    },
+    {
+      "file": "frozen.bin",
+      "sha256": "4fbdc019d72246b4861e59f5d38b836ebb036137dfbdf79e695df276339dc97e",
+      "bytes": 301316,
+      "samples": [
+        {
+          "changed": 0,
+          "detail": 1,
+          "cx": 0,
+          "cy": 18,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 1,
+          "cx": 4,
+          "cy": 17,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 1,
+          "cx": 8,
+          "cy": 19,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 1,
+          "cx": 8,
+          "cy": 28,
+          "w": 48,
+          "h": 16
+        },
+        {
+          "changed": 0,
+          "detail": 2,
+          "cx": 0,
+          "cy": 18,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 2,
+          "cx": 4,
+          "cy": 17,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 2,
+          "cx": 8,
+          "cy": 19,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 2,
+          "cx": 8,
+          "cy": 28,
+          "w": 48,
+          "h": 16
+        },
+        {
+          "changed": 0,
+          "detail": 3,
+          "cx": 0,
+          "cy": 18,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 3,
+          "cx": 4,
+          "cy": 17,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 3,
+          "cx": 8,
+          "cy": 19,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 3,
+          "cx": 8,
+          "cy": 28,
+          "w": 48,
+          "h": 16
+        },
+        {
+          "changed": 1,
+          "detail": 1,
+          "cx": 0,
+          "cy": 18,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 1,
+          "cx": 4,
+          "cy": 17,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 1,
+          "cx": 8,
+          "cy": 19,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 1,
+          "cx": 8,
+          "cy": 28,
+          "w": 48,
+          "h": 16
+        },
+        {
+          "changed": 1,
+          "detail": 2,
+          "cx": 0,
+          "cy": 18,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 2,
+          "cx": 4,
+          "cy": 17,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 2,
+          "cx": 8,
+          "cy": 19,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 2,
+          "cx": 8,
+          "cy": 28,
+          "w": 48,
+          "h": 16
+        },
+        {
+          "changed": 1,
+          "detail": 3,
+          "cx": 0,
+          "cy": 18,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 3,
+          "cx": 4,
+          "cy": 17,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 3,
+          "cx": 8,
+          "cy": 19,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 3,
+          "cx": 8,
+          "cy": 28,
+          "w": 48,
+          "h": 16
+        }
+      ]
+    },
+    {
+      "file": "regolith.bin",
+      "sha256": "7818769767631f98d70e528ddd8dbeee7a71de9e1f9747cd9083e502d95d7533",
+      "bytes": 301316,
+      "samples": [
+        {
+          "changed": 0,
+          "detail": 1,
+          "cx": 0,
+          "cy": 18,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 1,
+          "cx": 2,
+          "cy": 18,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 1,
+          "cx": 8,
+          "cy": 20,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 1,
+          "cx": 8,
+          "cy": 28,
+          "w": 48,
+          "h": 16
+        },
+        {
+          "changed": 0,
+          "detail": 2,
+          "cx": 0,
+          "cy": 18,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 2,
+          "cx": 2,
+          "cy": 18,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 2,
+          "cx": 8,
+          "cy": 20,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 2,
+          "cx": 8,
+          "cy": 28,
+          "w": 48,
+          "h": 16
+        },
+        {
+          "changed": 0,
+          "detail": 3,
+          "cx": 0,
+          "cy": 18,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 3,
+          "cx": 2,
+          "cy": 18,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 3,
+          "cx": 8,
+          "cy": 20,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 0,
+          "detail": 3,
+          "cx": 8,
+          "cy": 28,
+          "w": 48,
+          "h": 16
+        },
+        {
+          "changed": 1,
+          "detail": 1,
+          "cx": 0,
+          "cy": 18,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 1,
+          "cx": 2,
+          "cy": 18,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 1,
+          "cx": 8,
+          "cy": 20,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 1,
+          "cx": 8,
+          "cy": 28,
+          "w": 48,
+          "h": 16
+        },
+        {
+          "changed": 1,
+          "detail": 2,
+          "cx": 0,
+          "cy": 18,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 2,
+          "cx": 2,
+          "cy": 18,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 2,
+          "cx": 8,
+          "cy": 20,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 2,
+          "cx": 8,
+          "cy": 28,
+          "w": 48,
+          "h": 16
+        },
+        {
+          "changed": 1,
+          "detail": 3,
+          "cx": 0,
+          "cy": 18,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 3,
+          "cx": 2,
+          "cy": 18,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 3,
+          "cx": 8,
+          "cy": 20,
+          "w": 48,
+          "h": 64
+        },
+        {
+          "changed": 1,
+          "detail": 3,
+          "cx": 8,
+          "cy": 28,
+          "w": 48,
+          "h": 16
+        }
+      ]
+    }
+  ]
+}

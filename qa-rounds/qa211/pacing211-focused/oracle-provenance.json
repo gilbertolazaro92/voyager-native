@@ -1,0 +1,6 @@
+{
+  "baseline": "f6a03dcb7054a7b5b4bde8c69c8547eabfe7bc39",
+  "host210_sha256": "ea05ef5c0758e2463ed46bee61ba0618908bd5738bcc7b8b33c0362f22b639b1",
+  "timeline": "Python fractions rational; 28800 samples with .2s stalls capped .05, 4 rate segments",
+  "fixed_step": "1/60; no model owner changed"
+}

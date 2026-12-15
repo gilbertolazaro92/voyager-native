@@ -1,0 +1,61 @@
+{
+  "authority": "Unmodified original1.6.11 YardVisit, makeYard, suitStats and original Alondra geometry. Ordinary stations only; fortNear ordinary early guard returns null; denied fortress and rendering paths. No App integration.",
+  "counts": {
+    "plan": 128,
+    "construct": 512,
+    "restore": 4096,
+    "trace": 7712
+  },
+  "rows": 12448,
+  "uncompressedBytes": 72909011,
+  "stages": {
+    "hold": 2925,
+    "capture": 4718,
+    "berth": 878,
+    "exit": 8303,
+    "walk": 62728,
+    "board": 8621,
+    "release": 621
+  },
+  "panels": {
+    "shop": 424,
+    "mineralMill": 360,
+    "workbench": 360,
+    "shipyard": 616,
+    "armory": 360
+  },
+  "nearKinds": {
+    "B-01": 398,
+    "M-02": 607,
+    "D0": 4239,
+    "ship": 2748,
+    "A-02": 291,
+    "bench": 649,
+    "A-01": 385,
+    "drum": 969,
+    "millHopper": 649,
+    "H0": 1152,
+    "M-01": 3305,
+    "A": 1458,
+    "B": 1360,
+    "A-03": 240,
+    "A-04": 96,
+    "B-02": 288,
+    "coreCradle": 3784,
+    "magazine": 648,
+    "B-03": 192,
+    "B-04": 48
+  },
+  "ordinaryFortGuardCalls": 187938,
+  "source": {
+    "yard_visit.js": "fb8e779c50528d192a47249b616ab6669397dbc693c8a1b4439c7da539387da2",
+    "yard_plan.js": "c63e6d4c90a590ac690d14920c80c81488c33f51314ffb579fd1614a596b2e07",
+    "util.js": "9c5394c6c56571ada18e04623602a2a2bea1bac15c2c2545968222419758e818",
+    "alondra_model.js": "54283e48e1a16a585d296bb06f3447ff1693e9da671018d500636f2ff71308ba",
+    "eva_upgrades.js": "84ed42c11731ca152e89be59da60bf267eca41d9921eb55789a785fccfd62c6b",
+    "eva_model.js": "f5e25b2ce1e2323465c3a93436fd53eef7989ac91e04dcabeea1debe0cc812db"
+  },
+  "files": {
+    "vectors.jsonl.gz": "9d5863896d009aee0cfcfca9fe131503bc478969dd8891e43629424783a78547"
+  }
+}

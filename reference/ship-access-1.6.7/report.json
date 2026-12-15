@@ -1,0 +1,85 @@
+{
+  "cases": 96,
+  "steps": 92160,
+  "phases": [
+    "boarding",
+    "closing",
+    "ready",
+    "opening",
+    "disembark",
+    "outside",
+    "approach"
+  ],
+  "successful_commands": {
+    "1": 222,
+    "2": 90,
+    "3": 3,
+    "4": 2
+  },
+  "ship_fields": [
+    "x",
+    "y",
+    "clock",
+    "elapsed",
+    "fuel",
+    "ramp",
+    "hatch",
+    "pilot",
+    "stuck",
+    "lastDelta"
+  ],
+  "passenger_fields": [
+    "x",
+    "y",
+    "vx",
+    "vy",
+    "jetFuel",
+    "phase",
+    "t",
+    "prep",
+    "buffer",
+    "power",
+    "walk",
+    "air",
+    "fly",
+    "crouch",
+    "land",
+    "impact",
+    "facing",
+    "jetLatch",
+    "onGround",
+    "evaScale",
+    "fallStartY"
+  ],
+  "art_cases": 256,
+  "art_scales": [
+    1,
+    0.8
+  ],
+  "art_canvas": [
+    256,
+    256
+  ],
+  "art_origin": [
+    140,
+    120
+  ],
+  "sources": {
+    "ship.js": "e9ecc4718fd9cc5e44f88461bf3a008838e2e05791fbae8b0a79d9b932dffcc2",
+    "player.js": "33bb586c4a32f5a820c10346a0a2f122a51a3782ab24992738a84b4e156de29d",
+    "actor_terrain.js": "55b16f88be29a0c02239ad5b08b38a62c637dfb54a6066250293bd0fdca9dbeb",
+    "alondra_model.js": "54283e48e1a16a585d296bb06f3447ff1693e9da671018d500636f2ff71308ba",
+    "util.js": "9c5394c6c56571ada18e04623602a2a2bea1bac15c2c2545968222419758e818"
+  },
+  "hashes": {
+    "motion.gz": "bbb1dc5223d0022b94bb7fb7ae4d9d9277e1e43d3d9cc8922b8e3cb2c46a731b",
+    "ramp.txt": "f04e505d19b6b0f102c2dbbeff4faf017c3dc86c9e723bb91fb172230c2ffb4e",
+    "ramp-rgba.gz": "8f578d8726761ae1a8e9df8a0b01646955925ec945ce158cf8e17867691067ec"
+  },
+  "adapters": [
+    "night_watch constant FLOOD_RANGE80",
+    "alondra_model appended ramp export",
+    "synthetic dry terrain and explicit Player.service before Ship.update; no survival/FX comparisons"
+  ],
+  "normal_game_access_connected": false
+}

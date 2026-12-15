@@ -1,0 +1,48 @@
+{
+  "authority": "Unmodified original1.6.11 Player/actor_terrain/liquid_suit/eva_upgrades modules, literal original ScrewUnit and reconnect/stepDisconnect. No native outputs.",
+  "scope": "4096 rank combinations; original stride512cases51200ticks including gravity widths/wrap/jet exhaustion/explicit assisted speed/water; current-shield service/hits; charger/tool; resource reset maxima and recovery timing. No render/particles/anchor relocation oracle.",
+  "stubs": "World exports TILE only; Inventory/FX/Trail/render/visual scorch side effects inert. Actor collision/motion/gravity/liquid sample/formulas and Player methods original. Recovery rescueBoard=true intentionally excludes shore/anchor geometry.",
+  "cases": 512,
+  "ticks": 51200,
+  "weapons": 1000,
+  "services": 320,
+  "rescues": 92,
+  "keys": [
+    "x",
+    "y",
+    "vx",
+    "vy",
+    "jetFuel",
+    "phase",
+    "t",
+    "prep",
+    "buffer",
+    "power",
+    "walk",
+    "air",
+    "fly",
+    "crouch",
+    "land",
+    "impact",
+    "facing",
+    "jetLatch",
+    "onGround",
+    "stroke",
+    "swimCarry",
+    "swimGuard"
+  ],
+  "sources": {
+    "player.js": "33bb586c4a32f5a820c10346a0a2f122a51a3782ab24992738a84b4e156de29d",
+    "eva_upgrades.js": "84ed42c11731ca152e89be59da60bf267eca41d9921eb55789a785fccfd62c6b",
+    "orbital_climate.js": "e1387e34f4240597b0e683fd9ba0bd46d9d10aaa90aa356a89c9be9b0a986ebd",
+    "liquid_suit.js": "7ff4a6d8263ff6f14bc3e1222fb950caef300902e97147d0726955a31dcf4e24",
+    "util.js": "9c5394c6c56571ada18e04623602a2a2bea1bac15c2c2545968222419758e818",
+    "actor_terrain.js": "55b16f88be29a0c02239ad5b08b38a62c637dfb54a6066250293bd0fdca9dbeb",
+    "water_flow.js": "be9febad39f657bebaaa5af6701de6c4632d9f75f9f2ba1f854680748389bd29",
+    "field_combat.js": "f38899e8026a6d875cdb70172dfd07fdc21a9a486977745e62f29f23b47dd91d",
+    "return_field.js": "d27bd5d310c9dd9da15f375df626ef6a61bc50693666b072d6811a95abdc152e"
+  },
+  "files": {
+    "vectors.txt.gz": "79db643383776baf75978d0d9257701f3b6172d34a1247757636842f16f0cf1f"
+  }
+}

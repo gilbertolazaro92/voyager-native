@@ -1,0 +1,30 @@
+{
+  "source": "Original tool.js, mining.js, drill_run.js and unmodified GameScene.updateTool method; tile-only single-player harness",
+  "frames": 72,
+  "gl_frames": 144,
+  "choices": 30000,
+  "steps": 8640,
+  "extracted": 48,
+  "scope": "No firing, inventory, structures, tree/plant/facet targets, full beam equivalence or hardware performance claim.",
+  "sha256": {
+    "art.txt": "73722269eba0137156d64eafbd14483be848060bcc0487a333d3cf4b94cbde94",
+    "rgba.gz": "3454d2ca899a19751eefe0634dfeced69ab25227da87aff82e2ff5e2c8f8bd43",
+    "choices.gz": "77804477aea210c56988cb8514e2bdc3015f53a1b3d2abb95f4c388d94259509",
+    "trace.gz": "ade948ad716b608d1b4085aa683cf4e35be157128a6514af576372337f76cf4e",
+    "gl.txt": "da9658b9bb63fbdf6cc5f30e612b0704ed805fa996ed625106f1a1fea21b5232",
+    "gl.gz": "acb2db3e768d49c9215ebe7ac72491f691c445084e7e7206aa9a5d756683e1d3"
+  },
+  "source_sha256": {
+    "tool.js": "9a05554e151f288b2fd0a2d858b165c7d97d54e85adc65be99def1ed5676a45c",
+    "mining.js": "1c2ae6552eda8e0dc6e761cd3337f199300fb4f7c22449aaef3f55928a520191",
+    "drill_run.js": "c1e9fee166ea8b395d1840df4f5602f269857de19574f98748673fc833f217d5",
+    "land_strata.js": "ffd6ddb207978ff9890c7e9ad6301e36e7967de2ee1a9023186ab2d87e989a5e",
+    "land_ink.js": "2b66d66bcc52f2cc0a48d2dfffb1fa151d22409f3a5ebc70779c9d2dfdc39c72",
+    "equipment_ink.js": "09399cf415a98e3cf4705ab5eed9dd2dd028eae6dc0285934f35ac3809b308ee",
+    "eva_model.js": "f5e25b2ce1e2323465c3a93436fd53eef7989ac91e04dcabeea1debe0cc812db",
+    "scene_game.js": "648c8ed37c41d4a0d7d8e642b7cf2af18fa1b09a1b95bbf576a472fe70c5bf2d",
+    "world.js": "0d554bff6b2a2009c1ae54e277664771fb354390dda009dd4e0de1723a3d5255",
+    "util.js": "9c5394c6c56571ada18e04623602a2a2bea1bac15c2c2545968222419758e818"
+  },
+  "updateTool_sha256": "48e507b965526a09244b7eef8fe67c790e5521ee3894b012be9dd0540919e3db"
+}

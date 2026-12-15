@@ -1,0 +1,134 @@
+{
+  "version": "0.61.0",
+  "status": "CLOSED_SOURCE_INTEGRATION_ROUND",
+  "archive": {
+    "name": "voyager-native-0.61.0-source.zip",
+    "bytes": 5354955,
+    "sha256": "561f942f9d96fa47d65075c0a306cc131bfccf8148500d3adb0a9b10b12dc815",
+    "md5": "86993778eaa8123654e9bc862254ffb1",
+    "members": 896,
+    "CRC": "PASS",
+    "all_members_identical": "PASS",
+    "extracted_CPU64_App64_build_run": "PASS",
+    "executables_included": false
+  },
+  "backup": {
+    "version": "0.61.0",
+    "delivery": "SOURCE_INTEGRATION_ONLY",
+    "status": "REMOTE4_INDEPENDENT_GET_PASS",
+    "files": {
+      "zip": {
+        "id": "1Dbs5YPRPwWIzdxGyupGXC0okdud8Qrlt",
+        "name": "voyager-native-0.61.0-source.zip",
+        "bytes": 5354955,
+        "md5": "86993778eaa8123654e9bc862254ffb1",
+        "sha256": "561f942f9d96fa47d65075c0a306cc131bfccf8148500d3adb0a9b10b12dc815",
+        "parents": [
+          "15wFQPGpBxWd05Y2fQ3AlKrn_fKD5yLX8"
+        ],
+        "trashed": false,
+        "independent_get": "PASS",
+        "method": "separate get_file after upload; metadata size/MD5/parent/nottrashed matched local"
+      },
+      "sha256": {
+        "id": "1d3_yR7i1hjTU5Nz61VHQ3SFeIC6CWPH6",
+        "name": "voyager-native-0.61.0-source.sha256",
+        "bytes": 99,
+        "md5": "455c6c3c4774d1e885efff796a0792e8",
+        "sha256": "8036d89448f8cfc3b734e27ac793aefefaeeb290fd07ac99fac277f221544c0b",
+        "parents": [
+          "15wFQPGpBxWd05Y2fQ3AlKrn_fKD5yLX8"
+        ],
+        "trashed": false,
+        "independent_get": "PASS",
+        "method": "separate get_file after upload; metadata size/MD5/parent/nottrashed matched local"
+      },
+      "acta": {
+        "id": "10pO7Eg-DJxbCY8hSYAb2khTJbnGKV0vx",
+        "name": "voyager-native-0.61.0-source.md",
+        "bytes": 3508,
+        "md5": "ae3982cc6d0bfbf54ef4efdc3811dfd0",
+        "sha256": "558b7cc47c479afb863f9f6df857e058d76b08685987f9e3d1f65f9a5310941c",
+        "parents": [
+          "15wFQPGpBxWd05Y2fQ3AlKrn_fKD5yLX8"
+        ],
+        "trashed": false,
+        "independent_get": "PASS",
+        "method": "separate get_file after upload; metadata size/MD5/parent/nottrashed matched local"
+      },
+      "verification": {
+        "id": "1aesUOEqwZjfPMLu9dS2CmE3DSeVNUuRh",
+        "name": "voyager-native-0.61.0-source-verification.json",
+        "bytes": 2165,
+        "md5": "0eb79e9b0e59ad3e8c73881e98242e81",
+        "sha256": "efa5ef140a56ff2ab08d3db4f2dea0f070b0e51542bbb6524dd266f3649fd15f",
+        "parents": [
+          "15wFQPGpBxWd05Y2fQ3AlKrn_fKD5yLX8"
+        ],
+        "trashed": false,
+        "independent_get": "PASS",
+        "method": "separate get_file after upload; metadata size/MD5/parent/nottrashed matched local"
+      }
+    }
+  },
+  "integration": "App natural-body selection + field catalogue-risk/fort roster + native26; local24/recommended25 preserved; no travel",
+  "QA": "CPU/ASanUBSan/App64 SDLGL/adjacent/extraction PASS",
+  "cleanup": [
+    {
+      "path": "qa/extracted61",
+      "bytes": 20446099
+    },
+    {
+      "path": "qa/selection61-sanitizers",
+      "bytes": 5229536
+    },
+    {
+      "path": "qa/before61",
+      "bytes": 220919
+    },
+    {
+      "path": "qa/catalog-selection61-menu.bmp",
+      "bytes": 1555254
+    },
+    {
+      "path": "qa/catalog-selection61-linked.bmp",
+      "bytes": 1555254
+    },
+    {
+      "path": "bin/catalog-origin-tests",
+      "bytes": 254072
+    },
+    {
+      "path": "bin/catalog-origin-game-tests",
+      "bytes": 2105464
+    },
+    {
+      "path": "bin/catalog-selection-tests",
+      "bytes": 202920
+    },
+    {
+      "path": "bin/catalog-selection-game-tests",
+      "bytes": 2109080
+    },
+    {
+      "path": "bin/pc-controls-game-tests",
+      "bytes": 2085600
+    },
+    {
+      "path": "bin/patrol-game-tests",
+      "bytes": 2089856
+    },
+    {
+      "path": "qa/selection61-before.tmp",
+      "bytes": 11183,
+      "why": "own failed-test thumbnail comparison, corrected test now uses real mining art.edit invalidation"
+    },
+    {
+      "path": "qa/selection61-after.tmp",
+      "bytes": 11182,
+      "why": "own failed-test thumbnail comparison, corrected test now uses real mining art.edit invalidation"
+    }
+  ],
+  "corpora_pruned": 0,
+  "old_runtime_and_executable058": "UNCHANGED"
+}

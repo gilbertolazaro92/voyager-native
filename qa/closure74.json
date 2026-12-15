@@ -1,0 +1,79 @@
+{
+  "version": "0.74.0",
+  "status": "CLOSED_SOURCE_PREPARATION_ROUND",
+  "archive": {
+    "name": "voyager-native-0.74.0-source.zip",
+    "bytes": 19639929,
+    "sha256": "8e9b81c3a0dfb17b514ed1dc84e57b4e493cb4f98335db6b7eebad3d3ffe1d51",
+    "md5": "3a5d35382e763fabded9a3fc0d670528",
+    "members": 1778,
+    "CRC": "PASS",
+    "all_members_identical": "PASS",
+    "extracted_focused_build_run": "PASS",
+    "executables_included": false
+  },
+  "backup": {
+    "status": "REMOTE4_INDEPENDENT_GET_PASS",
+    "files": {
+      "zip": {
+        "name": "voyager-native-0.74.0-source.zip",
+        "bytes": 19639929,
+        "sha256": "8e9b81c3a0dfb17b514ed1dc84e57b4e493cb4f98335db6b7eebad3d3ffe1d51",
+        "md5": "3a5d35382e763fabded9a3fc0d670528",
+        "id": "1AbLty7EyiWzqpaJJ5CIBOSKd9EvaWzgQ",
+        "upload": "PASS",
+        "parents": [
+          "1MDPHx-YWsFlTBZGQmvxAWVVHCX7COTdy"
+        ],
+        "trashed": false,
+        "independent_get": "PASS"
+      },
+      "sha256": {
+        "name": "voyager-native-0.74.0-source.sha256",
+        "bytes": 99,
+        "sha256": "4a7334b4b6075f9ef33c82d6fdf3f1546302c6196e3e028469a44aeb2341d7f8",
+        "md5": "98ea71d12be7725ccbe53fffdebc9d57",
+        "id": "1NbGfqduWez0MzNtJk52i4g2vdlXwmJHN",
+        "upload": "PASS",
+        "parents": [
+          "1MDPHx-YWsFlTBZGQmvxAWVVHCX7COTdy"
+        ],
+        "trashed": false,
+        "independent_get": "PASS"
+      },
+      "acta": {
+        "name": "voyager-native-0.74.0-source.md",
+        "bytes": 6778,
+        "sha256": "503f2628742a108038ab7726dc36bdd1831a640af73cb27b899d1fd13bf38c37",
+        "md5": "8f9f70e7ebd801d58014e3230bf50742",
+        "id": "1ZyriFGIOITtQJaAcPXVZ35QQ7lXDCcjC",
+        "upload": "PASS",
+        "parents": [
+          "1MDPHx-YWsFlTBZGQmvxAWVVHCX7COTdy"
+        ],
+        "trashed": false,
+        "independent_get": "PASS"
+      },
+      "verification": {
+        "name": "voyager-native-0.74.0-source-verification.json",
+        "bytes": 3130,
+        "sha256": "6bcb4d8a3d3221d33d236db49de6c2e650753755dfd259733c25001c7675bf59",
+        "md5": "b257c7cf8f66784a42adbd1ca92c3db8",
+        "id": "1Jqg2LgJjkXUSVIJzc3G3xFbxQZgVl8Ys",
+        "upload": "PASS",
+        "parents": [
+          "1MDPHx-YWsFlTBZGQmvxAWVVHCX7COTdy"
+        ],
+        "trashed": false,
+        "independent_get": "PASS"
+      }
+    },
+    "comparison": "4independent GET name/size/MD5/parent/trashed compared to local; no remote download; SHA256 local only",
+    "no_remote_deletion": true
+  },
+  "QA": "All new C++ compilation i686 ONLY by one-round user exception. Transit1857checks/72rejects/5tours, original no-contact4cases303ticks; ASanUBSan32; Flight073original3247213checks, SurfaceFlight4842, Handoff072931. Separate fullApp066i686 build and SDLGL/mining65/stellar66/PCcontrols/save QA plus extracted package startup smokes. Common closure17checks.",
+  "not_run": "Physical hardware Atom/GMA950/FPS/target ABI/Void/musl; no new64builds by request. No flight/yardApp scene/full expedition disk/receiver072 consumed/route contacts/combat parity/powercut. Historicalaccess1.6.7 andcatalog048corpora missing NOT_RUN.",
+  "limits": "New owner is in-memory first conversion Native24to29 to ordinary Session070; current flight fuel and own frozen crew resources only. No station progress imported from absent extended fields. Origin const after arrival prevents cooperative checkpoint rollback. No mutable flight return after rewards until receiver and full persistence resolved; no Native30 or anchor weakening. i686 executable is current integrated App066, not newly playable flight/yard.",
+  "retained_runtime048_and_package058": "SHA256_PASS",
+  "cleanup": "Own generated artifacts/localZIP only; no remote pruning or source/personal save deletion"
+}

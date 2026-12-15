@@ -1,0 +1,17 @@
+{
+  "authority": "unmodified original1.6.7 guardian_gate gateCodes/softMotion/gateEnter/gateStep, watch_room.guardOf and watch mechanics; PC-only fixtures, no UI raster/SDL/App/touch/multiplayer",
+  "counts": {
+    "codes": 8192,
+    "resolve": 256,
+    "enter": 4096,
+    "sequences": 192
+  },
+  "gateSteps": 22080,
+  "continuationSteps": 16320,
+  "hashes": {
+    "codes": "56db627407f1de80c03d72dc5fc36686e8511edc8665c3fda29f4923c4e0a09c",
+    "resolve": "2668d0fe11221d46b0fd8a3e44e79812c243ef9718000427e8b6f76275c32ae9",
+    "enter": "50e117f01c0d570ee594fb46d4a51767f42e1143c1455db75774dbc7d8142042",
+    "sequences": "065e8e2719740d271cae34803679edf099078c5a665b02a96727b800364799cb"
+  }
+}

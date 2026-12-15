@@ -1,0 +1,16 @@
+{
+  "reference": "1.6.14",
+  "inventory_cases": 3072,
+  "exchange_cases": 2048,
+  "source_sha256": {
+    "inventory.js": "a0448a7dd95e4794139f4666693d5da72d9d0673f1ea7d6fbe0b4ef531b60484",
+    "pack_icons.js": "f7ca5c50e354e533a300fd94a5871112cc5155949cf9a2c59765150e8959dabe",
+    "supply_logic.js": "dd6d24001da820a0676f0500cc5e4e65ba6980928952cd4a7686b7c1f1bb9bd2",
+    "yard_plan.js": "c63e6d4c90a590ac690d14920c80c81488c33f51314ffb579fd1614a596b2e07"
+  },
+  "files": {
+    "vectors.jsonl.gz": "6347a3a335d6e2c1de3bee06c7ba5252ebf7a41a50e5f4275cc08f926e74bf57",
+    "catalogue.json": "7afedf7479180f84376e734c788e9ce5cd2db0d6d56f61d52748fecd87de1f93"
+  },
+  "scope": "Literal Inventory methods, exchangeQuote/recycle, icon function with integer fillRect canvas. No geology, rendering scene or complete original campaign."
+}

@@ -1,0 +1,5 @@
+{
+  "commit": "4de17bb765c8492602fd73c6516ce670070b408e",
+  "source_sha256": "7a7869cffe7f8be0dedee6c2afd1cbf744390bca5c4fe187b41712e25f7d6e18",
+  "transform": "class symbol rename only; bodies literal"
+}

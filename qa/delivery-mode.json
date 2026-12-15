@@ -1,0 +1,39 @@
+{
+  "version": "0.68.0",
+  "mode": "source-only",
+  "last_game_binary_version": "0.48.0",
+  "last_executable_package": "0.58.0-build, separate entregas directory; integrated base048",
+  "note": "Source-only Linux ordinary-yard visit mechanics and visit-derived RI-01 purchase; no App/save/scene activation. All preexisting src unchanged; Appsrc0.66/runtime048/playable058 unchanged. Drive destination uses qa/drive-destination.json.",
+  "reference_version": "1.6.11",
+  "reference_switch": "Reference1.6.11 active; native mining corrections integrated065; previous deliveries immutable",
+  "source_round069": {
+    "version": "0.69.0",
+    "mode": "MECHANICAL_OWNED_YARD_ECONOMY_NO_APP_SAVE",
+    "contract": "reference/YARD-ECONOMY-069.md",
+    "App": "066 unchanged",
+    "executables": "048/playable058 unchanged",
+    "tool_fit": "Boundary requests only, no App tool simulation or heat QA",
+    "prior_rounds": "Retained; no replay closure or Drive cleanup"
+  },
+  "source_round070": {
+    "version": "0.70.0",
+    "mode": "TRANSACTIONAL_MECHANICAL_YARD_SESSION_IN_MEMORY_ONLY",
+    "contract": "reference/YARD-SESSION-070.md",
+    "tool": "Original variable-cap ScrewUnit connected inSession, NOT historical App combat",
+    "App": "066 unchanged; codecs24–29 unchanged",
+    "executables": "048/playable058 unchanged",
+    "source_change": "yard_workshop069 friend declaration only; new source files070",
+    "prior069": "closed with remote4 backup; noZIP replay",
+    "not_run": "disk persistence, AppQA, orbital arrival, fullgame32, hardware"
+  },
+  "source_round071": {
+    "version": "0.71.0",
+    "mode": "ISOLATED_COMPLETE_YARD_SESSION_ARCHIVE_AND_LINUX_REPOSITORY",
+    "contract": "reference/YARD-ARCHIVE-071.md",
+    "App": "066 unchanged; codecs1–29 unchanged; noNative30",
+    "executables": "048/playable058 unchanged",
+    "progress": "Approx50%, subjective45–55range; ESTADO-PORT-071.md; not version/tests/fullyplayable",
+    "not_run": "AppQA, full expedition persistence/transfer commit, fullgame32, hardware/powercut",
+    "workspace_audit": "qa/workspace-audit71.json"
+  }
+}

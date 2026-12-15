@@ -1,0 +1,45 @@
+{
+  "cues": [
+    "mineSoil",
+    "mineStone",
+    "mineIce",
+    "mineOre",
+    "mineCrystal",
+    "mineIolite",
+    "wingsUp",
+    "wingsRest",
+    "hoof",
+    "rampMove",
+    "hatchOpen",
+    "hatchSeal",
+    "packClose",
+    "stack",
+    "mark",
+    "send",
+    "receive",
+    "partial",
+    "deny",
+    "detent",
+    "panel"
+  ],
+  "steps": 2400,
+  "hoof_events": 250,
+  "wing_events": 217,
+  "mineral_cases": 144,
+  "source_sha256": {
+    "core/foley_bank.js": "bb0a2435cb20d56a8247e557f8cf6f0bbc949eed3de6aab9568fbbcf693961bf",
+    "core/audio.js": "a948a9282d4862f03e088d7cc80b025022113f4e6eb3ee5e4c84e74bf93d56a7",
+    "core/mixer.js": "4cb13961a332c7d459826975c747f2f0c867da0a2048ea3d921a030f72f23ee1",
+    "game/soundscape.js": "2531997097e036294cc6f0d5eca277760ce86e4f99de0bb0caa755fa0f76b604",
+    "game/sound_events.js": "f225f282bead7edd18cf7c5974243945671e90c6b6c1bb837a8ab70e5557eb95",
+    "game/scene_game.js": "648c8ed37c41d4a0d7d8e642b7cf2af18fa1b09a1b95bbf576a472fe70c5bf2d",
+    "game/pack_ops.js": "a7ab8acd5ae368ef06a444e4732eef477e646ef22d8b7a78f46e151fa75c4223"
+  },
+  "corpus_sha256": {
+    "pcm.gz": "9f8eac9d61e8c4efa0219ec07b7f94e24ab1f49ba8c236b342443026a6ac4da3",
+    "wildlife.gz": "7658fb31cf18075934100c50b3595ff49aba5c3cd52308d38b64a1516f0087b1",
+    "mineral.txt": "ecec8724ccd6a8a228e2ecc9fce53c5e746652421ba2d7bf98db2d187ffcb699",
+    "access.gz": "2957ec300a4bc0c3a041a7dc24a649685375482d0bcc8d40954960a6f159576c"
+  },
+  "notes": "Original synthFoley float32; actual wildlife/nearSound/mineralCue functions. World constants stubbed only; no invented audio or gameplay. Headless bus records calls, absent grotto/yard no-ops. Native tones retain source parameters, not WebAudio oscillator equivalence."
+}

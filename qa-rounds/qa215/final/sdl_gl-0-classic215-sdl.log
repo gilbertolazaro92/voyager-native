@@ -1,0 +1,66 @@
+effects-sdl-build exit=0 seconds=115.219  
+effects-sdl exit=0 seconds=13.368 =32 CABIN_PORTED=ground_access
+SHIP_SURFACE_NATIVE=1 SHIP_BOARDING=1 SHIP_FLIGHT=0
+PLANET_ID=1 BASE=16376050072656936624
+SCALE215_PIXELS res=0 percent=50 differs=1 dims=240x136
+SCALE215_PIXELS res=0 percent=75 differs=1 dims=360x204
+SCALE215_PIXELS res=0 percent=125 differs=1 dims=600x340
+SCALE215_PIXELS res=0 percent=200 differs=1 dims=960x544
+SCALE215_PIXELS res=0 percent=400 differs=1 dims=1920x1088
+SCALE215_PIXELS res=1 percent=50 differs=1 dims=400x225
+SCALE215_PIXELS res=1 percent=75 differs=1 dims=600x337
+SCALE215_PIXELS res=1 percent=125 differs=1 dims=1000x562
+SCALE215_PIXELS res=1 percent=200 differs=1 dims=1600x900
+SCALE215_PIXELS res=1 percent=400 differs=0 dims=3200x1800
+SCALE215_PIXELS res=2 percent=50 differs=0 dims=480x270
+SCALE215_PIXELS res=2 percent=75 differs=1 dims=720x405
+SCALE215_PIXELS res=2 percent=125 differs=0 dims=1200x675
+SCALE215_PIXELS res=2 percent=200 differs=0 dims=1920x1080
+SCALE215_PIXELS res=2 percent=400 differs=0 dims=3840x2160
+WORLD_GENERATED_NATIVE=1 SEED=27 COLS=256 ROWS=234
+TERRAIN_FIELDS_GENERATED_NATIVE=1
+HORIZON_GENERATED_NATIVE=1 LOW_PLANTS_GENERATED_NATIVE=1 TREES_GENERATED_NATIVE=1 SCENERY_PACK_READ=0
+ATMOSPHERE_GENERATED_NATIVE=1 ATMOSPHERE_EXPORTED_DATA=0
+GAME_INITIALIZED=1
+EVA_PROCEDURAL_NATIVE=1 EVA_ATLAS_POSES=0
+FLORA_HARVEST_NATIVE=1 FLORA_PLANTING=1 FLORA_GROWTH_NATIVE=1
+WEATHER_NATIVE=1 EXPOSURE_BADGE_NATIVE=1 WEATHER_SAVE=reset_like_original
+DRILL_TILE_NATIVE=1 TOOL_PROCEDURAL_NATIVE=1 INVENTORY_STACKS_NATIVE=1 PACK_UI_PARTIAL=1
+CARGO_DEPOSIT_NATIVE=1 CARGO_WITHDRAW_NATIVE=1 CARGO_SLOTS=32 CABIN_PORTED=ground_access
+SHIP_SURFACE_NATIVE=1 SHIP_BOARDING=1 SHIP_FLIGHT=0
+PLANET_ID=1 BASE=16376050072656936624
+SETTINGS=home
+SETTINGS=graphics
+MANDO DESCONECTADO / CONTROLLER DISCONNECTED
+RENDER_PREFS_ERROR Cannot create /home/user/.cache/voyager-round-close/215-456bfht2/classic215-sdl/cases/config/voyager-native-prototype/render-presentation.txt.tmp.171679
+SETTINGS=closed
+CLASSIC215_SDL_PASS checks=58078 GL_ERRORS=0
+ 
+ui203-build exit=0 seconds=95.521  
+ui203-host exit=0 seconds=28.737 VOYAGER PUESTO SELENE DESCUBIERTO
+VOYAGER Autoguardado independiente confirmado
+VOYAGER Partida guardada en ranura
+VOYAGER Partida cargada de ranura
+VOYAGER Autoguardado independiente confirmado
+VOYAGER Autoguardado independiente confirmado
+VOYAGER Partida cargada de ranura
+VOYAGER Guardado confirmado
+VOYAGER Autoguardado independiente confirmado
+VOYAGER Partida cargada de ranura
+VOYAGER PUESTO SELENE DESCUBIERTO
+VOYAGER Guardado confirmado
+VOYAGER Guardado confirmado
+VOYAGER Autoguardado independiente confirmado
+VOYAGER Autoguardado independiente confirmado
+VOYAGER PUESTO SELENE DESCUBIERTO
+VOYAGER FALTA 1 CRISTAL: BUSCA AL OESTE
+VOYAGER Autoguardado independiente confirmado
+VOYAGER Autoguardado independiente confirmado
+VOYAGER SELENE: BALIZA EN LINEA
+VOYAGER Guardado confirmado
+VOYAGER Autoguardado independiente confirmado
+UI203_SDL_HOST_PASS checks=1492 GL_ERRORS=0
+ 
+entry-harness-build exit=0 seconds=109.819  
+entry214-harness-build exit=0 seconds=110.689  
+CLASSIC215_SDL_PASS

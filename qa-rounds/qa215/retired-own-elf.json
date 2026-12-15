@@ -1,0 +1,92 @@
+[
+  {
+    "path": "/home/user/.cache/classic215-dev/cpu",
+    "size": 127632,
+    "sha256": "6cdd4e49384382149783c97455534887a281e794e9e523f42b654faa6df34ea5"
+  },
+  {
+    "path": "/home/user/.cache/classic215-dev/sdl-v2",
+    "size": 9702896,
+    "sha256": "4b2ee7b72285335592a32b8162d5eabae25b9f4af6f6ec7a7abcc3cca2de6a1a"
+  },
+  {
+    "path": "/home/user/.cache/classic215-dev/sdl",
+    "size": 9702744,
+    "sha256": "14862da87a368198dcb163c1990712eb8cd110329956a07609d5f5f8ab496c89"
+  },
+  {
+    "path": "/home/user/.cache/classic215-dev/sdl-v4",
+    "size": 9702896,
+    "sha256": "d8a39b3e95dc6869bf77bcbb3ad5c7eb1c5d1cd9544e12fd669345f7ba45a0b2"
+  },
+  {
+    "path": "/home/user/.cache/classic215-dev/sdl-v3",
+    "size": 9702896,
+    "sha256": "b154eefdff668176ed928dbfa469b6a9b0f2a7e672c52dc6d5be09304375a5aa"
+  },
+  {
+    "path": "/home/user/.cache/classic215-dev/sdl-v5",
+    "size": 9703120,
+    "sha256": "f0be468642d3f69d2692590c9b620a91152e780b7e28bdef686fdaf90b1e86c2"
+  },
+  {
+    "path": "/home/user/.cache/voyager-round-close/215-456bfht2/classic215-san/effects",
+    "size": 953656,
+    "sha256": "5250fc17b25c6ae7e4641eddacfa99e46e7fd692b1242a389b4a8dc12e7bfb27"
+  },
+  {
+    "path": "/home/user/.cache/voyager-round-close/215-456bfht2/classic215-san/ui203",
+    "size": 27989208,
+    "sha256": "f583b6c7999aa41b4935bbdd77d307ad2bcef1c4c2332cd0aa65e0c3d8ec856c"
+  },
+  {
+    "path": "/home/user/.cache/voyager-round-close/215-456bfht2/classic215-san/settings",
+    "size": 3508080,
+    "sha256": "3263bce366c82670e0b52d51c7193230259710ac0ccf5c5df3962199d88e1fb2"
+  },
+  {
+    "path": "/home/user/.cache/voyager-round-close/215-456bfht2/classic215-i686/effects",
+    "size": 129652,
+    "sha256": "39c5f1781c9ceaf981904816abbc231359b448ddc87463af1a3a816d92e8f4d5"
+  },
+  {
+    "path": "/home/user/.cache/voyager-round-close/215-456bfht2/classic215-i686/ui203",
+    "size": 1983768,
+    "sha256": "bd14d461ae02f9ffcca331e381cb7e03ddbd7bf85dff9091d038faa5e4ea7872"
+  },
+  {
+    "path": "/home/user/.cache/voyager-round-close/215-456bfht2/classic215-native/effects",
+    "size": 122832,
+    "sha256": "5d1182aae7317798f95fddbc6fb2de186eeb68fbb55b83a34e2690fee31e55c6"
+  },
+  {
+    "path": "/home/user/.cache/voyager-round-close/215-456bfht2/classic215-native/ui203",
+    "size": 1765096,
+    "sha256": "f9029199feacae2c6d5be6fc2a36d7eb7d45c112d791763092abd2919cbda6a5"
+  },
+  {
+    "path": "/home/user/.cache/voyager-round-close/215-456bfht2/classic215-native/settings",
+    "size": 273264,
+    "sha256": "43983544c8548ce2d15b7c5f553ba7a92d80af29a550d1630436b9996bfae7b3"
+  },
+  {
+    "path": "/home/user/.cache/voyager-round-close/215-456bfht2/classic215-sdl/effects-sdl",
+    "size": 5095632,
+    "sha256": "696a419cfc608b15273a61394f8c3bc15e9da2fb3708e442e3f0fe49e7051d57"
+  },
+  {
+    "path": "/home/user/.cache/voyager-round-close/215-456bfht2/classic215-sdl/entry214-harness",
+    "size": 5041864,
+    "sha256": "21edbd81268edfab663ffc61f6e96c2da7e2621d417b2ffac7ce13654cbcd0af"
+  },
+  {
+    "path": "/home/user/.cache/voyager-round-close/215-456bfht2/classic215-sdl/ui203",
+    "size": 4037384,
+    "sha256": "d04c22bea72ddb70cf688efbcddda51d62e915fa95a642fafaf3b8dc787d372f"
+  },
+  {
+    "path": "/home/user/.cache/voyager-round-close/215-456bfht2/classic215-sdl/entry-harness",
+    "size": 5050744,
+    "sha256": "3c8af1e8239fd24083ef2888bfbd19f36b9be614991f27eaa8ac91107ffab64e"
+  }
+]

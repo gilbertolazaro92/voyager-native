@@ -1,0 +1,3 @@
+CLASSIC213_SKY_PASS command_frames=1350 storage_bytes=1592 no_heap=1
+CLASSIC213_FLORA_PASS frames=1800 fault_positions=17 tree_candidates=23 total=600 no_callback_replay=1
+CLASSIC213_CPU_PASS checks=4571 bits=32

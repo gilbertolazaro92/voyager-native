@@ -1,0 +1,2 @@
+WIND_PREVIEW_STOPPED=1
+PASS 789 settings/audio/view checks, 64-bit; original mixer/zoom vectors; wind PCM max error=0 over 41895 mono samples.

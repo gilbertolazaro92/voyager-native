@@ -1,0 +1,25 @@
+{
+  "authority": "Real Appsrc066 snapshots made by tests/handoff72_fixture_game.cpp under SDL/OpenGL1.4 softwareGL. Native24to29 serialization+apply preserved. Explicit test stocks/tool/vitals and3excavations; not gameplay acquisition, not originalJS save authority.",
+  "files": {
+    "native24.vyn": "ed5395b19bf2b7cc977c743f8344844f87f2b49fb7800b8f6cd0de550c5f850b",
+    "native25.vyn": "15e08db0f690a44e17d9ccacca417294945a9050e96a0f87b772b558ce7c2ee8",
+    "native26.vyn": "043a785bffdaf7eb1ea57e23fa59154ce710de25ece4810705e64264633b8489",
+    "native27.vyn": "d4da4cd68bcae10368c8d5a88fe3d7b2c0eff6128e943ce8d4469782f0cf7700",
+    "native28.vyn": "3ce32b9259943df3fc7d377ff2fddc3e837368adcdd1bafcba17c6f68cb216dd",
+    "native29.vyn": "07e1d4b5f2357ad25f6090c7541260eec326533c265a731d41c3b88fe29ec074"
+  },
+  "source": {
+    "src/main.cpp": "f4b4228f9673854157161cdf990d868a59400227c6d54d47fbb070dc0da0f5cd",
+    "src/state.hpp": "005dc9a8b926901e3c5268c8271036f1803d55c7b00fa8e253e4fd2f7ea0a081",
+    "tests/handoff72_fixture_game.cpp": "60fefa8766fdc46e21e408e126bd9b256adf635e9491e7312a5f1a0d34c37aa8"
+  },
+  "versions": [
+    24,
+    25,
+    26,
+    27,
+    28,
+    29
+  ],
+  "not_proved": "No orbital departure/arrival or yard App scene; no fullgame32/hardware"
+}

@@ -1,0 +1,18 @@
+{
+  "authority": "unmodified original1.6.7 vestige_sites.js and field_layout.homeHosts; fresh tile-buffer forks only",
+  "systems": 32,
+  "bodies": 299,
+  "cases": 3289,
+  "siteOccurrences": 4756,
+  "cutOccurrences": 678,
+  "savedCases": 1495,
+  "emptySaved": 299,
+  "queries": 256824,
+  "hostFallbacks": 0,
+  "syntheticFallbackCases": 4,
+  "hashes": {
+    "systems": "314487f25c06469896356062bd67551f7320c451e0afc32ab7fc15d007703865",
+    "sites": "9e7bb12d272244982bd425e773c39d6f0efa6c95ca82d032b8a160895bbbcde8",
+    "fallbacks": "dd57f3cc5ed8d3427b8688132218e3709f18bb6f8871696bd216e713feb8bfc7"
+  }
+}

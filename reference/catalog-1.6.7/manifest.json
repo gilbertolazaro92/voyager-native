@@ -1,0 +1,17 @@
+{
+  "authority": "unmodified original1.6.7 starsystem/orbital_climate/describeSystem/yard_plan/fortress/patrol",
+  "systems": 4096,
+  "bodies": 37888,
+  "stations": 2048,
+  "fortressPlans": 634,
+  "projections": 7800,
+  "rareFallbacks": 40,
+  "surfaces": 238,
+  "watchPlans": 19,
+  "hashes": {
+    "systems": "e2d833ca0b7c92bd2ec70c89a406b9f7bf0c08678aee66426650d19f691d1e93",
+    "maps": "19bfc8d2dd15180bad13adcc547891f95f6ef46c75a8e011f297aa208ff9a210",
+    "forts": "e94d5c177398751fb6475a25334a9c30d3f769456dcf3b3f6ea9062c010ac609",
+    "surfaces": "94c91ecb088334a93576dbf6938b37eeb4574e481c590214d7ed083d7e25cf50"
+  }
+}

@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/user/voyager-native/tools/restore-base1757.py", line 54, in <module>
+    restore(sys.argv[1],sys.argv[2]if len(sys.argv)>2 else None)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/voyager-native/tools/restore-base1757.py", line 15, in restore
+    if rawDest.exists()or rawDest.is_symlink():raise RuntimeError('Need fresh destination outside project/old source')
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Need fresh destination outside project/old source

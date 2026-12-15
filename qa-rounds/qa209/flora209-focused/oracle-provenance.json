@@ -1,0 +1,6 @@
+{
+  "baseline": "a5874bfc8d2ab069419f9f2c7c80d887d2c181b4",
+  "literal206": "081b58112130db1267d67e8f206603d9c7dace2d",
+  "helpers207_sha256": "97bd0265283dcac013eab2e398c75c90bc8b5b8a0c6c29a078900b760b7952ae",
+  "test_scope": "index207 and render207 unchanged functions, new209 fallback contract; harvest207 old exception-expectation intentionally NOT claimed"
+}

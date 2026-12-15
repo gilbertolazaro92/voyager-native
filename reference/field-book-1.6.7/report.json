@@ -1,0 +1,19 @@
+{
+  "panel_frames": 60,
+  "trace_steps": 3000,
+  "cues": 2,
+  "source_sha256": {
+    "game/cabinet.js": "ccffbe0b4efa5b7b5879336c5262760559bd577cee4c3972c7b88f54210efc2a",
+    "game/cabinet_ui.js": "46efc2be009a21511e0fb3fe93cc53b6d348dbf31916137a13673b0109196518",
+    "game/panel_ink.js": "05a57f1ab3468c4d1ab001c407a94feb0b81ec9c716ed6e053a250ba7b02bac9",
+    "game/supply_ui.js": "53dc090381c9978bab6b986af601420e779733b3f70d00fe4b76b92723774bf3",
+    "game/inventory.js": "4c0e64e4c222fe04f9801655e4a6fa9bcb8bbcdc0cf73875f2d57de99ac5d820",
+    "core/foley_bank.js": "bb0a2435cb20d56a8247e557f8cf6f0bbc949eed3de6aab9568fbbcf693961bf"
+  },
+  "corpus_sha256": {
+    "pcm.gz": "3698eb9db8b98cca466528ff2441418751caf6c9f0188a5906757d16eba9a836",
+    "panels.gz": "2728faf6084ca7e77a0b23321b5134ac1172f5458bb2b5aa05f841ad93a4c73e",
+    "panels.json": "d8b993a63a0360f6baf8f96547e2d0697b0fa8eb7edebf6fe5ca25fea076ab2c",
+    "trace.json": "5f3300bcfe79a6fb27788aad0fafc71fc902ecbf56ba7159ca71b74adffc87d4"
+  }
+}

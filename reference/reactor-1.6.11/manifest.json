@@ -1,0 +1,59 @@
+{
+  "authority": "Unmodified original1.6.11 reactor_model,gear_storage(single-player),inventory,galaxy and jump_drive.jumpQuote modules. Uncalled arrival/world/equipment dependencies are denied stubs.",
+  "counts": {
+    "record": 2758,
+    "reserve": 222,
+    "cabin": 96,
+    "storage": 4096,
+    "transaction": 8192,
+    "jump": 16384
+  },
+  "rows": 31748,
+  "uncompressedBytes": 31891160,
+  "transactionReasons": {
+    "buy": {
+      "": 103,
+      "coreFull": 103,
+      "corePrice": 206,
+      "coreOwned": 720,
+      "coreAtLab": 7060
+    },
+    "install": {
+      "coreCabin": 2267,
+      "corePick": 3278,
+      "": 590,
+      "coreOwned": 1975,
+      "coreUnmark": 82
+    },
+    "recharge": {
+      "riAtCard": 5632,
+      "riAboard": 863,
+      "riNotFitted": 512,
+      "": 391,
+      "riMarked": 391,
+      "riNoOre": 391,
+      "riFull": 12
+    }
+  },
+  "jumpReasons": {
+    "range": 2919,
+    "orbit": 3120,
+    "core": 55,
+    "": 38,
+    "closed": 10072,
+    "here": 150,
+    "short": 30
+  },
+  "source": {
+    "reactor_model.js": "39dbe84fbbfc588e962496b4489a57f895eaf91026307b6ea6bc49ca8a51dcc3",
+    "gear_storage.js": "2d4ad8ffd7cd230a1ef70df5d0173786297a16e68a350983d77ae5318ead101a",
+    "inventory.js": "4c0e64e4c222fe04f9801655e4a6fa9bcb8bbcdc0cf73875f2d57de99ac5d820",
+    "yard_plan.js": "c63e6d4c90a590ac690d14920c80c81488c33f51314ffb579fd1614a596b2e07",
+    "util.js": "9c5394c6c56571ada18e04623602a2a2bea1bac15c2c2545968222419758e818",
+    "galaxy.js": "ad92592f5fa8c0de565a88cbf178a7bec41cfcff944fbe7cb80a5c595678bdd1",
+    "jump_drive.js": "342f6e13b05dd07e9d19ef358c87dd97e5fdb0a5ceef4969a778d13772234c64"
+  },
+  "files": {
+    "vectors.jsonl.gz": "d48c9720e0320e81fe2e88cce0fcc9149f05cabcd305cba8e6b1473f07e3d717"
+  }
+}

@@ -1,0 +1,67 @@
+[
+  {
+    "path": "/home/user/.cache/classic213-dev/cpu",
+    "size": 97824,
+    "sha256": "0ecf01856e78f1415fd4e0b53cb6b824c7c373f08189196a57e3360044fd9384"
+  },
+  {
+    "path": "/home/user/.cache/classic213-dev/sdl",
+    "size": 9678464,
+    "sha256": "8b12313ac85a38192d458c041580bf9bd331c427f616796b252160828420c8f6"
+  },
+  {
+    "path": "/home/user/.cache/classic213-dev/sdl-v2",
+    "size": 9678464,
+    "sha256": "a6438ebceafa9213b65f11be44d1418e0dea19f52261c1dcefee3d43876b2dcc"
+  },
+  {
+    "path": "/home/user/.cache/voyager-round-close/213-0b5ln72u/classic213-i686/contexts",
+    "size": 99936,
+    "sha256": "78d9bde25da8c9dc37b74e9241720c0ee1d37225c3b0f7ff2e7ffd2dcce58f1d"
+  },
+  {
+    "path": "/home/user/.cache/voyager-round-close/213-0b5ln72u/classic213-i686/ui203",
+    "size": 1983768,
+    "sha256": "bd14d461ae02f9ffcca331e381cb7e03ddbd7bf85dff9091d038faa5e4ea7872"
+  },
+  {
+    "path": "/home/user/.cache/voyager-round-close/213-0b5ln72u/classic213-native/contexts",
+    "size": 85664,
+    "sha256": "2ae70a82904fcd5349f9e3a4bc72146607e3b522737e6853b7c2dc2943fbb12b"
+  },
+  {
+    "path": "/home/user/.cache/voyager-round-close/213-0b5ln72u/classic213-native/ui203",
+    "size": 1765096,
+    "sha256": "f9029199feacae2c6d5be6fc2a36d7eb7d45c112d791763092abd2919cbda6a5"
+  },
+  {
+    "path": "/home/user/.cache/voyager-round-close/213-0b5ln72u/classic213-san/contexts",
+    "size": 1124392,
+    "sha256": "fc01bd868f12135571acb3dbf1c69b6a34deb3c38b4411b5c1170c407341db67"
+  },
+  {
+    "path": "/home/user/.cache/voyager-round-close/213-0b5ln72u/classic213-san/ui203",
+    "size": 27989208,
+    "sha256": "f583b6c7999aa41b4935bbdd77d307ad2bcef1c4c2332cd0aa65e0c3d8ec856c"
+  },
+  {
+    "path": "/home/user/.cache/voyager-round-close/213-0b5ln72u/classic213-sdl/entry-harness",
+    "size": 5037312,
+    "sha256": "baed8f62385e4b569bce5aeb0f8a3ed4f8d132e23a100fea4cfe899d27e73f99"
+  },
+  {
+    "path": "/home/user/.cache/voyager-round-close/213-0b5ln72u/classic213-sdl/entry212-harness",
+    "size": 5032616,
+    "sha256": "81cea9c6e7ad4e59ba180e60ae87c816dd87a2f1ceaf82b5aaa55b1824d68f48"
+  },
+  {
+    "path": "/home/user/.cache/voyager-round-close/213-0b5ln72u/classic213-sdl/sdl",
+    "size": 5064000,
+    "sha256": "a78f9d9cb9e0a418a519acf7a9ed00397887da4f6f1c4ea101c3051c5eed00ad"
+  },
+  {
+    "path": "/home/user/.cache/voyager-round-close/213-0b5ln72u/classic213-sdl/ui203",
+    "size": 4037384,
+    "sha256": "d04c22bea72ddb70cf688efbcddda51d62e915fa95a642fafaf3b8dc787d372f"
+  }
+]

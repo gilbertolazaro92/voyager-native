@@ -1,0 +1,905 @@
+{
+  "version": "0.48.0",
+  "save_format": 24,
+  "status": "CLOSED",
+  "scope": "raw original catalogue and native read-only query; no travel or station gameplay",
+  "technical": "FULL48_PASS; RELEASE48_PASS; POST_CLEANUP48_PASS",
+  "archive": {
+    "version": "0.48.0",
+    "bytes": 34304774,
+    "members": 926,
+    "sha256": "d5a4d9bbae6d8142872cd8575ebc23a72c568cc6e50050fe1812fe2205dc229a",
+    "CRC": "PASS",
+    "all_members_identical": "PASS",
+    "forced_i686_rebuild": "BYTE_IDENTICAL",
+    "extraction_CPU_i686": "PASS",
+    "extraction_App_i686": "PASS GL0",
+    "explicit_game_normal_garden_scorched_frozen_intro_32_64": "10smokes GL0 PASS"
+  },
+  "backup": {
+    "version": "0.48.0",
+    "files": {
+      "zip": {
+        "name": "voyager-native-0.48.0.zip",
+        "id": "1J5QTD31VcFm6MhJQUMTzvg5S6pxy16z2",
+        "bytes": 34304774,
+        "md5": "1fbf54d08b40443c2aea502f0c9b3115",
+        "sha256": "d5a4d9bbae6d8142872cd8575ebc23a72c568cc6e50050fe1812fe2205dc229a",
+        "parents": [
+          "15wFQPGpBxWd05Y2fQ3AlKrn_fKD5yLX8"
+        ],
+        "trashed": false,
+        "independent_get": "PASS",
+        "method": "get_file after upload; remote size/md5/parent/nottrashed compared with local file"
+      },
+      "sha256": {
+        "name": "voyager-native-0.48.0.sha256",
+        "id": "1CZn1bRXb5XrDT9WumjbNHdg5eTZJ2QVZ",
+        "bytes": 92,
+        "md5": "9543336b9cbeb806d978698f448f61b9",
+        "sha256": "2cbce22e86ae0b853885519cd9311908bd48e6c98377cc448ba4bd97a8c75fc2",
+        "parents": [
+          "15wFQPGpBxWd05Y2fQ3AlKrn_fKD5yLX8"
+        ],
+        "trashed": false,
+        "independent_get": "PASS",
+        "method": "get_file after upload; remote size/md5/parent/nottrashed compared with local file"
+      },
+      "recovery": {
+        "name": "voyager-native-0.48.0-recovery.md",
+        "id": "1tvV9zt6gtCkSH2ypKqac_flnA_-jDy1p",
+        "bytes": 2340,
+        "md5": "04864f63f405633a40778773ca91f5a1",
+        "sha256": "62da7b0ea472739d17cd76555dff8740a174a3b5b59d203dff1548c99c6052aa",
+        "parents": [
+          "15wFQPGpBxWd05Y2fQ3AlKrn_fKD5yLX8"
+        ],
+        "trashed": false,
+        "independent_get": "PASS",
+        "method": "get_file after upload; remote size/md5/parent/nottrashed compared with local file"
+      },
+      "acta": {
+        "name": "voyager-native-0.48.0.md",
+        "id": "1LmbKfFdaTk5NoKjCrIpo1P7qwzLlrGx1",
+        "bytes": 3788,
+        "md5": "fe90ae71ed12cfa5772376819b50d3f1",
+        "sha256": "99d3bd4d0ec3f7a3ffa5dea73b2ccb967aeb49c612ab1d37af50716f1270e510",
+        "parents": [
+          "15wFQPGpBxWd05Y2fQ3AlKrn_fKD5yLX8"
+        ],
+        "trashed": false,
+        "independent_get": "PASS",
+        "method": "get_file after upload; remote size/md5/parent/nottrashed compared with local file"
+      },
+      "verification": {
+        "name": "voyager-native-0.48.0-verification.json",
+        "id": "15Da5p-d5lENgFDRcR7dYLIqlgNrT4A4w",
+        "bytes": 61563,
+        "md5": "6ff511f5fc6c4dbf6094d81e0b04ad53",
+        "sha256": "ca11c04e027bcd3cdaa9141bd0f9a404234cb89c0c5765d6e7b4cfab88a96041",
+        "parents": [
+          "15wFQPGpBxWd05Y2fQ3AlKrn_fKD5yLX8"
+        ],
+        "trashed": false,
+        "independent_get": "PASS",
+        "method": "get_file after upload; remote size/md5/parent/nottrashed compared with local file"
+      }
+    }
+  },
+  "cleanup": {
+    "recoverables_removed": 179,
+    "recoverable_bytes": 33809950,
+    "scratch_removed": [
+      {
+        "path": "voyager-native/bin/ecology-tests",
+        "bytes": 432072
+      },
+      {
+        "path": "voyager-native/bin/thermoxite-game-tests",
+        "bytes": 2041016
+      },
+      {
+        "path": "voyager-native/bin/eva-gl-tests-i686",
+        "bytes": 2134508
+      },
+      {
+        "path": "voyager-native/bin/patrol-game-tests-i686",
+        "bytes": 2157272
+      },
+      {
+        "path": "voyager-native/bin/prairie-tests",
+        "bytes": 156592
+      },
+      {
+        "path": "voyager-native/bin/combat-tests-i686",
+        "bytes": 209324
+      },
+      {
+        "path": "voyager-native/bin/catalog-game-tests",
+        "bytes": 2021344
+      },
+      {
+        "path": "voyager-native/bin/startup-tests-i686",
+        "bytes": 80384
+      },
+      {
+        "path": "voyager-native/bin/catalog-game-tests-i686",
+        "bytes": 2151972
+      },
+      {
+        "path": "voyager-native/bin/feedback-game-tests",
+        "bytes": 2030184
+      },
+      {
+        "path": "voyager-native/bin/water-game-tests",
+        "bytes": 2037728
+      },
+      {
+        "path": "voyager-native/bin/patrol-tests",
+        "bytes": 174232
+      },
+      {
+        "path": "voyager-native/bin/relief-game-tests",
+        "bytes": 2039144
+      },
+      {
+        "path": "voyager-native/bin/pack-cargo-tests-i686",
+        "bytes": 424004
+      },
+      {
+        "path": "voyager-native/bin/eva-tests-i686",
+        "bytes": 401956
+      },
+      {
+        "path": "voyager-native/bin/lava-game-tests",
+        "bytes": 2031264
+      },
+      {
+        "path": "voyager-native/bin/pack-pointer-game-tests-i686",
+        "bytes": 2152324
+      },
+      {
+        "path": "voyager-native/bin/sails-tests",
+        "bytes": 219440
+      },
+      {
+        "path": "voyager-native/bin/lighting-tests",
+        "bytes": 110640
+      },
+      {
+        "path": "voyager-native/bin/feedback-game-tests-i686",
+        "bytes": 2156292
+      },
+      {
+        "path": "voyager-native/bin/action-sound-tests",
+        "bytes": 151216
+      },
+      {
+        "path": "voyager-native/bin/frost-tests-i686",
+        "bytes": 182616
+      },
+      {
+        "path": "voyager-native/bin/cultivation-tests",
+        "bytes": 349232
+      },
+      {
+        "path": "voyager-native/bin/recovery-game-tests",
+        "bytes": 2034616
+      },
+      {
+        "path": "voyager-native/bin/meadow-watch-game-tests-i686",
+        "bytes": 2147852
+      },
+      {
+        "path": "voyager-native/bin/lighting-game-tests-i686",
+        "bytes": 2160564
+      },
+      {
+        "path": "voyager-native/bin/ship-access-game-tests-i686",
+        "bytes": 2154908
+      },
+      {
+        "path": "voyager-native/bin/relief-tests-i686",
+        "bytes": 398808
+      },
+      {
+        "path": "voyager-native/bin/frost-tests",
+        "bytes": 183168
+      },
+      {
+        "path": "voyager-native/bin/water-game-tests-i686",
+        "bytes": 2171740
+      },
+      {
+        "path": "voyager-native/bin/pocket-tests-i686",
+        "bytes": 166520
+      },
+      {
+        "path": "voyager-native/bin/ship-access-game-tests",
+        "bytes": 2028736
+      },
+      {
+        "path": "voyager-native/bin/planet-save-tests-i686",
+        "bytes": 515896
+      },
+      {
+        "path": "voyager-native/bin/recovery-tests-i686",
+        "bytes": 227072
+      },
+      {
+        "path": "voyager-native/bin/eva-tests",
+        "bytes": 373704
+      },
+      {
+        "path": "voyager-native/bin/pc-controls-tests",
+        "bytes": 41360
+      },
+      {
+        "path": "voyager-native/bin/thermoxite-tests",
+        "bytes": 91624
+      },
+      {
+        "path": "voyager-native/bin/meadow-watch-tests-i686",
+        "bytes": 137304
+      },
+      {
+        "path": "voyager-native/bin/lava-tests",
+        "bytes": 163952
+      },
+      {
+        "path": "voyager-native/bin/patrol-tests-i686",
+        "bytes": 175148
+      },
+      {
+        "path": "voyager-native/bin/pack-pointer-tests",
+        "bytes": 45808
+      },
+      {
+        "path": "voyager-native/bin/settings-tests",
+        "bytes": 155544
+      },
+      {
+        "path": "voyager-native/bin/pc-guide-game-tests",
+        "bytes": 2022400
+      },
+      {
+        "path": "voyager-native/bin/lighting-tests-i686",
+        "bytes": 116140
+      },
+      {
+        "path": "voyager-native/bin/weather-game-tests-i686",
+        "bytes": 2160420
+      },
+      {
+        "path": "voyager-native/bin/patrol-game-tests",
+        "bytes": 2030840
+      },
+      {
+        "path": "voyager-native/bin/feedback-tests-i686",
+        "bytes": 444152
+      },
+      {
+        "path": "voyager-native/bin/combat-tests",
+        "bytes": 212192
+      },
+      {
+        "path": "voyager-native/bin/render-pipeline-tests",
+        "bytes": 2016800
+      },
+      {
+        "path": "voyager-native/bin/field-book-tests-i686",
+        "bytes": 167320
+      },
+      {
+        "path": "voyager-native/bin/pack-pointer-game-tests",
+        "bytes": 2026248
+      },
+      {
+        "path": "voyager-native/bin/catalog-tests",
+        "bytes": 282600
+      },
+      {
+        "path": "voyager-native/bin/ship-surface-tests-i686",
+        "bytes": 410588
+      },
+      {
+        "path": "voyager-native/bin/settings-tests-i686",
+        "bytes": 160804
+      },
+      {
+        "path": "voyager-native/bin/save-tests",
+        "bytes": 364240
+      },
+      {
+        "path": "voyager-native/bin/action-sound-game-tests-i686",
+        "bytes": 2178512
+      },
+      {
+        "path": "voyager-native/bin/relief-tests",
+        "bytes": 369888
+      },
+      {
+        "path": "voyager-native/bin/ship-access-save-tests-i686",
+        "bytes": 431996
+      },
+      {
+        "path": "voyager-native/bin/scorch-game-tests",
+        "bytes": 2030992
+      },
+      {
+        "path": "voyager-native/bin/sails-game-tests-i686",
+        "bytes": 2179740
+      },
+      {
+        "path": "voyager-native/bin/startup-tests",
+        "bytes": 74320
+      },
+      {
+        "path": "voyager-native/bin/thermoxite-tests-i686",
+        "bytes": 93632
+      },
+      {
+        "path": "voyager-native/bin/exchange-tests",
+        "bytes": 449064
+      },
+      {
+        "path": "voyager-native/bin/weather-game-tests",
+        "bytes": 2042576
+      },
+      {
+        "path": "voyager-native/bin/pack-pointer-tests-i686",
+        "bytes": 44120
+      },
+      {
+        "path": "voyager-native/bin/lava-game-tests-i686",
+        "bytes": 2157456
+      },
+      {
+        "path": "voyager-native/bin/combat-game-tests",
+        "bytes": 2036120
+      },
+      {
+        "path": "voyager-native/bin/save-tests-i686",
+        "bytes": 392688
+      },
+      {
+        "path": "voyager-native/bin/exchange-tests-i686",
+        "bytes": 489072
+      },
+      {
+        "path": "voyager-native/bin/pc-controls-game-tests",
+        "bytes": 2026496
+      },
+      {
+        "path": "voyager-native/bin/ecology-game-tests",
+        "bytes": 2030920
+      },
+      {
+        "path": "voyager-native/bin/drill-gl-tests",
+        "bytes": 2008160
+      },
+      {
+        "path": "voyager-native/bin/frost-game-tests",
+        "bytes": 2031248
+      },
+      {
+        "path": "voyager-native/bin/recovery-tests",
+        "bytes": 226440
+      },
+      {
+        "path": "voyager-native/bin/water-tests",
+        "bytes": 192504
+      },
+      {
+        "path": "voyager-native/bin/cultivation-tests-i686",
+        "bytes": 378524
+      },
+      {
+        "path": "voyager-native/bin/thermoxite-game-tests-i686",
+        "bytes": 2166964
+      },
+      {
+        "path": "voyager-native/bin/ship-access-save-tests",
+        "bytes": 399496
+      },
+      {
+        "path": "voyager-native/bin/pc-guide-tests",
+        "bytes": 156976
+      },
+      {
+        "path": "voyager-native/bin/planet-save-tests",
+        "bytes": 480712
+      },
+      {
+        "path": "voyager-native/bin/prairie-game-tests",
+        "bytes": 2063432
+      },
+      {
+        "path": "voyager-native/bin/drill-gl-tests-i686",
+        "bytes": 2134612
+      },
+      {
+        "path": "voyager-native/bin/scorch-tests",
+        "bytes": 144896
+      },
+      {
+        "path": "voyager-native/bin/pc-guide-game-tests-i686",
+        "bytes": 2148552
+      },
+      {
+        "path": "voyager-native/bin/field-book-game-tests",
+        "bytes": 2027376
+      },
+      {
+        "path": "voyager-native/bin/pocket-tests",
+        "bytes": 160752
+      },
+      {
+        "path": "voyager-native/bin/frost-game-tests-i686",
+        "bytes": 2157680
+      },
+      {
+        "path": "voyager-native/bin/feedback-tests",
+        "bytes": 408176
+      },
+      {
+        "path": "voyager-native/bin/cabin-cargo-game-tests",
+        "bytes": 2026320
+      },
+      {
+        "path": "voyager-native/bin/action-sound-game-tests",
+        "bytes": 2044616
+      },
+      {
+        "path": "voyager-native/bin/pc-guide-tests-i686",
+        "bytes": 146948
+      },
+      {
+        "path": "voyager-native/bin/meadow-watch-tests",
+        "bytes": 139904
+      },
+      {
+        "path": "voyager-native/bin/field-book-tests",
+        "bytes": 178592
+      },
+      {
+        "path": "voyager-native/bin/render-pipeline-tests-i686",
+        "bytes": 2147408
+      },
+      {
+        "path": "voyager-native/bin/lighting-game-tests",
+        "bytes": 2025848
+      },
+      {
+        "path": "voyager-native/bin/field-book-game-tests-i686",
+        "bytes": 2153544
+      },
+      {
+        "path": "voyager-native/bin/prairie-game-tests-i686",
+        "bytes": 2189196
+      },
+      {
+        "path": "voyager-native/bin/water-tests-i686",
+        "bytes": 191416
+      },
+      {
+        "path": "voyager-native/bin/recovery-game-tests-i686",
+        "bytes": 2160748
+      },
+      {
+        "path": "voyager-native/bin/combat-game-tests-i686",
+        "bytes": 2166552
+      },
+      {
+        "path": "voyager-native/bin/eva-gl-tests",
+        "bytes": 2008056
+      },
+      {
+        "path": "voyager-native/bin/cultivation-game-tests-i686",
+        "bytes": 2156824
+      },
+      {
+        "path": "voyager-native/bin/weather-tests-i686",
+        "bytes": 75588
+      },
+      {
+        "path": "voyager-native/bin/sails-tests-i686",
+        "bytes": 228280
+      },
+      {
+        "path": "voyager-native/bin/action-sound-tests-i686",
+        "bytes": 156188
+      },
+      {
+        "path": "voyager-native/bin/meadow-watch-game-tests",
+        "bytes": 2017288
+      },
+      {
+        "path": "voyager-native/bin/pocket-game-tests-i686",
+        "bytes": 2152776
+      },
+      {
+        "path": "voyager-native/bin/relief-game-tests-i686",
+        "bytes": 2165172
+      },
+      {
+        "path": "voyager-native/bin/sails-game-tests",
+        "bytes": 2054256
+      },
+      {
+        "path": "voyager-native/bin/cultivation-game-tests",
+        "bytes": 2026520
+      },
+      {
+        "path": "voyager-native/bin/scorch-tests-i686",
+        "bytes": 142068
+      },
+      {
+        "path": "voyager-native/bin/pc-controls-game-tests-i686",
+        "bytes": 2148560
+      },
+      {
+        "path": "voyager-native/bin/cabin-cargo-game-tests-i686",
+        "bytes": 2152668
+      },
+      {
+        "path": "voyager-native/bin/scorch-game-tests-i686",
+        "bytes": 2157304
+      },
+      {
+        "path": "voyager-native/bin/lava-tests-i686",
+        "bytes": 167916
+      },
+      {
+        "path": "voyager-native/bin/ecology-tests-i686",
+        "bytes": 464360
+      },
+      {
+        "path": "voyager-native/bin/weather-tests",
+        "bytes": 81688
+      },
+      {
+        "path": "voyager-native/bin/pocket-game-tests",
+        "bytes": 2022296
+      },
+      {
+        "path": "voyager-native/bin/pc-controls-tests-i686",
+        "bytes": 39640
+      },
+      {
+        "path": "voyager-native/bin/pack-cargo-tests",
+        "bytes": 398848
+      },
+      {
+        "path": "voyager-native/bin/prairie-tests-i686",
+        "bytes": 154016
+      },
+      {
+        "path": "voyager-native/bin/ecology-game-tests-i686",
+        "bytes": 2156868
+      },
+      {
+        "path": "voyager-native/bin/catalog-tests-i686",
+        "bytes": 303492
+      },
+      {
+        "path": "voyager-native/bin/ship-surface-tests",
+        "bytes": 382024
+      },
+      {
+        "path": "voyager-native/qa/native-patrol-inactive-045.bmp",
+        "bytes": 2073722
+      },
+      {
+        "path": "voyager-native/qa/native-feedback-030.png",
+        "bytes": 35737
+      },
+      {
+        "path": "voyager-native/qa/lava-interactive42",
+        "bytes": 49410
+      },
+      {
+        "path": "voyager-native/qa/native-pocket-selector-046.png",
+        "bytes": 5678
+      },
+      {
+        "path": "voyager-native/qa/pocket-interactive46",
+        "bytes": 12471
+      },
+      {
+        "path": "voyager-native/qa/lighting-live29.bmp",
+        "bytes": 2073722
+      },
+      {
+        "path": "voyager-native/qa/water-interactive39",
+        "bytes": 11191
+      },
+      {
+        "path": "voyager-native/qa/native-cabin-cargo-030.png",
+        "bytes": 17096
+      },
+      {
+        "path": "voyager-native/qa/native-patrol-beam-045.bmp",
+        "bytes": 2073722
+      },
+      {
+        "path": "voyager-native/qa/drill-interactive",
+        "bytes": 10908
+      },
+      {
+        "path": "voyager-native/qa/native-patrol-warning-045.bmp",
+        "bytes": 2073722
+      },
+      {
+        "path": "voyager-native/qa/native-guide-es-037.png",
+        "bytes": 15520
+      },
+      {
+        "path": "voyager-native/qa/frost-interactive40",
+        "bytes": 23955
+      },
+      {
+        "path": "voyager-native/qa/native-field-book-index-034.png",
+        "bytes": 5890
+      },
+      {
+        "path": "voyager-native/qa/prairie-interactive",
+        "bytes": 12584
+      },
+      {
+        "path": "voyager-native/qa/lighting-cave29.bmp",
+        "bytes": 2073722
+      },
+      {
+        "path": "voyager-native/qa/native-combat-warning-044.bmp",
+        "bytes": 2073722
+      },
+      {
+        "path": "voyager-native/qa/native-access-030.png",
+        "bytes": 45646
+      },
+      {
+        "path": "voyager-native/qa/native-relief-interactive-030.png",
+        "bytes": 30082
+      },
+      {
+        "path": "voyager-native/qa/relief-natural30.bmp",
+        "bytes": 2073722
+      },
+      {
+        "path": "voyager-native/qa/native-frost-040.bmp",
+        "bytes": 2073722
+      },
+      {
+        "path": "voyager-native/qa/eva-interactive",
+        "bytes": 10824
+      },
+      {
+        "path": "voyager-native/qa/native-water-039.bmp",
+        "bytes": 2073722
+      },
+      {
+        "path": "voyager-native/qa/native-lighting-off-030.png",
+        "bytes": 54429
+      },
+      {
+        "path": "voyager-native/qa/native-combat-inactive-044.bmp",
+        "bytes": 2073722
+      },
+      {
+        "path": "voyager-native/qa/feedback-interactive",
+        "bytes": 11008
+      },
+      {
+        "path": "voyager-native/qa/cabin-cargo-interactive",
+        "bytes": 10773
+      },
+      {
+        "path": "voyager-native/qa/native-lighting-030.png",
+        "bytes": 64906
+      },
+      {
+        "path": "voyager-native/qa/native-prairie-interactive-031.png",
+        "bytes": 32300
+      },
+      {
+        "path": "voyager-native/qa/native-ecology-030.png",
+        "bytes": 18201
+      },
+      {
+        "path": "voyager-native/qa/sails-interactive",
+        "bytes": 12193
+      },
+      {
+        "path": "voyager-native/qa/native-pocket-interactive-046.png",
+        "bytes": 22986
+      },
+      {
+        "path": "voyager-native/qa/access-game-interactive",
+        "bytes": 10771
+      },
+      {
+        "path": "voyager-native/qa/feedback-live28.bmp",
+        "bytes": 2073722
+      },
+      {
+        "path": "voyager-native/qa/native-scorch-cooling-043.bmp",
+        "bytes": 2073722
+      },
+      {
+        "path": "voyager-native/qa/native-sails-interactive-032.png",
+        "bytes": 39835
+      },
+      {
+        "path": "voyager-native/qa/native-field-book-sheet-034.png",
+        "bytes": 4973
+      },
+      {
+        "path": "voyager-native/qa/scorch-interactive43",
+        "bytes": 22857
+      },
+      {
+        "path": "voyager-native/qa/weather-interactive",
+        "bytes": 10815
+      },
+      {
+        "path": "voyager-native/qa/relief-interactive",
+        "bytes": 10821
+      },
+      {
+        "path": "voyager-native/qa/field-book-interactive",
+        "bytes": 10824
+      },
+      {
+        "path": "voyager-native/qa/sanitizer48",
+        "bytes": 43985928
+      },
+      {
+        "path": "voyager-native/qa/extracted48",
+        "bytes": 55058306
+      },
+      {
+        "path": "voyager-native/qa/settings-interactive",
+        "bytes": 21726
+      },
+      {
+        "path": "voyager-native/qa/oracle-reexport48",
+        "bytes": 2630887
+      },
+      {
+        "path": "voyager-native/qa/resolution-interactive",
+        "bytes": 179
+      },
+      {
+        "path": "voyager-native/qa/native-scorch-043.bmp",
+        "bytes": 2073722
+      },
+      {
+        "path": "voyager-native/qa/native-cultivation-030.png",
+        "bytes": 14043
+      },
+      {
+        "path": "voyager-native/qa/native-recovery-041.bmp",
+        "bytes": 2073722
+      },
+      {
+        "path": "voyager-native/qa/pack-pointer-interactive",
+        "bytes": 10834
+      },
+      {
+        "path": "voyager-native/qa/recovery-interactive41",
+        "bytes": 54216
+      },
+      {
+        "path": "voyager-native/qa/native-drill-017.png",
+        "bytes": 43624
+      },
+      {
+        "path": "voyager-native/qa/native-lava-night-042.bmp",
+        "bytes": 2073722
+      },
+      {
+        "path": "voyager-native/qa/native-pack-drag-live-036.png",
+        "bytes": 18182
+      },
+      {
+        "path": "voyager-native/qa/lighting-interactive",
+        "bytes": 10750
+      },
+      {
+        "path": "voyager-native/qa/native-action-sound-033.png",
+        "bytes": 18201
+      },
+      {
+        "path": "voyager-native/qa/native-pocket-field-046.bmp",
+        "bytes": 2073722
+      },
+      {
+        "path": "voyager-native/qa/weather-live27.bmp",
+        "bytes": 2073722
+      },
+      {
+        "path": "voyager-native/qa/cultivation-interactive",
+        "bytes": 10728
+      },
+      {
+        "path": "voyager-native/qa/combat-interactive44",
+        "bytes": 12286
+      },
+      {
+        "path": "voyager-native/qa/sails-live32.bmp",
+        "bytes": 2073722
+      },
+      {
+        "path": "voyager-native/qa/native-combat-fire-044.bmp",
+        "bytes": 2073722
+      },
+      {
+        "path": "voyager-native/qa/ecology-interactive",
+        "bytes": 11030
+      },
+      {
+        "path": "voyager-native/qa/patrol-interactive45",
+        "bytes": 12354
+      },
+      {
+        "path": "voyager-native/qa/native-pocket-alert-046.bmp",
+        "bytes": 2073722
+      },
+      {
+        "path": "voyager-native/qa/native-scorch-night-043.bmp",
+        "bytes": 2073722
+      },
+      {
+        "path": "voyager-native/qa/prairie-live31.bmp",
+        "bytes": 2073722
+      },
+      {
+        "path": "voyager-native/qa/native-guide-en-037.png",
+        "bytes": 15172
+      },
+      {
+        "path": "voyager-native/qa/native-lava-042.bmp",
+        "bytes": 2073722
+      },
+      {
+        "path": "voyager-native/qa/action-sound-interactive",
+        "bytes": 11030
+      },
+      {
+        "path": "voyager-native/qa/pc-guide-interactive",
+        "bytes": 0
+      },
+      {
+        "path": "voyager-native/node_modules",
+        "bytes": 68307445
+      },
+      {
+        "path": ".npm",
+        "bytes": 28687419
+      },
+      {
+        "path": ".cache",
+        "bytes": 85
+      },
+      {
+        "path": "google_drive/voyager-native-0.47.0.zip",
+        "bytes": 31659242
+      }
+    ],
+    "scratch_bytes": 416245661,
+    "restore_probe": "own048 ZIP -> 4catalogue corpora -> CPU32/64 PASS -> reprune",
+    "post_cleanup": "10GLsmokes GL0, make-q32/64, frozen sources/runtime SHA PASS",
+    "backup_before_deletion": "own048 ZIP/SHA/recovery independent GET size/md5/parent/nottrashed PASS",
+    "query_after_corpus_prune_32_64": "PASS no DISPLAY/assets/corpus/JS",
+    "remaining_executables": [
+      "voyager-native",
+      "voyager-native-i686"
+    ]
+  },
+  "temporary_own_zip_removed_bytes": 34304774,
+  "remaining_executables": [
+    "voyager-native",
+    "voyager-native-i686"
+  ]
+}

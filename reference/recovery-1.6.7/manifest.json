@@ -1,0 +1,15 @@
+{
+  "plans": 2500,
+  "anchorFixtures": 6,
+  "anchorQueries": 540,
+  "fallDamageCases": 4000,
+  "liveCaseRects": 29,
+  "audioCues": 3,
+  "files": {
+    "anchors.txt.gz": "ed81e56bf98c89fc0e49cc17668cdbe35b9238591aef66a2cf4ce558893ca406",
+    "case.txt": "ad44228b367a8e63a49fc8f39f7cfbee526dff226cb47c07c6e4aa428753ff77",
+    "damage.txt": "ce543d8785f6803cfd5bd304ebaa6de0a27eae5aac6ca92e2c771efd89e6cec5",
+    "pcm.gz": "3130e56cdcd2f62e713e430139f3728348d68e0c22fc4bc3ca7377e39cf5893e",
+    "plans.txt.gz": "a52298cf7d94cd75d76fd81e8eec442b1c0219155ef5adc5b36a4cd307d112d4"
+  }
+}

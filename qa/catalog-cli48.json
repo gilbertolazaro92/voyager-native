@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "architectures": [
+    32,
+    64
+  ],
+  "actual_processes": 102,
+  "original_field_checks": 58306,
+  "no_DISPLAY_assets_JS": "PASS",
+  "no_settings_save_or_other_writes": "PASS",
+  "rejected_input": "PASS"
+}

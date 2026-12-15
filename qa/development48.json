@@ -1,0 +1,39 @@
+{
+  "status": "FULL48_PASS",
+  "save": 24,
+  "oracle": {
+    "authority": "unmodified original1.6.7 starsystem/orbital_climate/describeSystem/yard_plan/fortress/patrol",
+    "systems": 4096,
+    "bodies": 37888,
+    "stations": 2048,
+    "fortressPlans": 634,
+    "projections": 7800,
+    "rareFallbacks": 40,
+    "surfaces": 238,
+    "watchPlans": 19,
+    "hashes": {
+      "systems": "e2d833ca0b7c92bd2ec70c89a406b9f7bf0c08678aee66426650d19f691d1e93",
+      "maps": "19bfc8d2dd15180bad13adcc547891f95f6ef46c75a8e011f297aa208ff9a210",
+      "forts": "e94d5c177398751fb6475a25334a9c30d3f769456dcf3b3f6ea9062c010ac609",
+      "surfaces": "94c91ecb088334a93576dbf6938b37eeb4574e481c590214d7ed083d7e25cf50"
+    }
+  },
+  "cpu_checks_per_arch": 30795974,
+  "max_error": 1.13687e-13,
+  "App_checks_per_arch": 42,
+  "App_frames_per_arch": 3,
+  "regression": "FOCUSED034..048 PASS; actual SDL/GL; CPU32/64",
+  "sanitizers": "ASan/UBSan CPU and App PASS",
+  "scope": "complete raw catalogue + station plan data + map geometry + surface bridge and read-only native CLI; NOT travel or stations gameplay",
+  "hardware_user": {
+    "source": "direct user report in conversation",
+    "tested_version": "0.46",
+    "target_hardware": true,
+    "result_verbatim": "Ya hice las pruebas de rendimiento en el hardware objetivo con la 0.46 y todo va perfecto.",
+    "classification": "positive user-reported performance validation; not instrumented measurements",
+    "fps": null,
+    "memory": null,
+    "frame_times": null,
+    "new_048_validation": false
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "authority": "original1.6.7 sight/footAngle/barrelAngle/grip/tip and stepWatch; private sight export appended in VM only, originals untouched; PC only, no App.",
+  "sequences": 72,
+  "steps": 15840,
+  "hitSteps": 365,
+  "suitDamageSteps": 259,
+  "bursts": 32,
+  "receives": 17,
+  "invisible": 328,
+  "poseSteps": 9922,
+  "sightCases": 12022,
+  "footCases": 440,
+  "hashes": {
+    "sequences": "1e796238f97899a4d32eb8aa3a2cdb6057554ba556850d7d033378cab8c66c5b",
+    "sights": "491f7d29359ec6a8e4a9c908beeb7d4339df6d0afda9712a8519c4ff0d6b1721",
+    "feet": "e99e6c604dcedad6c68c8b54f6164528c97212091fa182beaead0a39c63479e1"
+  }
+}

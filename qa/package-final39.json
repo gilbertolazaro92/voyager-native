@@ -1,0 +1,12 @@
+{
+  "version": "0.39.0",
+  "bytes": 23217530,
+  "members": 759,
+  "sha256": "fe53e0c1de008eacf5ebd284345cd6463129d5bdc489e00d40735af7c0c3d8fd",
+  "CRC": "PASS",
+  "all_members_identical": "PASS",
+  "forced_i686_rebuild": "BYTE_IDENTICAL",
+  "extraction_CPU_i686": "224327checks PASS",
+  "extraction_App_i686": "48checks/13frames GL0 PASS",
+  "explicit_game_normal_garden_scorched_intro_32_64": "8smokes GL0 PASS"
+}

@@ -1,0 +1,31 @@
+{
+  "changed_existing": [
+    "tools/package.py",
+    "package.json",
+    "PLAN-1x1-1.6.7.md",
+    "README.md",
+    "package-lock.json",
+    "Makefile",
+    "WORKSPACE.md"
+  ],
+  "new_development_files": [
+    "src/meadow_watch.hpp",
+    "src/catalog_risk.hpp",
+    "tests/meadow_watch_game_tests.cpp",
+    "tests/meadow_watch_tests.cpp",
+    "tools/check-meadow-watch-sanitizers.sh",
+    "tools/export_meadow_watch.cjs",
+    "tools/finish47.py",
+    "tools/release47.py",
+    "tools/verify-package47.py",
+    "tools/check-meadow-watch.sh",
+    "reference/meadow-watch-1.6.7/watch.txt.gz",
+    "reference/meadow-watch-1.6.7/motion.txt.gz",
+    "reference/meadow-watch-1.6.7/manifest.json",
+    "reference/meadow-watch-1.6.7/risk.txt.gz"
+  ],
+  "existing_runtime_sources": "UNCHANGED",
+  "originals_and_active_assets": "UNCHANGED",
+  "runtime_executables_vs_closed046": "BYTE_IDENTICAL",
+  "scope": "staged risk and physical watch core; NOT a playable new encounter"
+}

@@ -1,0 +1,20 @@
+{
+  "authority": "unmodified original field_layout.fieldLayout/selene/supply_logic/thermoxite/patrol/fort_ground/prairie_life/meadow_watch, no native values used",
+  "systems": 48,
+  "bodies": 456,
+  "tiles": 33576192,
+  "selene": 24,
+  "posts": 176,
+  "sleeping": 43,
+  "fortresses": 65,
+  "robots": 2962,
+  "watches": 15,
+  "veins": 4488,
+  "heatVeins": 2438,
+  "groups": 57,
+  "expanded": 95,
+  "facetQueries": 10820,
+  "hashes": {
+    "fields": "60e4c8c155508b3498aa6411c0d670faab8f36bd177354034755b9f9e124c02d"
+  }
+}

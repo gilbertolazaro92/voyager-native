@@ -1,0 +1,94 @@
+{
+  "site_cases": 119,
+  "primary_territories": 10,
+  "scenarios": 12,
+  "steps": 19200,
+  "pose_frames": 512,
+  "pose_pixels": 6291456,
+  "ray_cases": 3000,
+  "modes": [
+    "alerta",
+    "atento",
+    "corro",
+    "huida",
+    "pasto",
+    "resguardo"
+  ],
+  "tasks": [
+    "andar",
+    "cobijo",
+    "comer",
+    "mirar",
+    "reposo",
+    "retirada",
+    "vigilar"
+  ],
+  "reasons": [
+    "centinela",
+    "disparo",
+    "jet"
+  ],
+  "garden_examples": [
+    {
+      "seed": 27,
+      "sites": [
+        177
+      ]
+    },
+    {
+      "seed": 31,
+      "sites": [
+        229
+      ]
+    },
+    {
+      "seed": 35,
+      "sites": [
+        31
+      ]
+    },
+    {
+      "seed": 40,
+      "sites": [
+        142
+      ]
+    },
+    {
+      "seed": 43,
+      "sites": [
+        10
+      ]
+    },
+    {
+      "seed": 52,
+      "sites": [
+        196
+      ]
+    },
+    {
+      "seed": 54,
+      "sites": [
+        81
+      ]
+    }
+  ],
+  "source_sha256": {
+    "game/prairie_sites.js": "17fa829c3b3e6c1aa3131614c7e620f5f26646b01387a4e3ba20f63484390e7e",
+    "game/prairie_life.js": "ecb3d31ed5993458c536d804dcc8146e4a2da63195a9a33cfd7bc9eaac1927bb",
+    "game/prairie_art.js": "c2499aa0a775db22433352a4bab58f5c94f60f94a546417f6334bd235c8fc632",
+    "game/meadow_herd.js": "abd1ced2c7ac85f59782411148d59f8a16f6652757c51cb7e8db8c06617aefa3",
+    "game/field_combat.js": "f38899e8026a6d875cdb70172dfd07fdc21a9a486977745e62f29f23b47dd91d",
+    "game/surface_extent.js": "447f91ffef556c599aa4b99bee7cc6ea6abd69d6da10bb8d3519dd04967e2952",
+    "game/world.js": "0d554bff6b2a2009c1ae54e277664771fb354390dda009dd4e0de1723a3d5255",
+    "game/util.js": "9c5394c6c56571ada18e04623602a2a2bea1bac15c2c2545968222419758e818",
+    "game/field_layout.js": "18092ed443467721b31c402fd54a16a5733000239a65b050d6d200762b7b1125"
+  },
+  "corpus_sha256": {
+    "sites.gz": "3b24eb8f46b356cc21374085ce8b693cf3cfca3b4ff9e20fb085e7604de43566",
+    "herd.gz": "d93d68d48cca44b479c3ff608094f57e1e6882f1fba8522a5d716956a0009daa",
+    "art.txt": "845d96dc4a8b583db655b3e017bfb7b97981ab7ba3cbe3313db8a58fa2ca1c20",
+    "rgba.gz": "7ce93205e01b4cc94764dbd2960363243e4171dabfe0756421a1d7d6e460dd93",
+    "rays.gz": "387cf017f407f5bdf19595d3327f5a2aa6c11875dd033e7037a40905ce9fa4b6"
+  },
+  "notes": "Primary meadowSites and ground-herd branch only. Original firstWall extracted verbatim to avoid unrelated combat dependencies; night/livery stubbed. Original groupAt consumes all original phase draws, including unported birds. No pocket fallback or birds claimed."
+}

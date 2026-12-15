@@ -1,0 +1,38 @@
+{
+  "steps": 4800,
+  "worlds": 96,
+  "wet": 93,
+  "motionSteps": 3600,
+  "keys": [
+    "x",
+    "y",
+    "vx",
+    "vy",
+    "jetFuel",
+    "phase",
+    "t",
+    "prep",
+    "buffer",
+    "power",
+    "walk",
+    "air",
+    "fly",
+    "crouch",
+    "land",
+    "impact",
+    "facing",
+    "jetLatch",
+    "onGround",
+    "stroke",
+    "swimCarry",
+    "swimGuard"
+  ],
+  "artCases": 9,
+  "source": "Unmodified original1.6.7 modules, build-time VM only",
+  "files": {
+    "art.txt": "e9aa526ffde8d85677f89f20d5120ed372bfebd11b8c3ce46b11a128adebe4fb",
+    "flow.txt.gz": "1f92512e9a37b67b15acf9395fc5c5e0ab1d71d8924cd5ec87d0f9327d745f57",
+    "motion.txt.gz": "dccdce61d24615f11d797cbb2cc11d5d2520f915534a24c9ddc2673fa7fc191c",
+    "pools.txt": "38c5baaaccf83e13c4cf124477a508ca6d7c090898e5f39f12df2cf1912a07a8"
+  }
+}

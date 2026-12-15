@@ -1,0 +1,17 @@
+{
+  "authority": "Original1.6.7 VM, no original files edited; ProbePost exported in memory only",
+  "unitSteps": 6000,
+  "encounterSteps": 5400,
+  "shieldSteps": 3000,
+  "geometryCases": 5000,
+  "placements": 40,
+  "aimCases": 2000,
+  "probeSprites": 3,
+  "weaponFrames": 273,
+  "files": {
+    "probes.rgba.gz": "a73b6d206056f81dc112065cf83fa6f57c7b185d31aa894e832530a82f10c1d9",
+    "tools.rgba.gz": "337c1047f06d0a4f24e73b9b0d004302f45fb7bcb2952d497cbc8eaf88ee7766",
+    "trace.txt.gz": "509a5a2e71924b726796c285e8c43c6c2c1050bcdbd9de056a604d79e555594e"
+  },
+  "probe_header": "d3ddad1aa79e93e07c87f82a8148918ac092f5ccb05f1179f6cb3ecc95faa17c"
+}

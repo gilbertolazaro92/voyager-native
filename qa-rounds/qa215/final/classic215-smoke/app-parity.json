@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "complete_app_capture_pairs": 18,
+  "baseline": "ronda-214 all sources literal except presentation identity215",
+  "three_resolution_disk_ids": [
+    3,
+    5,
+    6
+  ],
+  "six_presets": true,
+  "title_intro_pair_count": 2,
+  "frozen": true,
+  "physical_hardware_FPS": false
+}

@@ -1,0 +1,24 @@
+{
+  "method": "five alternating separate-process pairs; frozen complete App, quality1,480x272, cap0,GL1.4 single-thread llvmpipe;1s warmup,1s measured",
+  "cpu_draw_plus_swap_ms": {
+    "before": [
+      9.53280817143,
+      10.26836433674,
+      9.57639417142,
+      9.42828221698,
+      9.84995511881
+    ],
+    "after": [
+      10.16260371429,
+      9.53611083809,
+      9.35080014019,
+      9.8393209804,
+      9.23935833027
+    ]
+  },
+  "median_ms": {
+    "before": 9.57639417142,
+    "after": 9.53611083809
+  },
+  "physical_hardware_FPS": false
+}

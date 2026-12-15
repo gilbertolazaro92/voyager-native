@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "native_strata": "Entire Strata including raster/bake/patch/palette unchanged by SHA baseline; Journey assembler copied same field preparation with retained crust/biomes instead of fresh Planet; nulls temporary World pointer.",
+  "assembly": "literal transformation verified",
+  "SDL121": "exact entire previous harness, only main renamed; no assertion relaxed",
+  "oracle": "NEW independent original1.6.14 fixture7types168pages/source and fixtureSHA pinned; not regeneration of absent historical terrain-generation corpus",
+  "model_archive_gameplay_App": "listed baseline files exact",
+  "strata_sha256": "1de0812707ae67e68029af36e2bff486699cb4be68319116563dc9c1e735248f",
+  "terrain_header_sha256": "b65750ece48f2f791e5e1f36c67345706f608def3945f3d6605bab7bdf2f7084",
+  "oracle_manifest_sha256": "e5d40d13eb9147a1d10942d8d3aeb2df8eec7e20dfef9aa08466b8243016ba8f"
+}

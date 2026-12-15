@@ -1,0 +1,11 @@
+{
+  "status": "BYTE_IDENTICAL",
+  "authority": "two independent VM executions of unchanged original1.6.7",
+  "files": {
+    "systems.jsonl.gz": "e2d833ca0b7c92bd2ec70c89a406b9f7bf0c08678aee66426650d19f691d1e93",
+    "maps.jsonl.gz": "19bfc8d2dd15180bad13adcc547891f95f6ef46c75a8e011f297aa208ff9a210",
+    "forts.jsonl.gz": "e94d5c177398751fb6475a25334a9c30d3f769456dcf3b3f6ea9062c010ac609",
+    "surfaces.jsonl.gz": "94c91ecb088334a93576dbf6938b37eeb4574e481c590214d7ed083d7e25cf50",
+    "manifest.json": "ffa88ec3713a0a3eda9e541228f0a418f6e395c10a860823f1df5efcfb61c710"
+  }
+}

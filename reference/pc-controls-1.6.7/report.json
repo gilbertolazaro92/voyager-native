@@ -1,0 +1,14 @@
+{
+  "steps": 12000,
+  "edge_steps": 3970,
+  "nav_steps": 1047,
+  "source_sha256": {
+    "standard_pad.js": "43fdcb1dd92d287579202bade731b140f810d2232686eef8d06bc8d5453f33b0",
+    "controls.js": "9a384b05bd3d4b88ce816bb5187442945f4734486e7964a1f711be0604d8003a",
+    "scene_game.js": "648c8ed37c41d4a0d7d8e642b7cf2af18fa1b09a1b95bbf576a472fe70c5bf2d",
+    "pack_ops.js": "a7ab8acd5ae368ef06a444e4732eef477e646ef22d8b7a78f46e151fa75c4223",
+    "cabinet_ui.js": "46efc2be009a21511e0fb3fe93cc53b6d348dbf31916137a13673b0109196518"
+  },
+  "corpus_sha256": "033c053198ef99e803e0be2df3b0b214e68742c08b7e3ed0770d8783428f033c",
+  "notes": "Original PadSampler/Controls with null touch, actual GameScene.padToolPoint isolated. No touch constructor, markup or renderer executed. mode1=keyboard mode2=mouse input events; explicit barrier models scene/focus release and jet reset."
+}

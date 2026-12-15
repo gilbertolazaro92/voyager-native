@@ -1,0 +1,7 @@
+PACING211_MODEL rate=30 fixed_updates=120 draws=60
+PACING211_MODEL rate=45 fixed_updates=120 draws=80
+PACING211_MODEL rate=60 fixed_updates=120 draws=120
+PACING211_MODEL rate=0 fixed_updates=120 draws=240
+VOYAGER Autoguardado independiente confirmado
+VOYAGER Guardado confirmado
+PACING211_SDL_PASS checks=103 differential_frames=6 GL_ERRORS=0

@@ -1,0 +1,12 @@
+{
+  "reference": "original1.6.11",
+  "cases": 24,
+  "ticks": 7200,
+  "sha256": "21d35fa0e24a1d49da157bf24cafce3f6cbf2b63d9a11c72c69ad429ac558403",
+  "sources": {
+    "player.js": "33bb586c4a32f5a820c10346a0a2f122a51a3782ab24992738a84b4e156de29d",
+    "field_combat.js": "f38899e8026a6d875cdb70172dfd07fdc21a9a486977745e62f29f23b47dd91d"
+  },
+  "scope": "Unmodified Player.service and ScrewUnit literal; fx/trail are no-op stubs. Captive idle only; not damage, movement, ecology or complete original expedition. Accepted Session1 locked-heat values assigned directly.",
+  "regeneration": "NEVER overwrite existing corpus"
+}

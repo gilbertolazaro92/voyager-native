@@ -1,0 +1,128 @@
+{
+  "version": "0.60.0",
+  "status": "CLOSED_SOURCE_INTEGRATION_ROUND",
+  "archive": {
+    "name": "voyager-native-0.60.0-source.zip",
+    "bytes": 5332710,
+    "sha256": "79ea9e1f8cf5d74b4d6b98c861c43c88296f68c7be81e0d2fa0e4487c02db77a",
+    "md5": "a73c467fb36e0ee8ad7aa02558504890",
+    "members": 886,
+    "CRC": "PASS",
+    "all_members_identical": "PASS",
+    "extracted_CPU64_App64_build_run": "PASS",
+    "executables_included": false
+  },
+  "backup": {
+    "version": "0.60.0",
+    "delivery": "SOURCE_INTEGRATION_ONLY",
+    "status": "REMOTE4_INDEPENDENT_GET_PASS",
+    "files": {
+      "verification": {
+        "id": "1m9fk-ZPxXtYhQUxpxIyZzkzBmm_0N6Ls",
+        "name": "voyager-native-0.60.0-source-verification.json",
+        "bytes": 2071,
+        "md5": "2079c58b2e4cc770eda80e2e4bdd9bd4",
+        "sha256": "b613af12887d0e3ead8fefa39cef1b2731aae295815f521e575c9ebe23588c88",
+        "parents": [
+          "15wFQPGpBxWd05Y2fQ3AlKrn_fKD5yLX8"
+        ],
+        "trashed": false,
+        "independent_get": "PASS",
+        "method": "separate get_file after upload; size/MD5/parent/nottrashed compared with local bytes"
+      },
+      "zip": {
+        "id": "1H_gRzbvVm-NmqhqJVkJPXkYJg0qesJLQ",
+        "name": "voyager-native-0.60.0-source.zip",
+        "bytes": 5332710,
+        "md5": "a73c467fb36e0ee8ad7aa02558504890",
+        "sha256": "79ea9e1f8cf5d74b4d6b98c861c43c88296f68c7be81e0d2fa0e4487c02db77a",
+        "parents": [
+          "15wFQPGpBxWd05Y2fQ3AlKrn_fKD5yLX8"
+        ],
+        "trashed": false,
+        "independent_get": "PASS",
+        "method": "separate get_file after upload, metadata size/MD5/parent/nottrashed matched local"
+      },
+      "sha256": {
+        "id": "1ALcFqSL3vwBu9KQfJhZ-HkLRpHOksq2s",
+        "name": "voyager-native-0.60.0-source.sha256",
+        "bytes": 99,
+        "md5": "be799adbd1a22ff8778b6d7dcd43c4cd",
+        "sha256": "89b634ba2639dbf5993589a491f9e53605cbc19f23600e4b9a67a467edb16dd5",
+        "parents": [
+          "15wFQPGpBxWd05Y2fQ3AlKrn_fKD5yLX8"
+        ],
+        "trashed": false,
+        "independent_get": "PASS",
+        "method": "separate get_file after upload, metadata size/MD5/parent/nottrashed matched local"
+      },
+      "acta": {
+        "id": "1M-IlGNMpsvIuoRgwZ-5U0ddI7BOERouQ",
+        "name": "voyager-native-0.60.0-source.md",
+        "bytes": 3249,
+        "md5": "565b4039ec16a9f8a5e906c286a773d8",
+        "sha256": "458a9875b6245940a15ce427328fa918280ede0521d1937edfe3c092ef660205",
+        "parents": [
+          "15wFQPGpBxWd05Y2fQ3AlKrn_fKD5yLX8"
+        ],
+        "trashed": false,
+        "independent_get": "PASS",
+        "method": "separate get_file after upload, metadata size/MD5/parent/nottrashed matched local"
+      }
+    },
+    "pending": [],
+    "upload_errors": "file_transfer_failed; Merge rate limit; Arena did not send these three files; no more uploads attempted this reply",
+    "retry_guidance": "next reply, at least15seconds; upload only pending3, do not duplicate verification",
+    "closure": "READY_TO_CLOSE"
+  },
+  "integration": "explicit real catalogue start in App + linked console + native25 provenance; local24 unchanged; no travel",
+  "QA": "CPU/ASanUBSan/App64 SDLGL/adjacent/extraction PASS",
+  "cleanup": [
+    {
+      "path": "qa/extracted60",
+      "bytes": 20335867
+    },
+    {
+      "path": "qa/origin60-sanitizers",
+      "bytes": 5883264
+    },
+    {
+      "path": "qa/before60",
+      "bytes": 217244
+    },
+    {
+      "path": "qa/catalog-origin60-menu.bmp",
+      "bytes": 1555254
+    },
+    {
+      "path": "qa/catalog-origin60-linked.bmp",
+      "bytes": 1555254
+    },
+    {
+      "path": "bin/catalog-origin-tests",
+      "bytes": 245904
+    },
+    {
+      "path": "bin/catalog-origin-game-tests",
+      "bytes": 2092320
+    },
+    {
+      "path": "bin/catalog-console-tests",
+      "bytes": 198000
+    },
+    {
+      "path": "bin/catalog-console-game-tests",
+      "bytes": 2072480
+    },
+    {
+      "path": "bin/pc-controls-game-tests",
+      "bytes": 2072184
+    },
+    {
+      "path": "bin/ship-access-save-tests",
+      "bytes": 476368
+    }
+  ],
+  "corpora_pruned": 0,
+  "old_runtime_and_executable058": "UNCHANGED"
+}

@@ -1,0 +1,245 @@
+#pragma once
+#include "journey.hpp"
+
+namespace vy::expedition {
+//078 experimental joint envelope;110 full returned environment,113 full initial
+// Native-persistent environment/current initial stock + independent flight frame.
+class JourneyArchive {
+ using J=catalog::J;
+ static void need(bool ok){if(!ok)throw std::runtime_error("Invalid unified journey archive");}
+ static double number(const J&j,double lo,double hi){return StationArchive::number(j,lo,hi);}
+ static std::string text(const J&j,size_t max){return StationArchive::text(j,max);}
+ static void shape(const J&j,std::initializer_list<const char*>keys){StationArchive::shape(j,keys);}
+ static bool near(double a,double b){return std::abs(a-b)<=1e-8*std::max({1.,std::abs(a),std::abs(b)});}
+ static void installFlight(SurfaceFlight&owner,const J&j,double maxJet=100){
+  shape(j,{"ship","passenger"});const auto&a=j.get(u"ship");const auto&b=j.get(u"passenger");
+  std::set<std::u16string>sk,ek;
+  for(auto f:StationArchive::SHIP)sk.insert(web::u16(f.name));
+  for(auto f:StationArchive::EVA)ek.insert(web::u16(f.name));
+  for(auto k:{"phase","mooredWreck","inOrbit","emergency","padDeparture"})sk.insert(web::u16(k));
+  for(auto k:{"facing","onGround","jetLatch","swimCarry","swimGuard","iceApex"})ek.insert(web::u16(k));
+  StationArchive::keys(a,sk);StationArchive::keys(b,ek);
+  auto frame=std::make_unique<SurfaceFlight::Frame>(*owner.live_);auto&s=frame->ship;auto&e=frame->eva;
+  for(auto f:StationArchive::SHIP)s.*(f.member)=number(a.get(web::u16(f.name)),-1e12,1e12);
+  for(auto f:StationArchive::EVA)e.*(f.member)=number(b.get(web::u16(f.name)),-1e12,1e12);
+  s.phase=text(a.get(u"phase"),16);s.mooredWreck=StationArchive::bit(a.get(u"mooredWreck"));
+  s.inOrbit=StationArchive::bit(a.get(u"inOrbit"));s.emergency=StationArchive::bit(a.get(u"emergency"));s.padDeparture=StationArchive::bit(a.get(u"padDeparture"));
+  double facing=number(b.get(u"facing"),-1,1);need(facing==-1||facing==1);e.facing=int(facing);
+  e.onGround=StationArchive::bit(b.get(u"onGround"));e.jetLatch=StationArchive::bit(b.get(u"jetLatch"));e.swimCarry=StationArchive::bit(b.get(u"swimCarry"));e.swimGuard=StationArchive::bit(b.get(u"swimGuard"));
+  if(b.get(u"iceApex").type==J::Null)e.iceApex.reset();else e.iceApex=number(b.get(u"iceApex"),-1e9,1e9);
+  e.events={}; // transient feedback is not replayed on load
+  bool phase=ship::accessPhase(s.phase);
+  for(auto k:{"ignition","lift","flight","braking","descent","flare","touchdown"})phase=phase||s.phase==k;
+  need(phase&&!s.mooredWreck);
+  const auto&w=owner.world();
+  need(s.x>=0&&s.x<w.width()&&e.x>=0&&e.x<w.width());
+  need(std::abs(s.y)<=1e9&&std::abs(e.y)<=1e9&&std::abs(s.targetY)<=1e9&&std::abs(e.fallStartY)<=1e9);
+  need(s.clock>=0&&s.elapsed>=0&&s.stuck>=0&&std::abs(s.lastDelta)<=w.width()/2+1e-7);
+  need(s.fuel>=0&&s.fuel<=100&&e.fuel>=0&&e.fuel<=maxJet);
+  need(e.w==16&&e.h==49.6&&e.evaScale>=.77&&e.evaScale<=1&&e.t>=0&&e.phase>=0&&e.phase<=1e8);
+  need(e.prep>=0&&e.prep<=.18&&e.buffer>=0&&e.buffer<=.18&&e.land>=0&&e.land<=.25);
+  for(double n:{s.ramp,s.hatch,s.pilot,s.gear,s.leftPower,s.rightPower,s.brakeGear,e.power,e.walk,e.air,e.fly,e.crouch,e.impact})need(n>=0&&n<=1);
+  need(std::abs(s.rcs)<=1&&std::abs(s.tilt)<=.109001&&std::abs(s.compression)<=2);
+  need(s.trips>=0&&std::floor(s.trips)==s.trips&&s.descT>0&&s.flareH>=0&&s.fromH>=0);
+  need(e.stroke>=0&&e.stroke<=6.283185307179586);
+  // Safety bounds for simulation loops, not proof of a historical trajectory.
+  for(double n:{s.vx,s.vy,e.vx,e.vy})need(std::abs(n)<=10000);
+  double altitude=std::max(0.,ship::floor(w,s.x)-s.y);
+  need(near(s.altitude,altitude)&&near(s.spaceBlend,ship::Flight::unit((altitude-(ship::SPACE_ALT-ship::SPACE_FADE))/ship::SPACE_FADE)));
+  // Preserve the original hysteresis in the fade band, rather than recomputing it.
+  if(altitude>=ship::SPACE_ALT)need(s.inOrbit);
+  if(altitude<ship::SPACE_ALT-ship::SPACE_FADE)need(!s.inOrbit);
+  if(ship::Flight::ground(s.phase))need(near(s.y,ship::floor(w,s.x)));
+  if(s.aboard())need(near(e.x,s.x)&&near(e.y,s.y-24*MODEL_SCALE)&&e.vx==0&&e.vy==0&&e.power==0);
+  SurfaceFlight::validate(*frame);owner.live_.swap(frame);
+  // origin_ remains reconstructed from the unchanged native record. SurfaceFlight
+  // never changes its origin frame; epochs/checkpoints get a fresh load lineage.
+ }
+ static J moving(const SurfaceFlight&s){
+  auto j=catalog::object();catalog::put(j,"nativeSurface",catalog::json(s.currentNative()));
+  catalog::put(j,"frame",StationArchive::frozen(s));return j;
+ }
+ static std::unique_ptr<SurfaceFlight>flight(const J&j,bool active=false){
+  auto out=SurfaceFlight::open(text(j.get(u"nativeSurface"),4*1024*1024));installFlight(*out,j.get(u"frame"));
+  if(active){
+   need(near(out->surface_->systems.passenger.fuel,out->passenger().fuel));
+   out->ground_=out->materialize();SurfaceFlight::syncGround(*out->ground_,*out->live_);
+   out->ground_->vital.validate();recovery::requirePair(out->ground_->rescue,out->ground_->vital,&out->ground_->inventory);
+  }
+  return out;
+ }
+ //120 Portable discoveries can outlive the item consumed in an inactive
+ // returned cabin (e.g. purchased RI-01 installed before first EVA). Session
+ // has no book. Preserve that delta too, before any transaction clone/travel.
+ static book::Record currentBook(const Journey&s){return s.return_->surface_->fieldBook.capture(s.evaStock(),s.holdStock());}
+ static std::string bookText(const book::Record&r){std::ostringstream out;book::write(out,book::index(r));return out.str();}
+ static bool extendedEnvelope(const Journey&s){
+  if(!s.return_)return false;if(s.bodyLeg_)return true;if(s.return_->surfaceActive_)return false;
+  auto expected=s.return_->trajectory_->retainedSystems().book;
+  expected.bind(expected.capture(s.return_->trajectory_->retainedSystems().inventory,s.return_->trajectory_->retainedSystems().cargo),s.evaStock(),s.holdStock());
+  return bookText(currentBook(s))!=bookText(expected.capture(s.evaStock(),s.holdStock()));
+ }
+ static std::unique_ptr<Journey>fromPayload(const J&j){
+  if(j.get(u"version").number==6||j.get(u"version").number==7){
+   bool paidLeg=j.get(u"version").number==7;
+   shape(j,{"format","version","phase","state"});need(j.get(u"format").is("VoyagerJourney"));const auto&st=j.get(u"state");if(paidLeg)shape(st,{"base","worlds","leg","book"});else shape(st,{"base","worlds","leg"});
+   const auto&base=st.get(u"base");need(base.get(u"version").number>=1&&base.get(u"version").number<=5);auto out=fromPayload(base);
+   if(paidLeg){
+    need(bool(out->return_));auto bytes=text(st.get(u"book"),512);std::istringstream in(bytes);auto record=book::read(in);need(bookText(record)==bytes);
+    if(out->return_->surfaceActive_)need(bookText(currentBook(*out))==bytes);
+    else{
+     // Current inventory and retained discoveries may never be erased by the
+     // auxiliary portable delta; bind must not silently invent missing rows.
+     for(int id:currentBook(*out).known)need(book::contains(record.known,id));
+     out->return_->surface_->fieldBook.bind(record,out->evaStock(),out->holdStock());need(bookText(currentBook(*out))==bytes);
+    }
+   }
+   auto worlds=st.get(u"worlds");need(worlds.type==J::Array&&worlds.values.size()<=Journey::MAX_PARKED);
+   uint32_t seed=0;std::string current;
+   if(out->flight_){need(bool(out->flight_->retainedMeta().origin));seed=out->flight_->retainedMeta().origin->systemSeed;current=out->flight_->retainedMeta().origin->body;}
+   else if(out->transit_){seed=out->transit_->systemSeed();current=out->transit_->from();}
+   else{auto&history=out->return_?out->return_->trajectory():out->station_->retainedSurfaceHistory();need(bool(history.retainedMeta().origin));seed=history.retainedMeta().origin->systemSeed;current=history.retainedMeta().origin->body;}
+   std::string previous;
+   for(const auto&row:worlds.values){shape(row,{"body","native"});auto id=text(row.get(u"body"),64);need(!id.empty()&&id!=current&&(previous.empty()||id>previous));auto raw=text(row.get(u"native"),4*1024*1024);Journey::validateParked(raw,seed,id);out->parked_.emplace(id,std::move(raw));previous=id;}
+   const auto&leg=st.get(u"leg");need(!paidLeg||out->return_);need(paidLeg||leg.type==J::Null||out->flight_);if(leg.type!=J::Null){shape(leg,{"destination","elapsed"});auto destination=text(leg.get(u"destination"),64);out->bodyLeg_=out->prepareBody(destination);out->bodyLeg_->elapsed=number(leg.get(u"elapsed"),0,YardTransit::DURATION);}
+   need(!out->parked_.empty()||out->bodyLeg_||paidLeg);need(!paidLeg||extendedEnvelope(*out));const char*phase=out->phase()==Journey::Phase::Flight?"flight":out->phase()==Journey::Phase::Transit?"transit":out->phase()==Journey::Phase::Arrival?"arrival":out->phase()==Journey::Phase::Return?"return":"station";need(j.get(u"phase").is(phase));return out;
+  }
+
+  shape(j,{"format","version","phase","state"});need(j.get(u"format").is("VoyagerJourney"));double version=number(j.get(u"version"),1,5);need(version==1||version==2||version==3||version==4||version==5);
+  auto phase=text(j.get(u"phase"),8);need(version==5?(phase=="flight"||phase=="transit"||phase=="arrival"):version==4?(phase=="return"||phase=="transit"||phase=="arrival"):version==3?(phase=="transit"||phase=="arrival"):((version==2)==(phase=="return")));const auto&state=j.get(u"state");
+  auto out=std::unique_ptr<Journey>(new Journey);
+  if(phase=="return"||version==3||version==4){
+   if(version==4){
+    if(phase=="return")shape(state,{"departure","frame","elapsed","environment"});
+    else shape(state,{"departure","frame","elapsed","outboundElapsed","environment"});
+   }else if(version==3)shape(state,{"departure","frame","elapsed","outboundElapsed"});else shape(state,{"departure","frame","elapsed"});
+   auto station=StationArchive::decode(text(state.get(u"departure"),StationArchive::MAX_BYTES));
+   auto next=stageReturn(*station);need(bool(next));
+   const auto initialFrame=StationArchive::frozen(*next->trajectory_);
+   if(version==4){
+    auto environment=SurfaceFlight::open(text(state.get(u"environment"),4*1024*1024));
+    auto candidate=environment->materialize();ReturnFlight::sameEnvironment(*candidate,*next->trajectory_);
+    // The environmental Native carries NO second spendable backpack/cargo or
+    // suit. Reject injected historical stock even though current() would ignore it.
+    need(!candidate->inventory.used()&&!candidate->cargoHold.used()&&candidate->player.fuel==100&&
+      candidate->vital.health==(candidate->rescue.phase==1?0:100)&&candidate->encounter.shield.value==100&&candidate->encounter.shield.delay==0&&
+      !candidate->encounter.unit.fire&&candidate->encounter.unit.heat==0&&candidate->encounter.unit.lock==0&&candidate->encounter.unit.delay==0);
+    next->trajectory_.swap(environment);next->surface_.swap(candidate);next->surfaceActive_=true;
+   }
+   installFlight(*next->trajectory_,state.get(u"frame"),next->resources().state().stats.maxJet);
+   if(version==4)ReturnFlight::current(*next->surface_,*next->departure_,*next->trajectory_);
+   next->syncPhysical(); //103 final decoded pose, never the reconstructed departure orbit
+   if(version==4){next->surface_->vital.validate(next->capabilities());recovery::requirePair(next->surface_->rescue,next->surface_->vital,&next->surface_->inventory,next->capabilities());}
+   next->elapsed_=number(state.get(u"elapsed"),0,ReturnFlight::DURATION);
+   const auto&s=next->trajectory_->ship();
+   if(version!=4)need(s.aboard()&&s.hatch<=.001&&s.ramp<=.001&&s.pilot>=.999);
+   else need(next->arrived());
+   bool phaseOK=version==4?ship::accessPhase(s.phase):s.phase=="landed";for(auto k:{"flight","ignition","lift","braking","descent","flare","touchdown"})phaseOK=phaseOK||s.phase==k;need(phaseOK);
+   need(near(next->trajectory_->passenger().fuel,next->resources().state().jetFuel));
+   if(!next->arrived())need(web::stringify(state.get(u"frame"))==web::stringify(initialFrame));
+   if(version==3||(version==4&&phase!="return")){
+    need(next->arrived()&&bool(next->trajectory_->orbit()));
+    next->beginOutbound(next->from());
+    next->outbound_=number(state.get(u"outboundElapsed"),0,ReturnFlight::DURATION);
+    need(next->outboundArrived()==(phase=="arrival"));
+   }
+   out->return_.swap(next);
+  }else if(phase=="flight"){
+   shape(state,{"nativeSurface","frame"});out->flight_=flight(state,version==5);
+  }else if(phase=="transit"||phase=="arrival"){
+   shape(state,{"nativeSurface","frame","destination","elapsed"});auto source=flight(state,version==5);
+   auto next=YardTransit::depart(source,text(state.get(u"destination"),64));
+   double elapsed=number(state.get(u"elapsed"),0,YardTransit::DURATION+1);
+   need(elapsed<YardTransit::DURATION+1);
+   if(phase=="transit")need(elapsed<YardTransit::DURATION);
+   else{need(elapsed>=YardTransit::DURATION);next->arrived_=std::move(next->candidate_);}
+   next->elapsed_=elapsed;out->transit_.swap(next);
+  }else{
+   need(phase=="station");out->station_=StationArchive::decode(text(state,StationArchive::MAX_BYTES));
+  }
+  return out;
+ }
+ friend class Journey;
+ static std::unique_ptr<ReturnFlight>stageReturn(const StationExpedition&s){
+  if(!s.holding()||!s.session().yard().modal().empty()||s.resources().fuel()<=0)return {};
+  auto geometry=SurfaceFlight::stageHistory(s.retainedSurfaceHistory());
+  installFlight(*geometry,StationArchive::frozen(s.retainedSurfaceHistory()),s.resources().state().stats.maxJet);need(bool(geometry->orbit()));
+  auto station=StationArchive::stageHeld(s);
+  auto frame=StationArchive::frozen(*geometry);
+  auto a=frame.get(u"ship"),b=frame.get(u"passenger");
+  catalog::put(a,"fuel",catalog::json(s.resources().fuel()));catalog::put(b,"fuel",catalog::json(s.resources().state().jetFuel));
+  catalog::put(frame,"ship",a);catalog::put(frame,"passenger",b);
+  installFlight(*geometry,frame,s.resources().state().stats.maxJet);
+  return std::unique_ptr<ReturnFlight>(new ReturnFlight(std::move(station),std::move(geometry)));
+ }
+public:
+ static constexpr size_t MAX_BYTES=12*1024*1024;
+ static bool initialActive(const Journey&s){return s.flight_?s.flight_->surfaceActive():s.transit_&&s.transit_->origin_&&s.transit_->origin_->surfaceActive();}
+ static J legacyPayload(const Journey&s){
+  need(int(bool(s.flight_))+int(bool(s.transit_))+int(bool(s.station_))+int(bool(s.return_))==1);
+  auto j=catalog::object();catalog::put(j,"format",catalog::json("VoyagerJourney"));catalog::put(j,"version",catalog::json(initialActive(s)?5:s.return_&&s.return_->surfaceActive_?4:s.repeatPassage()?3:s.return_?2:1));
+  J state;const char*phase=nullptr;
+  if(s.return_){
+   phase="return";state=catalog::object();
+   catalog::put(state,"departure",catalog::json(StationArchive::encode(*s.return_->departure_)));
+   catalog::put(state,"frame",StationArchive::frozen(*s.return_->trajectory_));
+   catalog::put(state,"elapsed",catalog::json(s.return_->elapsed_));
+   if(s.return_->surfaceActive_)catalog::put(state,"environment",catalog::json(s.return_->environment()));
+   if(s.repeatPassage()){
+    phase=s.return_->outboundArrived()?"arrival":"transit";
+    catalog::put(state,"outboundElapsed",catalog::json(s.return_->outboundElapsed()));
+   }
+  }else if(s.flight_){phase="flight";state=moving(*s.flight_);}
+  else if(s.transit_){
+   const auto&t=*s.transit_;need(t.origin_&&bool(t.candidate_)!=bool(t.arrived_));
+   phase=t.arrived_?"arrival":"transit";state=moving(*t.origin_);
+   catalog::put(state,"destination",catalog::json(t.to_));catalog::put(state,"elapsed",catalog::json(t.elapsed_));
+   // Journey NEVER exposes mutable transit.yard(). Its unstarted session is
+   // deterministic from the very same current source and is therefore DERIVED,
+   // not saved as a second resource inventory. Refuse any future divergence.
+   auto rebuilt=fromPayload([&]{auto p=catalog::object();catalog::put(p,"format",catalog::json("VoyagerJourney"));catalog::put(p,"version",catalog::json(initialActive(s)?5:1));catalog::put(p,"phase",catalog::json(phase));catalog::put(p,"state",state);return p;}());
+   const auto&r=*rebuilt->transit_;need(t.systemSeed_==r.systemSeed_&&t.from_==r.from_&&t.to_==r.to_);
+   const auto&original=t.arrived_?*t.arrived_:*t.candidate_;const auto&derived=r.arrived_?*r.arrived_:*r.candidate_;
+   need(yard::SessionArchive::encode(original)==yard::SessionArchive::encode(derived));
+  }else{phase="station";state=catalog::json(StationArchive::encode(*s.station_));}
+  catalog::put(j,"phase",catalog::json(phase));catalog::put(j,"state",state);return j;
+ }
+ static J payload(const Journey&s){
+  auto base=legacyPayload(s);bool extended=extendedEnvelope(s);if(s.parked_.empty()&&!s.bodyLeg_&&!extended)return base;
+  auto j=catalog::object(),st=catalog::object();catalog::put(j,"format",catalog::json("VoyagerJourney"));catalog::put(j,"version",catalog::json(extended?7:6));
+  const char*phase=s.phase()==Journey::Phase::Flight?"flight":s.phase()==Journey::Phase::Transit?"transit":s.phase()==Journey::Phase::Arrival?"arrival":s.phase()==Journey::Phase::Return?"return":"station";catalog::put(j,"phase",catalog::json(phase));
+  catalog::put(st,"base",base);if(extended)catalog::put(st,"book",catalog::json(bookText(currentBook(s))));auto rows=catalog::array();for(const auto&[id,raw]:s.parked_){auto row=catalog::object();catalog::put(row,"body",catalog::json(id));catalog::put(row,"native",catalog::json(raw));rows.values.push_back(std::move(row));}catalog::put(st,"worlds",rows);
+  auto leg=J{};if(s.bodyLeg_){leg=catalog::object();catalog::put(leg,"destination",catalog::json(s.bodyLeg_->destination));catalog::put(leg,"elapsed",catalog::json(s.bodyLeg_->elapsed));}catalog::put(st,"leg",leg);catalog::put(j,"state",st);return j;
+ }
+ static std::string encode(const Journey&s){
+  auto j=payload(s);auto checked=fromPayload(j);(void)checked;auto body=web::stringify(j);need(body.size()<=MAX_BYTES-96);
+  return std::string(extendedEnvelope(s)?"VY-JOURNEY-7\n":(!s.parked_.empty()||s.bodyLeg_)?"VY-JOURNEY-6\n":initialActive(s)?"VY-JOURNEY-5\n":s.return_&&s.return_->surfaceActive_?"VY-JOURNEY-4\n":s.repeatPassage()?"VY-JOURNEY-3\n":s.return_?"VY-JOURNEY-2\n":"VY-JOURNEY-1\n")+std::to_string(body.size())+"\n"+std::to_string(::crc32(0,reinterpret_cast<const Bytef*>(body.data()),uInt(body.size())))+"\n"+body;
+ }
+ static std::unique_ptr<Journey>decode(const std::string&raw){
+  const std::string header=raw.rfind("VY-JOURNEY-7\n",0)==0?"VY-JOURNEY-7\n":raw.rfind("VY-JOURNEY-6\n",0)==0?"VY-JOURNEY-6\n":raw.rfind("VY-JOURNEY-5\n",0)==0?"VY-JOURNEY-5\n":raw.rfind("VY-JOURNEY-4\n",0)==0?"VY-JOURNEY-4\n":raw.rfind("VY-JOURNEY-3\n",0)==0?"VY-JOURNEY-3\n":raw.rfind("VY-JOURNEY-2\n",0)==0?"VY-JOURNEY-2\n":"VY-JOURNEY-1\n";need(raw.size()<=MAX_BYTES&&raw.rfind(header,0)==0);
+  auto a=raw.find('\n',header.size()),b=a==std::string::npos?a:raw.find('\n',a+1);need(a!=std::string::npos&&b!=std::string::npos&&a-header.size()<=8&&b-a<=11);
+  auto body=raw.substr(b+1);need(std::to_string(body.size())==raw.substr(header.size(),a-header.size()));
+  need(std::to_string(::crc32(0,reinterpret_cast<const Bytef*>(body.data()),uInt(body.size())))==raw.substr(a+1,b-a-1));
+  web::Parser parser{body};parser.maxDepth=12;parser.maxNodes=1024;auto j=parser.parse();need(web::stringify(j)==body);need(j.get(u"version").number==(header=="VY-JOURNEY-7\n"?7:header=="VY-JOURNEY-6\n"?6:header=="VY-JOURNEY-5\n"?5:header=="VY-JOURNEY-4\n"?4:header=="VY-JOURNEY-3\n"?3:header=="VY-JOURNEY-2\n"?2:1));return fromPayload(j);
+ }
+ static void replace(std::unique_ptr<Journey>&live,const std::string&raw){auto candidate=decode(raw);live.swap(candidate);}
+};
+inline bool Journey::acceptArrival(){
+ if(bodyLeg_){if(bodyLeg_->elapsed<YardTransit::DURATION)return false;if(bodyLeg_->paid)return_.swap(bodyLeg_->paid);else flight_.swap(bodyLeg_->next);parked_.swap(bodyLeg_->parked);bodyLeg_.reset();return true;}
+ if(repeatPassage()){
+  if(!return_->outboundArrived())return false;
+  // Full portable book follows the owner into station history too, including
+  // items consumed before the first EVA. Never let inactive base2/3 geometry
+  // erase that delta at the station handoff after a saved outbound passage.
+  auto physical=return_->frozenEnvironment();
+  auto next=StationArchive::stageRevisit(*return_->departure_,*physical);
+  if(!next)return false;station_.swap(next);return_.reset();return true;
+ }
+ travelling();auto next=StationArchive::stageArrival(*transit_);if(!next)return false;
+ station_.swap(next);transit_.reset();return true;
+}
+inline bool Journey::beginReturn(){
+ if(!station_)return false;auto next=JourneyArchive::stageReturn(*station_);if(!next)return false;
+ return_.swap(next);station_.reset();return true;
+}
+} // namespace vy::expedition

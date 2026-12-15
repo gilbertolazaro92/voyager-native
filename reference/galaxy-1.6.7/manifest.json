@@ -1,0 +1,20 @@
+{
+  "authority": "unmodified original1.6.7 galaxy.js/surface_extent.js/world.Planet",
+  "atlases": 512,
+  "stars": 27136,
+  "farePairs": 1806336,
+  "systems": 256,
+  "horizonCases": 5120,
+  "expandedOccurrences": 6283,
+  "recordLocks": 21617,
+  "restores": 1024,
+  "terrain": 24,
+  "tiles": 3781440,
+  "hashes": {
+    "atlas": "9c944256935c21585325e9afd707fe87a31059d820a662686516aa5529e901dd",
+    "systems": "c9092aad17afa6fb09c862ee511d9df8fe0ee3fbfe33b9f0fc2f92fe9b7c6c89",
+    "surfaces": "d95a19e5486f167d9cfe1924efc98980174ff2966699cdba555d69e1d82090c7",
+    "restores": "1949606106e561722075a2a01ab179c409e3910725c7c11e61f423ee14b32f79",
+    "terrain": "64960992d8231f47b1e34db34e201ea49f7b1069646c26b1df3ccdf76cdb87ce"
+  }
+}

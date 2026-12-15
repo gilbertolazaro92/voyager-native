@@ -1,0 +1,12 @@
+{
+  "reference": "unmodified 1.6.11 cargo.js, inventory.js and util.js; world adapter only exports TILE=16",
+  "cases": 24000,
+  "source_sha256": {
+    "cargo.js": "fdbfd8fe407bf43920845261fe2b955adb3e827a1e545709e8e285ddb60cf8e0",
+    "inventory.js": "4c0e64e4c222fe04f9801655e4a6fa9bcb8bbcdc0cf73875f2d57de99ac5d820",
+    "util.js": "9c5394c6c56571ada18e04623602a2a2bea1bac15c2c2545968222419758e818",
+    "actor_terrain.js": "55b16f88be29a0c02239ad5b08b38a62c637dfb54a6066250293bd0fdca9dbeb",
+    "ship.js": "e9ecc4718fd9cc5e44f88461bf3a008838e2e05791fbae8b0a79d9b932dffcc2"
+  },
+  "sha256": "d04271d67547ea1156dbe8394089bce2d364ea3619764f8502a384f226d7b6c3"
+}
