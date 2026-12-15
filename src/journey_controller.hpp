@@ -151,7 +151,7 @@ public:
   if(blocked_)return status(Code::Refused,"Storage recovery required before gameplay");
   if(sample.kind!=JourneyInput::Kind::Ready)return status(Code::InputFenced);
   const auto phase=live_->phase();
-  if(phase==Journey::Phase::Arrival)return status(dirty_?Code::NeedsCheckpoint:Code::AwaitingArrival);
+  if(phase==Journey::Phase::Arrival)return status(dirty_?Code::NeedsCheckpoint:Code::AwaitingArrival,dirty_?"Llegada pendiente: F5 guarda; Enter guarda y acepta":"Llegada lista: Enter acepta");
   if(live_->modal()=="beaconLog"||live_->modal()=="systems"||live_->modal()=="chest"||live_->modal()=="locker"||live_->modal()=="name")return status(Code::NoEffect);
   if(phase==Journey::Phase::Station&&live_->station().holding())return status(Code::NoEffect);
 

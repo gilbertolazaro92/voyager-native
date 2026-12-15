@@ -175,7 +175,7 @@ struct JourneyVisual {
   if(!p.state.focused)return "Sin foco: simulacion detenida. Al volver, suelta botones y ejes.";
   if(p.state.paused)return "Pausa: Esc/Start continua; F5/Y guarda sin reanudar.";
   if(p.modal=="beaconLog")return "Parte de campo: pista hacia un emplazamiento real. E/X/B/Enter cierra; F5 guarda; Esc pausa. Sin transferencia de recursos.";
-  if(p.modal=="name")return "Placa N01: texto o teclado virtual. Enter firma; Tab / X / B cancela. F5 guarda solo el nombre confirmado. No cuesta recursos.";
+  if(p.modal=="name")return "Placa N01: texto o teclado virtual. Enter firma; X / B cancela. F5 guarda solo el nombre confirmado. No cuesta recursos.";
   if(p.modal=="locker")return "Armario N01 local: Dep. deposita desde EVA (E); Ret. retira del armario (A). 1 o pila. Proteger bloquea transferencias. Flechas + Enter/A o raton; E/X cierra. F5 guarda.";
   if(p.modal=="passcode")return "Canal del custodio: una respuesta sin pistas. 1/2/3, raton o flechas + Enter/A. Esc pausa; F5 guarda. La defensa y el reloj esperan.";
   if(p.releaseRequired)return "Suelta teclas, botones y ejes antes de la siguiente accion.";
@@ -185,24 +185,24 @@ struct JourneyVisual {
   if(j.phase()==Journey::Phase::Return){const auto&r=j.returning();
    if(!r.arrived())return "Regreso local al planeta de origen. Sin regeneracion durante el transito.";
    if(r.surfaceActive()&&!r.surface().access().aboard())return r.surface().recovery().phase?"Recuperacion del traje en curso. F5 / Y guarda tambien esta fase.":"A-D / stick: caminar. Espacio / A: saltar. W: jet. C / RB / click: herramienta. Q / B: cambiar. E / X: embarcar cerca de nave. F5 / Y guarda.";
-   if(r.trajectory().ship().seated())return "Aterrizaje completo. E / X: desembarcar. Espacio / A: despegar. Tab / Back: bodega y sistemas. F5 / Y guarda.";
-   return r.trajectory().orbit()?"Orbita actual: guarda con F5 / Y. Tab / Back: naturales pacificos o astillero; Espacio / A aterriza.":"Regreso en nave: Espacio / A aterriza; ejes controlan vuelo. Sin EVA ni saltos. F5 / Y guarda.";
+   if(r.trajectory().ship().seated())return "Aterrizaje completo. E / X: desembarcar. Espacio / A: despegar. Esc pausa > EXPERIMENTAL: bodega. F5 / Y guarda.";
+   return r.trajectory().orbit()?"Orbita actual: guarda con F5 / Y. M: carta orbital; viajar guarda antes de partir. Espacio / A aterriza.":"Regreso en nave: Espacio / A aterriza; ejes controlan vuelo. Sin EVA ni saltos. F5 / Y guarda.";
   }
   if(j.phase()==Journey::Phase::Flight){const auto&f=j.flight();const auto&s=f.ship();
    if(s.mooredWreck)return "Nave inmovilizada: esta importacion no permite embarcar.";
    if(f.surfaceActive()&&s.free())return "A-D / stick: caminar. Espacio / A: salto. W: jet. C / RB / click: herramienta. Q / B: modo. E / X: embarcar. F5 / Y guarda.";
-   if(!f.surfaceActive()&&ship::accessPhase(s.phase))return "Tab / Back: activar EVA inicial completa. El modo anterior sigue disponible sin activarla.";
+   if(!f.surfaceActive()&&ship::accessPhase(s.phase))return "Esc pausa > EXPERIMENTAL: activar EVA inicial completa. El modo anterior sigue disponible sin activarla.";
    if(s.free())return s.canBoard(f.world(),f.passenger())?"E / X: embarcar. EVA libre y mineria aun no estan en este modo.":"Fuera de alcance: importa junto a la nave o usa la demo. No hay teletransporte ni EVA libre.";
    if(s.seated())return "Espacio / A: encender motores. E / X: salir a superficie.";
-   if(s.canNavigate())return "Orbita alcanzada: Tab / Back abre panel; viajar guarda antes de partir.";
+   if(s.canNavigate())return "Orbita alcanzada: M abre la carta orbital; viajar guarda antes de partir.";
    if(s.phase=="flight")return "W / eje arriba: ascender. A-D / eje horizontal: deriva. Espacio / A: aterrizar.";
    return "Maniobra: "+s.phase+". Espera su final; no se omiten fases.";
   }
   if(j.phase()==Journey::Phase::Transit)return "Transito en curso. El panel permite cancelar tras guardar el estado actual.";
-  if(j.phase()==Journey::Phase::Arrival)return p.state.dirty?"Llegada pendiente: F5 / Y guarda primero.":"Tab / Back: acepta la llegada desde el panel. No vuelvas a importar la partida.";
+  if(j.phase()==Journey::Phase::Arrival)return "Enter / A: guarda y acepta la llegada. F5: solo guarda. No vuelvas a importar la partida.";
   const auto&s=j.station();const auto&v=s.session().yard().visit();
   if(s.holding())return "Espera segura: panel para volver a entrar en esta misma estacion.";
-  if(!p.modal.empty())return "Servicio: "+p.modal+". Tab / Back y Enter / A para elegir; permisos y precios del modelo.";
+  if(!p.modal.empty())return "Servicio: "+p.modal+". Esc pausa > EXPERIMENTAL y Enter / A para elegir; permisos y precios del modelo.";
   if(v.stage=="hold")return "Espacio / A: solicitar captura de la nave.";
   if(v.stage=="berth")return "E / X: salir a cubierta. Espacio / A solicita liberacion cuando proceda.";
   if(v.walk()){auto near=v.near();return near?"E / X: interactuar con "+near->to+". Flechas / eje: caminar.":"Flechas / eje: caminar hasta una puerta o servicio. E / X interactua al acercarte.";}

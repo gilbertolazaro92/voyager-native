@@ -130,7 +130,7 @@ struct JourneyPanel {
    JourneyInk::action([&](double x,double y,double w,double h,uint32_t c){fill({x,y,w,h},c);},r.x,r.y,r.w,r.h,i==selected);
    text({r.x+10,r.y+8,r.w-18,r.h-12},b.label,b.enabled?(i==selected?JourneyInk::black:JourneyInk::type):JourneyInk::dim);
   }
-  text({690,462,254,18},survey.open?"Flechas/stick: plano / E-X: cerrar":modal=="passcode"?"1-2-3 / flechas + Enter-A":modal=="name"?"Enter firma / Tab-X-B cancela":modal=="locker"?"Armario: Enter/A / E-X cierra":modal=="chest"?"Cofre: Enter/A toma / E-X cierra":confirming?"Descarte: confirmar o cancelar":panelFocus?"Panel: Enter/A / Tab-Back para salir":"Mundo: Tab-Back abre panel");
+  text({690,462,254,18},survey.open?"Flechas/stick: plano / E-X: cerrar":modal=="passcode"?"1-2-3 / flechas + Enter-A":modal=="name"?"Enter firma / X-B cancela":modal=="locker"?"Armario: Enter/A / E-X cierra":modal=="chest"?"Cofre: Enter/A toma / E-X cierra":confirming?"Descarte: confirmar o cancelar":panelFocus?"Panel: Enter/A elige / Esc pausa":state.phase==Journey::Phase::Arrival?"Enter / A: guarda y acepta":"Mundo: Esc pausa > EXPERIMENTAL");
   text({690,484,254,18},releaseRequired?"Suelta botones y ejes para continuar":state.paused?"Pausa":!state.focused?"Sin foco":modal.empty()?"Sin servicio abierto":modal);
   text({690,506,254,18},"Acciones "+std::to_string(buttons.empty()?0:layout.first+1)+"-"+std::to_string(std::min(buttons.size(),layout.first+Layout::ROWS))+" / "+std::to_string(buttons.size()));
   if(state.phase==Journey::Phase::Transit||state.phase==Journey::Phase::Arrival){
@@ -139,7 +139,7 @@ struct JourneyPanel {
   } // contextual panel, never a permanent world column
   if(modal=="name"){
    fill({16,326,642,90},0x10212bee);text({26,334,620,18},"PLACA / "+(namePreview.empty()?std::string("SIN NOMBRE VALIDO"):namePreview),0xa6f6d2ff);
-   text({26,357,620,18},"Escribe o usa letras del panel. Enter firma; Tab / X / B cancela.");text({26,380,620,18},"Backspace borra / "+std::to_string(nameText.size())+" de 256 bytes. F5 no firma el borrador.");
+   text({26,357,620,18},"Escribe o usa letras del panel. Enter firma; X / B cancela.");text({26,380,620,18},"Backspace borra / "+std::to_string(nameText.size())+" de 256 bytes. F5 no firma el borrador.");
   }
   if(modal=="passcode"){
    fill({100,104,474,120},0x101e28ee);text({116,116,442,22},"CANAL DEL CUSTODIO",0x99e3dbff);
@@ -171,6 +171,20 @@ struct JourneyPanel {
   }
 
   return out;
+ }
+ // Translate the machine travel-reason codes used by Journey::bodyTravelReason
+ // into player-facing Spanish text for disabled-state notices. This never
+ // grants or revokes travel authority; the owner still revalidates live.
+ static std::string travelReasonText(const std::string&why){
+  if(why=="complete-surface")return "Completa la EVA inicial del mundo para viajar.";
+  if(why=="return-not-ready")return "El regreso no esta listo.";
+  if(why=="physical-linked-orbit")return "Requiere una orbita fisica ligada.";
+  if(why=="sealed-cabin")return "Cabina no sellada: asiento, escotilla, rampa y piloto.";
+  if(why=="hostile-origin-not-integrated")return "Origen hostil o fortaleza no integrada.";
+  if(why=="different-natural-body")return "Ese es el cuerpo actual.";
+  if(why=="hostile-orbit-not-integrated")return "Orbita hostil no integrada. No se inicia viaje.";
+  if(why=="visited-world-limit")return "Limite de mundos visitados alcanzado.";
+  return why;
  }
  static JourneyPanel project(const Controller&c,uint64_t revision,bool ready,bool panelFocus,bool confirming,size_t selected,int width,int height,bool cargoOpen=false,bool cargoHold=false,size_t cargoSlot=0,int cargoQty=1,JourneyBook library={},const std::string&bodyTarget="",JourneyGearBook gear={},JourneyAtlas atlas={},bool exchangeOne=false,JourneyOrbitMap orbitMap={},JourneyRecoveryBook returnBook={},JourneyHabitatSurvey survey={},const std::string*nameDraft=nullptr,bool cargoActions=false,size_t tradeRow=0,size_t benchRow=0,int benchSoil=4,const std::string&benchNotice="",bool benchReceipt=false){
   JourneyPanel out;out.returnBook=returnBook;out.orbitMap=orbitMap;out.library=library;out.gear=gear;out.atlas=atlas;out.state=c.view();out.stamp={out.state.generation,revision};
@@ -291,7 +305,8 @@ struct JourneyPanel {
    auto target=out.orbitMap.target();
    for(const auto&b:base.buttons)if(b.id==target&&(b.kind==Kind::BodyPlan||b.kind==Kind::DeferredDestination||b.kind==Kind::Game&&b.action==Controller::Action::BeginTransit)){out.orbitOffer=b;break;}
    const auto*body=out.orbitMap.data->system.find(target);
-   out.orbitNotice=target==out.orbitMap.data->origin?"Cuerpo actual: cierra carta para maniobrar.":out.orbitOffer&&out.orbitOffer->kind==Kind::DeferredDestination?"Fortaleza: no porteado / En construccion.":out.state.dirty?"El viaje guarda antes de partir.":out.orbitOffer&&out.orbitOffer->enabled?(out.orbitOffer->kind==Kind::BodyPlan?"Preparar viaje: confirmacion con cancelar predeterminado.":"Astillero S0: ruta local existente, requiere combustible."):body&&body->danger?"Orbita hostil no integrada. No se inicia viaje.":"Ruta no disponible en el estado actual.";
+   const std::string travelWhy=(body&&target!=out.orbitMap.data->origin)?journey.bodyTravelReason(target):std::string{};
+   out.orbitNotice=target==out.orbitMap.data->origin?"Cuerpo actual: cierra carta para maniobrar.":out.orbitOffer&&out.orbitOffer->kind==Kind::DeferredDestination?"Fortaleza: no porteado / En construccion.":out.orbitOffer&&out.orbitOffer->enabled?(out.state.dirty?"El viaje guarda antes de partir.":out.orbitOffer->kind==Kind::BodyPlan?"Preparar viaje: confirmacion con cancelar predeterminado.":"Astillero S0: ruta local existente, requiere combustible."):!travelWhy.empty()?travelReasonText(travelWhy):out.orbitOffer&&out.orbitOffer->kind==Kind::BodyPlan&&!game?"Controles ocupados: suelta todo y confirma.":body&&body->danger?"Orbita hostil no integrada. No se inicia viaje.":"Ruta no disponible en el estado actual.";
    add(Kind::OrbitClose,"Cerrar carta orbital",ui);
    add(Kind::OrbitPrevious,"Cuerpo anterior",ui);add(Kind::OrbitNext,"Cuerpo siguiente",ui);
    add(Kind::OrbitAccept,out.orbitOffer&&out.orbitOffer->kind==Kind::DeferredDestination?"No porteado / En construccion":out.orbitOffer&&out.orbitOffer->kind==Kind::BodyPlan?"Preparar viaje a "+target:"Viajar a "+target,game&&out.orbitOffer&&out.orbitOffer->enabled);
