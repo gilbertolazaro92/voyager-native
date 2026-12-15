@@ -827,9 +827,9 @@ struct App {
       message(std::string("DETALLE: ") + qualities[config.quality].id);
     }
     if (key == SDLK_F6) {
-      config.fps = config.fps == 30 ? 60 : 30;
+      config.fps = nextFrameLimit(config.fps);
       saveConfig(config);
-      message("LIMITE: " + std::to_string(config.fps) + " FPS");
+      message("LIMITE: " + frameLimitLabel(config.fps));
     }
     if (key == SDLK_v && !paused && !help && !settings && !blockGameInput && access.free() && encounter.enabled){toggleWeapon();return;}
     if (key == SDLK_n)
@@ -1578,7 +1578,8 @@ int voyagerAppEntry(int argc, char **argv, bool returnTitle=false, std::string*f
       app.art.updateHorizon(app.cameraX, app.cameraY, 0);
     }
     const double frequency = double(SDL_GetPerformanceFrequency());
-    double previous = SDL_GetPerformanceCounter() / frequency, accum = 0, nextDraw = previous,
+    PresentationPacer presentationPacer211;
+    double previous = SDL_GetPerformanceCounter() / frequency, accum = 0,
            statsStart = previous;
     int frames = 0, statsFrames = 0;
     double fps = 0;
@@ -1621,7 +1622,7 @@ int voyagerAppEntry(int argc, char **argv, bool returnTitle=false, std::string*f
       if(!app.running)break;
 // END86
       if(hardwareReport)measuredUpdate+=hardwareReport->elapsed()-updateBegin;
-      if (now >= nextDraw || frameLimit > 0) {
+      if (presentationPacer211.due(now,app.config.fps) || frameLimit > 0) {
         double drawBegin=hardwareReport?hardwareReport->elapsed():0;
         app.render(frameLimit > 0 ? -1 : fps);
         app.ink.present(window);
@@ -1635,7 +1636,7 @@ int voyagerAppEntry(int argc, char **argv, bool returnTitle=false, std::string*f
         double drawEnd=hardwareReport?hardwareReport->elapsed():0;
         SDL_GL_SwapWindow(window);
         if(hardwareReport){hardwareReport->frame(measuredUpdate,drawEnd-drawBegin,hardwareReport->elapsed()-drawEnd);measuredUpdate=0;}
-        nextDraw = now + 1. / app.config.fps;
+        presentationPacer211.drawn(now,app.config.fps);
         if (now - statsStart >= .5) {
           fps = statsFrames / (now - statsStart);
           statsStart = now;

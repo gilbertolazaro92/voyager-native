@@ -1,4 +1,4 @@
-# Voyager Native0.210.0 — base1.7.57 (migración parcial)
+# Voyager Native0.211.0 — base1.7.57 (migración parcial)
 
 Fuente1757 verificada:763archivos,754iguales/7modificados/2nuevos/1retirado frente1756. Delta y restauración offline exacta en `reference/BASE-MIGRATION-1757-205.md`; plan activo `PLAN-1x1-1.7.57.md`.
 
@@ -7,6 +7,12 @@ Implementación205: lema original «Descubre el universo» / «Discover the univ
 Limpieza autorizada: subset1756 duplicado retirado con recuperación32/32 desdeGit; deltas y corpus con dependencias se conservan. Mantenimiento previo incorpora fixtures201 sin ejecutables y sus rutasQA. No nuevas compilaciones distribuidas ni subidaDrive por rutina; la última entrega203 está archivada enDrive y ya no local. Guardados, tres resoluciones480×272/800×450/960×540,3manuales+AUTO y6legacy conservados. F0/fortalezas/oleadas aplazados; optimización gráfica como primera prioridad.
 
 Resultados ejecutados y límites sólo en `cierres/RONDA-205.md` cuando exista. QA elegida: restauración yrechazos, oráculo1757, CPU203, Appreal yHostSDL/GLconguardar/recargar. Sin i686/SAN por cambios detexto/presentación sin dueños/formatos. No hardware/FPS/paridadglobal.
+
+## Presentación211 — límites30/45/60/ilimitado
+
+Ajustes yF6App/pausaHost admiten los cuatro límites, persistentes fuera de partidas; predeterminado30 intacto. El ciclo conserva30→60 y añade45→SIN LÍMITE. App mantiene su acumuladorSTEP literal; los entry loopsHost/gestor desacoplan dibujo y actualización usandoSTEP60Hz/cap.05/máximo3, en lugar de dt variable por frame. Las rutasQA de Host/gestor continúan render-only. El contadorFPS delHost recibe también las presentaciones del gestor trasSwap. Corrección de crucetaizquierda/derecha en ajustes de pausa (R3 no es izquierda).
+
+Contrato y límites: `reference/PRESENTATION-PACING-211.md`; resultados sólo en `cierres/RONDA-211.md` cuando exista. Matriz completa declarada porConfig/App compartidos; no equivalencia de trayectorias con el antiguo dt variable bajo jitter ni FPS físicos garantizados. Escala interna0.5–4 y adaptativo optativo siguen pendientes; no son zoom ni tamaño de ventana.
 
 ## Efectos independientes210
 

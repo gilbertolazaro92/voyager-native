@@ -22,7 +22,7 @@ struct Pause202 {
    case Page::Experimental:return {{"Acciones nativas"},{"Expediciones anteriores"},{"Volver"}};
    case Page::Settings:return {{"Audio"},{"Graficos"},{"Volver"}};
    case Page::Audio:{std::vector<JourneyPause::Row>r{{std::string("Silencio: ")+(muted?"SI":"NO")}};const char*names[]={"General","Viento","Lluvia y tormentas","Nave","Mochila cohete","Pasos y fauna","Herramientas y combate","Interfaz y avisos","Musica"};for(int i=0;i<9;++i)r.push_back({std::string(names[i])+": "+std::to_string(cfg.levels[i])+"%"});r.push_back({"Restablecer niveles"});r.push_back({"Volver"});return r;}
-   case Page::Graphics:return {{std::string("Calidad: ")+(effects&&effects->custom()?"personalizada":qualityLabel(cfg.quality))},{"Zoom: "+std::to_string(cfg.zoom)+"%"},{"Limite FPS: "+std::to_string(cfg.fps)},{"Volver"},{"Efectos independientes"}};
+   case Page::Graphics:return {{std::string("Calidad: ")+(effects&&effects->custom()?"personalizada":qualityLabel(cfg.quality))},{"Zoom: "+std::to_string(cfg.zoom)+"%"},{"Limite: "+frameLimitLabel(cfg.fps)},{"Volver"},{"Efectos independientes"}};
    case Page::Effects:{JourneyGraphics fallback;const auto&e=effects?*effects:fallback;std::vector<JourneyPause::Row>r;for(size_t i=0;i<JourneyGraphics::COUNT;++i)r.push_back({e.text(i,cfg.quality)});r.push_back({"Restablecer a PRESET"});r.push_back({"Volver"});return r;}
   }return {};
  }

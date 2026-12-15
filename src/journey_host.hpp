@@ -91,7 +91,7 @@ class JourneyHost {
    if(page==Page::Settings){if(choice==2)pauseUI_.root();else{pauseUI_.page=choice==0?Page::Audio:Page::Graphics;pauseUI_.selected=0;}return;}
    if(page==Page::Audio){if(choice==11){pauseUI_.page=Page::Settings;pauseUI_.selected=0;return;}if(choice==0)audio_.toggleMute();else if(choice==10){settings202_.levels=mixDefaults;audio_.levels202(settings202_.levels);}else{auto&v=settings202_.levels.at(choice-1);v=std::clamp(v+(adjust?adjust:1)*5,0,100);audio_.levels202(settings202_.levels);}preferences202();return;}
    if(page==Page::Effects){if(choice==10){pauseUI_.page=Page::Graphics;pauseUI_.selected=4;return;}if(choice==9)graphics210_.reset();else graphics210_.adjust(choice,adjust?adjust:1,visualQuality_);preferences210();return;}
-   if(page==Page::Graphics){int dir=adjust?adjust:1;if(choice==4){pauseUI_.page=Page::Effects;pauseUI_.selected=0;return;}if(choice==3){pauseUI_.page=Page::Settings;pauseUI_.selected=1;return;}if(choice==0){settings202_.quality=(settings202_.quality+dir+6)%6;visualQuality_=settings202_.quality;graphics210_.reset();preferences210();}if(choice==1){settings202_.zoom=std::clamp(settings202_.zoom+5*dir,75,180);scene_->worldZoom(settings202_.zoom);}if(choice==2)settings202_.fps=settings202_.fps==30?60:30;preferences202();return;}
+   if(page==Page::Graphics){int dir=adjust?adjust:1;if(choice==4){pauseUI_.page=Page::Effects;pauseUI_.selected=0;return;}if(choice==3){pauseUI_.page=Page::Settings;pauseUI_.selected=1;return;}if(choice==0){settings202_.quality=(settings202_.quality+dir+6)%6;visualQuality_=settings202_.quality;graphics210_.reset();preferences210();}if(choice==1){settings202_.zoom=std::clamp(settings202_.zoom+5*dir,75,180);scene_->worldZoom(settings202_.zoom);}if(choice==2)settings202_.fps=nextFrameLimit(settings202_.fps,dir);preferences202();return;}
    if(page==Page::Save||page==Page::Load||page==Page::LegacyLoad){if(choice==(page==Page::LegacyLoad?6:page==Page::Save?3:4)){pauseUI_.root();return;}auto status=pauseUI_.slots.at(choice).status;if(status==JourneySlots::Status::Invalid||(page!=Page::Save&&status!=JourneySlots::Status::Valid))return;JourneySlots bank(slotRoot202_);pauseUI_.target=int(choice);pauseUI_.expected=status==JourneySlots::Status::Valid?bank.snapshot(int(choice)):std::string{};if(page==Page::Save&&status==JourneySlots::Status::Empty){saveSlot202();return;}pauseUI_.page=page==Page::Save?Page::Overwrite:Page::LoadConfirm;pauseUI_.selected=0;return;}
    if(page==Page::Overwrite||page==Page::LoadConfirm){if(choice==0){slots202(page==Page::Overwrite,legacy202_);return;}if(page==Page::Overwrite)saveSlot202();else{JourneySlots bank(slotRoot202_);if(bank.snapshot(pauseUI_.target)!=pauseUI_.expected)throw std::runtime_error("La ranura cambio; selecciona de nuevo");if(pauseUI_.target==3||legacy202_){JourneySlots normal(slotsRoot202());auto path=normal.workspace(pauseUI_.expected);adopt202(path,pauseUI_.expected);}else adopt202(bank.boundPath(pauseUI_.target),pauseUI_.expected);setNotice("Partida cargada de ranura",false);}return;}
   }catch(const std::exception&e){setNotice(std::string("PAUSA: ")+e.what(),false);pauseUI_.status="No completado: revisa la terminal y vuelve a seleccionar";if(page==Page::Overwrite||page==Page::LoadConfirm){pauseUI_.page=Page::Root;pauseUI_.selected=0;pauseUI_.expected.clear();}}
@@ -104,7 +104,7 @@ class JourneyHost {
   auto rows=pauseUI_.rows(settings202_,audio_.stats().muted,radar202_.enabled,&graphics210_);
   int nav=(k.down||pad.buttons[13]||pad.axes[1]>.55?1:0)-(k.up||pad.buttons[12]||pad.axes[1]<-.55?1:0);
   if(nav||mouse.wheel){int count=int(rows.size());pauseUI_.selected=size_t((int(pauseUI_.selected)+nav-std::clamp(mouse.wheel,-1,1)+count)%count);pauseUI_.ready=false;return;}
-  int adjust=(k.right||pad.buttons[14]||pad.axes[0]>.55?1:0)-(k.left||pad.buttons[11]||pad.axes[0]<-.55?1:0);
+  int adjust=(k.right||pad.buttons[15]||pad.axes[0]>.55?1:0)-(k.left||pad.buttons[14]||pad.axes[0]<-.55?1:0);
   if(adjust&&(pauseUI_.page==Pause202::Page::Audio||pauseUI_.page==Pause202::Page::Graphics||pauseUI_.page==Pause202::Page::Effects)){pauseAction202(pauseUI_.selected,adjust);pauseUI_.ready=false;return;}
   if(mouse.present&&mouse.left){auto pt=scene_->panel().layout.point(mouse.x,mouse.y);if(pt){size_t first=pauseUI_.selected/8*8,last=std::min(rows.size(),first+8);for(size_t i=first;i<last;++i){auto r=pauseUI_.hitRow(rows.size(),i);if(JourneyPanel::Rect{r.x*2,r.y*2,r.w*2,r.h*2}.contains(pt->first,pt->second)){pauseUI_.selected=i;if(rows[i].enabled)pauseAction202(i);break;}}}pauseUI_.ready=false;return;}
   if(k.enter||k.primary||pad.buttons[0]){if(rows.at(pauseUI_.selected).enabled)pauseAction202(pauseUI_.selected);pauseUI_.ready=false;}
@@ -604,21 +604,26 @@ inline int journeyEntry(int argc,char**argv){
   window=SDL_CreateWindow(VY_BUILD_TITLE " / Expedicion",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,960,540,SDL_WINDOW_OPENGL|SDL_WINDOW_RESIZABLE|SDL_WINDOW_ALLOW_HIGHDPI);
   if(!window)throw std::runtime_error(SDL_GetError());SDL_SetWindowMinimumSize(window,320,180);context=SDL_GL_CreateContext(window);if(!context)throw std::runtime_error(SDL_GetError());SDL_GL_SetSwapInterval(1);
   {
-   auto levels=JourneyAudio::settingsLevels();JourneyHost host(window,std::move(scene),sound,levels);Uint64 before=SDL_GetPerformanceCounter();int rendered=0;
+   auto levels=JourneyAudio::settingsLevels();JourneyHost host(window,std::move(scene),sound,levels);Uint64 before=SDL_GetPerformanceCounter();int rendered=0;PresentationPacer pacing211;PresentationTicks ticks211;int swap211=frameSwapInterval(host.fpsLimit202());SDL_GL_SetSwapInterval(swap211);double updatePending211=0;
    std::optional<hardware::Report> report;
    if(!hardwarePath.empty())report.emplace(window,"journey_host",frameOption?"deterministic_frame_budget":probeSeconds>0?"render_only_wall_clock_probe":"interactive");
    while(!host.quitting()){
     double updateBegin=report?report->elapsed():0;
     host.pump();auto now=SDL_GetPerformanceCounter();double dt=double(now-before)/SDL_GetPerformanceFrequency();before=now;
-    // QA frame-budget is deliberately render-only: no hidden unsaved simulation
-    // on a forced exit. Interactive simulation uses bounded dt, never catch-up.
-    if(!frameOption&&probeSeconds==0&&dt>0)host.frame(std::min(dt,.05));
+    // Frame budgets/probes stay render-only. Interactive updates use the same
+    // fixed STEP regardless of presentation target, capped at three per turn.
+    if(!frameOption&&probeSeconds==0){auto n=ticks211.take(std::max(0.,dt));for(unsigned i=0;i<n&&!host.quitting();++i)host.frame(STEP);}
+    if(host.quitting())break;
+    double seconds=double(now)/SDL_GetPerformanceFrequency();int rate=host.fpsLimit202();
+    int interval=frameSwapInterval(rate);if(interval!=swap211){SDL_GL_SetSwapInterval(interval);swap211=interval;}
+    if(report)updatePending211+=report->elapsed()-updateBegin;
+    if(!frameOption&&!pacing211.due(seconds,rate)){SDL_Delay(1);continue;}
     double drawBegin=report?report->elapsed():0;host.draw();
     if(glGetError()!=GL_NO_ERROR)throw std::runtime_error("Journey OpenGL error");
-    double drawEnd=report?report->elapsed():0;SDL_GL_SwapWindow(window);
+    double drawEnd=report?report->elapsed():0;SDL_GL_SwapWindow(window);pacing211.drawn(seconds,rate);
     if(!frameOption)host.presented(double(SDL_GetPerformanceCounter())/double(SDL_GetPerformanceFrequency()));
-    if(report)report->frame(drawBegin-updateBegin,drawEnd-drawBegin,report->elapsed()-drawEnd);
-    if((frameOption&&++rendered>=frames)||(probeSeconds>0&&report->elapsed()>=probeSeconds))break;double spent=double(SDL_GetPerformanceCounter()-now)/SDL_GetPerformanceFrequency();SDL_Delay(Uint32(std::max(1.,1000./host.fpsLimit202()-spent*1000.)));
+    if(report){report->frame(updatePending211,drawEnd-drawBegin,report->elapsed()-drawEnd);updatePending211=0;}
+    if((frameOption&&++rendered>=frames)||(probeSeconds>0&&report->elapsed()>=probeSeconds))break;
    }
    if(report){exportNewFile(hardwarePath,report->json(window));std::cout<<"HARDWARE_REPORT_WRITTEN=1\n";}
   }

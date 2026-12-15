@@ -1,6 +1,7 @@
 #pragma once
 #include "actor_feedback.hpp"
 #include "core.hpp"
+#include "presentation_timing.hpp"
 #include "habitat_record.hpp"
 #include "beacon_record.hpp"
 #include "field_notes.hpp"
@@ -126,7 +127,7 @@ inline Config loadConfig(const std::filesystem::path &path) {
     if (key == "quality")
       c.quality = int(clamp(v, 0., 5.));
     else if (key == "fps")
-      c.fps = v == 60 ? 60 : 30;
+      c.fps = v == 0 || v == 45 || v == 60 ? int(v) : 30;
     else if (key == "internalResolution") {
       if (v == std::floor(v) && v >= 0 && v <= 6)
         c.resolution = resolutionFromDiskId(int(v));

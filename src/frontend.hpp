@@ -241,7 +241,7 @@ struct Frontend {
                                : "Internal resolution; window size is unchanged.";
       }
       if (id == 8)
-        a.config.fps = a.config.fps == 30 ? 60 : 30;
+        a.config.fps = nextFrameLimit(a.config.fps);
       syncSettings(a);
     }
   }
@@ -265,7 +265,7 @@ struct Frontend {
       return true;
     }
     if (key && !e.key.repeat && k == SDLK_F6) {
-      a.config.fps = a.config.fps == 30 ? 60 : 30;
+      a.config.fps = nextFrameLimit(a.config.fps);
       syncSettings(a);
       return true;
     }

@@ -1,5 +1,6 @@
 #pragma once
 #include "quality.hpp"
+#include "presentation_timing.hpp"
 #include "build_identity.hpp"
 #include "startup_console.hpp"
 #include "slots_ui.hpp"
@@ -169,7 +170,7 @@ struct SettingsUI {
              reducedTitle ? tr(es, "Portada: reducida", "Title motion: reduced")
                           : tr(es, "Portada: animada", "Title motion: animated"),
              focus == 10, reducedTitle);
-      button(c, control(8).box, std::to_string(cfg.fps) + " FPS", focus == 8);
+      button(c, control(8).box, frameLimitLabel(cfg.fps,es), focus == 8);
     }
     std::string foot = status.empty() ? tr(es, "Los cambios se aplican al instante.",
                                            "Changes take effect immediately.")

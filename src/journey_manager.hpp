@@ -111,6 +111,7 @@ public:
  JourneyManager(SDL_Window*w,const std::string&root,const std::filesystem::path&browseStart,JourneyAudio::Options sound=JourneyAudio::Options{}):slots_(root),window_(w),sound_(sound),levels_(JourneyAudio::settingsLevels()),directory_(browseStart){SDL_GetWindowSize(w,&width_,&height_);focused_=bool(SDL_GetWindowFlags(w)&SDL_WINDOW_INPUT_FOCUS);devices_.init();refresh();}
  JourneyManager(const JourneyManager&)=delete;JourneyManager&operator=(const JourneyManager&)=delete;
  int fpsLimit202()const{return host_?host_->fpsLimit202():30;}
+ void presented(double seconds){if(host_)host_->presented(seconds);}
  bool quitting()const{return quit_;}bool playing()const{return bool(host_);}bool armed()const{return armed_;}Page page()const{return page_;}int selected()const{return selected_;}
  const std::string&notice()const{return notice_;}const std::vector<Entry>&entries()const{return entries_;}const auto&slots()const{return view_;}const JourneyHost*host()const{return host_.get();}
  void importPath(const std::string&path){
@@ -196,14 +197,22 @@ inline int journeyMenuEntry(int argc,char**argv){
   if(root.empty()){const char*x=std::getenv("XDG_DATA_HOME"),*h=std::getenv("HOME");if((!x||!*x)&&(!h||!*h))throw std::runtime_error("HOME/XDG no configurado");auto base=x&&*x?std::filesystem::path(x):std::filesystem::path(h)/".local/share";std::filesystem::create_directories(base);root=(base/"voyager-native-expeditions").string();}
   if(start.empty()){const char*h=std::getenv("HOME");start=h&&*h?h:std::filesystem::absolute(root).parent_path().string();}
   if(SDL_Init(SDL_INIT_VIDEO|SDL_INIT_GAMECONTROLLER))throw std::runtime_error(SDL_GetError());SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION,1);SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION,4);SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER,1);window=SDL_CreateWindow(VY_BUILD_TITLE " / Gestor",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,960,540,SDL_WINDOW_OPENGL|SDL_WINDOW_RESIZABLE|SDL_WINDOW_ALLOW_HIGHDPI);if(!window)throw std::runtime_error(SDL_GetError());SDL_SetWindowMinimumSize(window,320,180);gl=SDL_GL_CreateContext(window);if(!gl)throw std::runtime_error(SDL_GetError());SDL_GL_SetSwapInterval(1);
-  {JourneyManager manager(window,root,start,sound);if(!import.empty())manager.importPath(import);int rendered=0;Uint64 before=SDL_GetPerformanceCounter();
+  {JourneyManager manager(window,root,start,sound);if(!import.empty())manager.importPath(import);int rendered=0;Uint64 before=SDL_GetPerformanceCounter();PresentationPacer pacing211;PresentationTicks ticks211;int swap211=1;double updatePending211=0;
    std::optional<hardware::Report> report;if(!hardwarePath.empty())report.emplace(window,"journey_manager",frames?"deterministic_frame_budget":probeSeconds>0?"render_only_wall_clock_probe":"interactive");
    while(!manager.quitting()){
     double updateBegin=report?report->elapsed():0;manager.pump();auto now=SDL_GetPerformanceCounter();double dt=double(now-before)/SDL_GetPerformanceFrequency();before=now;
-    if(!frames&&probeSeconds==0&&dt>0)manager.frame(std::min(dt,.05));double drawBegin=report?report->elapsed():0;manager.draw();
+    if(!frames&&probeSeconds==0){auto n=ticks211.take(std::max(0.,dt));for(unsigned i=0;i<n&&!manager.quitting();++i)manager.frame(STEP);}
+    if(manager.quitting())break;
+    double seconds=double(now)/SDL_GetPerformanceFrequency();int rate=manager.fpsLimit202();
+    int interval=frameSwapInterval(rate);if(interval!=swap211){SDL_GL_SetSwapInterval(interval);swap211=interval;}
+    if(report)updatePending211+=report->elapsed()-updateBegin;
+    if(!frames&&!pacing211.due(seconds,rate)){SDL_Delay(1);continue;}
+    double drawBegin=report?report->elapsed():0;manager.draw();
     if(glGetError()!=GL_NO_ERROR)throw std::runtime_error("Manager OpenGL error");
-    double drawEnd=report?report->elapsed():0;SDL_GL_SwapWindow(window);if(report)report->frame(drawBegin-updateBegin,drawEnd-drawBegin,report->elapsed()-drawEnd);
-    if((frames&&++rendered>=frames)||(probeSeconds>0&&report->elapsed()>=probeSeconds))break;double spent=double(SDL_GetPerformanceCounter()-now)/SDL_GetPerformanceFrequency();SDL_Delay(Uint32(std::max(1.,1000./manager.fpsLimit202()-spent*1000.)));
+    double drawEnd=report?report->elapsed():0;SDL_GL_SwapWindow(window);pacing211.drawn(seconds,rate);
+    if(!frames)manager.presented(double(SDL_GetPerformanceCounter())/SDL_GetPerformanceFrequency());
+    if(report){report->frame(updatePending211,drawEnd-drawBegin,report->elapsed()-drawEnd);updatePending211=0;}
+    if((frames&&++rendered>=frames)||(probeSeconds>0&&report->elapsed()>=probeSeconds))break;
    }
    if(report){exportNewFile(hardwarePath,report->json(window));std::cout<<"HARDWARE_REPORT_WRITTEN=1\n";}
   }

@@ -1,0 +1,115 @@
+{
+  "id": "211",
+  "tag": "ronda-211",
+  "closure": "cierres/RONDA-211.md",
+  "shared_owners": true,
+  "planning_note": "ANTESproducto. Prioridad51mayorbloquecoherente:30/45/60/ilimitado enApp/Host/gestor conconfigpersistente ypreferencias/UI/F6. Ordencompatibilidad30->60->45->0->30conservaprimer30->60yregresion202sinreescribir. FixedTicks60HzSTEPexistente SOLOloopsentryHost/gestor, no APIsframe/model/owners; reemplazavariabledtacopladoadraw poracumuladorcap.05/max3/nobacklogparaque0noaceleresim. AppmantienesuSTEP/cap.1/max6/framebudget2STEP. Deadlinepacer compartecontrato; sincatchupderender. vsyncHost/gestorpreservado30/60(1),45/ilimitadopiden0,noFPSfísicosgarantizados. Inputpumpcadaiteracion,actualizarsinobligacióndraw,qaHostManagerframes/proberender-onlysinframe. RegistroFPSManagertrasSwapantesfaltaba. Nodejarhilosbgrealesnipersistirtimers. PruebasCPU64/32/SANpacer/modelpasofijovalores/caps/clock/fps0+config/formato,fixturesliteralUI203CPUcongelado201 yregUI203SDL,F5/AUTO/legacy/Selene. SDLHostmodelidenticoendiferentescadenciasactualizadasconmismospasosydrawRGBAdefault210,UIkeyboard/mouse/pad45/0/coldconfig. AppruntimeinteractivorealF6/ciclos/coldsettings/resolutions/noFPSinf+probeentryHost/ManagerQA0updates. Noescala/adaptativoen211:segundobloqueGL14necesitafrenterasterHUD/limitesOOMsinzoom. DesarrolloSDLdetectabugprevio202:pauseFrameusabaDPAD_LEFT14comoaderechayR3_11comoizquierda. Corregirderecha15/izquierda14enlafilaajustes,probarambosconmando virtual; nobypassniAPIpadnueva.",
+  "qa_reason": "MatrizcompletaporConfig/state/Appcompartidos; modelowners/formatosdeguardadointactos. ElentryHostantesusabadtvariablecap.05porframe;ahoraSTEP60Hzcomunexistenteindependientedelcaprender, estoescambioexplicitoschedulingnoecuacionesniRNG. Defaultlímite30/calidad/resolucionintactos.",
+  "changed": "Limites30/45/60/ilimitado persistentes enApp/Host/gestor; actualizacionHost/gestorSTEP60Hz desacoplada del dibujo yacotada, sinadelantarQA. Appconservaacumuladororiginal. FPSdelgestortrasSwap. Fuentes0.211.0.",
+  "not_tested": "Escala0.5-4/adaptativo, opcionesefectosApp/portada, otros55/App53/56/arco52. Hardware/EM250/FPS/musl/SDL32SAN/audio-mandofisicos/campanaWeb. Sinjugable/ZIP/Drive.",
+  "risks": "EntryHost/gestorantesintegrabandtvariableporframe; ahoraSTEP60Hzconcap.05/max3 sinrecuperartiempobloqueado. No cambiaecuaciones/owners,perocorrige dependenciadelritmodibujo. IlimitadosinpausasoftwarepuedeconsumirmasCPU;vsyncdriverpuedeimponerlimite.",
+  "next": "Escala internarealGL1.4/adaptativooptin51yotrosconsumidores55/App53/56; mantenerdefaults/resoluciones/partidasysinarteorbitalnohacer cacheshuérfanas.",
+  "changes": [
+    "rounds/000211-presentation-pacing.json",
+    "src/presentation_timing.hpp",
+    "src/state.hpp",
+    "src/settings_ui.hpp",
+    "src/frontend.hpp",
+    "src/pause202.hpp",
+    "src/main.cpp",
+    "src/journey_host.hpp",
+    "src/journey_manager.hpp",
+    "src/build_identity.hpp",
+    "tests/pacing211_tests.cpp",
+    "tests/pacing211_sdl_tests.cpp",
+    "tests/pacing211_interactive.py",
+    "tools/check-pacing211.py",
+    "reference/PRESENTATION-PACING-211.md",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.57.md",
+    "reference/active-version.json",
+    "reference/GRAPHICS-OPTIMIZATIONS-1757.md"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "pacing211-focused",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-pacing211.py",
+          "focused",
+          "{scratch}"
+        ],
+        "expect": "PACING211_FOCUSED_PASS",
+        "timeout": 3200
+      }
+    ],
+    "normal": [
+      {
+        "name": "pacing211-native",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-pacing211.py",
+          "native",
+          "{scratch}"
+        ],
+        "expect": "PACING211_NATIVE_PASS",
+        "timeout": 3200
+      }
+    ],
+    "i686": [
+      {
+        "name": "pacing211-i686",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-pacing211.py",
+          "i686",
+          "{scratch}"
+        ],
+        "expect": "PACING211_I686_PASS",
+        "timeout": 3200
+      }
+    ],
+    "sanitizadores": [
+      {
+        "name": "pacing211-san",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-pacing211.py",
+          "san",
+          "{scratch}"
+        ],
+        "expect": "PACING211_SAN_PASS",
+        "timeout": 3200
+      }
+    ],
+    "sdl_gl": [
+      {
+        "name": "pacing211-sdl",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-pacing211.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "PACING211_SDL_PASS",
+        "timeout": 3200
+      }
+    ],
+    "humo": [
+      {
+        "name": "pacing211-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-pacing211.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "PACING211_SMOKE_PASS",
+        "timeout": 3200
+      }
+    ]
+  }
+}
