@@ -1,4 +1,6 @@
-//080 PREPARED ONLY. Not compiled/executed; assertions describe intended contracts.
+//080 Scene contract suite, executed by the journey80 target. Assertions describe the
+// production scene/panel contracts (startup fence, hidden contextual panel, disabled
+// UI fencing, real UI paths for travel/shop/bench, baked fixtures native24-29).
 #include "../src/journey_scene.hpp"
 #include "station75_support.hpp"
 #include <filesystem>
@@ -15,12 +17,12 @@ static Scene80::Outcome tick80(Scene80&s,Scene80::Keys keys={},double dt=.025,Sc
  Scene80::Frame f;f.stamp=s.panel().stamp;f.dt=dt;f.keys=keys;f.mouse=mouse;f.pad=pad;return s.tick(f);
 }
 static void arm80(Scene80&s){if(s.panel().releaseRequired){tick80(s);ck(!s.panel().releaseRequired,"neutral scene sample clears local release without model tick");}}
-static size_t index80(const Panel80&p,Kind80 kind,Action80 action=Action80::ClosePanel,const std::string&id="",int soil=4){
- for(size_t i=0;i<p.buttons.size();++i){const auto&b=p.buttons[i];if(b.kind==kind&&(kind!=Kind80::Game||(b.action==action&&b.id==id&&b.soil==soil)))return i;}
+static size_t index80(const Panel80&p,Kind80 kind,Action80 action=Action80::ClosePanel,const std::string&id="",int soil=4,const std::string&batch=""){
+ for(size_t i=0;i<p.buttons.size();++i){const auto&b=p.buttons[i];if(b.kind==kind&&(kind==Kind80::Game?(b.action==action&&b.id==id&&b.soil==soil&&(batch.empty()||b.batch==batch)):(id.empty()||b.id==id)))return i;}
  throw std::runtime_error("Expected scene action not offered kind="+std::to_string(int(kind))+" action="+std::to_string(int(action))+" id="+id+" phase="+std::to_string(int(p.state.phase))+" modal="+p.modal+" confirming="+std::to_string(p.confirming));
 }
-static Scene80::Outcome choose80(Scene80&s,Kind80 kind,Action80 action=Action80::ClosePanel,const std::string&id="",Fault80 fault=Fault80::None,int soil=4){
- arm80(s);auto p=s.panel();auto i=index80(p,kind,action,id,soil);ck(p.buttons[i].enabled,"prepared UI action enabled");auto out=s.activate(p.stamp,i,fault);
+static Scene80::Outcome choose80(Scene80&s,Kind80 kind,Action80 action=Action80::ClosePanel,const std::string&id="",Fault80 fault=Fault80::None,int soil=4,const std::string&batch=""){
+ arm80(s);auto p=s.panel();auto i=index80(p,kind,action,id,soil,batch);ck(p.buttons[i].enabled,"prepared UI action enabled");auto out=s.activate(p.stamp,i,fault);
  if(kind==Kind80::Game&&out.kind==Scene80::Kind::Interface)ck(out.result.code==Controller80::Code::Applied||out.result.published,"service/boundary reached actual model rather than a silent refusal");return out;
 }
 static void advance80(Scene80&s,double duration,double x=0,double y=0,bool a=false,bool b=false){
@@ -51,7 +53,7 @@ int main(){try{
  for(int version=24;version<=29;++version){
   auto dir=root/("v"+std::to_string(version));fs::create_directory(dir);auto s=Scene80::create(dir.string(),doorstep(native(version)));
   auto start=bytes80(*s);auto p=s->panel();ck(p.releaseRequired&&!p.buttons[0].enabled&&!p.credits,"startup fences all UI, unknown credits not fabricated as zero");
-  auto paint=p.paint();ck(!paint.empty(),"renderer-neutral draw list prepared");
+  auto paint=p.paint();ck(paint.empty(),"hidden contextual panel paints nothing at startup");
   Scene80::Keys held;held.context=true;tick80(*s,held);ck(bytes80(*s)==start&&s->panel().releaseRequired,"held startup context never boards");
   arm80(*s);ck(bytes80(*s)==start&&!s->controller().view().dirty,"release frame does not advance world");
   auto stale=s->panel().stamp;tick80(*s);auto dirty=bytes80(*s);
@@ -63,10 +65,18 @@ int main(){try{
   ck(bytes80(*s)==dirty,"absent pad cannot inject phantom buttons");
   // Disabled reload and empty UI consume pointer plus any simultaneous keyboard
   // primary, with a mandatory release before a drag can cross to the world.
-  p=s->panel();auto reload=index80(p,Kind80::Reload);auto rect=Panel80::Layout::row(reload);
+  // El panel experimental lo abre la app desde la PAGINA Experimental del menu de
+  // pausa (ver journey_host): unpause + panelFocus, hojas cerradas. Tab pertenece
+  // al inventario y no sirve aqui. Las filas llevan targets packed (480x270 doblado).
+  s->experimental();arm80(*s);ck(s->panel().panelFocus,"experimental action sheet opens");
+  p=s->panel();auto reload=index80(p,Kind80::Reload);auto rect=p.layout.targets[reload];
+  auto openPanel=bytes80(*s); // abrir la hoja no toca el modelo
   Scene80::Pointer mouse{true,true,false,rect.x+1,rect.y+1,0};Scene80::Keys primary;primary.primary=true;
-  tick80(*s,primary,.025,mouse);ck(bytes80(*s)==dirty&&s->panel().releaseRequired,"disabled UI click fences simultaneous world input");
-  mouse.x=100;tick80(*s,primary,.025,mouse);ck(bytes80(*s)==dirty,"drag out cannot become primary in world");arm80(*s);
+  tick80(*s,primary,.025,mouse);ck(bytes80(*s)==openPanel&&s->panel().releaseRequired,"disabled UI click fences simultaneous world input");
+  mouse.x=100;tick80(*s,primary,.025,mouse);ck(bytes80(*s)==openPanel,"drag out cannot become primary in world");arm80(*s);
+  // La sesion aun esta limpia; ensucia el mundo con la EVA inicial real antes del
+  // tramo de guardado fallido (Checkpoint exige sesion sucia para estar habilitado).
+  choose80(*s,Kind80::Game,Action80::ActivateInitialSurface);dirty=bytes80(*s);
   auto io=choose80(*s,Kind80::Checkpoint,Action80::ClosePanel,"",Fault80::MidWrite);
   ck(io.kind==Scene80::Kind::Failure&&s->controller().view().blocked&&bytes80(*s)==dirty,"failed panel save retains local owner");
   arm80(*s);tick80(*s,held);ck(bytes80(*s)==dirty,"blocked scene does not simulate");
@@ -82,11 +92,12 @@ int main(){try{
   pad.axes.fill(0);tick80(*s,{},.025,{},pad);ck(!s->panel().releaseRequired,"pad neutral arms");
   pad.device=101;tick80(*s,{},.025,{},pad);ck(s->panel().releaseRequired,"pad replacement fences even neutral device");
   tick80(*s,{},.025,{},pad);tick80(*s);ck(s->panel().releaseRequired,"device detach fences");arm80(*s);
-  // Panel navigation owns keyboard/pad actions, freezes world and cannot issue a
-  // world action on the same sample. Leaving context must release first.
-  Scene80::Keys tab;tab.tab=true;auto beforePanel=bytes80(*s);tick80(*s,tab);arm80(*s);
-  Scene80::Keys down;down.down=true;tick80(*s,down);ck(s->panel().panelFocus&&bytes80(*s)==beforePanel,"panel navigation does not move crew or tick transit");
-  tick80(*s);tick80(*s,tab);ck(!s->panel().panelFocus&&s->panel().releaseRequired,"world context restores only behind release");arm80(*s);
+  // La hoja experimental sigue abierta; "Mochila" abre el inventario por el camino
+  // real de UI, Tab lo cierra (Tab pertenece al inventario). La navegacion del
+  // inventario no mueve tripulacion ni avanza transito; el mundo solo vuelve tras soltar.
+  auto beforePanel=bytes80(*s);choose80(*s,Kind80::CargoOpen);ck(s->panel().cargoOpen&&bytes80(*s)==beforePanel,"Mochila opens inventory without touching the world");
+  Scene80::Keys down;down.down=true;tick80(*s,down);ck(bytes80(*s)==beforePanel,"inventory navigation leaves world and transit untouched");
+  tick80(*s);Scene80::Keys tab;tab.tab=true;tick80(*s,tab);ck(!s->panel().cargoOpen&&s->panel().releaseRequired,"Tab closes inventory only behind release");arm80(*s);
   // Explicit discard has its own two-button context and defaults to cancel.
   tick80(*s);auto local=bytes80(*s);choose80(*s,Kind80::AskDiscard);p=s->panel();
   ck(p.confirming&&p.buttons.size()==2&&p.selected==1,"destructive dialog defaults to cancel");
@@ -113,14 +124,17 @@ int main(){try{
   if(version==29){ck(s->controller().view().durability==Controller80::Durability::Uncertain,"HUD keeps uncertain publication visible");choose80(*s,Kind80::Checkpoint);}
   Deck80 deck{*s};ck(!deck.session().departureReady(),"initial station hold is not a completed departure");capture(deck);enter(deck,"A-01");
   ck(s->panel().modal=="shop","HUD follows real fixture modal");choose80(*s,Kind80::Game,Action80::ExchangeOpen);
-  auto sale=choose80(*s,Kind80::Game,Action80::Recycle,"scrap");ck(sale.result.amount==64,"actual resources sold once through scene UI");
+  auto sale=choose80(*s,Kind80::Game,Action80::Recycle,"scrap",Fault80::None,4,"all");ck(sale.result.amount==64,"actual resources sold once through scene UI");
   auto afterSale=state(deck.session());auto duplicate=s->panel().stamp;
   ck(s->activate(duplicate,index80(s->panel(),Kind80::Game,Action80::Recycle,"scrap")).kind==Scene80::Kind::Rejected,"held/release-required UI cannot repeat economic action");
   choose80(*s,Kind80::Checkpoint);ck(state(deck.session())==afterSale,"save does not replay sale");
+  // La mesa de canje solo expone lote/accion para la fila seleccionada: primero hay
+  // que elegir la fila IRON (camino real de UI) y despues vender.
+  choose80(*s,Kind80::TradeRow,Action80::ClosePanel,"iron");
   choose80(*s,Kind80::Game,Action80::Recycle,"iron");
   choose80(*s,Kind80::Game,Action80::ExchangeClose);choose80(*s,Kind80::Game,Action80::VendKit);
-  enter(deck,"B-01");for(auto id:workshop::BRANCHES)choose80(*s,Kind80::Game,Action80::Upgrade,id);
-  choose80(*s,Kind80::Game,Action80::EnvironmentOpen);for(auto id:workshop::CHANNELS)choose80(*s,Kind80::Game,Action80::Liner,id);
+  enter(deck,"B-01");for(auto id:workshop::BRANCHES){choose80(*s,Kind80::BenchRow,Action80::ClosePanel,id);choose80(*s,Kind80::Game,Action80::Upgrade,id);}
+  choose80(*s,Kind80::Game,Action80::EnvironmentOpen);for(auto id:workshop::CHANNELS){choose80(*s,Kind80::BenchRow,Action80::ClosePanel,id);choose80(*s,Kind80::Game,Action80::Liner,id);}
   choose80(*s,Kind80::Game,Action80::EnvironmentClose);enter(deck,catalog::recyclerRoom(visit(deck).def()));
   auto mill=choose80(*s,Kind80::Game,Action80::Mill,"",Fault80::None,4);ck(mill.result.mill.error.empty(),"bounded mill choice routed");
   enter(deck,"M-01");choose80(*s,Kind80::Game,Action80::BuyCore);release(deck);

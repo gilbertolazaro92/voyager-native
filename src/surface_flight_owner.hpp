@@ -108,6 +108,8 @@ public:
  //087 Cargo uses the same live physical access and one immutable surface snapshot.
  // No caller-supplied geometry, inventories, prices or resource snapshots.
  int64_t credits()const{return ground_?ground_->credits.value_or(0):surface_->meta.credits.value_or(0);}
+ //080 Unknown is not zero: a fresh import without credits metadata reports nullopt so the HUD shows CR / -- instead of fabricating 0.
+ std::optional<int64_t> creditsOption()const{return ground_?ground_->credits:surface_->meta.credits;}
  const Inventory&evaStock()const{return ground_?ground_->inventory:*surface_->meta.inventory;}
  const Inventory&holdStock()const{return ground_?ground_->cargoHold:*surface_->meta.cargoHold;}
  cargo::Context cargoContext()const{return cargo::ground(world(),ship(),passenger());}

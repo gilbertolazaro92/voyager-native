@@ -200,7 +200,7 @@ struct JourneyPanel {
   if(out.state.phase==Journey::Phase::Flight){
    const auto&f=journey.flight();out.title="Superficie / vuelo: "+f.ship().phase;
    out.shipFuel=f.ship().fuel;out.jetFuel=f.passenger().fuel;
-   out.credits=f.credits();if(f.surfaceActive()){auto v=f.surface();out.health=v.vital().health;out.shield=v.shield().value;}
+   out.credits=f.creditsOption();if(f.surfaceActive()){auto v=f.surface();out.health=v.vital().health;out.shield=v.shield().value;}
    auto presence=f.orbit();out.location=presence?presence->body:"Sin presencia orbital ligada";
   }else if(out.state.phase==Journey::Phase::Return){
    const auto&r=journey.returning();const auto&f=r.trajectory();const auto&v=r.resources().state();auto surface=r.surface();

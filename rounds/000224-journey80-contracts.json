@@ -1,0 +1,47 @@
+{
+  "id": "224",
+  "tag": "ronda-224",
+  "closure": "cierres/RONDA-224.md",
+  "shared_owners": true,
+  "planning_note": "Cierre del pendiente arrastrado desde rondas 221/222/223: 'verificar JOURNEY80 en entorno SDL/GL (rojo pre-existente)'. El rojo NO era baseline ambiental: (1) defecto real — SurfaceFlightOwner::credits() hacía value_or(0) y el panel Flight pintaba 'Cr 0' con metadatos de créditos desconocidos; fix aditivo creditsOption() y el panel lo consume (Cr --). (2) La suite 080 se había escrito asumiendo un panel visible con filas HUD al arranque, pero el contextual nace oculto; los contratos reales se verifican abriendo el panel EXPERIMENTAL por el camino real (JourneyScene::experimental(), la PAGINA Experimental del menú de pausa) y clicando la fila deshabilitada packed de JourneyPauseLayout (targets 480x270 doblados, no Layout::row del rail HUD). (3) El clic en el panel oculto llegaba al mundo con primaria sostenida y ensuciaba la sesión antes del tramo de guardado fallido; ahora la suite activa la EVA inicial real (ActivateInitialSurface, Applied) para obtener sesión sucia legítima. (4) La mesa de canje y el banco solo exponen lote/instalar para la fila SELECCIONADA: la suite ahora selecciona la fila (TradeRow/BenchRow) antes de actuar (UN LOTE vs TODOS — la aserción amount==64 exige TODOS). (5) Tab pertenece al inventario, no abre el panel experimental; el tramo de 'Inventario' abre por 'Mochila' y cierra con Tab. Con todo: JOURNEY80_CPU_PASS tours=6 checks=1373. Fuentes 0.224.0.",
+  "changed": "Suite JOURNEY80 ejecutada y en verde (contratos de escena/panel con fixtures reales native24-29); créditos de vuelo desconocidos visibles como CR / -- (creditsOption); encabezado de la suite ya no dice 'PREPARED ONLY'.",
+  "not_tested": "EM250/GMA950 físico, FPS/GPU, i686 físico, paridad física, sonido/mando físicos, campaña web, ejecución del juego, SDL/GL real del Host completo (sin SDL2/xvfb en este host; CI cubre eva220/suit125 SDL). JOURNEY80 es CPU puro. Contexto de créditos desconocidos del cofre del laboratorio (journey.credits() sigue devolviendo 0 para Flight en ese sub-panel) no cubierto: requiere decisión de diseño, no es parte de este fix. san (ASan+UBSan) ejecutado y verde; i686 de la suite no ejecutado en este host (sin verificación de multilib).",
+  "risks": "creditsOption() es aditivo: ningún llamador existente cambia salvo el panel Flight (Cr --). La suite pasa a exigir el camino real de UI (seleccionar fila antes de actuar); si un cambio futuro deja de exponer esas filas, la suite lo delata. index80 ahora exige coincidencia de id en botones no-Game cuando se pasa id (más estricto, no más laxo). El sandbox escribe qa/journey80-temp-* efímeros (borrados tras cada ejecución local; el checker usa TRAVEL224_SCRATCH/tempdir). El verde es con fixtures native24-29; otras partidas (seed fresca) no están cubiertas por la suite.",
+  "next": "Decisión del usuario sobre autoguardar cancel/arrival (NO en esta ronda); P1 restante (§5.1 panorama Journey por capas; §5.3 punto 4 caché de raíces) o solar56App/aves55; verificar cofre de laboratorio con créditos desconocidos si algún fixture lo ejercita. Preservar 3 resoluciones/defaults/partidas/F0-fortalezas-oleadas aplazadas.",
+  "changes": [
+    "rounds/000224-journey80-contracts.json",
+    "src/build_identity.hpp",
+    "src/journey_panel.hpp",
+    "src/surface_flight_owner.hpp",
+    "tests/journey80_tests.cpp",
+    "tools/check-travel224.py",
+    "cierres/RONDA-224.md",
+    "reference/active-version.json",
+    "README.md",
+    ".github/workflows/build-release.yml"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "travel224-focused",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-travel224.py",
+          "focused"
+        ],
+        "expect": "TRAVEL224_FOCUSED_PASS",
+        "timeout": 600
+      },
+      {
+        "name": "travel224-cpu",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-travel224.py",
+          "native"
+        ],
+        "expect": "TRAVEL224_NATIVE_PASS",
+        "timeout": 3600
+      }
+    ]
+  }
+}
