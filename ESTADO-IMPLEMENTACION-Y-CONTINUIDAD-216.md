@@ -7,7 +7,7 @@
 
 Esta edición depurada conserva el reporte solicitado después de216 y añade íntegro el informe EM250 aportado por el usuario. Sólo se cambian documentación y metadatos descriptivos; no es una ronda217 ni una optimización nueva. Se retiraron del árbol activo planes, resúmenes e informes obsoletos, conservados en el historial Git y en el respaldo previo. Los contratos técnicos vigentes se compactaron para retirar sus listas antiguas de pendientes. Los cierres, las pruebas, los datos originales y el código no se modificaron.
 
-**Lectura del informe adjunto:** `documentacion/REPORTE-IA-OPTIMIZACION-VOYAGER-EM250-0.215.0.md` se conserva byte por byte. Describe una copia215 con tres parches locales que **no están en este árbol216**. No se han recibido esos fuentes, ni se han importado/implementado los parches al añadir el documento. Su resultado declarado de24casos no es una prueba ejecutada sobre este proyecto.
+**InformeEM250 vigente:** `documentacion/REPORTE-MEDIDAS-PENDIENTES-VOYAGER-EM250-0.215.0.md` sustituye al anterior y añade marcas de estado verificadas contra216. Su texto recibido se conserva en orden, con notas claramente separadas. La infraestructura ya presente no implica completar las nuevas medidasP0/P1; no se implementó ni midió rendimiento nuevo al reemplazarlo.
 
 ## Índice
 
@@ -237,21 +237,17 @@ P01 es un **candidato previo aún por auditar**, no una corrección ya implement
 
 **No hay una implementación217 a medio terminar.** El código de producto corresponde a216 y su commit/etiqueta permanecen intactos. La depuración documental se conserva en un commit de mantenimiento posterior, sin cambiar versión ni crear ronda/etiqueta217.
 
-### Prioridad incorporada por el informe EM250
+### Prioridad del informe EM250 sustituido y revisado
 
-La nueva propuesta de rendimiento pasa por **auditar y medir primero**, no por elegir automáticamente aves/solar como si no se hubiera recibido el informe. Sus fases0–4 y candidatos P0/P1 son una guía futura: esta petición sólo incorpora documentación y depura el proyecto. No se ejecutaron sus optimizaciones ni una compilación nueva.
+El informe de medidas pendientes es el único informeEM250 vigente en el árbol. Su tabla inicial y notas por apartado distinguen infraestructura existente, reutilización parcial y nuevas soluciones todavía pendientes. El nombre215 describe su base de origen; trabajar desde el código216 con su mantenimiento documental, no retroceder al ZIP anterior.
 
-| Afirmación del adjunto | Código216 comprobado | Tratamiento correcto al continuar |
-|---|---|---|
-| §4.1: Painter de luces ya agrupa vértices | `JourneyLightingGL::Painter::rect` aún usa glBegin/glEnd por rectángulo; no están `rectBatches`/`rectQuads` de ese parche | Parche descrito no recibido; revisar/diseñar implementación y probarla antes de declararlo integrado |
-| §4.2: tinte cacheado por tramo/celda | `JourneySuitArt::tint` y `SceneArt::wetTint` aún consultan por píxel opaco | La comparación de24casos es una declaración del documento externo, no QA actual |
-| §4.3: clave fija de nave clásica | `SceneArt::shipKey` y la clave de `drawShip` siguen siendo `std::vector<double>` | No es `std::array<double,34>` en este árbol |
-| Targets de pruebas del parche | No existen `test-liquid-tint-cache` ni `test-journey-lighting-batch` en Makefile216 | No ejecutar sus nombres como si estuvieran disponibles ni atribuirles PASS |
-| Base del informe |215; proyecto actual216 |216 ya añade ocupación para atraque/restauración de jardines: conservarla, no trabajar contra215 accidentalmente |
+**YA IMPLEMENTADO:** sistemas enumerados en§3; hardware::Report/Metrics y diagnósticoHost208 en§7; comparación deSprite::set que evita reconstruirspans idénticos, cachéCabinCompositor, claves/almacenamiento de algunas rutas y subidas de atlas condicionadas porrevisión de slot. También límites y fallbackFlora209/213 y ocupación216. Cada uno está marcado sin atribuirle el cierre de una medida mayor.
 
-**Primer paso concreto de una futura implementación:** fijar baseline216 y del mantenimiento documental, inspeccionar los candidatos y usar instrumentación existente (`hardware::Report`/`JourneyDiagnostics`) con escenas y configuración controladas. Si se dispone del EM250, medir allí renderer/driver, actualización, envíoCPU y Swap por separado. Este entorno no certifica su GPU ni sus FPS. Si no hay acceso físico, separar resultados locales y lo pendiente en el portátil.
+**P0/P1 no completados:** invalidación ambiental local y cachéEVA/mano, reutilización/layers de nave y camino sin copia, revisiones locales/invalidación selectiva de terreno, nueva composición parcial/porcapas de panoramas, reutilización de consultas de llama y cambio de política deglGetError. Algunos ya tienen cachés base, pero su solución propuesta sigue pendiente. No hay nuevas métricasEVA/rotación/spans específicas ni resultados físicos por incorporar el documento.
 
-Después elegir un bloque acotado según evidencia; no ejecutar todos los candidatos de golpe. Para validar los tres parches descritos se necesitan sus fuentes o una implementación explícita posterior con oráculo independiente. No basta el documento para asumir el código. No congelar animaciones, bajar defaults o duplicar cachés.
+**Primer paso de implementación futura:** fijar baseline216 y revisión documental actual, perfilar porseparado App/Journey con las herramientas existentes y elegir un bloque coherente según coste. Medir enEM250 si hay acceso; de lo contrario separar la evidencia local de esa validación pendiente. Seguir fases0–5 del nuevo documento con pruebas y oráculo propios. No congelar animaciones, bajar defaults o duplicar cachés. No se abrió217 ni se repitió216.
+
+Los cuatro contratosJOURNEY históricos de§14 ya retirados se consultan enGit:ronda-216 si hace falta, no se reinstalan como documentación vigente. Los módulosC++ y contratos gráficos conservados siguen disponibles.
 
 ### Pendientes técnicos previos conservados
 
@@ -373,4 +369,4 @@ El roadmap posterior199 y sus estimaciones no son vigentes. No hay una estimaci�
 
 Fuentes primarias: código216 intacto, cierre/plan216, QA216 persistida y contratos gráficos depurados. La evidencia histórica adicional sigue en los cierres y en Git. `documentacion/DEPURACION-216.json` enumera retirados, hashes previos y comprobaciones de preservación; el manifiesto del snapshot verifica los miembros del paquete.
 
-El adjunto EM250 se guarda íntegro con su SHA256. Su autor describe otra copia215: las afirmaciones de parches y pruebas no presentes se distinguen explícitamente en el apartado8. La revisión no implementa esos parches, no completa solarApp ni produce resultados nuevos de rendimiento. La próxima implementación parte del código216 con el mantenimiento documental actual, y tiene su propio plan; no reabre216.
+El informeEM250 nuevo sustituye al anterior; se guarda el SHA256 del original recibido y el del documento anotado. Las notas no eliminan ni reordenan el texto de origen. El reemplazo es documental: código, recursos, pruebas, formatos y cierres siguen sin cambios. Los estados se basan en inspección y evidencia histórica, no en ejecución nueva de optimizaciones. La próxima implementación requiere su propio plan y baseline, sin reabrir216.

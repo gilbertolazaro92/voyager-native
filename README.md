@@ -6,14 +6,14 @@ Port Linux en C++17, SDL2 y OpenGL1.4. Sin navegador ni JavaScript al jugar. **U
 
 1. **[Estado de implementación y continuidad216](ESTADO-IMPLEMENTACION-Y-CONTINUIDAD-216.md)**: implementado, parcial, pendiente, diferencias App/Journey, pruebas y punto de continuación. Es el reporte consolidado solicitado por el usuario.
 2. **[Plan vigente](PLAN-1x1-1.7.57.md)**: siguiente trabajo y prioridad de rendimiento EM250; no hay ronda217 iniciada.
-3. **[Informe EM250 aportado](documentacion/REPORTE-IA-OPTIMIZACION-VOYAGER-EM250-0.215.0.md)**: se conserva íntegro, sin atribuir sus resultados a este árbol. Leer la advertencia siguiente.
+3. **[Informe EM250 aportado](documentacion/REPORTE-MEDIDAS-PENDIENTES-VOYAGER-EM250-0.215.0.md)**: con estados anotados a partir del código actual. Leer la aclaración siguiente.
 4. **[Compilar](COMPILAR-DEBIAN13.md)**: scripts Debian/multilib y sus límites. No usar una receta Debian como instalador universal para Void.
 
-## Advertencia crítica sobre el informe adjunto
+## Informe de optimización vigente
 
-El informe analiza una copia215 con tres parches locales. **Este proyecto es216 y esos tres parches NO están incorporados**: las luces aún dibujan rectángulos con glBegin/glEnd, el tinte sigue consultando por píxel y la clave de nave clásica sigue siendo vector. Tampoco existen los targets `test-liquid-tint-cache`/`test-journey-lighting-batch` citados allí. Sólo se recibió el documento, no esos fuentes.
+El nuevo informe sustituye al anterior. Está anotado contra **el código216 actual**, aunque su texto de origen nombre215. Marca **YA IMPLEMENTADO**, **PARCIAL**, **PENDIENTE** y **CONDICIONAL**, con rutas concretas y límites de verificación. Mantiene íntegro el texto recibido entre las notas añadidas.
 
-La declaración de24casos del informe no es una prueba ejecutada sobre este proyecto. No asumir que el parche está a medio terminar aquí ni implementarlo silenciosamente al añadir documentación. El contraste y el punto de continuación están en el apartado8 del reporte.
+Ya existen el batching/atlas/cachés base, deduplicación de spans, CabinCompositor, revisión de subida porslot, diagnósticoCPU y flagsi686. **No están terminadas las nuevas medidasP0/P1** deEVA, nave, revisiones locales de terreno, panoramas, llamas o consultasGL. No confundir sus prerrequisitos con la solución completa. Esta tarea sólo sustituye y revisa documentación, no optimiza el motor ni mideFPS físicos. Detalle en el informe y apartado8 del reporte de estado.
 
 ## Estado mínimo que no debe perderse
 

@@ -20,6 +20,6 @@ Archivos técnicos con esos números, en esta carpeta. No confundir una tablacon
 
 ## Informe EM250 incorporado
 
-`../documentacion/REPORTE-IA-OPTIMIZACION-VOYAGER-EM250-0.215.0.md` define nuevos candidatos que deben auditarse/medirse. Los tres parches de su §4 no aparecen en216. No se implementan por incorporar su documentación. Prioridad y continuación: plan vigente y apartado8 del reporte.
+`../documentacion/REPORTE-MEDIDAS-PENDIENTES-VOYAGER-EM250-0.215.0.md` define nuevos candidatos que deben auditarse/medirse. Está anotado contra216: infraestructura existente marcada YA IMPLEMENTADA y medidas nuevas diferenciadas como PARCIALES/PENDIENTES/CONDICIONALES. No se implementan por incorporar su documentación. Prioridad y continuación: plan vigente y apartado8 del reporte.
 
 Comparaciones de imagen y modelo, memoria acotada, OOM exacto, RNG/simulación/guardados intactos. Sin bajar calidad/defaults o congelar animaciones. Mesa no certificaFPS/GMA950. Escalas y efectos opcionales no sustituyen optimizar trabajo repetido. El candidato scissor195 fue rechazado por diferenciasRGBA; no reintroducirlo como mejora ya validada.

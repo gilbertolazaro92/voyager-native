@@ -4,11 +4,11 @@ Este archivo sustituye el plan acumulativo con pendientes ya resueltos. Estado y
 
 ## Prioridad: auditoría de rendimiento EM250
 
-Incorporado el informe `documentacion/REPORTE-IA-OPTIMIZACION-VOYAGER-EM250-0.215.0.md`. Su §4 describe tres parches de otra copia215, **ausentes del código216 disponible**; sus dos targets nuevos tampoco están en Makefile. No dar esos cambios o sus24casos por implementados/probados. La tarea de depuración documental no los implementa.
+Vigente: `documentacion/REPORTE-MEDIDAS-PENDIENTES-VOYAGER-EM250-0.215.0.md`, que sustituye al informe anterior. Está anotado contra216: sistemas base y diagnóstico YA IMPLEMENTADOS; partes reutilizables PARCIALES; nuevas solucionesP0/P1 PENDIENTES. No regresar al ZIP215 por su título. Esta sustitución documental no implementa las medidas.
 
 1. Fijar baseline de código216 y revisión documental posterior. Leer el apartado8 del reporte y el adjunto antes de elegir alcance.
 2. Auditar los candidatos P0/P1 sobre los consumidores reales. Reutilizar `hardware::Report` y `JourneyDiagnostics`; separar actualización, envíoCPU y Swap. Obtener datos físicos EM250 si hay acceso, o declarar esa medición pendiente.
-3. Elegir un único bloque coherente según coste observado. Los tres parches descritos requieren recibir fuentes o implementarlos explícitamente con oráculo y pruebas, no sólo copiar su estado declarado.
+3. Elegir un único bloque coherente según coste observado. Los cambiosP0/P1 requieren una implementación explícita futura con oráculo y pruebas, no sólo dar por suficiente la infraestructura existente.
 4. Preservar animaciones, imagen, defaults y formatos. Registrar invalidez completa, límites/OOM y medición con coste de mantenimiento incluido.
 5. Crear plan217 antes de una implementación nueva; QA proporcional con comparación independiente, cierre ligero nuevo y commit/tag propios. No repetir216 ni sus runners pre-cierre.
 

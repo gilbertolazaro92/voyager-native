@@ -52,6 +52,6 @@ Compilar en secuencia para no multiplicar picos deRAM. No asumir memoria instala
 
 Una compilación/enlace exitosos no certifican hardwareGMA950, FPS, sonido/mando físicos, musl o distribuciones con otraABI. El último jugable local214i686 tiene sus propios requisitos de enlace; no se atribuyen a un216 aún no distribuido.
 
-Los targets `test-liquid-tint-cache` y `test-journey-lighting-batch` del informeEM250 adjunto **no existen en Makefile216**. Requieren el parche de otra copia o una implementación futura. No declarar sus resultados como QA actual.
+El informeEM250 vigente está anotado contra216. Sus recetas describen una futura validación; no se ejecutaron compilaciones por sustituir el documento. Usar sólo targets que existan en el Makefile actual, no los de informes retirados.
 
 Para reproducirCPU216 con los oráculos conservados, usar la receta del apartado10 del reporte. No volver a ejecutar `round_close.py` con un plan ya cerrado. No se ejecutó una nueva matriz del juego por cambiar estos documentos.
