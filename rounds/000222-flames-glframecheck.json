@@ -1,0 +1,50 @@
+{
+  "id": "222",
+  "tag": "ronda-222",
+  "closure": "cierres/RONDA-222.md",
+  "shared_owners": true,
+  "planning_note": "Peticion tecnica (2026-12-15): continuar con la siguiente ronda; del informe EM250 0.215.0 (anotado a 216) se el bloque P0/P1 pendiente de llamas y glGetError. §5.3 llamas Journey: scorch_art.hpp flames() reestructurado con cache por fila (row/below constantes dentro de la exploracion; celdas de 16 px cacheadas por columna con V.w.at/lava.at/water.at; mismas comparaciones exactas que air() solido->cielo->lava/agua), scorch.hpp roots() con buffers thread_local reutilizados (§6.2) y sonda optativa FlamesProbe (flamesCalls/rootsCalls/airEvals/cellMisses). Sin cambios en reglas de juego, RNG, pose, contacto, orden de raices ni congelamiento de animacion; mismos spans/segmentos/coordenadas/colores/alfa/orden byte a byte. §5.4 glGetError: comprobacion por fotograma tras host.draw() (JOURNEY) y en el bucle App (main.cpp) detrás de src/gl_frame_check.hpp glFrameCheckDue(): cada fotograma con hardwareReport/diagnostics activo o VOYAGER_DIAGNOSTICS=1; stride 64 en builds normales. Comprobaciones de creacion/subida de recursos y capturas SIN cambios; error detectado sigue siendo fatal con el mismo mensaje. No se ha medido ahorro fisico (pendiente EM250/GMA950). Tests: oraculo inline byte a byte (air/water/lava/suelo/contacto mixto; aboard; reduced; cielo row<0) + contadores. Fuentes 0.222.0.",
+  "changed": "Llamas Journey con cache por fila/celda (misma semantica que air(); sin recomputar por pixel); roots() con buffers thread_local reutilizados; sonda FlamesProbe optativa; glGetError() con cadencia 64:1 fuera de diagnostico (diagnostico siempre cada frame); tests/docs 0.222.0.",
+  "not_tested": "EM250/GMA950 fisico, FPS/GPU, i686 fisico, paridad fisica, ejecucion del juego, SDL/GL real de main.cpp/journey_host.hpp (sin headers/libs GL en este host; ICE pre-existente de gcc-12 en action_sound.hpp), fixture reference/scorch-1.6.7 (no versionada). VOYAGER_DIAGNOSTICS y stride verificados solo en unit tests CPU. Sin medicion de ahorro glGetError ni de celdas en el controlador real. No se midio el coste de Flow::at (map find) en hardware.",
+  "risks": "Los segmentos de llama se validan byte a byte contra una implementacion de referencia del algoritmo original EN EL TEST, no contra el App completo renderizado (sin SDL/GL en este host): la equivalencia visual final queda sujeta a CI/host GL. La cache por fila invalida por construccion entre filas y entre llamadas (row/below/cache* viven y mueren dentro de run()); no hay congelamiento de animacion ni de contacto. buffers thread_local en roots() conservan capacidad entre llamadas del mismo hilo (acotada al maximo alcanzado, tipicamente <32 spans). glFrameCheckDue deja de comprobar glGetError cada fotograma en builds normales (1/64): un error GL creado fuera de esa ventana se detecta tarde (hasta 63 frames despues); creacion/subida de recursos sigue comprobandose siempre. VOYAGER_DIAGNOSTICS=1 restaura comprobacion por fotograma.",
+  "next": "§5.1 panorama Journey por capas; medicion fisica EM250; cache de raices por posicion/pose/revisiones (§5.3 punto 4) si el perfilador lo justifica; telemetria de celdas en hardware; completar suite CPU tras fixtures versionadas. Preservar 3 resoluciones/defaults/partidas/F0-fortalezas-oleadas aplazadas.",
+  "changes": [
+    "rounds/000222-flames-glframecheck.json",
+    "src/scorch.hpp",
+    "src/scorch_art.hpp",
+    "src/gl_frame_check.hpp",
+    "src/main.cpp",
+    "src/journey_host.hpp",
+    "src/build_identity.hpp",
+    "tests/flames222_tests.cpp",
+    "tools/check-flames222.py",
+    "cierres/RONDA-222.md",
+    "reference/active-version.json",
+    "README.md",
+    ".github/workflows/build-release.yml"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "flames222-focused",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-flames222.py",
+          "focused"
+        ],
+        "expect": "FLAMES222_FOCUSED_PASS",
+        "timeout": 600
+      },
+      {
+        "name": "flames222-cpu",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-flames222.py",
+          "native"
+        ],
+        "expect": "FLAMES222_NATIVE_PASS",
+        "timeout": 3600
+      }
+    ]
+  }
+}

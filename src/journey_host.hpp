@@ -47,6 +47,7 @@
 #include <SDL2/SDL_opengl.h>
 #include <fstream>
 #include <iostream>
+#include "gl_frame_check.hpp"
 namespace vy::expedition {
 //082 Opt-in technical scene. Same owner/record as079; no mutable world adapter.
 // Caller owns SDL lifetime/window/context. Devices close BEFORE SDL_Quit.
@@ -625,7 +626,7 @@ inline int journeyEntry(int argc,char**argv){
   window=SDL_CreateWindow(VY_BUILD_TITLE " / Expedicion",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,960,540,SDL_WINDOW_OPENGL|SDL_WINDOW_RESIZABLE|SDL_WINDOW_ALLOW_HIGHDPI);
   if(!window)throw std::runtime_error(SDL_GetError());SDL_SetWindowMinimumSize(window,320,180);context=SDL_GL_CreateContext(window);if(!context)throw std::runtime_error(SDL_GetError());SDL_GL_SetSwapInterval(1);
   {
-   auto levels=JourneyAudio::settingsLevels();JourneyHost host(window,std::move(scene),sound,levels);Uint64 before=SDL_GetPerformanceCounter();int rendered=0;PresentationPacer pacing211;PresentationTicks ticks211;int swap211=frameSwapInterval(host.fpsLimit202());SDL_GL_SetSwapInterval(swap211);double updatePending211=0;
+   auto levels=JourneyAudio::settingsLevels();JourneyHost host(window,std::move(scene),sound,levels);Uint64 before=SDL_GetPerformanceCounter();int rendered=0;uint64_t glErrorCheckFrames222=0;PresentationPacer pacing211;PresentationTicks ticks211;int swap211=frameSwapInterval(host.fpsLimit202());SDL_GL_SetSwapInterval(swap211);double updatePending211=0;
    std::optional<hardware::Report> report;
    if(!hardwarePath.empty())report.emplace(window,"journey_host",frameOption?"deterministic_frame_budget":probeSeconds>0?"render_only_wall_clock_probe":"interactive");
    while(!host.quitting()){
@@ -640,7 +641,8 @@ inline int journeyEntry(int argc,char**argv){
     if(report)updatePending211+=report->elapsed()-updateBegin;
     if(!frameOption&&!pacing211.due(seconds,rate)){SDL_Delay(1);continue;}
     double drawBegin=report?report->elapsed():0;host.draw();
-    if(glGetError()!=GL_NO_ERROR)throw std::runtime_error("Journey OpenGL error");
+    ++glErrorCheckFrames222;
+    if(vy::glFrameCheckDue(glErrorCheckFrames222,report.has_value())&&glGetError()!=GL_NO_ERROR)throw std::runtime_error("Journey OpenGL error");
     double drawEnd=report?report->elapsed():0;auto swapBegin212=host.renderSettings212().adaptive?SDL_GetPerformanceCounter():0;SDL_GL_SwapWindow(window);pacing211.drawn(seconds,rate);
     if(!frameOption)host.presented(double(SDL_GetPerformanceCounter())/double(SDL_GetPerformanceFrequency()),swapBegin212?1000.*double(SDL_GetPerformanceCounter()-swapBegin212)/SDL_GetPerformanceFrequency():-1,probeSeconds==0);
     if(report){report->frame(updatePending211,drawEnd-drawBegin,report->elapsed()-drawEnd);updatePending211=0;}

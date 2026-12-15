@@ -31,6 +31,7 @@
 #include <SDL2/SDL_opengl.h>
 #include "journey_host.hpp"
 #include "journey_manager.hpp"
+#include "gl_frame_check.hpp"
 // BEGIN86
 #include "journey_menu_bridge.hpp"
 // END86
@@ -1601,6 +1602,7 @@ int voyagerAppEntry(int argc, char **argv, bool returnTitle=false, std::string*f
     double previous = SDL_GetPerformanceCounter() / frequency, accum = 0,
            statsStart = previous;
     int frames = 0, statsFrames = 0;
+    uint64_t glErrorCheckFrames222 = 0;
     double fps = 0;
     bool jump = false;
     std::optional<hardware::Report> hardwareReport;
@@ -1649,11 +1651,14 @@ int voyagerAppEntry(int argc, char **argv, bool returnTitle=false, std::string*f
         if(drawBegin215)app.front.render215.drawMs=1000.*double(SDL_GetPerformanceCounter()-drawBegin215)/SDL_GetPerformanceFrequency();
         frames++;
         statsFrames++;
+        ++glErrorCheckFrames222;
         if (!screenshot.empty() && frameLimit > 0 && frames == frameLimit)
           app.ink.capture(window, screenshot);
-        GLenum error = glGetError();
-        if (error != GL_NO_ERROR)
-          throw std::runtime_error("GL error " + std::to_string(error));
+        if (vy::glFrameCheckDue(glErrorCheckFrames222, hardwareReport.has_value())) {
+          GLenum error = glGetError();
+          if (error != GL_NO_ERROR)
+            throw std::runtime_error("GL error " + std::to_string(error));
+        }
         double drawEnd=hardwareReport?hardwareReport->elapsed():0;
         auto swapBegin215=app.front.render215.settings.adaptive?SDL_GetPerformanceCounter():0;
         SDL_GL_SwapWindow(window);
