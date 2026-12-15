@@ -27,21 +27,13 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends libsdl2-dev libgl1-mesa-dev libglu1-mesa-dev xvfb zlib1g-dev
 
+      # eva_gl_tests no se ejecuta aquí: sus fixtures reference/eva-1.6.7/{rgba.gz,art.txt}
+      # no están versionados en el repo (sólo report.json). Se compila el resto.
       - name: Build SDL/GL checks
         run: |
           set -eux
-          g++ -std=c++17 -O0 -g0 -ffp-contract=off -I src $(pkg-config --cflags sdl2) tests/eva_gl_tests.cpp -o /tmp/eva_gl_tests $(pkg-config --libs sdl2 gl) -lz
           g++ -std=c++17 -O0 -g0 -ffp-contract=off -I src $(pkg-config --cflags sdl2) tests/eva220_sdl_tests.cpp -o /tmp/eva220_sdl_tests $(pkg-config --libs sdl2 gl) -lz
           g++ -std=c++17 -O0 -g0 -ffp-contract=off $(pkg-config --cflags sdl2) tests/suit125_sdl_tests.cpp -o /tmp/suit125_sdl_tests $(pkg-config --libs sdl2 gl) -lz
-
-      - name: Run eva_gl_tests
-        env:
-          SDL_VIDEODRIVER: x11
-          SDL_AUDIODRIVER: dummy
-          LIBGL_ALWAYS_SOFTWARE: "1"
-          MESA_GL_VERSION_OVERRIDE: "1.4"
-          MESA_SHADER_CACHE_DISABLE: "true"
-        run: xvfb-run -a /tmp/eva_gl_tests
 
       - name: Run eva220_sdl_tests
         env:
