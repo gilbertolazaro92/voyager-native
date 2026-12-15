@@ -34,7 +34,25 @@ jobs:
           g++ -std=c++17 -O0 -g0 -ffp-contract=off -I src $(pkg-config --cflags sdl2) tests/eva220_sdl_tests.cpp -o /tmp/eva220_sdl_tests $(pkg-config --libs sdl2 gl) -lz
           g++ -std=c++17 -O0 -g0 -ffp-contract=off $(pkg-config --cflags sdl2) tests/suit125_sdl_tests.cpp -o /tmp/suit125_sdl_tests $(pkg-config --libs sdl2 gl) -lz
 
-      - name: Run SDL/GL checks
+      - name: Run eva_gl_tests
+        env:
+          SDL_VIDEODRIVER: x11
+          SDL_AUDIODRIVER: dummy
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          MESA_GL_VERSION_OVERRIDE: "1.4"
+          MESA_SHADER_CACHE_DISABLE: "true"
+        run: xvfb-run -a /tmp/eva_gl_tests
+
+      - name: Run eva220_sdl_tests
+        env:
+          SDL_VIDEODRIVER: x11
+          SDL_AUDIODRIVER: dummy
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          MESA_GL_VERSION_OVERRIDE: "1.4"
+          MESA_SHADER_CACHE_DISABLE: "true"
+        run: xvfb-run -a /tmp/eva220_sdl_tests
+
+      - name: Run suit125_sdl_tests (regression)
         env:
           SDL_VIDEODRIVER: x11
           SDL_AUDIODRIVER: dummy
@@ -42,9 +60,5 @@ jobs:
           MESA_GL_VERSION_OVERRIDE: "1.4"
           MESA_SHADER_CACHE_DISABLE: "true"
           SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS: "1"
-        run: |
-          set -eux
-          xvfb-run -a /tmp/eva_gl_tests
-          xvfb-run -a /tmp/eva220_sdl_tests
-          mkdir -p /tmp/suit125-scratch
-          xvfb-run -a /tmp/suit125_sdl_tests /tmp/suit125-scratch
+        # suit125_sdl_tests requires a NOT-yet-existing scratch dir and creates it itself
+        run: xvfb-run -a /tmp/suit125_sdl_tests /tmp/suit125-scratch-"$GITHUB_RUN_ID"
