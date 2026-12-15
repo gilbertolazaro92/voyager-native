@@ -9,6 +9,10 @@ on:
         description: "Tag del release a crear (p.ej. v0.219.0)"
         required: true
         default: "v0.219.0"
+  # Al crear un tag v* desde una ref que contiene este workflow, la ejecución
+  # usa la copia del workflow en ese tag (no depende de la rama por defecto).
+  push:
+    tags: ["v*"]
 
 permissions:
   contents: write
@@ -110,7 +114,9 @@ EOF
         run: |
           set -e
           TAG="${{ inputs.tag }}"
+          if [ -z "$TAG" ]; then TAG="${GITHUB_REF_NAME}"; fi
           V="${{ steps.version.outputs.version }}"
+          echo "Creando/actualizando release $TAG (commit $GITHUB_SHA)"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" --clobber dist/*.tar.gz dist/SHA256SUMS.txt
           else
