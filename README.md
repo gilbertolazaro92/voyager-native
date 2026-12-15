@@ -1,4 +1,4 @@
-# Voyager Native0.220.0 — referencia1.7.57 PARCIAL
+# Voyager Native0.221.0 — referencia1.7.57 PARCIAL
 
 Port Linux en C++17, SDL2 y OpenGL1.4. Sin navegador ni JavaScript al jugar. **Usar la referencia1.7.57 no significa paridad funcional global.**
 

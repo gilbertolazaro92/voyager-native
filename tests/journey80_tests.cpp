@@ -105,8 +105,8 @@ int main(){try{
   ck(s->controller().journey().flight().ship().canNavigate(),"scene physical ascent");
   if(version==24){p=s->panel();ck(std::none_of(p.buttons.begin(),p.buttons.end(),[](auto&b){return b.action==Action80::BeginTransit;}),"unlinked native24 has no fabricated destination button");choose80(*s,Kind80::Checkpoint);++tours;continue;}
   auto system=catalog::makeSystem(s->controller().journey().flight().orbit()->systemSeed);auto destination=system.yard->id;
-  p=s->panel();ck(!p.buttons[index80(p,Kind80::Game,Action80::BeginTransit,destination)].enabled,"dirty ascent cannot bypass checkpoint through UI");
-  choose80(*s,Kind80::Checkpoint);ck(choose80(*s,Kind80::Game,Action80::BeginTransit,destination).result.published,"scene boundary writes through existing owner/token");
+  p=s->panel();ck(p.buttons[index80(p,Kind80::Game,Action80::BeginTransit,destination)].enabled,"dirty ascent may travel; UI relies on auto-save before departure");
+  ck(choose80(*s,Kind80::Game,Action80::BeginTransit,destination).result.published,"travel auto-saves pending changes and departs through existing owner/token");
   advance80(*s,1.7);ck(s->controller().view().phase==Phase80::Arrival&&s->controller().view().dirty,"scene reaches pending arrival not fabricated station");
   choose80(*s,Kind80::Checkpoint);auto arrival=choose80(*s,Kind80::Game,Action80::AcceptArrival,"",version==29?Fault80::DirectorySync:Fault80::None);
   ck(arrival.result.published&&s->controller().view().phase==Phase80::Station,"scene persists real arrival");

@@ -194,7 +194,7 @@ struct JourneyVisual {
    if(!f.surfaceActive()&&ship::accessPhase(s.phase))return "Tab / Back: activar EVA inicial completa. El modo anterior sigue disponible sin activarla.";
    if(s.free())return s.canBoard(f.world(),f.passenger())?"E / X: embarcar. EVA libre y mineria aun no estan en este modo.":"Fuera de alcance: importa junto a la nave o usa la demo. No hay teletransporte ni EVA libre.";
    if(s.seated())return "Espacio / A: encender motores. E / X: salir a superficie.";
-   if(s.canNavigate())return p.state.dirty?"Orbita alcanzada: F5 / Y guarda antes de viajar.":"Orbita confirmada: Tab / Back abre panel para elegir el viaje.";
+   if(s.canNavigate())return "Orbita alcanzada: Tab / Back abre panel; viajar guarda antes de partir.";
    if(s.phase=="flight")return "W / eje arriba: ascender. A-D / eje horizontal: deriva. Espacio / A: aterrizar.";
    return "Maniobra: "+s.phase+". Espera su final; no se omiten fases.";
   }

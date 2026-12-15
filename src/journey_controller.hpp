@@ -80,7 +80,15 @@ private:
   return p==Journey::Phase::Station;
  }
  Result transition(const Command&c,Fault fault){
-  if(dirty_&&c.action!=Action::Jump)return status(Code::NeedsCheckpoint,"Checkpoint current changes before changing journey phase");
+  //221: viaje (BeginTransit) autoguarda ANTES de partir — publica el estado sucio
+  // como checkpoint propio; si la publicación no queda confirmada en disco, el salto
+  // se rechaza sin destruir nada. El fallo inyectado por el llamador llega al salto,
+  // no al autoguardado. El resto de fronteras conserva NeedsCheckpoint.
+  if(dirty_&&c.action==Action::BeginTransit){
+   checkpoint(Fault::None); // propaga fallo de almacenamiento (blocked_=true)
+   if(durability_==Durability::Uncertain)
+    return status(Code::NeedsCheckpoint,"Partida no confirmada en disco; revisa y reintenta el viaje");
+  }else if(dirty_&&c.action!=Action::Jump)return status(Code::NeedsCheckpoint,"Checkpoint current changes before changing journey phase");
   input_.fence(); // also fences unsuccessful attempts; before any possible rename
   try{
    JourneyRepository::Written written;
