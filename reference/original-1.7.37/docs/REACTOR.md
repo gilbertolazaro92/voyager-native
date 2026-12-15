@@ -1,0 +1,9 @@
+# Ingeniería de muelle · 0.44.0
+
+En todas las estaciones solares, la nueva sala **M-01** abre directamente al muelle D0. No sustituye A-01, B-01 ni ninguna habitación numerada anterior. Se añade después de generar el plano histórico; los guardados en una sala previa conservan su posición. La ficha del Atlas muestra la conexión de M-01 con el muelle.
+
+1. Baja de Alondra, entra por **Taller Alondra** y acércate al banco de bobinas. Pulsa **E** (interacción) y elige **Adquirir**. El coste es conjunto: **30 esquirlas de iolita no favoritas en la mochila + 20 créditos** de la cuenta de taller de esta ranura. No valen termoxita ni esquirlas de bodega. La operación calcula primero el hueco resultante: si falta algo, no se cobra nada.
+2. Regresa a la rampa y termina de embarcar. En la mochila de EVA selecciona **Núcleo RI-01 → Instalar**. Un núcleo favorito se desmarca antes de instalarlo. Si lo guardaste en bodega, retíralo a la mochila. A pie, en el muelle o en una habitación de la estación no se instala.
+3. **Inventario → Alondra → Sistemas** muestra el reactor instalado, que ya no ocupa una pila. Las alas, termoxita, combustible y bodega son independientes. No se entrega otra copia si el componente existe en la mochila, en la bodega o instalado. En la 0.44 aún no hay recarga ni salto.
+
+[Banco y precio](capturas/ruta/44-taller.png) · [Ficha de la nave](capturas/ruta/44-sistemas.png). `npm run reactor` recorre el muelle, compra, comprueba el rechazo a pie, embarca, instala y abre Sistemas; recarga la misma ranura y visita otro cuerpo. Desde el banco se repite sin puntero, primero con teclado y después con mando estándar, y por separado con controles táctiles en inglés. La visita de ejemplo declara su saldo preparado; una partida nueva no lo recibe. `python3 scripts/probar_etapa.py --xdc voyager.xdc --port 8108`.

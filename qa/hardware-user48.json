@@ -1,0 +1,11 @@
+{
+  "source": "direct user report in conversation",
+  "tested_version": "0.46",
+  "target_hardware": true,
+  "result_verbatim": "Ya hice las pruebas de rendimiento en el hardware objetivo con la 0.46 y todo va perfecto.",
+  "classification": "positive user-reported performance validation; not instrumented measurements",
+  "fps": null,
+  "memory": null,
+  "frame_times": null,
+  "new_048_validation": false
+}

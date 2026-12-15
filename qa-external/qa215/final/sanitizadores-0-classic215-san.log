@@ -1,0 +1,13 @@
+effects-build exit=0 seconds=12.654  
+effects exit=0 seconds=0.112 RENDER212_ADAPTIVE_PASS oracle_feedback=4140 bounded_history=1 no_heap=1
+RENDER212_CPU_PASS checks=6329 bits=64
+CLASSIC215_CPU_PASS checks=6385 bits=64
+ 
+ui203-build exit=0 seconds=87.105  
+ui203-regression exit=0 seconds=95.686 UI203_CPU_PASS checks=3538 pointerBits=64
+ 
+settings-build exit=0 seconds=18.975  
+settings-regression exit=0 seconds=0.086 WIND_PREVIEW_STOPPED=1
+PASS 789 settings/audio/view checks, 64-bit; original mixer/zoom vectors; wind PCM max error=0 over 41895 mono samples.
+ 
+CLASSIC215_SAN_PASS

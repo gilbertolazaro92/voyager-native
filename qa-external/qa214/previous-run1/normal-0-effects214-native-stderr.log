@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/user/voyager-native/tools/check-effects214.py", line 54, in <module>
+    run('settings-build',['g++',*flags,*subprocess.check_output(['pkg-config','--cflags','sdl2'],text=True).split(),R/'tests/settings_tests.cpp','-o',S/'settings','-lz'])
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/voyager-native/tools/check-effects214.py", line 13, in run
+    t=time.monotonic();p=subprocess.run(list(map(str,args)),cwd=cwd or R,env=env or E,capture_output=True,text=True,timeout=2400);(S/(name+'.log')).write_text(p.stdout);(S/(name+'-stderr.log')).write_text(p.stderr);print(name,'exit='+str(p.returncode),'seconds='+str(round(time.monotonic()-t,3)),p.stdout[-2000:],p.stderr[-2500:],flush=True);assert p.returncode==0 and not p.stderr,name;assert marker is None or marker in p.stdout,name
+                                                                                                                                                                                                                                                                                                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: settings-build

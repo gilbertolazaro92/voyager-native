@@ -1,0 +1,19 @@
+{
+  "authority": "unmodified original1.6.11 mining.js/drill_run.js via Node VM; inputs generated only, results from originals",
+  "rangeRows": 72072,
+  "pickRows": 9600,
+  "snapRows": 9600,
+  "nextRows": 9600,
+  "directPointRows": 4800,
+  "padCursorRows": 540,
+  "rows": 106212,
+  "files": {
+    "vectors.txt": "4f62e92b79e8a24d891d1a5a0cd2e3f9afbfbd97e61f1c809f1d74e8c32f9cfc"
+  },
+  "source": {
+    "mining.js": "ac22867ff53a4aac12ce2c344a4894a6e2246cb802e3fb53c52458e6abe053f2",
+    "drill_run.js": "14e978509d0135fc23ed6781465dc010cbd0b9379902b89901730de2e0a318d0",
+    "scene_game.js": "28e177032e9e8051b365ccb7e4d23a55a90645c77978f1875c24f035d40917cc",
+    "live_motion.js": "d8e7b2eb4b6ada76544219d1448b6c0cb11837e2539f1469c67a4a7b36f52cc9"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "version": "0.44.0",
+  "bytes": 30042729,
+  "members": 862,
+  "sha256": "34b05a96010d3f277788c8f7482946dcf521b2f82c0683e363c4681d7a12c944",
+  "CRC": "PASS",
+  "all_members_identical": "PASS",
+  "forced_i686_rebuild": "BYTE_IDENTICAL",
+  "extraction_CPU_i686": "PASS",
+  "extraction_App_i686": "PASS GL0",
+  "explicit_game_normal_garden_scorched_frozen_intro_32_64": "10smokes GL0 PASS"
+}

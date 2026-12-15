@@ -1,0 +1,62 @@
+[
+  {
+    "path": "/home/user/.cache/voyager-round-close/216-o7kxued2/proximity216-sdl/planting-app",
+    "bytes": 5082056,
+    "sha256": "4e039ca1162f32da6fa8da733f7948cb65769a3503e1b3fcce1c8b3249c8d3c5"
+  },
+  {
+    "path": "/home/user/.cache/voyager-round-close/216-o7kxued2/proximity216-sdl/entry215-harness",
+    "bytes": 5050744,
+    "sha256": "673386668dc7e8df99b0e741d65ee588442e9754a00841ff6a624c7ff25c15fd"
+  },
+  {
+    "path": "/home/user/.cache/voyager-round-close/216-o7kxued2/proximity216-sdl/ui203",
+    "bytes": 4037488,
+    "sha256": "81a7b25c16a94a8a662a264d351679cd72903a5534cca4e36996890fab93de31"
+  },
+  {
+    "path": "/home/user/.cache/voyager-round-close/216-o7kxued2/proximity216-sdl/entry-harness",
+    "bytes": 5059040,
+    "sha256": "c7bcbb18dc768a537b663aceb705034577a3fa843341078452597bf857f12f86"
+  },
+  {
+    "path": "/home/user/.cache/voyager-round-close/216-o7kxued2/proximity216-native/proximity",
+    "bytes": 121408,
+    "sha256": "c32d9b85ee7217b148c188842e87751d9e11f1e770672af3fcc172cd6a7857b8"
+  },
+  {
+    "path": "/home/user/.cache/voyager-round-close/216-o7kxued2/proximity216-native/ui203",
+    "bytes": 1765304,
+    "sha256": "1eaee7bca6494d73ac9a38913c292e8ec1b5ab3d42cbc55e2ea8407b9338501b"
+  },
+  {
+    "path": "/home/user/.cache/voyager-round-close/216-o7kxued2/proximity216-i686/proximity",
+    "bytes": 120276,
+    "sha256": "817aace6f848689a1a14635d41029d68b97ff152424349931c91041c710b4c70"
+  },
+  {
+    "path": "/home/user/.cache/voyager-round-close/216-o7kxued2/proximity216-i686/ui203",
+    "bytes": 1984044,
+    "sha256": "09d23edc5acd5091ad3ed766425aa72c53fffd589a603c292ca409a2f77e8fef"
+  },
+  {
+    "path": "/home/user/.cache/voyager-round-close/216-o7kxued2/proximity216-san/proximity",
+    "bytes": 1761832,
+    "sha256": "1650f91dc14b4c5574906f5a8ef17d782c4baaa4b1cd416a404617dcb10065cf"
+  },
+  {
+    "path": "/home/user/.cache/voyager-round-close/216-o7kxued2/proximity216-san/ui203",
+    "bytes": 28018336,
+    "sha256": "11b37ed59b5d85b94549bfaa9310eac7ec9b0e266bd8df674599fb6cd3f72710"
+  },
+  {
+    "path": "/home/user/.cache/proximity216-dev/cpu",
+    "bytes": 121408,
+    "sha256": "c32d9b85ee7217b148c188842e87751d9e11f1e770672af3fcc172cd6a7857b8"
+  },
+  {
+    "path": "/home/user/.cache/proximity216-dev/smallbench",
+    "bytes": 116960,
+    "sha256": "4e6f003b9f507f8c892e1ee3edac2771a9266a9593d77d9860b3d13d01755f5a"
+  }
+]

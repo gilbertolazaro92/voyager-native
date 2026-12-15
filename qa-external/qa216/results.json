@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "head": "a4fb3cfc8b82ad2413aa914bde08221f2beed7bd",
+  "tag": "ronda-216",
+  "official_scratch": "/home/user/.cache/voyager-round-close/216-o7kxued2",
+  "six_groups_passed": true,
+  "protected_prior_qa_files": 1964,
+  "bmp_sha256_count": 55,
+  "temporary_elf_removed": 12,
+  "temporary_elf_bytes": 53238896,
+  "game_distribution_created": false,
+  "drive_action": false
+}

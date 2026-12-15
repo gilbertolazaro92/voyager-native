@@ -1,0 +1,19 @@
+{
+  "authority": "Unmodified original1.6.11 galaxy.js + bearings.js executed as modules. Projection expressions extracted verbatim from galaxy_ui.renderGalaxy. Unused system/surface dependencies are denied stubs.",
+  "galaxies": 72,
+  "pairs": 139264,
+  "projections": 2816,
+  "rows": 142152,
+  "uncompressedBytes": 4746580,
+  "source": {
+    "galaxy.js": "ad92592f5fa8c0de565a88cbf178a7bec41cfcff944fbe7cb80a5c595678bdd1",
+    "bearings.js": "7efb561296de083ac012fa95b29a6d42b95c46d8e0146d11c672e8d55debb31f",
+    "galaxy_ui.js": "a35cad5fe88a3d80df09bbc076c072c08796461f7d0d44dab981dac79db1a01c",
+    "starsystem.js": "60be09ca80209da0c6be6ce875e43c76d7f7642467b51d952d66196123dc9a24",
+    "reactor_model.js": "39dbe84fbbfc588e962496b4489a57f895eaf91026307b6ea6bc49ca8a51dcc3",
+    "util.js": "9c5394c6c56571ada18e04623602a2a2bea1bac15c2c2545968222419758e818"
+  },
+  "files": {
+    "vectors.txt.gz": "1cd38d0c4347f82cf16c67eb3f4e47d9e28069233b407f1e876d1cdc7c34cf47"
+  }
+}

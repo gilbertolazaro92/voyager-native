@@ -1,0 +1,34 @@
+{
+  "changed_existing": [
+    "src/main.cpp",
+    "tools/package.py",
+    "package.json",
+    "PLAN-1x1-1.6.7.md",
+    "README.md",
+    "package-lock.json",
+    "Makefile",
+    "WORKSPACE.md"
+  ],
+  "new_development_files": [
+    "src/catalog_json.hpp",
+    "src/star_system.hpp",
+    "src/station_plan.hpp",
+    "tests/catalog_game_tests.cpp",
+    "tests/catalog_tests.cpp",
+    "tools/export_catalog.cjs",
+    "tools/check-catalog-cli.py",
+    "tools/check-catalog-sanitizers.sh",
+    "tools/release48.py",
+    "tools/finish48.py",
+    "tools/verify-package48.py",
+    "tools/check-catalog.sh",
+    "reference/catalog-1.6.7/forts.jsonl.gz",
+    "reference/catalog-1.6.7/maps.jsonl.gz",
+    "reference/catalog-1.6.7/surfaces.jsonl.gz",
+    "reference/catalog-1.6.7/manifest.json",
+    "reference/catalog-1.6.7/systems.jsonl.gz"
+  ],
+  "originals_and_active_assets": "UNCHANGED",
+  "App_gameplay_loop": "BYTE_IDENTICAL source to closed047",
+  "scope": "catalogue CLI only at entry; no new visit state, save24 unchanged"
+}

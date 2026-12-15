@@ -1,0 +1,16 @@
+{
+  "authority": "unmodified original1.6.7 stepWatch and breakWatch; original ScrewUnit and Player.takeHit. Explicit aim from original sight/grip/tip is adapter data, NOT native PC-aim parity; no render/App/visits/IO.",
+  "sequences": 72,
+  "steps": 15840,
+  "hitSteps": 416,
+  "suitDamageSteps": 162,
+  "bursts": 46,
+  "receives": 18,
+  "invisible": 328,
+  "poseSteps": 11258,
+  "breakCases": 20,
+  "hashes": {
+    "sequences": "f1acfee5eed45477cd3cbebb023bd9c9af9561f1cc3180e3a5c4ff259a4c2631",
+    "breaks": "e796b4a2645f9820deaae184a70788798d03598bfc90e1feb9921762d052ff3c"
+  }
+}

@@ -1,0 +1,12 @@
+FUENTES Voyager Native0.216.0 / referencia1.7.57 PARCIAL
+Mantenimiento documental posterior al código ronda-216: reemplazo del informeEM250 y estados contrastados.
+Leer README.md, ESTADO-IMPLEMENTACION-Y-CONTINUIDAD-216.md y PLAN-1x1-1.7.57.md.
+El informe de medidas pendientes está en documentacion/, anotado sin eliminar el texto recibido.
+No implementa nuevas optimizaciones ni certifica hardware/FPS deEM250.
+Sin ejecutable del juego. Original1.7.37 completo en reference/original-1.7.37/.
+QA externa preservada en qa-external/; QA versionada/referencias también conservadas.
+MANIFEST-SNAPSHOT.json contiene SHA256 de cada archivo salvo sí mismo y esteLEEME.
+VERSION-GIT.bundle conserva historia y etiquetas. Restaurar: git clone VERSION-GIT.bundle proyecto-git;
+copiar además referencias/QA no versionadas desde esteZIP cuando se necesiten.
+Compilar siguiendo COMPILAR-DEBIAN13.md y README.md para la distribución/arquitectura elegida.
+Fortalezas/oleadas/F0 aplazados. No atribuir al proyecto paridad global con la referencia.

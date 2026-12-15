@@ -1,0 +1,26 @@
+{
+  "wall_cases": 6000,
+  "apertures": 160,
+  "areas": 3000,
+  "mounts": 1000,
+  "rig_steps": 1200,
+  "buttons": 4,
+  "masks": [
+    "lens154x308",
+    "flood160x160"
+  ],
+  "source_sha256": {
+    "game/headlamp.js": "96a5db5a88de2c0ca40f226b18c4df0a1e8b1fe8be0e4e01ff3ea3f443896cad",
+    "game/headlamp_art.js": "822a275c91e1ba7161678c218f8bb244e2ff2d822fd8d071cda2d46133f169a4",
+    "game/night_watch.js": "a5f8a4286f65fd58ac3311e18dc827499c168377a63a9e6d1190c3033d4c76d8",
+    "game/night_art.js": "4381767860fea1c43951e8ea2a476bc29aa33299b1aac906c6d461c9a990a83d",
+    "game/render.js": "a7d1ece7b0c7ff216c44e687d5fd5c289879c3b6c6c4eee22d0e06ad2d11bccf",
+    "game/panel_ink.js": "05a57f1ab3468c4d1ab001c407a94feb0b81ec9c716ed6e053a250ba7b02bac9",
+    "core/foley_bank.js": "bb0a2435cb20d56a8247e557f8cf6f0bbc949eed3de6aab9568fbbcf693961bf"
+  },
+  "corpus_sha256": {
+    "trace.gz": "cda904d8597243124233daedde540c2bead34cd00603877cbc791a662fab46db",
+    "masks.gz": "dd1ed3c9146c3ec50d4e6d0530d96ba70eb3a0d9ece57523423f6b9f0dd0b7b2",
+    "pcm.gz": "4edc7588e822fee729fdf1e270109830247675249ebd0fdb4bd4ac65615fb884"
+  }
+}

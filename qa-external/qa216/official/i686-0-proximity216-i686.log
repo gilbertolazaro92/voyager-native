@@ -1,0 +1,12 @@
+proximity-build exit=0 seconds=4.316  
+proximity exit=0 seconds=1.283 MASK216 independent_modes=2 onebit_per_column=1 maxBytes=131072
+BERTH216 literal215_pairs=150 OOM_exact=1
+GARDEN216 injected_positions=70 failures=19 successes=51
+GARDEN216 literal215_pairs=25 live_plant_seed_compaction=1
+GENERATED216 planet_types=5 seeds=3 default_and_mutated_pairs=60 over_budget_exact=1
+PROXIMITY216_CPU_PASS checks=20350 bits=32
+ 
+ui203-build exit=0 seconds=55.76  
+ui203-regression exit=0 seconds=33.747 UI203_CPU_PASS checks=3538 pointerBits=32
+ 
+PROXIMITY216_I686_PASS

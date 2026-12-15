@@ -1,0 +1,30 @@
+{
+  "oracle": "Original1.6.11 synthFoley directly, NOT native-generated PCM",
+  "rate": 22050,
+  "encoding": "float32 little-endian mono",
+  "source": {
+    "reference/original-1.6.11/src/core/foley_bank.js": "bb0a2435cb20d56a8247e557f8cf6f0bbc949eed3de6aab9568fbbcf693961bf"
+  },
+  "files": {
+    "rampMove.f32le": "646a599a281335d803b203c6d99553a58221f7b3b84fba05a5b29c5080df21b5",
+    "hatchOpen.f32le": "de6b08daf4342c80dd52dcba8922c19ed4fe33d0aded61f896f36af8f9b09698",
+    "hatchSeal.f32le": "7671882ed61e03c332825c262b96571f69c0e0a89e27aa51965ac6fea7bfebb9",
+    "bootMetal.f32le": "9aeaed0cb301f1deb802618eeb4087d5832fd6b9652a8c6a2fc2ccd50693c5a2",
+    "ignition.f32le": "3f19fb7f32a2c9fb5fd8c33f961e08620ada920c4046de9f518aede2b728f96b",
+    "gearUp.f32le": "ce82406d2a7770fe4bfe936d0eb4c6e47728fbb1a923eb31fe9421e23e9b09ab",
+    "gearDown.f32le": "7f267b63f6cce475585571a8b2e2e6d0938fd8692caf8f37648ed3e0aeae3a36",
+    "skids.f32le": "22ca2699a9495a12aa185b25025f9c5c489b3e89aed5049ec85f5b45a76ad2e3",
+    "dock.f32le": "245cad282b6aa8384bb40641309dbd3e3e3fd28a4ec460777a1083aebc0a86b6",
+    "kitDrop.f32le": "ba4652ccb3d4c9e678705371551e5c45258d335bea7d7416d73c9831a8a4a726",
+    "kitLatch.f32le": "36a31fc6c0e9643da34483e86dbac6b83a3647cde010a08c4b61c15dfa255744",
+    "reserve.f32le": "ef974081cca7e29125fbb656cfd62ec3caddcd750657385e156f9ace188025f6",
+    "dry.f32le": "6e30f4a552b8ac13f45635f063c17d91e30516d1da7e6136e1c7d29faea0daec",
+    "send.f32le": "81beec9e7a999bfe2a4f2017f558f81f7c687399501b8cd1a2302603089d6e01",
+    "receive.f32le": "9bd9a94b3026bac951ecefe3448bdaad655ee9b2db87c1e832d02431929de097",
+    "deny.f32le": "d96b8a637fd6dbb72ed62f53c1451ffc44c4a9f5b3047a7f3177ab95d43ea812",
+    "panel.f32le": "af5f4132e3bfd6fd9e3d32e33fd8c14f1c1a87f5b2d2aaa0ad17709dc93d19bb",
+    "orePress.f32le": "cbe9c6f4fe78a4fd5062bd8c84bed258890321f6e5f095c080b25377a098c721",
+    "turbine.f32le": "053deb2c37f885d1bfd38b7ece4af926c1b7ac39e8cbe04dd1a7c206e5f3ead7",
+    "parameters.json": "5dfe2892f414982a3d84107068fdb5533ca545ad461ee532e47cad1f598f1da1"
+  }
+}

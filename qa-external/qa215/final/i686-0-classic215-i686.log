@@ -1,0 +1,9 @@
+effects-build exit=0 seconds=11.851  
+effects exit=0 seconds=0.121 RENDER212_ADAPTIVE_PASS oracle_feedback=4140 bounded_history=1 no_heap=1
+RENDER212_CPU_PASS checks=6329 bits=32
+CLASSIC215_CPU_PASS checks=6385 bits=32
+ 
+ui203-build exit=0 seconds=56.239  
+ui203-regression exit=0 seconds=34.424 UI203_CPU_PASS checks=3538 pointerBits=32
+ 
+CLASSIC215_I686_PASS

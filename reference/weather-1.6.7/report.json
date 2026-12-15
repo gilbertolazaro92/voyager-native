@@ -1,0 +1,22 @@
+{
+  "episodes": 12,
+  "steps": 10800,
+  "particle_snapshots": 1092,
+  "draw_primitives": 15694,
+  "roof_cases": 12000,
+  "badges": 6,
+  "reference": "Actual unmodified Weather/environment/environment_ink modules. Geometry fixtures and recording Canvas2D adapter; original font and makeRng. Original constructor consumes640 RNG samples.",
+  "source_sha256": {
+    "weather.js": "4e91fd1885461080bd606156f3398e20a756e168f4f3d11ec7a6e21501263617",
+    "environment.js": "265b0e3cd10b23c6e9ece7d4ef2ec9ba5e51ac27e463c677f8d7083b05c2dc00",
+    "environment_ink.js": "fbcdf389192777e4a01e3930642b31ee4269c19ecb62cd7692fa24aaf823ce92",
+    "assets.js": "6e775c2f702f1fc47eb7a8d3953aa77e4d49c289c08e97b5824148d0e69aabf4",
+    "panel_ink.js": "05a57f1ab3468c4d1ab001c407a94feb0b81ec9c716ed6e053a250ba7b02bac9",
+    "util.js": "9c5394c6c56571ada18e04623602a2a2bea1bac15c2c2545968222419758e818"
+  },
+  "corpus_sha256": {
+    "trace.gz": "24be4854533378d5b53cd5257ac3888156af2cb6f5b07aec4e999d1de23a428c",
+    "roofs.gz": "479b37b06fe49006f352de59da4f58d85129b483f2640af2c0874fcafce163e0",
+    "badges.gz": "9d90545f418db828e1e0d40a0512b478ce336c69f9eac58828a3722258951d74"
+  }
+}

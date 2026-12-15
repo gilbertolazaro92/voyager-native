@@ -1,0 +1,5 @@
+{
+  "commit": "2bb6f3936ebdc3a896397ad638f3731205f9a452",
+  "host_sha256": "1be2686defafe043cdc52976b271512b14b6aee7ec0916f5c3610dc898062986",
+  "transform": "class symbol rename only, old Host algorithm literal"
+}

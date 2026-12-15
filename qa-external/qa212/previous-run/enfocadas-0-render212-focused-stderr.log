@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/user/voyager-native/tools/check-render212.py", line 45, in <module>
+    run('sdl',['xvfb-run','-a',build('sdl',R/'tests/render212_sdl_tests.cpp',graphics=True),S/'cases'],'RENDER212_SDL_PASS')
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/voyager-native/tools/check-render212.py", line 12, in run
+    t=time.monotonic();p=subprocess.run(list(map(str,args)),cwd=R,env=E,capture_output=True,text=True,timeout=2400);(S/(name+'.log')).write_text(p.stdout);(S/(name+'-stderr.log')).write_text(p.stderr);print(name,'exit='+str(p.returncode),'seconds='+str(round(time.monotonic()-t,3)),p.stdout[-3000:],p.stderr[-3000:],flush=True);assert p.returncode==0 and not p.stderr,name;assert marker is None or marker in p.stdout,name
+                                                                                                                                                                                                                                                                                                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: sdl

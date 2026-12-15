@@ -1,0 +1,36 @@
+{
+  "authority": "Unmodified active1.6.11 NaveAlondra.draw for full frames; original bay/leg/nozzle/exhaust and literal draw RCS block exported only in-memory for isolated stages. Native files never read.",
+  "cases": 275,
+  "stageCases": 186,
+  "fullCases": 89,
+  "canvas": [
+    320,
+    320
+  ],
+  "origin": [
+    140,
+    128
+  ],
+  "source": {
+    "alondra_model.js": "54283e48e1a16a585d296bb06f3447ff1693e9da671018d500636f2ff71308ba",
+    "eva_model.js": "f5e25b2ce1e2323465c3a93436fd53eef7989ac91e04dcabeea1debe0cc812db",
+    "ship.js": "e9ecc4718fd9cc5e44f88461bf3a008838e2e05791fbae8b0a79d9b932dffcc2",
+    "pilot_livery.js": "fc3b7d104294b0cb27b87f54e74e3f5125561bd1c73b357ecacabae84688d5b1"
+  },
+  "files": {
+    "cases.jsonl": "58fba252240a2d8ea8af4e0c4abeedf5aadcfdffcc7f5a94a3918f7a34333896",
+    "rgba.gz": "2aaa55329d677c63fc2c01926c51439075119c8282cb0dff03763fa9b00aac27"
+  },
+  "cabinEquivalence": {
+    "function hull(c) {": true,
+    "function patina(": true,
+    "function canopy(c, o) {": true,
+    "function hatch(c, o) {": true
+  },
+  "adapters": [
+    "pilot_livery.paintBand throws: default/no livery only, multiplayer out of scope",
+    "DOM canvas supplied by build-time @napi-rs/canvas",
+    "append probe exports in memory; disk originals untouched"
+  ],
+  "limits": "No stochastic ActorFX dust/particles, livery, shadows, audiovisual/hardware parity claim. Rotated native uses nearest inverse raster sampling; differences assessed separately, not called exact."
+}

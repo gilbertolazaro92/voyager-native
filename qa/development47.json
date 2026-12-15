@@ -1,0 +1,18 @@
+{
+  "status": "FULL47_PASS",
+  "save": 24,
+  "risk_cases": 2300,
+  "watch_cases": 3952,
+  "plans": 444,
+  "natural_positive_variants": 72,
+  "synthetic_positive_variants": 372,
+  "motion_rows": 14560,
+  "cpu_checks_per_arch": 267456,
+  "max_error": 9.09495e-13,
+  "negative_App_checks_per_arch": 18,
+  "negative_App_frames_per_arch": 3,
+  "regression": "FOCUSED034..047 PASS; actual SDL/GL; CPU32/64",
+  "sanitizers": "ASan/UBSan CPU and negative App PASS",
+  "runtime_change": "none",
+  "scope": "backend prerequisite only"
+}

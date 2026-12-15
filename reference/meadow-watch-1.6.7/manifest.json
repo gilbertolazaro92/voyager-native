@@ -1,0 +1,17 @@
+{
+  "authority": "unmodified original1.6.7 JS VM; catalogue policy only, not a native system generator",
+  "systems": 1024,
+  "riskCases": 2300,
+  "watchCases": 3952,
+  "plans": 444,
+  "wheels": 201,
+  "drones": 243,
+  "natural": 72,
+  "synthetic": 372,
+  "motionRows": 14560,
+  "hashes": {
+    "risk": "ccc7a41db7380e083963b815bf7120a704d4024b01b6767f78a3b2b898e698a7",
+    "watch": "31d82ac2b96d2467a3a5cf291c9225bbc4466f95e58ae6e47db1834b509874c7",
+    "motion": "0f686339e989393e970403954c6c1d09c2fde8583da7da04d78432c94eb26fdd"
+  }
+}

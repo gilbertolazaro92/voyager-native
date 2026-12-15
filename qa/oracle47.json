@@ -1,0 +1,11 @@
+{
+  "status": "BYTE_IDENTICAL",
+  "files": {
+    "risk.txt.gz": "ccc7a41db7380e083963b815bf7120a704d4024b01b6767f78a3b2b898e698a7",
+    "watch.txt.gz": "31d82ac2b96d2467a3a5cf291c9225bbc4466f95e58ae6e47db1834b509874c7",
+    "motion.txt.gz": "0f686339e989393e970403954c6c1d09c2fde8583da7da04d78432c94eb26fdd",
+    "manifest.json": "88c0ffb7effeabb723b74a87bacd637f701d3d217b9b984142d41ba1807d7303"
+  },
+  "authority": "independent second execution of original1.6.7 modules; no C++ generated expectations",
+  "fixture_review": "Wall now crosses the target line; removed support now lies under the selected actor, not outside its route. No production logic changed."
+}

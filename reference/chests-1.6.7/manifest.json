@@ -1,0 +1,18 @@
+{
+  "authority": "unmodified original1.6.7 watch_room initialization/shape/frame; vestige_chest local ruins/locker; Inventory.load. Synthetic economic fixtures distinguished from placed terrain sites. No guard AI, orbital/fort economy or App.",
+  "guards": 2320,
+  "frames": 144,
+  "bags": 75,
+  "fills": 9284,
+  "realPlacedSites": 170,
+  "access": 720,
+  "transactionSequences": 42,
+  "transactionSteps": 504,
+  "hashes": {
+    "guards": "3f27f0363520f9421706093ef84035f8aaa5236bfa046340ffc47b6d0a730990",
+    "bags": "e2fe81129cda125f2958bd5bea2a388a349581aa9a1a25ff9659a8f19c4f3005",
+    "fills": "baa45bf40079963a6a11ea4ec54a09b641bd3ce7e897f2e3628243fdf5917744",
+    "access": "69b157e6ad9bf79da337e48b8020808b4ac0b3072af0101216ed954b471cc030",
+    "transactions": "22301383ef70572ea151a8a71de3a3cdafe618bc877dced9bd1a86ad42ab1bab"
+  }
+}

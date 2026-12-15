@@ -1,0 +1,73 @@
+{
+  "version": "0.71.0",
+  "status": "CLOSED_SOURCE_PREPARATION_ROUND",
+  "archive": {
+    "name": "voyager-native-0.71.0-source.zip",
+    "bytes": 15979878,
+    "sha256": "56c162107bdcd3390b30b38cee93a9959421c4a65390592a3d3651c0d59d2475",
+    "md5": "0994f272b72b47558bcdbdb04928ce7f",
+    "members": 1716,
+    "CRC": "PASS",
+    "all_members_identical": "PASS",
+    "extracted_CPU71_build_run": "PASS",
+    "executables_included": false
+  },
+  "backup": {
+    "status": "REMOTE4_INDEPENDENT_GET_PASS",
+    "files": {
+      "zip": {
+        "name": "voyager-native-0.71.0-source.zip",
+        "bytes": 15979878,
+        "sha256": "56c162107bdcd3390b30b38cee93a9959421c4a65390592a3d3651c0d59d2475",
+        "md5": "0994f272b72b47558bcdbdb04928ce7f",
+        "id": "1dDyf-lUyMu0OEueC2Oa0yFo8Um-W_PfM",
+        "parents": [
+          "1MDPHx-YWsFlTBZGQmvxAWVVHCX7COTdy"
+        ],
+        "trashed": false,
+        "independent_get": "PASS"
+      },
+      "sha256": {
+        "name": "voyager-native-0.71.0-source.sha256",
+        "bytes": 99,
+        "sha256": "a5d1d14bcf8af6d991e6887db660911f0a9b5364ebb181610a927780d6570bbb",
+        "md5": "43cd34b15c4a8bba9860a31773d7781d",
+        "id": "1CbIxQQyNwmVUbYgLjzGLD-dfcNSH6LU3",
+        "parents": [
+          "1MDPHx-YWsFlTBZGQmvxAWVVHCX7COTdy"
+        ],
+        "trashed": false,
+        "independent_get": "PASS"
+      },
+      "acta": {
+        "name": "voyager-native-0.71.0-source.md",
+        "bytes": 3589,
+        "sha256": "8a1c792ede7e388223b96254e9039013e254b4b6434dee8856cfd840538905c6",
+        "md5": "120f11799f3585aba713f4e1c32611b1",
+        "id": "1aT1TmR4RofSvuePmT7D0PixwKoVRT7Da",
+        "parents": [
+          "1MDPHx-YWsFlTBZGQmvxAWVVHCX7COTdy"
+        ],
+        "trashed": false,
+        "independent_get": "PASS"
+      },
+      "verification": {
+        "name": "voyager-native-0.71.0-source-verification.json",
+        "bytes": 3929,
+        "sha256": "b85ad94df82c8e668a3c0ef0af1f966e7fb71260df6fce5138d967059b4fdcb3",
+        "md5": "0494936f2745d852d8c2fd9ec1344aaa",
+        "id": "1791NvLqrUcoAkb9rMShJLHE7_KFBSWX5",
+        "parents": [
+          "1MDPHx-YWsFlTBZGQmvxAWVVHCX7COTdy"
+        ],
+        "trashed": false,
+        "independent_get": "PASS"
+      }
+    },
+    "verification": "Four independent metadataGETs checked size/MD5/parent/nottrashed, NOT remote content download"
+  },
+  "retained_runtime048_and_package058": "SHA256_PASS",
+  "QA": "focused71/sanitizers71/regression71/extraction71 PASS; historicalcatalog048 not run (pruned corpus), not claimed",
+  "not_run": "AppQA/new executable package/fullgame32/hardware/global regression/powercut/expedition disk persistence/delivery commit",
+  "cleanup": "own071 generated artifacts + localZIP only; no remote/personal save deletion"
+}

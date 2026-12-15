@@ -1,0 +1,17 @@
+proximity-build exit=0 seconds=5.54  
+proximity exit=0 seconds=0.856 MASK216 independent_modes=2 onebit_per_column=1 maxBytes=131072
+BERTH216 literal215_pairs=150 OOM_exact=1
+GARDEN216 injected_positions=70 failures=19 successes=51
+GARDEN216 literal215_pairs=25 live_plant_seed_compaction=1
+GENERATED216 planet_types=5 seeds=3 default_and_mutated_pairs=60 over_budget_exact=1
+BENCH216 pair=0 berth215_ms=35.025 berth216_ms=6.26839 garden215_ms=73.6578 garden216_ms=2.62819 includes_build_and_validation=1 physical_fps=0
+BENCH216 pair=1 berth215_ms=34.5287 berth216_ms=6.21016 garden215_ms=73.2898 garden216_ms=2.88794 includes_build_and_validation=1 physical_fps=0
+BENCH216 pair=2 berth215_ms=35.0995 berth216_ms=6.14375 garden215_ms=75.2697 garden216_ms=2.59858 includes_build_and_validation=1 physical_fps=0
+BENCH216 pair=3 berth215_ms=34.2311 berth216_ms=6.1237 garden215_ms=78.6198 garden216_ms=2.79896 includes_build_and_validation=1 physical_fps=0
+BENCH216 pair=4 berth215_ms=37.0815 berth216_ms=6.58564 garden215_ms=78.9894 garden216_ms=3.05715 includes_build_and_validation=1 physical_fps=0
+PROXIMITY216_CPU_PASS checks=20350 bits=64
+ 
+ui203-build exit=0 seconds=70.976  
+ui203-regression exit=0 seconds=25.054 UI203_CPU_PASS checks=3538 pointerBits=64
+ 
+PROXIMITY216_NATIVE_PASS

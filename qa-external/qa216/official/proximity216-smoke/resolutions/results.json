@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "sizes": [
+    "480x272",
+    "800x450",
+    "960x540"
+  ],
+  "legacy_low_migrated": true,
+  "legacy_high_preserved": true,
+  "unchanged_window": true,
+  "no_save_side_effects": true,
+  "logs": [
+    "GL_VERSION=1.4 Mesa 25.0.7-2+deb13u1\nGL_RENDERER=llvmpipe (LLVM 19.1.7, 256 bits)\nPOINTER_BITS=64\nFRONTEND=choose\nFRONTEND=title\nSETTINGS=home\nSETTINGS=graphics\nINTERNAL_RESOLUTION=480x272 REQUESTED=480x272 VIEWPORT=960x540 VIEW_OFFSET=0,0 PANORAMA_UPLOADS=0 HORIZON_BANDS=0\nPRAIRIE_FINAL groups=0 active=0 hidden=0 draws=0\nSAILS_FINAL enabled=0 birds=0 perched=0 draws=0\nACTION_SOUND_FINAL hoof=0 wings=0 minerals=0 access=0 pack=0 tones=0\nBOOK_FINAL known=0 unread=0 open=0 logs=0 pages=0\nRELIEF_FINAL enabled=0 anchors=0 draws=0 uploads=0\nLIGHTING_FINAL lamp=0 rig=0 uploads=0 rebuilds=0\nFEEDBACK_FINAL marks=0 fx=0 sound_starts=0 jet_grains=0 world_open=0\nFRAMES=134 MINED=0 GL_ERRORS=0\n",
+    "GL_VERSION=1.4 Mesa 25.0.7-2+deb13u1\nGL_RENDERER=llvmpipe (LLVM 19.1.7, 256 bits)\nPOINTER_BITS=64\nFRONTEND=choose\nFRONTEND=title\nINTERNAL_RESOLUTION=480x272 REQUESTED=480x272 VIEWPORT=960x540 VIEW_OFFSET=0,0 PANORAMA_UPLOADS=0 HORIZON_BANDS=0\nPRAIRIE_FINAL groups=0 active=0 hidden=0 draws=0\nSAILS_FINAL enabled=0 birds=0 perched=0 draws=0\nACTION_SOUND_FINAL hoof=0 wings=0 minerals=0 access=0 pack=0 tones=0\nBOOK_FINAL known=0 unread=0 open=0 logs=0 pages=0\nRELIEF_FINAL enabled=0 anchors=0 draws=0 uploads=0\nLIGHTING_FINAL lamp=0 rig=0 uploads=0 rebuilds=0\nFEEDBACK_FINAL marks=0 fx=0 sound_starts=0 jet_grains=0 world_open=0\nFRAMES=22 MINED=0 GL_ERRORS=0\n",
+    "GL_VERSION=1.4 Mesa 25.0.7-2+deb13u1\nGL_RENDERER=llvmpipe (LLVM 19.1.7, 256 bits)\nPOINTER_BITS=64\nFRONTEND=choose\nFRONTEND=title\nINTERNAL_RESOLUTION=960x540 REQUESTED=960x540 VIEWPORT=960x540 VIEW_OFFSET=0,0 PANORAMA_UPLOADS=0 HORIZON_BANDS=0\nPRAIRIE_FINAL groups=0 active=0 hidden=0 draws=0\nSAILS_FINAL enabled=0 birds=0 perched=0 draws=0\nACTION_SOUND_FINAL hoof=0 wings=0 minerals=0 access=0 pack=0 tones=0\nBOOK_FINAL known=0 unread=0 open=0 logs=0 pages=0\nRELIEF_FINAL enabled=0 anchors=0 draws=0 uploads=0\nLIGHTING_FINAL lamp=0 rig=0 uploads=0 rebuilds=0\nFEEDBACK_FINAL marks=0 fx=0 sound_starts=0 jet_grains=0 world_open=0\nFRAMES=21 MINED=0 GL_ERRORS=0\n",
+    "GL_VERSION=1.4 Mesa 25.0.7-2+deb13u1\nGL_RENDERER=llvmpipe (LLVM 19.1.7, 256 bits)\nPOINTER_BITS=64\nFRONTEND=choose\nFRONTEND=title\nSETTINGS=home\nSETTINGS=graphics\nINTERNAL_RESOLUTION=800x450 REQUESTED=800x450 VIEWPORT=960x540 VIEW_OFFSET=0,0 PANORAMA_UPLOADS=0 HORIZON_BANDS=0\nPRAIRIE_FINAL groups=0 active=0 hidden=0 draws=0\nSAILS_FINAL enabled=0 birds=0 perched=0 draws=0\nACTION_SOUND_FINAL hoof=0 wings=0 minerals=0 access=0 pack=0 tones=0\nBOOK_FINAL known=0 unread=0 open=0 logs=0 pages=0\nRELIEF_FINAL enabled=0 anchors=0 draws=0 uploads=0\nLIGHTING_FINAL lamp=0 rig=0 uploads=0 rebuilds=0\nFEEDBACK_FINAL marks=0 fx=0 sound_starts=0 jet_grains=0 world_open=0\nFRAMES=58 MINED=0 GL_ERRORS=0\n",
+    "GL_VERSION=1.4 Mesa 25.0.7-2+deb13u1\nGL_RENDERER=llvmpipe (LLVM 19.1.7, 256 bits)\nPOINTER_BITS=64\nFRONTEND=choose\nFRONTEND=title\nINTERNAL_RESOLUTION=800x450 REQUESTED=800x450 VIEWPORT=960x540 VIEW_OFFSET=0,0 PANORAMA_UPLOADS=0 HORIZON_BANDS=0\nPRAIRIE_FINAL groups=0 active=0 hidden=0 draws=0\nSAILS_FINAL enabled=0 birds=0 perched=0 draws=0\nACTION_SOUND_FINAL hoof=0 wings=0 minerals=0 access=0 pack=0 tones=0\nBOOK_FINAL known=0 unread=0 open=0 logs=0 pages=0\nRELIEF_FINAL enabled=0 anchors=0 draws=0 uploads=0\nLIGHTING_FINAL lamp=0 rig=0 uploads=0 rebuilds=0\nFEEDBACK_FINAL marks=0 fx=0 sound_starts=0 jet_grains=0 world_open=0\nFRAMES=22 MINED=0 GL_ERRORS=0\n"
+  ]
+}

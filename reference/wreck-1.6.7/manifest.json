@@ -1,0 +1,20 @@
+{
+  "authority": "unmodified original1.6.7 orbital_wreck and orbital vestige_chest; catalog systems from original makeSystem, synthetic empty/single-kind host cases identified; no flight/render/App/touch",
+  "counts": {
+    "hosts": 1440,
+    "make": 6912,
+    "signals": 2048,
+    "restore": 3072,
+    "radio": 512,
+    "sequences": 64
+  },
+  "actionSteps": 3712,
+  "hashes": {
+    "hosts": "eee666abe14211857d41d9e584d87f9b4661a14d6e8cb90791a8eff7f5d988c9",
+    "make": "e57bbcff5f8010373d1c41b49f60c3c82df960e3173ba0a8b8f8ab267dd0e780",
+    "signals": "7103296a1f127694fd3f1e27091ce4c42276db3f12c61c9ac8159ae6bde9b049",
+    "restore": "a4b769e4bb492867165d291e127b9c2cac6359fe5b692aebbc49e64d8039406d",
+    "radio": "a1c036428670420278294cce2183e71319cacda5113cf80d4e848c48979724d8",
+    "sequences": "4e06c962e0ea2ba397e7670e7cb331073f8572623a20b8df5b5de4fd39bdd6c9"
+  }
+}

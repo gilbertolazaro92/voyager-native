@@ -1,0 +1,36 @@
+{
+  "source_sha256": "8f9a077ff6650892aed59c99261fb6a7c98b2f87ecba949f30d572c1df6bbeaa",
+  "origin": [
+    111,
+    130
+  ],
+  "panel": [
+    39,
+    31,
+    402,
+    208
+  ],
+  "back": {
+    "x": 355,
+    "y": 216,
+    "w": 78,
+    "h": 18,
+    "s": "B: back"
+  },
+  "arcs": [
+    [
+      99,
+      134,
+      7,
+      "#24394a"
+    ],
+    [
+      123,
+      134,
+      7,
+      "#24394a"
+    ]
+  ],
+  "rectangle_count": 14,
+  "notes": "Exact original geometry and palette. Native rows explicitly adapted to supported PC actions. Pixel ellipse is native; no claim of Canvas circle antialias equivalence."
+}

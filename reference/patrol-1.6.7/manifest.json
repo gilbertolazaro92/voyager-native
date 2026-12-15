@@ -1,0 +1,11 @@
+{
+  "authority": "Unmodified original1.6.7 patrol/field_combat/robot_response/wheel_art through VM build-only",
+  "rosterWorlds": 40,
+  "encounterSteps": 12800,
+  "wheelFrames": 360,
+  "aimCases": 2400,
+  "files": {
+    "trace.txt.gz": "ff23b26812a5c8addad1adb4ecdad95743aaa3fab73ae12a5f08a18e00d3b8a6",
+    "wheels.rgba.gz": "22526690aa1e52f34436a0339fa8cccfbad2404db83ae2906d00f280c5c828cc"
+  }
+}

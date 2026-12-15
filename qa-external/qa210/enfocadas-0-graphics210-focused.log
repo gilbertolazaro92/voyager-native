@@ -1,0 +1,22 @@
+cpu-build exit=0 seconds=20.968  
+cpu exit=0 seconds=1.487 GRAPHICS210_CONSUMERS_PASS background_frames=648 weather_cases=72 terrain_frames=12
+GRAPHICS210_CPU_PASS checks=1057 bits=64
+ 
+i686-build exit=0 seconds=21.766  
+i686 exit=0 seconds=16.775 GRAPHICS210_CONSUMERS_PASS background_frames=648 weather_cases=72 terrain_frames=12
+GRAPHICS210_CPU_PASS checks=1057 bits=32
+ 
+san-build exit=0 seconds=38.382  
+san exit=0 seconds=6.153 GRAPHICS210_CONSUMERS_PASS background_frames=648 weather_cases=72 terrain_frames=12
+GRAPHICS210_CPU_PASS checks=1057 bits=64
+ 
+app-syntax exit=0 seconds=14.86  
+sdl-build exit=0 seconds=104.825  
+sdl exit=0 seconds=7.587 VOYAGER Autoguardado independiente confirmado
+VOYAGER Cannot create /home/user/.cache/voyager-round-close/210-f7y30jmw/graphics210-focused/cases/config/voyager-native-prototype/graphics-effects.txt.tmp.10135
+VOYAGER Autoguardado independiente confirmado
+VOYAGER Guardado confirmado
+GRAPHICS210_SDL_PASS checks=300 differential_frames=36 GL_ERRORS=0
+ 
+ui203-build exit=0 seconds=95.834  
+GRAPHICS210_FOCUSED_PASS

@@ -1,0 +1,11 @@
+{
+  "source": {
+    "reference/original-1.6.11/src/game/scene_game.js": "28e177032e9e8051b365ccb7e4d23a55a90645c77978f1875c24f035d40917cc"
+  },
+  "files": {
+    "timing.txt": "f1c7244c90bc8720c3969fa205b5f99722ee0da73aac2e67923dd6131e89280a"
+  },
+  "cases": 4,
+  "ticks": 303,
+  "scope": "verbatim updateViaje, local leg with no ticket/contact; services/routes/combat/crew checkpoints excluded"
+}

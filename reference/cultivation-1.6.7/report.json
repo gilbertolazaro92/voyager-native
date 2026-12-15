@@ -1,0 +1,17 @@
+{
+  "planting": 12000,
+  "growth": 18000,
+  "reference": "Unmodified original world.js Planet.prototype.plantar/updateTrees; fixture geometry/biomes/occupancy; actual original makeRng. No browser or art adapters.",
+  "method_sha256": {
+    "plantar": "99dff52509c823e06709310713a77a1337d743baf948112d7ee94c85852f4012",
+    "updateTrees": "c9c2fd44756a07c8232fa79e0ed018aeb75130e296a7f3fd4e3e9f9cb94a1b85"
+  },
+  "source_sha256": {
+    "world.js": "0d554bff6b2a2009c1ae54e277664771fb354390dda009dd4e0de1723a3d5255",
+    "util.js": "9c5394c6c56571ada18e04623602a2a2bea1bac15c2c2545968222419758e818"
+  },
+  "corpus_sha256": {
+    "planting.gz": "1feb9106a968357181b5f6b625847c5d2ebaeb76720f5c77133e5b947d54974b",
+    "growth.gz": "58434e977239097959cdd151219749ea6d80d124add651fd64865ad136f400c1"
+  }
+}

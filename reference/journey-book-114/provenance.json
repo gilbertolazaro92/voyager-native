@@ -1,0 +1,9 @@
+{
+  "originals": {
+    "inventory.js": "a0448a7dd95e4794139f4666693d5da72d9d0673f1ea7d6fbe0b4ef531b60484",
+    "cabinet.js": "ccffbe0b4efa5b7b5879336c5262760559bd577cee4c3972c7b88f54210efc2a",
+    "cabinet_ui.js": "f59f5e0b4151dd9619c6e355ba28d911798ead245a921b9355c800268276cae1"
+  },
+  "oracle_sha256": "50d5048c2b7b0b3ef428c02bf830154204eaf89c9584170b829e7254c32f7dd6",
+  "scope": "600 original model steps + all19 original bilingual wikiUse strings by names; import/export wrapping only, original sources unchanged. No original historical corpus regeneration or browser runtime."
+}

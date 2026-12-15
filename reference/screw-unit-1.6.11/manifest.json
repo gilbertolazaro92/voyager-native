@@ -1,0 +1,19 @@
+{
+  "authority": "Unmodified original1.6.11 field_combat.ScrewUnit/shotLimit + util; whole source evaluated, other dependencies denied except numeric TILE16 for unused ZONE constant. No ballistics/World/UI/combat scene.",
+  "counts": {
+    "construct": 8192,
+    "trace": 256,
+    "fitSave": 16
+  },
+  "rows": 8464,
+  "ticks": 76288,
+  "fits": 1536,
+  "fires": 12303,
+  "source": {
+    "field_combat.js": "f38899e8026a6d875cdb70172dfd07fdc21a9a486977745e62f29f23b47dd91d",
+    "util.js": "9c5394c6c56571ada18e04623602a2a2bea1bac15c2c2545968222419758e818"
+  },
+  "files": {
+    "vectors.jsonl.gz": "367124ba0853c13cf983e49b8bdc80ffeb9e25835dabdd01e17c75081dfe9b70"
+  }
+}

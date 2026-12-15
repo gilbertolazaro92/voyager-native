@@ -1,0 +1,26 @@
+{
+  "worlds": 34,
+  "anchors": 3624,
+  "queries": 1480,
+  "visible_parts": 11017,
+  "atlas_sheets": 480,
+  "atlas_parts": 720,
+  "atlas_pixels": 184320,
+  "atlas_storage_bytes": 1048576,
+  "source_sha256": {
+    "game/cave_relief.js": "4a6c8ce0e8cff6a27c376a5ceb761c46ffb04597fdff9568e3fb0676b3dbe5e4",
+    "game/cave_relief_art.js": "86b2095ac104d8ec8c2e58120e44958e99a226f226ba19581987d395086196a4",
+    "game/grotto_drip.js": "af689eaf1c8d6dba5d1d4f3a5f00b8e449fb551b81fb62a2edcf61d6552256f1",
+    "game/headlamp.js": "96a5db5a88de2c0ca40f226b18c4df0a1e8b1fe8be0e4e01ff3ea3f443896cad",
+    "game/land_ink.js": "2b66d66bcc52f2cc0a48d2dfffb1fa151d22409f3a5ebc70779c9d2dfdc39c72",
+    "game/eva_model.js": "f5e25b2ce1e2323465c3a93436fd53eef7989ac91e04dcabeea1debe0cc812db",
+    "game/util.js": "9c5394c6c56571ada18e04623602a2a2bea1bac15c2c2545968222419758e818",
+    "game/world.js": "0d554bff6b2a2009c1ae54e277664771fb354390dda009dd4e0de1723a3d5255"
+  },
+  "corpus_sha256": {
+    "trace.gz": "0e9b5c575b4c575a73a36db07ef6c552cab920e520a0ba96e4db790552e62776",
+    "atlas.gz": "ee82d7d234dab0b20123f38531fc0876000af26718f1bdea35b86970dec83178",
+    "policy.txt": "f34a9bf81b7c81b8b249e53c64c961f1d186e0a3e27abe659754d273e8a0b26f"
+  },
+  "notes": "Original map/relief/hash/visibility/drawing code. Only export of private tileSheet added for capture. No grotto lip or dome structure in native map yet. Oracle worlds generated separately from native."
+}

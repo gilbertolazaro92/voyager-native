@@ -1,0 +1,34 @@
+{
+  "crown_cases": 192,
+  "scenarios": 12,
+  "steps": 28800,
+  "bird_snapshots": 115200,
+  "poses": 896,
+  "pixels": 5505024,
+  "modes": [
+    "descenso",
+    "planeo",
+    "posada",
+    "traslado"
+  ],
+  "reasons": [
+    "descanso",
+    "lluvia"
+  ],
+  "tree_contacts": 8489,
+  "ground_contacts": 73797,
+  "source_sha256": {
+    "game/sail_route.js": "814a1c4765601eb24791c4b4819227208c4c6e0d79438a6e8fed856b92dc5e60",
+    "game/prairie_sites.js": "17fa829c3b3e6c1aa3131614c7e620f5f26646b01387a4e3ba20f63484390e7e",
+    "game/prairie_art.js": "c2499aa0a775db22433352a4bab58f5c94f60f94a546417f6334bd235c8fc632",
+    "game/prairie_life.js": "ecb3d31ed5993458c536d804dcc8146e4a2da63195a9a33cfd7bc9eaac1927bb",
+    "game/land_flora.js": "06852e84c415ad0b95c316e2de4c7dbedb4dac69f0ef033afdbda8f563f68b48"
+  },
+  "corpus_sha256": {
+    "crowns.txt": "1405c992c7bf4f8d330665793049a09e656362bdbdbd0ab2c4f76df82e0e3b68",
+    "routes.gz": "4a17682c7fa22f046e25e12b4ec23d72ad62b089b16669d83928eba4c3c9145e",
+    "art.txt": "90d64c17f2d2c6e4b9bacde4849b1bd1ec61323c6f7253b1bfb6878f321399d9",
+    "rgba.gz": "a7e768b4ebf5e20f72b884c83ef183a78b39284e7a774a10e94d41bf5f8e95d9"
+  },
+  "notes": "Original sail_route/crown/velaria. Full physical offscreen routes;2groups/4birds. Cut/plant/growth/mine/EVA/rain/base branches. No playable habitat or flight implied by optional fixture inputs. Original untouched; field_combat/night/livery stubs only as documented031."
+}

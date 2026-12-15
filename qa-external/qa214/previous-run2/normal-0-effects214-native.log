@@ -1,0 +1,11 @@
+effects-build exit=0 seconds=12.583  
+effects exit=0 seconds=0.013 EFFECTS214_CPU_PASS checks=783 bits=64 noheap=1
+ 
+ui203-build exit=0 seconds=71.922  
+ui203-regression exit=0 seconds=24.432 UI203_CPU_PASS checks=3538 pointerBits=64
+ 
+settings-build exit=0 seconds=16.276  
+settings-regression exit=0 seconds=0.027 WIND_PREVIEW_STOPPED=1
+PASS 789 settings/audio/view checks, 64-bit; original mixer/zoom vectors; wind PCM max error=0 over 41895 mono samples.
+ 
+EFFECTS214_NATIVE_PASS

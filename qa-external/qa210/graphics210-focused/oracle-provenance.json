@@ -1,0 +1,13 @@
+{
+  "baseline": "20444f78832bc47b72b1ef344d0100d0cc8539b5",
+  "literal209_sha256": {
+    "journey_background.hpp": "6dc33a7575ceac8e7c84160cd19a449884ec27907838b4197f49e90386669ff0",
+    "journey_terrain.hpp": "b65750ece48f2f791e5e1f36c67345706f608def3945f3d6605bab7bdf2f7084",
+    "weather.hpp": "69eeff0c00fdd36ba72879cccb47272be2ec25bf76c453aa6cad2699cd3912be",
+    "journey_terrain_gl.hpp": "2af34e4cf99cdc8060c7518f6625c6e353071cecdcdb556d894a2445a7b7b702",
+    "journey_clouds_gl.hpp": "816d8bc88f6d9097a6624182d2dc4daabc102cef8c87a9263396110ed46a1f8e",
+    "journey_environment.hpp": "8bdf8df1a182ecd9faed515f9fb2c3f1aa3f98cdd7ae2047cded459ae1328b72",
+    "journey_host.hpp": "575d4dac2ef9729c5c596cd94da56487a3d60ca8161bbbfad697a06530dbf7a1"
+  },
+  "adaptation": "Only class/namespace identifiers and extracted environment struct; historical defaults are not regenerated with new profiles."
+}

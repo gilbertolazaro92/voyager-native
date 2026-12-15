@@ -1,0 +1,12 @@
+{
+  "version": "0.38.0",
+  "bytes": 22621434,
+  "members": 725,
+  "sha256": "9cc9aeb4bbb02b1ceba3da7c42d39660598f3641cbd666a5cdfd25b9ac6b2221",
+  "CRC": "PASS",
+  "all_members_identical": "PASS",
+  "forced_i686_rebuild": "BYTE_IDENTICAL",
+  "extraction_CPU_i686": "44749checks PASS",
+  "extraction_App_i686": "47checks/10frames GL0 PASS",
+  "explicit_game_normal_scorched_intro_32_64": "6smokes GL0 PASS"
+}

@@ -1,0 +1,13 @@
+{
+  "steps": 7200,
+  "rigScalars": 403200,
+  "flameRoots": 4172,
+  "paintOperations": 694350,
+  "sootPixels": 1444,
+  "source": "Unmodified original eva_model/scorch/scorch_art via build-time VM; no runtime JS",
+  "files": {
+    "soot.rgba.gz": "893dea10f5a9697ac93c59ede5addda27816920c4ef5af8799e087c157d041d4",
+    "trace.txt.gz": "bd0f2545e621aa1bce61e49a8ec41b698fb05fd244bf844f15f1ae283eb97fed"
+  },
+  "stamp_header": "fb8a935591ebadd7790362c3e74e55db293405195ee40bd94cf26f0c00597a35"
+}

@@ -1,0 +1,46 @@
+title-app-build exit=0 seconds=54.39  
+actual-title-app exit=0 seconds=0.51 FRONTEND=choose
+FRONTEND=title
+FRONTEND=title
+FRONTEND=play
+FRONTEND=play
+FRONTEND=film
+FRONTEND=title
+FRONTEND=play
+FRONTEND=title
+FRONTEND=title
+FRONTEND=title
+FRONTEND=play
+FRONTEND=play
+FRONTEND=film
+FRONTEND=title
+FRONTEND=play
+FRONTEND=title
+UI205_TITLE_APP_PASS checks=31539 GL_ERRORS=0
+ 
+host-build exit=0 seconds=56.05  
+save-resume-selene203 exit=0 seconds=69.23 VOYAGER PUESTO SELENE DESCUBIERTO
+VOYAGER Autoguardado independiente confirmado
+VOYAGER Partida guardada en ranura
+VOYAGER Partida cargada de ranura
+VOYAGER Autoguardado independiente confirmado
+VOYAGER Autoguardado independiente confirmado
+VOYAGER Partida cargada de ranura
+VOYAGER Guardado confirmado
+VOYAGER Autoguardado independiente confirmado
+VOYAGER Partida cargada de ranura
+VOYAGER PUESTO SELENE DESCUBIERTO
+VOYAGER Guardado confirmado
+VOYAGER Guardado confirmado
+VOYAGER Autoguardado independiente confirmado
+VOYAGER Autoguardado independiente confirmado
+VOYAGER PUESTO SELENE DESCUBIERTO
+VOYAGER FALTA 1 CRISTAL: BUSCA AL OESTE
+VOYAGER Autoguardado independiente confirmado
+VOYAGER Autoguardado independiente confirmado
+VOYAGER SELENE: BALIZA EN LINEA
+VOYAGER Guardado confirmado
+VOYAGER Autoguardado independiente confirmado
+UI203_SDL_HOST_PASS checks=1492 GL_ERRORS=0
+ 
+UI205_SDL_PASS

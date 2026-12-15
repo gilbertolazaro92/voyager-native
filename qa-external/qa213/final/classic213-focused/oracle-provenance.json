@@ -1,0 +1,11 @@
+{
+  "baseline": "4d8d9d385e7e3ab05288d1842784bb2e86134044",
+  "literal212_sha256": {
+    "main.cpp": "7d5a39ec18cb89acc869de1026c12b263d1707fd4ddb8636b190c180e7f470b9",
+    "visual_renderer.hpp": "ef8122cf22f12595345b8b19316adda83316e97a48298fe0c824c1651e0cbd0d",
+    "native_background.hpp": "9af68b64a525904d20e2f9302fc278fa5eedd29097ad9ad736cbd69ac41248e1",
+    "flora_spatial_index.hpp": "17abd185bedf26a6831cd3a893da42aeff4ae157e86062817d7db80a25c6777a"
+  },
+  "SDL_reference": "Literal sky+foliage212 methods inherited unchanged image/terrain helpers; complete entry212 has literal visual_renderer212; all other src/tests/assets audited literal212 except version/context/current SceneArt",
+  "CPU_reference": "Unchanged background::sky212 and independent flat original-order flora loop"
+}

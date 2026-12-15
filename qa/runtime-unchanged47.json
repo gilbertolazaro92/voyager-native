@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "runtime": "047 delivery contains closed046 executable behavior; no new playable encounter",
+  "executables": {
+    "bin/voyager-native": {
+      "sha256": "4eb98d08c64e77b5c4a5808af6ba5f5ec3e9a40c096bf3c65e2dd154b390e688",
+      "closed046_sha256": "4eb98d08c64e77b5c4a5808af6ba5f5ec3e9a40c096bf3c65e2dd154b390e688",
+      "comparison": "BYTE_IDENTICAL"
+    },
+    "bin/voyager-native-i686": {
+      "sha256": "18c53333a29295ac359ba05685f67e940683ad9129281a73320b22ae31c714b2",
+      "closed046_sha256": "18c53333a29295ac359ba05685f67e940683ad9129281a73320b22ae31c714b2",
+      "comparison": "BYTE_IDENTICAL"
+    }
+  }
+}

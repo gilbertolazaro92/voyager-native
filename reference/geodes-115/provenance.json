@@ -1,0 +1,13 @@
+{
+  "originals": {
+    "util.js": "9c5394c6c56571ada18e04623602a2a2bea1bac15c2c2545968222419758e818",
+    "surface_extent.js": "447f91ffef556c599aa4b99bee7cc6ea6abd69d6da10bb8d3519dd04967e2952",
+    "eva_model.js": "f5e25b2ce1e2323465c3a93436fd53eef7989ac91e04dcabeea1debe0cc812db",
+    "vesperite.js": "0f27e427c8120c0b0d216937babe148f1a0c0607ae185da0bb29c90b1e3599f3",
+    "land_strata.js": "b94084edf7c1456eadc2d9ee29be0ed313f6fb021d2c3c4f7ffbd79dade308fa",
+    "mining.js": "19226e0f3bb6b94b11cfaebc2bc81f38bc6d53dc007fdbad240cbc6277d4d04e",
+    "sound_events.js": "5952afff5da55397721a168d13b1100f4d4e64fbe23266f4bb97fae66b4ba147"
+  },
+  "oracle_sha256": "904942decba2e6eb805fdff1bf1f55397d916ca284e2f21d7a6cf11f71985f27",
+  "scope": "128 fixed synthetic natural-wall input recipes, all original seed outputs and facet boundaries;12 complete original art raster rectangle streams. Native world generation is not the oracle. Import/export wrappers only, no original edits. No claim of full fieldLayout order parity."
+}

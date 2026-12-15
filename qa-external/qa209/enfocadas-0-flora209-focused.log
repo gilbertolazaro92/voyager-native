@@ -1,0 +1,22 @@
+cpu-build exit=0 seconds=24.949  
+cpu exit=0 seconds=0.145 INDEX207 OOM_positions=7 bytes_per_entity_derived=12+candidate8 max_buckets=65536
+RENDER207 command_frames=72 exact206=1
+FLORA209_FALLBACK_PASS hit_queries=400 undermine_fault_positions=24 full_render_commands=11420 callbacks_never_replayed=1
+FLORA209_CPU_PASS checks=403741 bits=64
+ 
+i686-build exit=0 seconds=25.959  
+i686 exit=0 seconds=0.428 INDEX207 OOM_positions=7 bytes_per_entity_derived=12+candidate8 max_buckets=65536
+RENDER207 command_frames=72 exact206=1
+FLORA209_FALLBACK_PASS hit_queries=400 undermine_fault_positions=24 full_render_commands=11420 callbacks_never_replayed=1
+FLORA209_CPU_PASS checks=403741 bits=32
+ 
+san-build exit=0 seconds=44.076  
+san exit=0 seconds=0.68 INDEX207 OOM_positions=7 bytes_per_entity_derived=12+candidate8 max_buckets=65536
+RENDER207 command_frames=72 exact206=1
+FLORA209_FALLBACK_PASS hit_queries=400 undermine_fault_positions=24 full_render_commands=11420 callbacks_never_replayed=1
+FLORA209_CPU_PASS checks=403741 bits=64
+ 
+sdl-build exit=0 seconds=111.451  
+sdl exit=0 seconds=2.134 DIAGNOSTICS208_SDL_PASS checks=76 differential_frames=18 GL_ERRORS=0
+ 
+FLORA209_FOCUSED_PASS

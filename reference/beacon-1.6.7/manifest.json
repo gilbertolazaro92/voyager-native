@@ -1,0 +1,18 @@
+{
+  "authority": "unmodified original1.6.7 ice_beacon.js; explicit fresh surface snapshots, no full water/lava visit construction; synthetic crowd modes18/30/31 identified; no forced Sol host policy",
+  "bodies": 177,
+  "placementCases": 5664,
+  "naturalFound": 110,
+  "positivePlacements": 1210,
+  "loaded": 550,
+  "geometryBodies": 110,
+  "geometryQueries": 21450,
+  "actionSequences": 24,
+  "weatherCases": 16,
+  "hashes": {
+    "placements": "4c6ba5e25c14b7fb91f8c7b8f0b5db7e2dc5b7d4bec9f26d0f1e3c0a1c6ba4fa",
+    "geometry": "dd2dab9d93b1068a1e7f4b61579c68a5f432aa19f3bfca006717ff9c709e8d18",
+    "actions": "ca2bf32ce179da93846194b58af7d06cc630e612d0f0d4b5250bdf419754a927",
+    "weather": "5ca25783a67693aed5e2702541156fffcadb4c206f540dc0475dec6c9ee4251a"
+  }
+}

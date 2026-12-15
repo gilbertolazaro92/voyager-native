@@ -1,0 +1,31 @@
+{
+  "scope": "Four original systems: all selectable natural origins, exact order/seed/name/type/kind/width/risk. No claim of full fieldLayout or terrain-generation parity.",
+  "oracle_sha256": "5bb17b2aab20ae8cfbb30cf7485b75ff064da753d83750d8a6acec9ba0155de4",
+  "originals": {
+    "reference/original-1.6.14/src/game/starsystem.js": "60be09ca80209da0c6be6ce875e43c76d7f7642467b51d952d66196123dc9a24",
+    "reference/original-1.6.14/src/game/util.js": "9c5394c6c56571ada18e04623602a2a2bea1bac15c2c2545968222419758e818",
+    "reference/original-1.6.14/src/game/celestial.js": "a247427a90674d7a2bec8b22bec00268276bb55770bc065e813ea3e1e89c7b1d",
+    "reference/original-1.6.14/src/game/orbital_climate.js": "e1387e34f4240597b0e683fd9ba0bd46d9d10aaa90aa356a89c9be9b0a986ebd",
+    "reference/original-1.6.14/src/game/patrol.js": "cd3d9ec5e0835c65da05738c95bf53bee05ecd6f3d9bf3d874e83fe2c79509c5",
+    "reference/original-1.6.14/src/game/fortress.js": "502a93efeb3a4de1b4047be31b4f231997d89e77a961cdbb50681cb87de8f24d",
+    "reference/original-1.6.14/src/game/yard_plan.js": "c63e6d4c90a590ac690d14920c80c81488c33f51314ffb579fd1614a596b2e07",
+    "reference/original-1.6.14/src/game/world.js": "ef69d28736a74600aabe9acd7a24fb4a06e7d8f8837cd4db04579dcd40dfcd64",
+    "reference/original-1.6.14/src/game/assets.js": "e7bf594ba6a772dc5edf03f6398f59a63af869a19a43ce2568124a652e6cfcc8",
+    "reference/original-1.6.14/src/game/robot_response.js": "5aa9e0bca64c085e9bab4abec2f4770ab8b4926d56ee2f93dd12d8ba26b8da8c",
+    "reference/original-1.6.14/src/game/sound_events.js": "5952afff5da55397721a168d13b1100f4d4e64fbe23266f4bb97fae66b4ba147",
+    "reference/original-1.6.14/src/game/field_combat.js": "f38899e8026a6d875cdb70172dfd07fdc21a9a486977745e62f29f23b47dd91d",
+    "reference/original-1.6.14/src/game/probe_art.js": "03288ae7504245bb6a3be0d0b108a16cc3811ce9441cba50aad0147fd04271ae",
+    "reference/original-1.6.14/src/game/wheel_art.js": "0fd36e7298b764a9b8acdee8b491462d08cd9c59bde1256129623bc388bbc6a0",
+    "reference/original-1.6.14/src/game/land_ink.js": "2b66d66bcc52f2cc0a48d2dfffb1fa151d22409f3a5ebc70779c9d2dfdc39c72",
+    "reference/original-1.6.14/src/game/fort_ground.js": "c27006948269ca0185a8ed8f7b9cadabb8ba301022da4f85a0e78346ba867e78",
+    "reference/original-1.6.14/src/game/foot_aim.js": "1375ce6694e7557edbbc45ac24f82efc9e74d5bed70307e6902fba8f6a3528d6",
+    "reference/original-1.6.14/src/game/eva_model.js": "f5e25b2ce1e2323465c3a93436fd53eef7989ac91e04dcabeea1debe0cc812db",
+    "reference/original-1.6.14/src/game/tool.js": "9a05554e151f288b2fd0a2d858b165c7d97d54e85adc65be99def1ed5676a45c",
+    "reference/original-1.6.14/src/game/salvage.js": "1a8d868a1447fb78f3f017a1454da21134f1beb7bccf7bbc3204ce6cc1c41c0e",
+    "reference/original-1.6.14/src/game/equipment_ink.js": "09399cf415a98e3cf4705ab5eed9dd2dd028eae6dc0285934f35ac3809b308ee",
+    "reference/original-1.6.14/src/game/pilot_livery.js": "fc3b7d104294b0cb27b87f54e74e3f5125561bd1c73b357ecacabae84688d5b1",
+    "reference/original-1.6.14/src/game/metal_loot.js": "ad9b2901aa8d31f6d032ae824c6224716351fa8c5928bc893224a7f703a8ac57",
+    "reference/original-1.6.14/src/game/pack_icons.js": "f7ca5c50e354e533a300fd94a5871112cc5155949cf9a2c59765150e8959dabe",
+    "reference/original-1.6.14/src/game/expedition_log.js": "bb3d7e9c686b4eb80e46e022b9d0de06670eea6b1522f67af8e5a39993dd3867"
+  }
+}

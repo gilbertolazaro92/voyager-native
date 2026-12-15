@@ -1,0 +1,2 @@
+PACING211_CLOCKS_PASS oracle_rows=28800 fixed_step60=1 cap_stall_3=1
+PACING211_CPU_PASS checks=86471 bits=64

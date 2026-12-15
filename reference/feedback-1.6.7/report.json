@@ -1,0 +1,47 @@
+{
+  "cues": [
+    "bootSoil",
+    "bootSand",
+    "bootSnow",
+    "bootRock",
+    "bootMetal",
+    "jump",
+    "land",
+    "jetOn",
+    "jetOff",
+    "jetDry",
+    "jet",
+    "windPass",
+    "rainBeads",
+    "rainSplash",
+    "rainPair",
+    "sandSkips",
+    "sandScatter",
+    "sandTap",
+    "snowFold",
+    "snowTouch",
+    "snowPair",
+    "ashFlake",
+    "ashSplit",
+    "ashTick",
+    "icePearl",
+    "iceGlints",
+    "iceChip",
+    "dustTouch",
+    "dustBrush",
+    "dustSkip"
+  ],
+  "steps": 1200,
+  "source_sha256": {
+    "game/boot_trail.js": "545e59a93ef8c23535851b772475ccabc35f47f546bddf386665dacd347a1036",
+    "game/actor_fx.js": "10015f076c849015f9ad2675513f391449368218218098ad10da5320ce78678e",
+    "core/foley_bank.js": "bb0a2435cb20d56a8247e557f8cf6f0bbc949eed3de6aab9568fbbcf693961bf",
+    "game/soundscape.js": "2531997097e036294cc6f0d5eca277760ce86e4f99de0bb0caa755fa0f76b604"
+  },
+  "corpus_sha256": {
+    "pcm.gz": "f3c7d6fd3d76857bab93a9ebc340f0bed50d48e18ee1a493d419a4daae0e46e9",
+    "trace.gz": "3cd829e802feb295fdd122f87b9a6545882d6187609b1c323e01ea657595b030",
+    "sound.gz": "4f93b479c08089b6bcad53f9c31d25282da7ab1b4bccfbeead9880e763e7794f"
+  },
+  "notes": "Original BootTrail/ActorFX methods. World fixture and seeded Math.random injected; no browser/canvas dependency. PCM from original synthFoley, float32."
+}

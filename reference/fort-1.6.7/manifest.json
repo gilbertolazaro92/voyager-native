@@ -1,0 +1,19 @@
+{
+  "authority": "unmodified original1.6.7 fort_inside/fort_watch and fort chest moveBox; no fortAutoClear shortcut; plans from original makeFortress with explicit fixture mutations; no YardVisit/App integration",
+  "counts": {
+    "policies": 4096,
+    "plans": 512,
+    "records": 4096,
+    "sequences": 96,
+    "loot": 96
+  },
+  "combatSteps": 15360,
+  "lootSteps": 1728,
+  "hashes": {
+    "policies": "0a26ba0a9258bc789b090a9e189e3e43b7c9f418b56e0b3126ab3c9dc4590d2c",
+    "plans": "596fa0415d5d70c15e62a380e09e25f41ef8b5306f3360fc662b2f1a36c540b4",
+    "records": "4a7d19a33a14204e35712b424a370ff4c97ddeff00504031f87b87c6c39cea24",
+    "sequences": "c83130fc7245f7ae6b26356a1bfc2f520e8e24735ca18fa451c91d10cf78f40c",
+    "loot": "79da556e6c8483fcb831a3c3b6f61aaa201ef2971242367dcd32ee84bc25a505"
+  }
+}

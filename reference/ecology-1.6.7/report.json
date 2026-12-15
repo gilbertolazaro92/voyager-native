@@ -1,0 +1,21 @@
+{
+  "operations": 6000,
+  "hits": 12000,
+  "reference": "Exact original scene method bodies + vegetation.js/inventory.js/util.js; explicit targets and UI/audio stubs. Original makeRng supplies Math.random samples. No source modification.",
+  "method_sha256": {
+    "chopTree": "595f4a127b7761215a474ae6ad46ef26b4b9f66196cdbd7bd78ebd626450e4a5",
+    "recogerPlanta": "e45157e3e9077d23181a577f4b565e34dcfa105ac41113feb88a656ff7006866",
+    "derribarSinSuelo": "ea1a3b248ba143334d985956003084b5f69856494ffe32bfaaa637a22472a5b8"
+  },
+  "source_sha256": {
+    "scene_game.js": "648c8ed37c41d4a0d7d8e642b7cf2af18fa1b09a1b95bbf576a472fe70c5bf2d",
+    "vegetation.js": "56934e218ae69630d1dbaa897e902eae4fa664962c41554434a0a24d37852f24",
+    "land_flora.js": "06852e84c415ad0b95c316e2de4c7dbedb4dac69f0ef033afdbda8f563f68b48",
+    "inventory.js": "4c0e64e4c222fe04f9801655e4a6fa9bcb8bbcdc0cf73875f2d57de99ac5d820",
+    "util.js": "9c5394c6c56571ada18e04623602a2a2bea1bac15c2c2545968222419758e818"
+  },
+  "corpus_sha256": {
+    "operations.gz": "6cbffd2772a237d169e5f47d82e282156e6457959452527de226237d6e4cbdeb",
+    "hits.gz": "ad6b5557c5a1b1abef4c453099d9c2e810ef47090e076cee46faf1a717e51da8"
+  }
+}

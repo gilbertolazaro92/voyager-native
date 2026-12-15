@@ -1,0 +1,12 @@
+{
+  "version": "0.48.0",
+  "note": "native read-only CLI added; existing App/gameplay source loop unchanged, not a byte-identical executable claim",
+  "executables": {
+    "bin/voyager-native": {
+      "sha256": "d4ebd5a7165020ec432a18fb92b6bd8d42a3e3a41520f0418cf330e3a1fa5a4d"
+    },
+    "bin/voyager-native-i686": {
+      "sha256": "1877efd3e8e6530c3ab52df90407145de7a97046229be7f3f92f23fd4264c383"
+    }
+  }
+}

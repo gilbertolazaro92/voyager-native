@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "native_methods": "sky/sun/clouds exact bodies; only signatures and RGB-alpha adapter introduced",
+  "strata": "only World* to const World*, no algorithm or layout modification",
+  "model_archive_generation": "listed mechanical/persistence/landscape/atmosphere owners unchanged",
+  "legacy_cases": 900,
+  "original_full_scene_parity": false,
+  "historical_atmosphere_generation_corpus": "NOT_RUN absent at baseline; not regenerated",
+  "old_native_renderer_sha256": "08c5d9f47ab8b1826fc777d2a7969ceccb2bdc7d52691e09ac518acec12c0123",
+  "shared_commands_sha256": "9af68b64a525904d20e2f9302fc278fa5eedd29097ad9ad736cbd69ac41248e1"
+}

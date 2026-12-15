@@ -1,0 +1,27 @@
+cpu-build exit=0 seconds=33.562  
+cpu exit=0 seconds=0.995 CONTEXT206 stats_builds=4215 hits=8030 bytes=8248 zero_valid_allocations=1
+SKY206 stats_builds=4501 hits=4501 bytes=504 zero_valid_allocations=1
+BACKGROUND206 differential_frames=324 COMMANDS_EXACT=1
+CACHE206_CPU_BENCH mode=0 calls=30000 median_ms=51.4288 old_over_new=1
+CACHE206_CPU_BENCH mode=1 calls=30000 median_ms=32.5162 old_over_new=1.58164
+CACHE206_CPU_BENCH mode=2 calls=30000 median_ms=4.24114 old_over_new=12.1262
+CACHE206_CPU_BENCH mode=3 calls=30000 median_ms=8.52784 old_over_new=6.0307
+CACHE206_CPU_PASS checks=25758 bits=64
+ 
+i686-build exit=0 seconds=33.416  
+i686 exit=0 seconds=5.587 CONTEXT206 stats_builds=4215 hits=8030 bytes=8240 zero_valid_allocations=1
+SKY206 stats_builds=4501 hits=4501 bytes=500 zero_valid_allocations=1
+BACKGROUND206 differential_frames=324 COMMANDS_EXACT=1
+CACHE206_CPU_PASS checks=25758 bits=32
+ 
+san-build exit=0 seconds=51.685  
+san exit=0 seconds=2.927 CONTEXT206 stats_builds=4215 hits=8030 bytes=8248 zero_valid_allocations=1
+SKY206 stats_builds=4501 hits=4501 bytes=504 zero_valid_allocations=1
+BACKGROUND206 differential_frames=324 COMMANDS_EXACT=1
+CACHE206_CPU_PASS checks=25758 bits=64
+ 
+sdl-build exit=0 seconds=215.842  
+sdl exit=0 seconds=24.817 CACHE206_FRAME_BENCH renderer=llvmpipe (LLVM 19.1.7, 256 bits) samples=5 frames_per_sample=30 old205_ms=20.1243 new206_ms=19.7336 old_over_new=1.0198 software_not_physical_FPS=1
+CACHE206_SDL_PASS checks=393 differential_frames=108 GL_ERRORS=0
+ 
+CACHE206_FOCUSED_PASS
