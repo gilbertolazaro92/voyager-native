@@ -1,4 +1,4 @@
-# Voyager Native0.209.0 — base1.7.57 (migración parcial)
+# Voyager Native0.210.0 — base1.7.57 (migración parcial)
 
 Fuente1757 verificada:763archivos,754iguales/7modificados/2nuevos/1retirado frente1756. Delta y restauración offline exacta en `reference/BASE-MIGRATION-1757-205.md`; plan activo `PLAN-1x1-1.7.57.md`.
 
@@ -7,6 +7,10 @@ Implementación205: lema original «Descubre el universo» / «Discover the univ
 Limpieza autorizada: subset1756 duplicado retirado con recuperación32/32 desdeGit; deltas y corpus con dependencias se conservan. Mantenimiento previo incorpora fixtures201 sin ejecutables y sus rutasQA. No nuevas compilaciones distribuidas ni subidaDrive por rutina; la última entrega203 está archivada enDrive y ya no local. Guardados, tres resoluciones480×272/800×450/960×540,3manuales+AUTO y6legacy conservados. F0/fortalezas/oleadas aplazados; optimización gráfica como primera prioridad.
 
 Resultados ejecutados y límites sólo en `cierres/RONDA-205.md` cuando exista. QA elegida: restauración yrechazos, oráculo1757, CPU203, Appreal yHostSDL/GLconguardar/recargar. Sin i686/SAN por cambios detexto/presentación sin dueños/formatos. No hardware/FPS/paridadglobal.
+
+## Efectos independientes210
+
+Pausa → Ajustes → Gráficos → Efectos independientes: nubes, horizonte, estrellas, partículas meteorológicas, variantes de terreno, halo solar, viento visual, resplandor de lava y mezcla de horizonte. PRESET conserva el dibujo209; ajustes optativos con preferencias separadas de partidas, perfil cacheado sin heap y reset al elegir preset desde pausa. Cero partículas conserva el velo. No cambia simulación ni resoluciones. Contrato `reference/GRAPHICS-EFFECTS-210.md`; QA definitiva y límites en `cierres/RONDA-210.md` cuando exista. No FPS medidos ni adaptación automática. Siguen pendientes45/ilimitado, escala interna real/adaptativo y opciones equivalentes en Appclásico/portada.
 
 ## Robustez del índice209
 

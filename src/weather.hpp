@@ -149,11 +149,13 @@ struct Field {
     }
   }
   template <class Sink>
-  void draw(const World &w, BiomeMix mix, double camX, double camY, Sink sink) const {
+  void draw(const World &w, BiomeMix mix, double camX, double camY, Sink sink, int particleLimit = -1) const {
+    if(particleLimit< -1||particleLimit>220)throw std::runtime_error("Invalid weather draw limit");
     if (intensity < .02)
       return;
     auto c = blend(mix);
     int n = std::min(160, jr((count ? count : 80) * intensity));
+    if(particleLimit>=0)n=std::min(n,particleLimit);
     auto surface = [&](double x) { return w.surface[int(std::floor(wrap(x, w.width()) / TILE))]; };
     for (double sx = 0; sx < width;) {
       double wx = jr(camX) + sx, span = std::min(16 - wrap(wx, 16.), width - sx),

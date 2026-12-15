@@ -867,3 +867,6 @@ Host expone 240muestras/6timersCPU/p95p99 ycontadoresreales aterminal medianteVO
 
 ## Ronda209 — optimización opcional sin fallos nuevos de cosecha
 Elíndice es una optimización:no reservarmemoria no debe interrumpir la socavación después deexcavar. Antebad_alloc alconsultarlo, recorrercoleccióncompleta conreglasoriginales, sinaproximar ni repetircalls/loot. ContratoFLORA-FALLBACK-209 yQApropia; noalterarpruebashistóricas207 paraocultarelcontratoOOMsustituido. Siguenpendientes51/52arco/55otros/56Appclásico.
+
+## Ronda210 — opciones gráficas sin degradación por defecto
+Controles independientes de efectos integrados en pausaHost con consumidores reales y persistencia separada; PRESET conserva incluso diferencias nativas históricas de viento/blend/glow. Cero partículas debe conservar velo y no cambiar simulación. Elegir preset desde pausa restablece herencia. Contrato GRAPHICS-EFFECTS-210 delimita alcance. Todavía no45/ilimitado, escala interna real/adaptativo ni pantallaAppclásico/portada; intentar completar conjunto no equivale a declarar todas las optimizaciones terminadas.

@@ -47,12 +47,12 @@ class JourneyTerrain {
     }
     out.reset();out.p=nullptr;return out;
  }
- void prepare(const World&w,const std::vector<float>&crust,const std::vector<generation::Biome>&biomes,int quality){
+ void prepare(const World&w,const std::vector<float>&crust,const std::vector<generation::Biome>&biomes,int quality,const Quality*profile=nullptr){
   if(w.cols<16||w.cols>2048||w.rows<16||w.rows>4096||size_t(w.cols)*w.rows>1000000||w.tiles.size()!=size_t(w.cols)*w.rows||w.original.size()!=w.tiles.size()||crust.size()!=size_t(w.cols)||biomes.size()!=size_t(w.cols)||quality<0||quality>5)throw std::runtime_error("Invalid terrain presentation shape");
   for(auto c:crust)if(!std::isfinite(c)||c<0||c>=w.height()||std::fmod(c,16)!=0)throw std::runtime_error("Invalid retained terrain crust");
   for(auto b:biomes)if(int(b)<0||int(b)>=10)throw std::runtime_error("Invalid terrain biome");
   if(std::any_of(w.tiles.begin(),w.tiles.end(),[](uint8_t t){return t>16;}))throw std::runtime_error("Invalid terrain tile");
-  int detail=qualities[quality].variants;
+  int detail=renderQuality(quality,profile).variants;
   if(cols_!=w.cols||rows_!=w.rows||seed_!=w.seed||crust_!=crust||biomes_!=biomes||original_!=w.original){
    if(std::any_of(w.original.begin(),w.original.end(),[](uint8_t t){return t>16;}))throw std::runtime_error("Invalid pristine terrain tile");
    // Stage ALL allocations before changing cached identity. Never regenerate or write a World.
@@ -82,9 +82,9 @@ class JourneyTerrain {
  struct Stats {size_t pages;uint64_t fieldBuilds,pageBuilds,invalidations;bool borrowed;};
  Stats stats()const{return {pages_.size(),fieldBuilds_,pageBuilds_,invalidations_,art_.p!=nullptr};}
  // Synchronous page spans. Crop in CPU before GL; callback must not retain raster references.
- template<class Quad>void draw(const World&w,const std::vector<float>&crust,const std::vector<generation::Biome>&biomes,double cx,double cy,int quality,Quad quad){
+ template<class Quad>void draw(const World&w,const std::vector<float>&crust,const std::vector<generation::Biome>&biomes,double cx,double cy,int quality,Quad quad,const Quality*profile=nullptr){
   if(!std::isfinite(cx)||!std::isfinite(cy)||std::abs(cx)>1e12||std::abs(cy)>1e12)throw std::runtime_error("Invalid terrain camera");
-  prepare(w,crust,biomes,quality);
+  prepare(w,crust,biomes,quality,profile);
   struct Borrow {Strata&s;Borrow(Strata&s,const World&w):s(s){s.p=&w;}~Borrow(){s.p=nullptr;}}borrow(art_,w);
   int bx=jr(wrap(cx,w.width())),by=jr(clamp(cy,-10000.,w.height()+10000.));
   int first=std::max(0,int(std::floor(by/64.))),last=std::min((w.rows+3)/4-1,int(std::floor((by+444)/64.)));

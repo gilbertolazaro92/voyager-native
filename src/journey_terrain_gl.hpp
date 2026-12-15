@@ -30,7 +30,7 @@ class JourneyTerrainGL {
  ~JourneyTerrainGL(){if(texture_)glDeleteTextures(1,&texture_);}
  struct Stats {GLuint texture;uint64_t uploads,draws,quads;};Stats stats()const{return {texture_,uploads_,draws_,quads_};}
  JourneyTerrain::Stats cacheStats()const{return cache_.stats();}
- void draw(const World&w,const std::vector<float>&crust,const std::vector<generation::Biome>&biomes,double cx,double cy,int quality,double offsetX,double offsetY,double scale){
+ void draw(const World&w,const std::vector<float>&crust,const std::vector<generation::Biome>&biomes,double cx,double cy,int quality,double offsetX,double offsetY,double scale,const Quality*profile=nullptr){
   if(!std::isfinite(offsetX)||!std::isfinite(offsetY)||!std::isfinite(scale)||scale<=0||scale>16)throw std::runtime_error("Invalid terrain viewport");
   GLint oldShade=0,oldEnv=0;glGetIntegerv(GL_SHADE_MODEL,&oldShade);glGetTexEnviv(GL_TEXTURE_ENV,GL_TEXTURE_ENV_MODE,&oldEnv);
   struct Restore {TextureQuadBatch&batch;GLint shade,env;~Restore(){batch.clear();glShadeModel(shade);glTexEnvi(GL_TEXTURE_ENV,GL_TEXTURE_ENV_MODE,env);glDisable(GL_TEXTURE_2D);glBindTexture(GL_TEXTURE_2D,0);}}restore{batch_,oldShade,oldEnv};
@@ -44,7 +44,7 @@ class JourneyTerrainGL {
    if(revisions_[slot]!=revision){flush();glTexSubImage2D(GL_TEXTURE_2D,0,ax,ay,image.w,image.h,GL_RGBA,GL_UNSIGNED_BYTE,image.data.data());if(glGetError()!=GL_NO_ERROR)throw std::runtime_error("Cannot upload native terrain page");revisions_[slot]=revision;++uploads_;}
    double u=(ax+sx)/1024.,v=(ay+sy)/512.,uu=(ax+sx+width)/1024.,vv=(ay+sy+height)/512.;double x=offsetX+dx*scale,y=offsetY+dy*scale,xx=x+width*scale,yy=y+height*scale;
    batch_.quad(x,y,xx,yy,u,v,uu,vv,[&](){flush();});
-  });
+  },profile);
   flush();
  }
 };

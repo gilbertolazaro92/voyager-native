@@ -3,6 +3,7 @@
 #include "native_background.hpp"
 #include "journey_sky.hpp"
 #include "journey_background_cache.hpp"
+#include "render_quality.hpp"
 namespace vy::expedition {
 //121 Presentation cache only. No World/State pointer, resource, RNG, clock or GL owner retained.
 // Exact existing sky/sun/cloud commands; existing generated horizon bands. Not final scene parity.
@@ -51,10 +52,10 @@ class JourneyBackground {
   }
   frames_[slot]=std::move(next);++frameBuilds_;
  }
- void panorama(const World&w,double cx,BiomeMix mix,const Quality&q){
+ void panorama(const World&w,double cx,BiomeMix mix,const Quality&q,bool blend=true){
   const int layers=std::clamp(q.ridges,0,3);if(!layers)return;
   int a=landscape::familyOfArt(mix.a,false,""),b=landscape::familyOfArt(mix.b,false,"");
-  double t=a==b?0.:mix.t;
+  double t=a==b||!blend?0.:mix.t;
   auto first=frameKey(w,a,layers,cx),second=t>0?frameKey(w,b,layers,cx):first;
   // Each frame has an independent slot; switching/reload/eviction never binds another world's pointer.
   frame(0,first);if(t>0)frame(1,second);
@@ -76,10 +77,10 @@ class JourneyBackground {
  static BiomeMix mix(const World&w,const std::vector<generation::Biome>&biomes,double focus){
   return JourneyBiomeContext::sample(w,biomes,focus); //206 Same stable blend, no temporary Strata/heap.
  }
- template<class Rect,class Clouds=std::nullptr_t>void draw(const World&w,const std::vector<generation::Biome>&biomes,double clock,double focus,double cx,double cy,double space,int quality,Rect rect,JourneySky*celestial=nullptr,double altitude=0,double solarLight=1,Clouds cloudDraw=nullptr){
+ template<class Rect,class Clouds=std::nullptr_t>void draw(const World&w,const std::vector<generation::Biome>&biomes,double clock,double focus,double cx,double cy,double space,int quality,Rect rect,JourneySky*celestial=nullptr,double altitude=0,double solarLight=1,Clouds cloudDraw=nullptr,const Quality*profile=nullptr,bool blend=true){
   for(double v:{clock,focus,cx,cy,space})if(!std::isfinite(v)||std::abs(v)>1e12)throw std::runtime_error("Invalid background coordinates");
   if(clock<0||space<0||space>1||quality<0||quality>5||w.rows<1||w.surface.size()!=size_t(w.cols))throw std::runtime_error("Invalid background state");
-  auto m=mixContext_.get(w,biomes,focus);const auto&q=qualities[quality];double hour=wrap(12+clock/60,24.);auto day=cycle(hour);
+  auto m=mixContext_.get(w,biomes,focus);const auto&q=renderQuality(quality,profile);double hour=wrap(12+clock/60,24.);auto day=cycle(hour);
   if(!atmosphereReady_||atmosphereSeed_!=w.seed){
    atmosphere::Field next;next.generate(w.seed,480,270);atmosphere_=std::move(next);atmosphereSeed_=w.seed;atmosphereReady_=true;
   }
@@ -93,7 +94,7 @@ class JourneyBackground {
   if constexpr(std::is_same_v<Clouds,std::nullptr_t>)background::clouds(674,atmosphere_,fade,cx,clock,m,q);
   else cloudDraw(m); //132 between celestial bodies and ridges/terrain; Host may use a GL texture batch.
   if(q.ridges>0){
-   panorama(w,cx,m,q);double total=0;int count=0;
+   panorama(w,cx,m,q,blend);double total=0;int count=0;
    for(int x=0;x<=674;x+=32){total+=w.surface[wrapi(int(std::floor(wrap(cx+x,w.width())/TILE)),w.cols)];++count;}
    int y=jr(clamp(total/count-cy,-30.,461.)-108);
    auto fadedRect=[&](double x,double yy,double width,double height,uint32_t c){uint32_t alpha=uint32_t(jr((c&255)*(1-space)));rect(x,yy,width,height,(c&0xffffff00u)|alpha);};

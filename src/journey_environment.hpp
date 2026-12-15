@@ -14,12 +14,13 @@ struct JourneyEnvironment {
   if(!std::isfinite(space)||space<0||space>1)throw std::runtime_error("Invalid environment space blend");
   const auto day=cycle(hour(clock));if(day.alpha>.01&&space<1)rect(0,0,674,445,rgba(day.tint,day.alpha*(1-space)));
  }
- template<class Rect>static void climate(const World&w,const std::vector<generation::Biome>&biomes,const weather::Field&field,double focus,double cx,double cy,int quality,Rect rect){
+ template<class Rect>static void climate(const World&w,const std::vector<generation::Biome>&biomes,const weather::Field&field,double focus,double cx,double cy,int quality,Rect rect,const Quality*profile=nullptr){
   if(quality<0||quality>5||!std::isfinite(cx)||!std::isfinite(cy)||std::abs(cx)>1e12||std::abs(cy)>1e12)throw std::runtime_error("Invalid environment viewport");
+  const auto&q=renderQuality(quality,profile);
   const auto mix=weather::fromVisual(JourneyBackground::mix(w,biomes,focus));
   auto view=field; // bounded160particles; does NOT step, reseed or retain another live weather owner
-  view.resize(674,445);view.count=std::min(field.count?field.count:80,qualities[quality].maxParticles);
-  view.draw(w,mix,cx,cy,[&](double x,double y,double width,double height,RGB c,double a){rect(x,y,width,height,rgba(c,a));});
+  view.resize(674,445);view.count=std::min(field.count?field.count:80,q.maxParticles);
+  view.draw(w,mix,cx,cy,[&](double x,double y,double width,double height,RGB c,double a){rect(x,y,width,height,rgba(c,a));},q.maxParticles);
  }
 };
 // Private presentation preference; never a saved resource/input authority. A held press

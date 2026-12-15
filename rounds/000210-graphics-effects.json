@@ -1,0 +1,63 @@
+{
+  "id": "210",
+  "tag": "ronda-210",
+  "closure": "cierres/RONDA-210.md",
+  "shared_owners": false,
+  "planning_note": "ANTESproducto. Continua prioridadgrafica. Mayorbloque51prudente: controlesindependientesREALES HostpausaGraficos/Efectos (nubes/horizonte/estrellas/particulasmeteorologicas/variantesterreno/halo/vientovisual/resplandorlava/mezclahorizonte), persistenciapreferenciaatomicaseparada graphics-effects.txt,perfilvaluekeycache boundednoheap, resetinherit/presetclear, defaultcommandsRGBA209EXACT. NoConfig/State/main/owners/formatos/inputs modificados, custom renderingONLY. APIsoptionalQualityptrañadidaspreservanconsumidoresprevios; variantesinvalidacachépáginas; ceroParticlelimitenweatherdrawmantienevelo,nocambiarstep/RNG. Vientocanopypresetdefaulterabypassed209:inheritpreservaoriginalnativo;explicitoff afectaalive/falling yclouds, nodatosmeteorologicos. Glow/blenddefaultHostsiempreon209:inheritlosconserva,noaplicarbajopresetahoracomoocultadegradacion. QA64/32/SAN,oraculosliterales209perfilnativo, comandosdefaults/overridesconsumidores,SDLsamecontextHost2096presets+camcoldhot/resolutions,UIEffectskeyboard/mouse/pad/pagebounds/persistence/coldboot/IO/modelequal,UI203F5AUTOlegacySelene. Limitefps45/ilimitado yescala/adaptativoNOenesbloque:loopsHostupdatesacopladosaldelayrequierenbloqueseparadopruebasstepnocambios. NoopcionesinertesniFBOasumido.",
+  "changed": "Controles independientes de efectos en Pausa/Graficos/Efectos del Host, con preferencias atomicas separadas y perfil efectivo cacheado; consumidores reales cielo/nubes/terreno/clima/viento/lava/mezcla. Defaults209 y simulacion intactos. Fuentes0.210.0.",
+  "not_tested": "Opciones equivalentes en Appclasico/portada, escala0.5-4/adaptativo yfps45-ilimitado, arco52, proximidad55otros yLowLight56App; hardware/FPS/audio-mando fisicos, SDL32SAN/campanaWeb. Sin paquete niDrive.",
+  "risks": "Personalizado cambia solo dibujo optin; inherit conserva incluso los defaults nativos anteriores de viento/blend/glow, no baja calidad automaticamente por preset. Limitar particulas no altera el Field/RNG ni elimina velo meteorologico. Preferencia IO fallida avisa terminal y conserva sesion.",
+  "next": "Desacoplar limiter de presentacion de tick en loops Host/gestor para45/ilimitado con prueba de mismo modelo; escala/adaptativo51 yrutaAppclasica53/56/otros55 pendientes. Mantener defaults yresoluciones.",
+  "changes": [
+    "rounds/000210-graphics-effects.json",
+    "src/render_quality.hpp",
+    "src/journey_graphics.hpp",
+    "src/journey_background.hpp",
+    "src/journey_clouds_gl.hpp",
+    "src/journey_terrain.hpp",
+    "src/journey_terrain_gl.hpp",
+    "src/journey_environment.hpp",
+    "src/weather.hpp",
+    "src/journey_host.hpp",
+    "src/pause202.hpp",
+    "src/build_identity.hpp",
+    "tests/graphics210_tests.cpp",
+    "tests/graphics210_sdl_tests.cpp",
+    "tools/check-graphics210.py",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.57.md",
+    "reference/active-version.json",
+    "reference/GRAPHICS-OPTIMIZATIONS-1757.md",
+    "reference/GRAPHICS-EFFECTS-210.md"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "graphics210-focused",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-graphics210.py",
+          "focused",
+          "{scratch}"
+        ],
+        "expect": "GRAPHICS210_FOCUSED_PASS",
+        "timeout": 3200
+      }
+    ],
+    "humo": [
+      {
+        "name": "graphics210-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-graphics210.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "GRAPHICS210_SMOKE_PASS",
+        "timeout": 3200
+      }
+    ]
+  }
+}
