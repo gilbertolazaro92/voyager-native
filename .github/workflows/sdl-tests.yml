@@ -35,6 +35,8 @@ jobs:
           g++ -std=c++17 -O0 -g0 -ffp-contract=off -I src $(pkg-config --cflags sdl2) tests/eva220_sdl_tests.cpp -o /tmp/eva220_sdl_tests $(pkg-config --libs sdl2 gl) -lz
           g++ -std=c++17 -O0 -g0 -ffp-contract=off $(pkg-config --cflags sdl2) tests/suit125_sdl_tests.cpp -o /tmp/suit125_sdl_tests $(pkg-config --libs sdl2 gl) -lz
 
+      # Los logs de paso no son descargables vía API en este host (EOF); si un test
+      # falla, la última línea relevante se publica como anotación ::error:: legible.
       - name: Run eva220_sdl_tests
         env:
           SDL_VIDEODRIVER: x11
@@ -42,7 +44,15 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE: "1"
           MESA_GL_VERSION_OVERRIDE: "1.4"
           MESA_SHADER_CACHE_DISABLE: "true"
-        run: xvfb-run -a /tmp/eva220_sdl_tests
+        run: |
+          set +e
+          xvfb-run -a /tmp/eva220_sdl_tests >/tmp/eva220.log 2>&1
+          code=$?
+          cat /tmp/eva220.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tests/eva220_sdl_tests.cpp,title=eva220_sdl_tests falló::$(tail -c 1200 /tmp/eva220.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
 
       - name: Run suit125_sdl_tests (regression)
         env:
@@ -53,4 +63,12 @@ jobs:
           MESA_SHADER_CACHE_DISABLE: "true"
           SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS: "1"
         # suit125_sdl_tests requires a NOT-yet-existing scratch dir and creates it itself
-        run: xvfb-run -a /tmp/suit125_sdl_tests /tmp/suit125-scratch-"$GITHUB_RUN_ID"
+        run: |
+          set +e
+          xvfb-run -a /tmp/suit125_sdl_tests /tmp/suit125-scratch-"$GITHUB_RUN_ID" >/tmp/suit125.log 2>&1
+          code=$?
+          cat /tmp/suit125.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tests/suit125_sdl_tests.cpp,title=suit125_sdl_tests falló::$(tail -c 1200 /tmp/suit125.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
