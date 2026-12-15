@@ -822,7 +822,7 @@ struct App {
       help = false;
     }
     if (key >= SDLK_1 && key <= SDLK_6) {
-      config.quality = int(key - SDLK_1);
+      config.quality = int(key - SDLK_1);front.resetEffects214();
       saveConfig(config);
       message(std::string("DETALLE: ") + qualities[config.quality].id);
     }
@@ -1157,17 +1157,18 @@ struct App {
     return night ? 0 : wrap(12 + clock / 60, 24.);
   }
   void background() {
-    const auto &q = qualities[config.quality];
+    const auto&profile214=front.graphics214.get(config.quality);const auto&q=profile214.quality;
     auto mix = art.strata.mixAt(player.x);
     auto day = cycle(hour());
     art.currentStars = q.stars;
     art.sky(ink, cameraY, mix, day);
     art.sun(ink, cameraX, mix, hour(), q);
     art.clouds(ink, cameraX, clock, mix, q);
-    art.panorama(ink, cameraX, mix, q.ridges);
+    auto panoramaMix214=mix;if(!profile214.horizonBlend)panoramaMix214.t=0;
+    art.panorama(ink, cameraX, panoramaMix214, q.ridges);
   }
   void worldDraw() {
-    const auto &q = qualities[config.quality];
+    const auto&profile214=front.graphics214.get(config.quality);const auto&q=profile214.quality;
     art.terrain(ink, cameraX, cameraY, q.variants);
     auto feedbackRect=[&](double x,double y,double w,double h,const char *c,double a){
       ink.rect(x,y,w,h,SceneArt::color(startup::rgb(c),a));};
@@ -1185,7 +1186,7 @@ struct App {
     weather.draw(world, weather::fromVisual(art.strata.mixAt(player.x)), cameraX, cameraY,
                  [&](double x, double y, double w, double h, RGB c, double alpha) {
                    ink.rect(x, y, w, h, SceneArt::color(c, alpha));
-                 });
+                 },front.graphics214.value(3)<0?-1:q.maxParticles);
     if (environmentOnly)
       return;
     reliefArt.draw(ink,caveRelief,world,reliefEye(),cameraX,cameraY,view().width(),view().height());
@@ -1290,7 +1291,7 @@ struct App {
       }
       if(lamp&&area==lighting::Area::SurfaceNight)drawHelmet();
     }
-    if(!environmentOnly)art.drawLavaGlow(ink,surfaceLava,cameraX,cameraY,view().width(),view().height(),day.light);
+    if(!environmentOnly&&profile214.lavaGlow)art.drawLavaGlow(ink,surfaceLava,cameraX,cameraY,view().width(),view().height(),day.light);
   }
   void drawHelmet(){
     eva::Pose pose;pose.time=player.t;pose.phase=player.phase;pose.walk=player.walk;pose.air=player.air;pose.fly=player.fly;pose.thrust=player.power;pose.crouch=player.crouch;pose.rise=clamp(-player.vy/(76*.8*1.6),-1.,1.);pose.direction=player.facing;pose.swim=water::sampleLiquids(world,surfaceWater,surfaceLava,player,access.aboard()).deep;pose.stroke=player.stroke;

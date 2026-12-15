@@ -1,4 +1,4 @@
-# Plan activo — base1.7.57 / fuentes0.213.0, migración parcial
+# Plan activo — base1.7.57 / fuentes0.214.0, migración parcial
 
 ## Orden vigente
 Actualizar a1.7.57, retirar referencias antiguas innecesarias y continuar implementaciones. Orden posterior a205: optimización gráfica como primera prioridad (sustituye contenido antes de optimización). Consultar dudas de diseño/lógica, no autorización archivo por archivo. Fortalezas/oleadas/F0 siguen aplazados; S0 ordinaria incluida; accesibilidad descartada.
@@ -50,3 +50,9 @@ Contrato y límites: `reference/WORLD-RESOLUTION-212.md`; resultados de QA en `c
 SceneArt/Appclásico reutiliza el índice circular207/209 para seleccionar árboles yplantas, conservando margen100/24, orden, shortest-wrap ysprites212. Si el índice no obtiene memoria, recorre la lista original sinrepetir dibujos. Cielo clásico con caché fija decolores, biomix/daylight exactos, estrellas vivas yfallbackoriginal fuera dealto2048. Ningún cambio de calidad, simulación, controles, partidas o tresresoluciones. Contrato `reference/CLASSIC-RENDER-CONTEXT-213.md`; QA/mediciones efectivas sólo en `cierres/RONDA-213.md` ylogs. No prometeFPS físicos.
 
 Pendientes:51opcionesindependientes/escala/adaptación deAppclásico yportada,56solarApp,otros55 yartearco52. OpenGL sin selectorSDL;sinjugable/ZIP/Drive rutinarios.
+
+## Efectos clásicos214 — preferencias del mundo
+
+F2 → Gráficos → Efectos permite ajustar nueve opciones de dibujo, también desde portada para la próxima partida: nubes, horizonte, estrellas, límite de partículas meteorológicas, variantes de terreno, halo solar, viento visual, resplandor de lava y mezcla del horizonte. Flechas izquierda/derecha reducen/aumentan; Enter, ratón o A activan; teclado y mando recorren todos los controles. Restablecer y elegir un preset (incluidas teclas1–6) eliminan las excepciones. Bilingüe ES/EN.
+
+Reutiliza `JourneyGraphics210` y el perfil global `graphics-effects.txt`, fuera de partidas. PRESET conserva exactamente la imagen nativa213, incluidas las diferencias de viento App/Host. Cambia sólo dibujo; no generación, RNG, física ni formatos. El límite meteorológico no crea partículas adicionales: como máximo dibuja las ya existentes (array160). Portada permite configurar el mundo, no modifica su arte Canvas ni la introducción. Escala/adaptaciónApp y solar56 continúan pendientes. Contrato `reference/CLASSIC-EFFECTS-214.md`; QA efectiva en `cierres/RONDA-214.md` al cerrar. Sin nuevo jugable/ZIP/Drive ni promesaFPS.

@@ -50,6 +50,14 @@ struct Frontend {
   Pack pack;
   IntroAudio audio;
   SettingsUI settingsUI;
+  expedition::JourneyGraphics graphics214;
+  void storeEffects214(){
+    settingsUI.status.clear();if(diagnostic)return;
+    try{graphics214.save(openingPath.parent_path()/"graphics-effects.txt");}
+    catch(const std::exception&e){settingsUI.status=nav.es()?"Aplicado; no se guardaron los efectos.":"Applied; effects could not be saved.";std::cout<<"GRAPHICS_PREFS_ERROR "<<e.what()<<'\n';}
+  }
+  void resetEffects214(){if(graphics214.custom()){graphics214.reset();storeEffects214();}}
+  void adjustEffects214(int id,int direction,int preset){if(id>=1&&id<=9){if(direction!=1&&direction!=-1)throw std::runtime_error("Invalid classic effect direction");if(id==7)graphics214.set(6,!graphics214.get(preset).quality.wind);else graphics214.adjust(size_t(id-1),direction,preset);storeEffects214();}}
   TransferUI transfer;
   GLuint texture = 0;
   int holding = 0;
@@ -216,7 +224,11 @@ struct Frontend {
             es ? "Niveles de fábrica: viento al 25 %." : "Default levels: wind at 25%.";
         syncSettings(a);
       }
+    } else if(settingsUI.page==SettingsPage::Effects){
+      if(id==10){graphics214.reset();storeEffects214();}else adjustEffects214(id,1,a.config.quality);
+      return;
     } else {
+      if(id==11){settingsUI.page=SettingsPage::Effects;settingsUI.focus=1;settingsUI.drag=-1;settingsUI.status.clear();return;}
       if (id == 10) {
         presentation.reducedTitle = !presentation.reducedTitle;
         settingsUI.status = presentation.reducedTitle
@@ -233,8 +245,8 @@ struct Frontend {
           }
         return;
       }
-      if (id >= 1 && id <= 6)
-        a.config.quality = id - 1;
+      if (id >= 1 && id <= 6){
+        a.config.quality = id - 1;resetEffects214();}
       if (id == 9) {
         a.config.resolution = (a.config.resolution + 1) % int(internalResolutions.size());
         settingsUI.status = es ? "Resolución interna; no cambia la ventana."
@@ -260,7 +272,7 @@ struct Frontend {
       return true;
     }
     if (key && k >= SDLK_1 && k <= SDLK_6) {
-      a.config.quality = k - SDLK_1;
+      a.config.quality = k - SDLK_1;resetEffects214();
       syncSettings(a);
       return true;
     }
@@ -281,7 +293,8 @@ struct Frontend {
                     : (k == SDLK_LEFT || b == SDL_CONTROLLER_BUTTON_DPAD_LEFT) ? -1
                                                                                : 0;
     if (direction) {
-      if (settingsUI.page == SettingsPage::Graphics && settingsUI.focus == 9) {
+      if(settingsUI.page==SettingsPage::Effects&&settingsUI.focus>=1&&settingsUI.focus<=9){adjustEffects214(settingsUI.focus,direction,a.config.quality);
+      } else if (settingsUI.page == SettingsPage::Graphics && settingsUI.focus == 9) {
         a.config.resolution = (a.config.resolution + direction + int(internalResolutions.size())) %
                               int(internalResolutions.size());
         syncSettings(a);
@@ -567,6 +580,7 @@ struct Frontend {
     openingPath = userDir(true) / "opening.txt";
     nav.opening.load(openingPath);
     presentation.load(openingPath.parent_path() / "presentation.txt");
+    graphics214=expedition::JourneyGraphics::load(openingPath.parent_path()/"graphics-effects.txt");
     saves.init(userDir(false));
     saved = saves.newest() >= 0;
     nav.boot(saved);
@@ -1280,7 +1294,7 @@ struct Frontend {
     drawCanvas(ink, render());
   }
   void drawSettings(Painter &ink, const Config &cfg) {
-    drawCanvas(ink, settingsUI.render(cfg, nav.opening.muted, nav.es(), presentation.reducedTitle));
+    drawCanvas(ink, settingsUI.render(cfg, nav.opening.muted, nav.es(), presentation.reducedTitle,&graphics214));
   }
   void destroy(Painter &ink) {
     audio.close();

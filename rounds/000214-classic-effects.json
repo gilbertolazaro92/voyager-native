@@ -1,0 +1,108 @@
+{
+  "id": "214",
+  "tag": "ronda-214",
+  "closure": "cierres/RONDA-214.md",
+  "shared_owners": true,
+  "planning_note": "ANTESproducto213. Integrar9opciones51enAppclasicoCONSUMIDORreal,sinescala/adaptativo/solar56paraevitarcruzarfronteras. ReusarJourneyGraphics210INTACTO/graphics-effects.txtmismoperfilglobalyaHost,noConfig/statecodecs. Frontendcarga/persistecondiagnosticnoescritura,IOsession+status+terminal,reset/presetlimpianoverrides. SettingsUIEffects1..9/reset10/back0,accesoGraphics11enespaciolibre32618713220,appendordencontrolsparaconservarTabresolution->FPS yhitboxesanteriores. Bilingue/keyboardmousepad/focus/close. AppperfilQualityporvalues;presetwindAppnativo(q.wind)NOcanopyWindHostsiinherit;lavaglownativeONindepq.glow,horizonblendnativeONindepq.blend. Overridesdrawcloud/ridges/stars/terrainvariants/sunhalo/windcanopyclouds/glowlava/blendpanorama;weatherdrawlimitexplicitosolooverride,-1heredaliteral,nocambiarlimitstepRNGcamerafluidos. Particlecapeslimitenogeneraparticulasadicionales,noafirmarsuperarlive160. Titlepermiteeditarpreferenciasparajuego,noalteraarteCanvasportadaintro. mainunicoscambiosrender+teclaspresetreset;STEP/stepGame/snapshot/install/model literal213. Matriz6grupos:CPU64/32/SANpolicyUIgeometryprefsIO/noheap,regsettingsCPU+ui203CPUliteral;SDLAppalloptionsactualpixelsyUIclocks/pad/F5cold/IO;regUI203HostSDL,app213oldentrycaptures18paresdefault+titleintro,entry211/res203interactive. Noem250FPSmuslSDL32SAN/nojugableZIPDrive/noselectorSDL.",
+  "changed": "Nueve efectos independientes reales enAppclasico, ajustables desdeF2enportada/juego conperfil210compartido ypreferenciasfuera departidas. Defaults213exactos,STEP/modelo/presets/resolucionesintactos. Fuentes0.214.0.",
+  "not_tested": "Escala/adaptativoAppclasico, arteefectosCanvasportada/intro,56solarApp,otros55/arco52. GPUfisicaEM250/GMA950/FPS/musl/SDL32SAN/audio-mandofisicos/campanaWeb. Sinjugable/ZIP/Drive.",
+  "risks": "Opcionesoptin alteranpixeles,sinreducirdefaults;perfilgraphics-effects.txtcompartidoHost/App,sinrecargaremotaencaliente. LimitemeteodrawnocambiaRNG/generacion, techorealparticulasexistentes160. PRESETconservadiferenciaswindnativasApp/Host.",
+  "next": "Escala/adaptativoAppclasicoenbloqueGL14propio o56solarconidentidadreal;otros55yartearco52 pendientes. SinselectorSDL,conservardefaults/tresres/sim/partidas.",
+  "changes": [
+    "rounds/000214-classic-effects.json",
+    "src/settings_ui.hpp",
+    "src/frontend.hpp",
+    "src/main.cpp",
+    "src/build_identity.hpp",
+    "tests/effects214_tests.cpp",
+    "tests/effects214_sdl_tests.cpp",
+    "tools/check-effects214.py",
+    "reference/CLASSIC-EFFECTS-214.md",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.57.md",
+    "reference/active-version.json",
+    "reference/GRAPHICS-OPTIMIZATIONS-1757.md"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "effects214-focused",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-effects214.py",
+          "focused",
+          "{scratch}"
+        ],
+        "expect": "EFFECTS214_FOCUSED_PASS",
+        "timeout": 3600
+      }
+    ],
+    "normal": [
+      {
+        "name": "effects214-native",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-effects214.py",
+          "native",
+          "{scratch}"
+        ],
+        "expect": "EFFECTS214_NATIVE_PASS",
+        "timeout": 3600
+      }
+    ],
+    "i686": [
+      {
+        "name": "effects214-i686",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-effects214.py",
+          "i686",
+          "{scratch}"
+        ],
+        "expect": "EFFECTS214_I686_PASS",
+        "timeout": 3600
+      }
+    ],
+    "sanitizadores": [
+      {
+        "name": "effects214-san",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-effects214.py",
+          "san",
+          "{scratch}"
+        ],
+        "expect": "EFFECTS214_SAN_PASS",
+        "timeout": 3600
+      }
+    ],
+    "sdl_gl": [
+      {
+        "name": "effects214-sdl",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-effects214.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "EFFECTS214_SDL_PASS",
+        "timeout": 3600
+      }
+    ],
+    "humo": [
+      {
+        "name": "effects214-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-effects214.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "EFFECTS214_SMOKE_PASS",
+        "timeout": 3600
+      }
+    ]
+  }
+}

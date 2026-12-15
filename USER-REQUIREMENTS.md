@@ -1,3 +1,7 @@
+# Continuación214 — efectos gráficos clásicos
+
+Implementado el acceso F2 → Gráficos → Efectos en App clásico, con nueve controles independientes y perfil210 global separado de partidas. Deben preservarse los píxeles213 sin excepciones, presets y tres resoluciones, simulación/RNG/STEP y guardados. Portada sólo configura efectos del mundo; no cambia el arte Canvas de portada/intro. Escala/adaptativoApp y solar56 quedan separados. No selectorSDL ni cambio de renderizador. Continúa la prioridad gráfica y el ritmo alto hasta límite prudente; no jugable/ZIP/Drive rutinarios. Contrato `reference/CLASSIC-EFFECTS-214.md`.
+
 # Orden posterior205 — optimizaciones gráficas como prioridad inmediata
 
 El usuario confirma que quiere localizar e implementar ya como prioridad las optimizaciones gráficas de las últimas versiones base. Esta orden SUSTITUYE la prioridad anterior de contenido antes de optimización. Empezar por mejoras equivalentes sin pérdida visual: cachés/contextos1752 e índices1753/1755; instrumentación1754 y opciones1751 según necesidad/alcance. Inventario persistente: `reference/GRAPHICS-OPTIMIZATIONS-1757.md`. No afirmar implementadas por estar localizadas. Preservar tres resoluciones aprobadas, simulación, entrada, guardados, calidad por defecto y exclusionesF0/fortalezas/oleadas. Preguntar dudas concretas de diseño/lógica, no volver a pedir autorización general para optimizar. No nuevojugable/ZIP/Drive por rutina.

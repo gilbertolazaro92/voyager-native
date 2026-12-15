@@ -4,8 +4,8 @@
   "technical_notes": "reference/BASE-MIGRATION-1757-205.md",
   "previous_version": "1.7.56",
   "previous_directory": "Git:ronda-204:reference/base1756-source204 (tools/restore-reference204.py)",
-  "port_source_version": "0.213.0",
-  "scope": "GUIDE_1_7_57_PARTIAL_CLASSIC_SCENEART_SKY_ROWS_FLORA_VIEW_213_FORTRESSES_WAVES_F0_DEFERRED",
+  "port_source_version": "0.214.0",
+  "scope": "GUIDE_1_7_57_PARTIAL_CLASSIC_INDEPENDENT_WORLD_EFFECTS_214_FORTRESSES_WAVES_F0_DEFERRED",
   "source_drive_id": "1npXS90-ygSE0r_4t2JHBq5Nj9UbkYbK2",
   "source_archive": "VOYAGER_1.7.57_proyecto.zip",
   "source_sha256": "22360d2b172b26e5e296a8dd86c45a9537ad03b62e878d85f45d24e1dd09af20",
@@ -444,5 +444,7 @@
   "world_resolution212": "INTEGRATED_HOST_MANAGER_REAL_50_TO400_FBO_EXT_NATIVE_HUD_ADAPTIVE_OPTIN_DEFAULT100_OFF_BOUNDED_FALLBACK_NO_BACKEND_SELECTOR",
   "world_resolution212_contract": "reference/WORLD-RESOLUTION-212.md",
   "classic_render_context213": "INTEGRATED_REAL_SCENEART_CLASSIC_APP_SKY_FIXED512_RGB_EXACT_LIVE_STARS_AND_FLORA207_INDEX_ORIGINAL100_24_WRAP_ORDER_FALLBACK_NO_OWNER_CHANGE",
-  "classic_render_context213_contract": "reference/CLASSIC-RENDER-CONTEXT-213.md"
+  "classic_render_context213_contract": "reference/CLASSIC-RENDER-CONTEXT-213.md",
+  "classic_effects214": "NINE_REAL_APP_WORLD_DRAW_OVERRIDES_F2_TITLE_AND_GAME_SHARED210_GLOBAL_PREFS_NOT_GAME_STATE",
+  "classic_effects214_contract": "reference/CLASSIC-EFFECTS-214.md"
 }

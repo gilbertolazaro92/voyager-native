@@ -1,5 +1,6 @@
 #pragma once
 #include "quality.hpp"
+#include "journey_graphics.hpp"
 #include "presentation_timing.hpp"
 #include "build_identity.hpp"
 #include "startup_console.hpp"
@@ -8,7 +9,7 @@
 namespace vy::startup {
 // Native replacement for settings_panel.js DOM controls. Structure, values and labels
 // follow the native supported controls; fixed geometry is a PC adaptation, not CSS parity.
-enum class SettingsPage { Home, Audio, Graphics };
+enum class SettingsPage { Home, Audio, Graphics, Effects };
 struct SettingControl {
   int id;
   Box box;
@@ -40,6 +41,9 @@ struct SettingsUI {
       for (int i = 1; i < 9; i++)
         r.push_back({3 + i, {22 + ((i - 1) % 2) * 224, 106 + ((i - 1) / 2) * 29, 212, 24}, true});
       r.push_back({12, {22, 227, 212, 18}});
+    } else if(page==SettingsPage::Effects){
+      for(int i=1;i<=9;++i)r.push_back({i,{22,52+(i-1)*19,436,17}});
+      r.push_back({10,{22,226,436,18}});
     } else {
       for (int i = 0; i < 6; i++)
         r.push_back({1 + i, {22 + (i % 3) * 148, 76 + (i / 3) * 28, 140, 22}});
@@ -47,6 +51,7 @@ struct SettingsUI {
       r.push_back({9, {22, 187, 294, 20}});
       r.push_back({8, {326, 223, 132, 20}});
       r.push_back({10, {22, 223, 294, 20}});
+      r.push_back({11, {326, 187, 132, 20}});
     }
     return r;
   }
@@ -63,6 +68,7 @@ struct SettingsUI {
     status.clear();
     if (page == SettingsPage::Home)
       return true;
+    if(page==SettingsPage::Effects){page=SettingsPage::Graphics;focus=11;return false;}
     focus = page == SettingsPage::Audio ? 1 : 2;
     page = SettingsPage::Home;
     return false;
@@ -102,7 +108,14 @@ struct SettingsUI {
     outline(c, b, on ? "#7ee7ef" : chosen ? "#9bd6be" : "#47605c", on ? 1 : .8);
     uiText(c, StartupConsole::shorten(label,b.w-12), b.x + b.w / 2, b.y + (b.h - 7) / 2, on ? "#ffffff" : "#cfe3ff", 1);
   }
-  Canvas render(const Config &cfg, bool muted, bool es, bool reducedTitle = false) const {
+  static std::string effectText214(const expedition::JourneyGraphics&effects,size_t i,int preset,bool es){
+    const char*namesEs[]={"Nubes","Horizonte","Estrellas","Limite particulas meteo","Variantes terreno","Halo solar","Viento visual","Resplandor lava","Mezcla horizonte"};
+    const char*namesEn[]={"Clouds","Horizon","Stars","Weather particle cap","Terrain variants","Sun halo","Visual wind","Lava glow","Horizon blending"};
+    const auto&p=effects.get(preset);const auto&q=p.quality;int values[]={q.clouds,q.ridges,q.stars,q.maxParticles,q.variants,int(q.sunHalo),int(q.wind),int(p.lavaGlow),int(p.horizonBlend)};
+    if(i>=expedition::JourneyGraphics::COUNT)throw std::runtime_error("Invalid classic effect");
+    return std::string(es?namesEs[i]:namesEn[i])+": "+(effects.value(i)<0?"PRESET":i>=5?(values[i]?tr(es,"SI","ON"):tr(es,"NO","OFF")):std::to_string(values[i]));
+  }
+  Canvas render(const Config &cfg, bool muted, bool es, bool reducedTitle = false,const expedition::JourneyGraphics*effects=nullptr) const {
     Canvas c(480, 270);
     c.R(0, 0, 480, 270, "#05070f");
     c.R(8, 8, 464, 254, "#101d24");
@@ -115,6 +128,7 @@ struct SettingsUI {
     uiText(c,
            page == SettingsPage::Home    ? tr(es, "Ajustes", "Settings")
            : page == SettingsPage::Audio ? "Audio"
+           : page == SettingsPage::Effects ? tr(es,"Efectos del mundo","World effects")
                                          : tr(es, "Gráficos", "Graphics"),
            22, 30, "#ffcf6b");
     auto cs = controls();
@@ -147,6 +161,10 @@ struct SettingsUI {
         slider(c, control(i + 3), es ? namesEs[i] : namesEn[i], cfg.levels[i]);
       button(c, control(12).box, tr(es, "Restablecer niveles", "Reset levels"), focus == 12);
       uiText(c, tr(es, "Niveles por canal", "Per-channel levels"), 250, 232, "#7f8db0");
+    } else if(page==SettingsPage::Effects){
+      expedition::JourneyGraphics defaults;const auto&profile=effects?*effects:defaults;
+      for(size_t i=0;i<expedition::JourneyGraphics::COUNT;++i)button(c,control(int(i)+1).box,effectText214(profile,i,cfg.quality,es),focus==int(i)+1,profile.value(i)>=0);
+      button(c,control(10).box,tr(es,"Restablecer efectos al preset","Reset effects to preset"),focus==10);
     } else {
       uiText(c, tr(es, "Calidad gráfica", "Graphics quality"), 22, 57, "#9bd6be");
       const char *en[] = {"ULTRA LOW", "LOW", "MEDIUM", "HIGH", "ULTRA", "ORIGINAL"};
@@ -171,9 +189,10 @@ struct SettingsUI {
                           : tr(es, "Portada: animada", "Title motion: animated"),
              focus == 10, reducedTitle);
       button(c, control(8).box, frameLimitLabel(cfg.fps,es), focus == 8);
+      button(c,control(11).box,tr(es,"Efectos","Effects"),focus==11);
     }
-    std::string foot = status.empty() ? tr(es, "Los cambios se aplican al instante.",
-                                           "Changes take effect immediately.")
+    std::string foot = status.empty() ? (page==SettingsPage::Effects?tr(es,"Solo dibujo del mundo; no cambia la partida.","World drawing only; saved game is unchanged."):tr(es, "Los cambios se aplican al instante.",
+                                           "Changes take effect immediately."))
                                       : status;
     // Word wrapping counts glyphs, never UTF-8 bytes; status stays inside shell.
     auto lines=StartupConsole::words(foot,436,2);
