@@ -1,0 +1,48 @@
+{
+  "id": "219",
+  "tag": "ronda-219",
+  "closure": "cierres/RONDA-219.md",
+  "shared_owners": true,
+  "planning_note": "PREPRODUCTO baseline0.218.0 (d76f383, ronda-218). BloqueEM250Fase1/§4.4 Journey terreno: invalidación selectiva híbrida. pages_ deja de vaciarse por completo ante tiles_!=w.tiles: se cuenta el diff (>64 tiles => vaciado global como antes); si es pequeño, se descartan sólo las páginas cuyo horno lee un tile modificado (huella [tx-11,tx+8]x[ty-11,ty+8], x con wrap vía at()/wrapi, y sin envolver; +/-1 de margen), con tope de 96 páginas sucias => global. Identidad de planeta (crust/bioma/original/semilla/dimensiones) y cambio de detalle conservan invalidación total. Sin revisiones en partidas; sin cambios de arte, RNG, simulación, formatos ni orden. Invalidations_ conserva semántica (evento que descartó >=1 página); nuevo contador Stats::selectiveErases.",
+  "changed": "Terreno Fase1/§4.4: invalidación selectiva híbrida; fuentes0.219.0.",
+  "not_tested": "GPUfisicaEM250/GMA950/FPS,musl,i686 (sin multilib),SDL/GL ni paridad visual,audio-mandofisicos,campanaWeb. check-terrain122.py no compila en este host (ICE gcc-12 en src/action_sound.hpp, ajeno al cambio); regresión equivalente vía tests/terrain219_tests.cpp.",
+  "risks": "Huella subdimensionada -> página obsoleta sin rehornear. Mitigación: margen +/-1 sobre el ±10 medido de parche/horno y wrap horizontal verificado; overflow del conjunto sucio (>96) cae a vaciado global; equality global de identidad intacta como seguridad.",
+  "next": "Fase1 restante: §5.1 App/Journey panorama según coste medido; solar56App/aves55 pendientes de auditoría. Preservar3res/defaults/partidas/F0 aplazadas.",
+  "changes": [
+    "rounds/000219-terrain-selective-invalidation.json",
+    "src/journey_terrain.hpp",
+    "src/build_identity.hpp",
+    "tests/terrain219_tests.cpp",
+    "tools/check-terrain219.py",
+    "reference/TERRAIN-219.md",
+    "cierres/RONDA-219.md",
+    "qa-external/qa219/oracles/reference219-terrain.hpp",
+    "qa-external/qa219/oracle-provenance.json",
+    "README.md",
+    "reference/active-version.json"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "terrain219-focused",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-terrain219.py",
+          "focused"
+        ],
+        "expect": "TERRAIN219_FOCUSED_PASS",
+        "timeout": 3600
+      },
+      {
+        "name": "terrain219-native",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-terrain219.py",
+          "native"
+        ],
+        "expect": "TERRAIN219_NATIVE_PASS",
+        "timeout": 3600
+      }
+    ]
+  }
+}
