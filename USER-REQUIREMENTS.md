@@ -1,3 +1,9 @@
+# Continuación215 — escala y adaptación de App clásico
+
+## Render clásico215 — escala del mundo y adaptación opcional
+
+F2 → Gráficos → Render mundo: escala50–400%, adaptaciónOFF por defecto, dimensiones/estado efectivos, reset100/OFF y reintento. Reutiliza FBOEXT/política212 intactos y `render-presentation.txt` global separado de partidas. Mundo realmente rasterizado a otra resolución, HUD a la resolución interna elegida sin esa escala extra; zoom/ventana/cámara/entrada no cambian. FaltaEXT/recursos: fallback nativo explícito. 100% conserva imagen214 y no crea recursos opcionales. Adaptación aprende sólo del CPUrender+present+Swap elegible, sin promesaFPS ni cambio de simulación/RNG. Portada configura el mundo, pero su arte y la intro no se escalan. Contrato `reference/CLASSIC-RESOLUTION-215.md`; resultados efectivos en `cierres/RONDA-215.md` al cerrar. Solar56App/otros55/arco52 pendientes. El jugable214i686 entregado no incluye215; sin nuevo jugable/ZIP/Drive rutinario.
+
 # Continuación214 — efectos gráficos clásicos
 
 Implementado el acceso F2 → Gráficos → Efectos en App clásico, con nueve controles independientes y perfil210 global separado de partidas. Deben preservarse los píxeles213 sin excepciones, presets y tres resoluciones, simulación/RNG/STEP y guardados. Portada sólo configura efectos del mundo; no cambia el arte Canvas de portada/intro. Escala/adaptativoApp y solar56 quedan separados. No selectorSDL ni cambio de renderizador. Continúa la prioridad gráfica y el ritmo alto hasta límite prudente; no jugable/ZIP/Drive rutinarios. Contrato `reference/CLASSIC-EFFECTS-214.md`.

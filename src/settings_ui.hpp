@@ -1,6 +1,7 @@
 #pragma once
 #include "quality.hpp"
 #include "journey_graphics.hpp"
+#include "classic_presentation.hpp"
 #include "presentation_timing.hpp"
 #include "build_identity.hpp"
 #include "startup_console.hpp"
@@ -9,7 +10,7 @@
 namespace vy::startup {
 // Native replacement for settings_panel.js DOM controls. Structure, values and labels
 // follow the native supported controls; fixed geometry is a PC adaptation, not CSS parity.
-enum class SettingsPage { Home, Audio, Graphics, Effects };
+enum class SettingsPage { Home, Audio, Graphics, Effects, Rendering };
 struct SettingControl {
   int id;
   Box box;
@@ -41,6 +42,8 @@ struct SettingsUI {
       for (int i = 1; i < 9; i++)
         r.push_back({3 + i, {22 + ((i - 1) % 2) * 224, 106 + ((i - 1) / 2) * 29, 212, 24}, true});
       r.push_back({12, {22, 227, 212, 18}});
+    } else if(page==SettingsPage::Rendering){
+      for(auto row:std::initializer_list<std::pair<int,int>>{{1,65},{2,98},{5,182},{6,212}})r.push_back({row.first,{22,row.second,436,22}});
     } else if(page==SettingsPage::Effects){
       for(int i=1;i<=9;++i)r.push_back({i,{22,52+(i-1)*19,436,17}});
       r.push_back({10,{22,226,436,18}});
@@ -52,6 +55,7 @@ struct SettingsUI {
       r.push_back({8, {326, 223, 132, 20}});
       r.push_back({10, {22, 223, 294, 20}});
       r.push_back({11, {326, 187, 132, 20}});
+      r.push_back({12, {326, 209, 132, 12}});
     }
     return r;
   }
@@ -68,7 +72,7 @@ struct SettingsUI {
     status.clear();
     if (page == SettingsPage::Home)
       return true;
-    if(page==SettingsPage::Effects){page=SettingsPage::Graphics;focus=11;return false;}
+    if(page==SettingsPage::Effects||page==SettingsPage::Rendering){focus=page==SettingsPage::Effects?11:12;page=SettingsPage::Graphics;return false;}
     focus = page == SettingsPage::Audio ? 1 : 2;
     page = SettingsPage::Home;
     return false;
@@ -115,7 +119,7 @@ struct SettingsUI {
     if(i>=expedition::JourneyGraphics::COUNT)throw std::runtime_error("Invalid classic effect");
     return std::string(es?namesEs[i]:namesEn[i])+": "+(effects.value(i)<0?"PRESET":i>=5?(values[i]?tr(es,"SI","ON"):tr(es,"NO","OFF")):std::to_string(values[i]));
   }
-  Canvas render(const Config &cfg, bool muted, bool es, bool reducedTitle = false,const expedition::JourneyGraphics*effects=nullptr) const {
+  Canvas render(const Config &cfg, bool muted, bool es, bool reducedTitle = false,const expedition::JourneyGraphics*effects=nullptr,const ClassicPresentation*rendering=nullptr) const {
     Canvas c(480, 270);
     c.R(0, 0, 480, 270, "#05070f");
     c.R(8, 8, 464, 254, "#101d24");
@@ -128,6 +132,7 @@ struct SettingsUI {
     uiText(c,
            page == SettingsPage::Home    ? tr(es, "Ajustes", "Settings")
            : page == SettingsPage::Audio ? "Audio"
+           : page == SettingsPage::Rendering ? tr(es,"Dibujo del mundo","World rendering")
            : page == SettingsPage::Effects ? tr(es,"Efectos del mundo","World effects")
                                          : tr(es, "Gráficos", "Graphics"),
            22, 30, "#ffcf6b");
@@ -161,6 +166,14 @@ struct SettingsUI {
         slider(c, control(i + 3), es ? namesEs[i] : namesEn[i], cfg.levels[i]);
       button(c, control(12).box, tr(es, "Restablecer niveles", "Reset levels"), focus == 12);
       uiText(c, tr(es, "Niveles por canal", "Per-channel levels"), 250, 232, "#7f8db0");
+    } else if(page==SettingsPage::Rendering){
+      ClassicPresentation defaults;const auto&r=rendering?*rendering:defaults;
+      button(c,control(1).box,tr(es,"Escala mundo: ","World scale: ")+std::to_string(r.settings.percent)+" %",focus==1);
+      button(c,control(2).box,tr(es,"Adaptativa: ","Adaptive: ")+(r.settings.adaptive?tr(es,"SI","ON"):tr(es,"NO","OFF")),focus==2,r.settings.adaptive);
+      uiText(c,r.info.width>0?tr(es,"Raster efectivo: ","Effective raster: ")+std::to_string(r.info.width)+" x "+std::to_string(r.info.height):tr(es,"Raster: disponible al entrar al mundo","Raster: available when entering world"),22,135,"#cfe3ff");
+      uiText(c,std::string(ClassicPresentation::status(r.info.mode,es))+tr(es," / HUD nativo"," / Native HUD"),22,155,"#9bd6be");
+      button(c,control(5).box,tr(es,"Restablecer 100 %, adaptativa NO","Reset 100 %, adaptive OFF"),focus==5);
+      button(c,control(6).box,tr(es,"Reintentar recursos graficos","Retry graphics resources"),focus==6);
     } else if(page==SettingsPage::Effects){
       expedition::JourneyGraphics defaults;const auto&profile=effects?*effects:defaults;
       for(size_t i=0;i<expedition::JourneyGraphics::COUNT;++i)button(c,control(int(i)+1).box,effectText214(profile,i,cfg.quality,es),focus==int(i)+1,profile.value(i)>=0);
@@ -190,6 +203,7 @@ struct SettingsUI {
              focus == 10, reducedTitle);
       button(c, control(8).box, frameLimitLabel(cfg.fps,es), focus == 8);
       button(c,control(11).box,tr(es,"Efectos","Effects"),focus==11);
+      button(c,control(12).box,tr(es,"Render mundo","World render"),focus==12);
     }
     std::string foot = status.empty() ? (page==SettingsPage::Effects?tr(es,"Solo dibujo del mundo; no cambia la partida.","World drawing only; saved game is unchanged."):tr(es, "Los cambios se aplican al instante.",
                                            "Changes take effect immediately."))

@@ -1,4 +1,4 @@
-# Plan activo — base1.7.57 / fuentes0.214.0, migración parcial
+# Plan activo — base1.7.57 / fuentes0.215.0, migración parcial
 
 ## Orden vigente
 Actualizar a1.7.57, retirar referencias antiguas innecesarias y continuar implementaciones. Orden posterior a205: optimización gráfica como primera prioridad (sustituye contenido antes de optimización). Consultar dudas de diseño/lógica, no autorización archivo por archivo. Fortalezas/oleadas/F0 siguen aplazados; S0 ordinaria incluida; accesibilidad descartada.
@@ -56,3 +56,7 @@ Pendientes:51opcionesindependientes/escala/adaptación deAppclásico yportada,56
 F2 → Gráficos → Efectos permite ajustar nueve opciones de dibujo, también desde portada para la próxima partida: nubes, horizonte, estrellas, límite de partículas meteorológicas, variantes de terreno, halo solar, viento visual, resplandor de lava y mezcla del horizonte. Flechas izquierda/derecha reducen/aumentan; Enter, ratón o A activan; teclado y mando recorren todos los controles. Restablecer y elegir un preset (incluidas teclas1–6) eliminan las excepciones. Bilingüe ES/EN.
 
 Reutiliza `JourneyGraphics210` y el perfil global `graphics-effects.txt`, fuera de partidas. PRESET conserva exactamente la imagen nativa213, incluidas las diferencias de viento App/Host. Cambia sólo dibujo; no generación, RNG, física ni formatos. El límite meteorológico no crea partículas adicionales: como máximo dibuja las ya existentes (array160). Portada permite configurar el mundo, no modifica su arte Canvas ni la introducción. Escala/adaptaciónApp y solar56 continúan pendientes. Contrato `reference/CLASSIC-EFFECTS-214.md`; QA efectiva en `cierres/RONDA-214.md` al cerrar. Sin nuevo jugable/ZIP/Drive ni promesaFPS.
+
+## Render clásico215 — escala del mundo y adaptación opcional
+
+F2 → Gráficos → Render mundo: escala50–400%, adaptaciónOFF por defecto, dimensiones/estado efectivos, reset100/OFF y reintento. Reutiliza FBOEXT/política212 intactos y `render-presentation.txt` global separado de partidas. Mundo realmente rasterizado a otra resolución, HUD a la resolución interna elegida sin esa escala extra; zoom/ventana/cámara/entrada no cambian. FaltaEXT/recursos: fallback nativo explícito. 100% conserva imagen214 y no crea recursos opcionales. Adaptación aprende sólo del CPUrender+present+Swap elegible, sin promesaFPS ni cambio de simulación/RNG. Portada configura el mundo, pero su arte y la intro no se escalan. Contrato `reference/CLASSIC-RESOLUTION-215.md`; resultados efectivos en `cierres/RONDA-215.md` al cerrar. Solar56App/otros55/arco52 pendientes. El jugable214i686 entregado no incluye215; sin nuevo jugable/ZIP/Drive rutinario.

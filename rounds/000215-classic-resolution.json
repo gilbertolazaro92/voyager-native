@@ -1,0 +1,109 @@
+{
+  "id": "215",
+  "tag": "ronda-215",
+  "closure": "cierres/RONDA-215.md",
+  "shared_owners": true,
+  "planning_note": "ANTESproducto214. App world-onlyFBOEXT212 reuse unchanged,100bypass/adaptiveOFF/HUDnative. Preserve snapshot/drawWorld/stepGame/model/Config/quality/codecs literal214; world raster isolated in render and batchedPainter reset after composite, teardown beforeGL. Main presentation feedback ONLY draw+swap, excludes focus/pause/modals/frames/probe/stalls. Frontend prefs same render-presentation.txt210Host global schema212; diagnosticnoIO,IOstatus+terminal,Retry. NewGraphics12free132x12at326209appendafter11,Renderingcontrols1scale2adaptive5reset6retry0back. Bilingualkeyboardmousepad. 6groupsfullQA:CPU64/32/SAN policy+212oracleimmutable/UI203,SDLactualApp/FBO/HUDmask/default214parity/controls/persist/failure/lifecycle/adaptivegate,Host203regression. Smoke18App214capturepairs+titleintro+interactive211/res203. No newplayable/ZIP/Drive; preserve214i686delivery.",
+  "changed": "Escala real50..400% yadaptacionoptin delmundoAppclasico conHUDnativo,controlesF2/persistenciaexternapartidas/fallbackEXTexplicito. Defaults100/OFFypixeles214conservados. Fuentes0.215.0.",
+  "not_tested": "GPUfisicaEM250/GMA950/FPS,musl,SDL32SAN,audio-mandofisicos,campanaWeb. Sin efectosCanvasportada/intro ni solar56App/otros55/arco52. SinjugableZIPDrive.",
+  "risks": "FBOEXTopcional;fallbacknativosiEXT/recursosfaltan,limitestextura212. Adaptativo mideCPUdraw+swap,noGPUtime/FPSgarantizados;perfilglobalcompartidoHostsinrecargaexternaviva.",
+  "next": "56solarAppconidentidadreal/otros55/artearco52;conservar defaults3res/simpartidas yexclusionesF0fortalezasoleadas.",
+  "changes": [
+    "rounds/000215-classic-resolution.json",
+    "src/classic_presentation.hpp",
+    "src/settings_ui.hpp",
+    "src/frontend.hpp",
+    "src/main.cpp",
+    "src/build_identity.hpp",
+    "tests/classic215_tests.cpp",
+    "tests/classic215_sdl_tests.cpp",
+    "tools/check-classic215.py",
+    "reference/CLASSIC-RESOLUTION-215.md",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.57.md",
+    "reference/active-version.json",
+    "reference/GRAPHICS-OPTIMIZATIONS-1757.md"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "classic215-focused",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-classic215.py",
+          "focused",
+          "{scratch}"
+        ],
+        "expect": "CLASSIC215_FOCUSED_PASS",
+        "timeout": 3600
+      }
+    ],
+    "normal": [
+      {
+        "name": "classic215-native",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-classic215.py",
+          "native",
+          "{scratch}"
+        ],
+        "expect": "CLASSIC215_NATIVE_PASS",
+        "timeout": 3600
+      }
+    ],
+    "i686": [
+      {
+        "name": "classic215-i686",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-classic215.py",
+          "i686",
+          "{scratch}"
+        ],
+        "expect": "CLASSIC215_I686_PASS",
+        "timeout": 3600
+      }
+    ],
+    "sanitizadores": [
+      {
+        "name": "classic215-san",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-classic215.py",
+          "san",
+          "{scratch}"
+        ],
+        "expect": "CLASSIC215_SAN_PASS",
+        "timeout": 3600
+      }
+    ],
+    "sdl_gl": [
+      {
+        "name": "classic215-sdl",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-classic215.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "CLASSIC215_SDL_PASS",
+        "timeout": 3600
+      }
+    ],
+    "humo": [
+      {
+        "name": "classic215-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-classic215.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "CLASSIC215_SMOKE_PASS",
+        "timeout": 3600
+      }
+    ]
+  }
+}

@@ -1,4 +1,5 @@
 #include "build_identity.hpp"
+#include "journey_world_target_gl.hpp"
 #include "classic_hud.hpp"
 #include "presentation_view.hpp"
 #include "hardware_report.hpp"
@@ -56,6 +57,7 @@ struct Painter {
   GLuint frameTexture = 0;
   int frameTextureWidth = 0, frameTextureHeight = 0;
   bool internalFrame = false;
+  expedition::JourneyWorldTargetGL world215;
   void present(SDL_Window *win) {
     end();
     if (!internalFrame)
@@ -116,6 +118,7 @@ struct Painter {
   }
   void destroyFrame() {
     end();
+    {auto pass=world215.begin(1,1,100);pass.finish();}
     if (frameTexture)
       glDeleteTextures(1, &frameTexture);
     frameTexture = 0;
@@ -1306,7 +1309,13 @@ struct App {
     ink.rect(x, y, w, 2, AMBER);
     ink.text(title, x + 12, y + 12, AMBER);
   }
+  void presented215(double swapMs,bool allow){
+    front.render215.presented(swapMs,config.fps,allow&&front.nav.page==startup::Page::Game&&front.nav.visible&&running&&!rescue.phase&&!environmentOnly&&!settings&&!paused&&!help&&!packUI.open&&!bookUI.open&&!returnUI.open&&!catalogConsole.open);
+  }
   void render(double fps) {
+    auto&rp=front.render215;rp.drawMs=-1;
+    std::optional<std::chrono::steady_clock::time_point> drawBegin215;
+    if(rp.settings.adaptive)drawBegin215=std::chrono::steady_clock::now();
     ink.begin(win);
     if (front.nav.page != startup::Page::Game) {
       front.draw(ink);
@@ -1315,7 +1324,15 @@ struct App {
       ink.end();
       return;
     }
-    drawWorld();
+    if(rp.retry){ink.world215.retry();rp.retry=false;}
+    const int rw=ink.internalFrame?ink.internalWidth:ink.viewW,rh=ink.internalFrame?ink.internalHeight:ink.viewH;
+    {auto pass=ink.world215.begin(rw,rh,ink.internalFrame?rp.percent():100);
+      const bool scaled=ink.world215.stats().active;
+      if(scaled){glViewport(0,0,ink.world215.info().width,ink.world215.info().height);glClear(GL_COLOR_BUFFER_BIT);}
+      drawWorld();ink.end();pass.finish();rp.info=ink.world215.info();
+      // Compositor changes texture binding outside Painter; discard its batch cache.
+      if(scaled){glViewport(0,0,rw,rh);ink.mode=-1;ink.boundTexture=0;}
+    }
     if (environmentOnly) {
       ink.end();
       return;
@@ -1353,6 +1370,7 @@ struct App {
       startup::ClassicHUD::pause(front.nav.es(),pauseIndex,hudRect,hudText);
     }
     ink.end();
+    if(drawBegin215)rp.drawMs=1000.*std::chrono::duration<double>(std::chrono::steady_clock::now()-*drawBegin215).count();
   }
 };
 int voyagerAppEntry(int argc, char **argv, bool returnTitle=false, std::string*fullRequest=nullptr) {
@@ -1625,8 +1643,10 @@ int voyagerAppEntry(int argc, char **argv, bool returnTitle=false, std::string*f
       if(hardwareReport)measuredUpdate+=hardwareReport->elapsed()-updateBegin;
       if (presentationPacer211.due(now,app.config.fps) || frameLimit > 0) {
         double drawBegin=hardwareReport?hardwareReport->elapsed():0;
+        auto drawBegin215=app.front.render215.settings.adaptive?SDL_GetPerformanceCounter():0;
         app.render(frameLimit > 0 ? -1 : fps);
         app.ink.present(window);
+        if(drawBegin215)app.front.render215.drawMs=1000.*double(SDL_GetPerformanceCounter()-drawBegin215)/SDL_GetPerformanceFrequency();
         frames++;
         statsFrames++;
         if (!screenshot.empty() && frameLimit > 0 && frames == frameLimit)
@@ -1635,7 +1655,9 @@ int voyagerAppEntry(int argc, char **argv, bool returnTitle=false, std::string*f
         if (error != GL_NO_ERROR)
           throw std::runtime_error("GL error " + std::to_string(error));
         double drawEnd=hardwareReport?hardwareReport->elapsed():0;
+        auto swapBegin215=app.front.render215.settings.adaptive?SDL_GetPerformanceCounter():0;
         SDL_GL_SwapWindow(window);
+        if(swapBegin215)app.presented215(1000.*double(SDL_GetPerformanceCounter()-swapBegin215)/SDL_GetPerformanceFrequency(),!frameLimit&&probeSeconds==0&&!freeze);
         if(hardwareReport){hardwareReport->frame(measuredUpdate,drawEnd-drawBegin,hardwareReport->elapsed()-drawEnd);measuredUpdate=0;}
         presentationPacer211.drawn(now,app.config.fps);
         if (now - statsStart >= .5) {
