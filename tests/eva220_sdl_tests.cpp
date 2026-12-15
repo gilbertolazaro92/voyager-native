@@ -72,11 +72,11 @@ int main(){
   drawMarks(x);ckg220(art.evaUploads==upPre+1,"220 identical marks+offset reuse texture");
   drawMarks(x+.5);ckg220(art.evaUploads==upPre+2,"220 shifted local paint offset rebuilds texture");
   // 6) destroy(): la recreación GL fuerza re-subida completa aunque no cambie nada
-  GLuint texture=art.evaTexture;
-  const uint64_t uploadsBefore=art.evaUploads;
+  GLuint texture=art.evaTexture;(void)texture;
   art.destroy(ink);
   ckg220(!art.evaTexture&&!art.haveEva,"220 destroy releases EVA GL state");
-  draw();ckg220(art.evaUploads==uploadsBefore+1,"220 post-destroy redraw rebuilds texture");
+  ckg220(art.evaUploads==0,"220 destroy resets evaUploads counter");
+  draw();ckg220(art.evaUploads==1,"220 post-destroy redraw rebuilds texture");
   // 7) herramienta: misma semántica, sin marks
   auto drawTool=[&](){ink.begin(window);glClearColor(0,0,0,0);glClear(GL_COLOR_BUFFER_BIT);
    art.drawTool(pose,x,y,pose.time,ink,&water,cx,cy,nullptr,nullptr);ink.end();};
