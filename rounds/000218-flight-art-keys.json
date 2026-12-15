@@ -1,0 +1,51 @@
+{
+  "id": "218",
+  "tag": "ronda-218",
+  "closure": "cierres/RONDA-218.md",
+  "shared_owners": true,
+  "planning_note": "PREPRODUCTO baseline0.217.0 (0c21bde, ronda-217). BloqueEM250Fase1/§4.3+§6.1 (Journey ship/actor): rotate() deja de copiar el raster 320x320 cuando tilt==0 (move, nunca copia); las claves shipKey/actorKey de shipImage/articulatedImage/evaImage pasan de std::vector<double> temporal a FixedKey de tamaño fijo (64 doubles, overflow => nunca igual, mismo orden/campos/comparación exacta). render() acepta ArtStats* optativo (renders/rotations/tiltZeroMoves) y JourneyHost lo expone en shipStats(). Sin claves incompletas, sin cambios de arte, RNG, simulación, formatos ni orden. flight_art95 (corpus original 1.6.11) sigue PASS.",
+  "changed": "Nave/actor Fase1/§4.3+§6.1: sin copia 320x320 con tilt==0, claves fijas, contadores; fuentes0.218.0.",
+  "not_tested": "GPUfisicaEM250/GMA950/FPS,musl,i686 (sin multilib),SDL/GL ni paridad visual,audio-mandofisicos,campanaWeb.",
+  "risks": "Claves desbordadas (>64 campos) nunca comparan igual: peor caso reconstruye, nunca confunde claves. Deck sigue con 13 puntos fijos. rotate mantiene el bucle idéntico; sólo cambia la firma a Raster&&.",
+  "next": "Fase1 restante: §4.4 terreno (revisiones locales híbridas) o §4.1 App EVA/herramienta, según coste medido; solar56App/aves55 según auditoría. Preservar3res/defaults/partidas/F0 aplazadas.",
+  "changes": [
+    "rounds/000218-flight-art-keys.json",
+    "src/ship_flight_art.hpp",
+    "src/journey_visual.hpp",
+    "src/journey_host.hpp",
+    "src/build_identity.hpp",
+    "tests/flight218_tests.cpp",
+    "tools/check-flight218.py",
+    "reference/FLIGHT-ART-218.md",
+    "cierres/RONDA-218.md",
+    "qa-external/qa218/oracles/reference218-flight.hpp",
+    "qa-external/qa218/oracles/reference218-visual.hpp",
+    "qa-external/qa218/oracle-provenance.json",
+    "README.md",
+    "reference/active-version.json"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "flight218-focused",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-flight218.py",
+          "focused"
+        ],
+        "expect": "SUIT218_FOCUSED_PASS",
+        "timeout": 3600
+      },
+      {
+        "name": "flight218-native",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-flight218.py",
+          "native"
+        ],
+        "expect": "SUIT218_NATIVE_PASS",
+        "timeout": 3600
+      }
+    ]
+  }
+}

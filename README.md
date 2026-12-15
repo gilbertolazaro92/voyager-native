@@ -1,11 +1,11 @@
-# Voyager Native0.217.0 — referencia1.7.57 PARCIAL
+# Voyager Native0.218.0 — referencia1.7.57 PARCIAL
 
 Port Linux en C++17, SDL2 y OpenGL1.4. Sin navegador ni JavaScript al jugar. **Usar la referencia1.7.57 no significa paridad funcional global.**
 
 ## Leer sólo esto para orientarse
 
 1. **[Estado de implementación y continuidad216](ESTADO-IMPLEMENTACION-Y-CONTINUIDAD-216.md)**: implementado, parcial, pendiente, diferencias App/Journey, pruebas y punto de continuación. Es el reporte consolidado solicitado por el usuario. Aún describe el corte216; la ronda217 se resume en [cierres/RONDA-217.md](cierres/RONDA-217.md) hasta el mantenimiento documental posterior.
-2. **[Plan vigente](PLAN-1x1-1.7.57.md)**: siguiente trabajo y prioridad de rendimiento EM250; no hay ronda217 iniciada.
+2. **[Plan vigente](PLAN-1x1-1.7.57.md)**: siguiente trabajo y prioridad de rendimiento EM250; la ronda218 cubre Fase1 §4.3/§6.1 (nave/actor).
 3. **[Informe EM250 aportado](documentacion/REPORTE-MEDIDAS-PENDIENTES-VOYAGER-EM250-0.215.0.md)**: con estados anotados a partir del código actual. Leer la aclaración siguiente.
 4. **[Compilar](COMPILAR-DEBIAN13.md)**: scripts Debian/multilib y sus límites. No usar una receta Debian como instalador universal para Void.
 
@@ -17,16 +17,17 @@ Ya existen el batching/atlas/cachés base, deduplicación de spans, CabinComposi
 
 ## Estado mínimo que no debe perderse
 
-- Código de la ronda217 cerrado sobre la base216: `ronda-216` = `a4fb3cfc8b82ad2413aa914bde08221f2beed7bd`; ronda217 = Fase1/EM250 §4.2 (`ronda-217`, ventana local del traje EVA de Journey). El mantenimiento documental posterior sólo depura documentación/metadatos.
+- Código de la ronda217 cerrado sobre la base216: `ronda-216` = `a4fb3cfc8b82ad2413aa914bde08221f2beed7bd`; ronda217 = Fase1/EM250 §4.2 (`ronda-217`, ventana local del traje EVA de Journey); ronda218 = Fase1/EM250 §4.3+§6.1 (`ronda-218`, sin copia 320×320 con tilt==0 y claves fijas de nave/actor).
 - Última mejora216: máscara efímera de ocupación para atraque y restauración de jardines; no implica acelerar aves, siembra directa o todo el vuelo.
 - Última mejora217: ventana local acotada y byte-exacta para las consultas de líquido en `JourneySuitArt::body/hand` (sin clave de pose gruesa ni congelamiento de animación), con contadores optativos. No implica spans distintos, caché de nave, medición EM250 ni FPS.
+- Última mejora218: sin copia 320×320 con tilt==0 en `flight_art::render` (move, no copia) y claves fijas `FixedKey` para `shipImage`/`articulatedImage`/`evaImage` (mismos campos/orden/comparación exacta; overflow nunca igual → peor caso reconstruye). Contadores `shipStats()` en JourneyHost. No implica medición EM250, FPS ni paridad SDL/GL.
 - Efectos independientes App214 y escala/adaptación App215 **ya existen**. Journey ya tiene baja luz diurna; solar56App sigue pendiente.
 - Tres resoluciones internas:480×272,800×450,960×540, IDs3/5/6. No640×360. Presets/defaults conservados; mundo100%, adaptaciónOFF.
 - Tres ranuras manuales más AUTO; seis expediciones antiguas separadas en Experimental. No adoptar contenido nuevo al cargar mundos históricos.
 - Contenido reciente de interiores/N01/B03/rastros/Selene integrado en Expediciones; App clásico no acepta todos esos registros.
 - F0, fortalezas y oleadas aplazados; S0 ordinaria sí incluida. Sin selector ni cambio de renderer.
-- Último jugable local identificado:214i686, no contiene215/216/217. Este proyecto fuente no incluye un ejecutable217.
-- Sin benchmark físico vigente enEM250/GMA950 para216/217. Mesa/Xvfb y tests32 no sustituyen ese ensayo.
+- Último jugable local identificado:214i686, no contiene215/216/217/218. Este proyecto fuente no incluye un ejecutable218.
+- Sin benchmark físico vigente enEM250/GMA950 para216/217/218. Mesa/Xvfb y tests32 no sustituyen ese ensayo.
 
 ## Estructura y documentación imprescindible
 

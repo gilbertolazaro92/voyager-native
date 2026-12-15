@@ -64,13 +64,15 @@ inline void lateral(Ink&c,double lateral,double t){
  P(c,{{ax,ay-2},{ax+dir*l,ay-1},{ax+dir*(l-3),ay+1},{ax,ay+3}},"#70b6cb");L(c,ax,ay,ax+dir*l*.55,ay,"#d2f2dc",2);
 }
 // Nearest-neighbour rotation about original local(0,-53). No GPU texture/shader/FBO.
-inline Raster rotate(const Raster&input,double tilt,double x,double y){
- if(!tilt)return input;Raster out(input.w,input.h);double co=std::cos(tilt),si=std::sin(tilt),pivotX=x,pivotY=y-53;
+// tilt==0: el raster se mueve, no se copia (antes return por valor copiaba 320x320).
+struct ArtStats{uint64_t renders=0,rotations=0,tiltZeroMoves=0;};
+inline Raster rotate(Raster&&input,double tilt,double x,double y){
+ if(!tilt)return std::move(input);Raster out(input.w,input.h);double co=std::cos(tilt),si=std::sin(tilt),pivotX=x,pivotY=y-53;
  for(int yy=0;yy<out.h;++yy)for(int xx=0;xx<out.w;++xx){double dx=xx+.5-pivotX,dy=yy+.5-pivotY,sx=pivotX+co*dx+si*dy,sy=pivotY-si*dx+co*dy;
   if(sx<0||sy<0||sx>=input.w||sy>=input.h)continue;int ix=int(std::floor(sx)),iy=int(std::floor(sy));auto a=(size_t(iy)*input.w+ix)*4,b=(size_t(yy)*out.w+xx)*4;std::copy_n(input.data.data()+a,4,out.data.data()+b);
  }return out;
 }
-inline Raster render(const Pose&o,CabinCompositor&cabin){
+inline Raster render(const Pose&o,CabinCompositor&cabin,ArtStats*stats=nullptr){
  validate(o);constexpr int W=320,H=320;constexpr double X=140,Y=128;
  int bodyY=jr(o.compression*4)+(o.engine>.74?jr(.57*std::sin(o.time*29)):0);
  Ink frame(258,177,126,119);leg(frame,-1,o.gear,bodyY,true,o.legL);leg(frame,1,o.gear,bodyY,true,o.legR);
@@ -83,6 +85,8 @@ inline Raster render(const Pose&o,CabinCompositor&cabin){
  Ink c(W,H,X,Y);c.canvas.image(frame.canvas.r,X-126,Y-119);
  for(auto a:{std::array<double,3>{-48,o.legL,o.anchorL},std::array<double,3>{84,o.legR,o.anchorR}}){double cx=a[0],extra=a[1],cable=a[2];if(cable>1&&o.gear>.95){double low=extra+cable;R(c,cx,extra,1,std::ceil(cable),K.steel);R(c,cx-2,extra,5,2,K.dark);R(c,cx-4,low-2,9,2,K.ink);R(c,cx-2,low-3,5,2,K.copper);}}
  leg(c,-1,o.gear,bodyY,false,o.legL);leg(c,1,o.gear,bodyY,false,o.legR);c.y+=bodyY;articulatedRamp(c,o.ramp,o.deck?&o.points:nullptr);
- return rotate(c.canvas.r,o.tilt,X,Y);
+ auto result=rotate(std::move(c.canvas.r),o.tilt,X,Y);
+ if(stats){++stats->renders;if(o.tilt)++stats->rotations;else++stats->tiltZeroMoves;}
+ return result;
 }
 } // namespace vy::ship::flight_art

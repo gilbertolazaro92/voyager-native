@@ -229,6 +229,8 @@ public:
  struct SuitStats{uint64_t revisions,flames,scaledCalls,handBuilds,tintPixels,windowCells;};
  JourneySuitArt::Stats suitArtStats_{};
  SuitStats suitStats()const{return {suitSprite_.revisions,suitFlames_,suitArtStats_.scaledCalls,suitArtStats_.handBuilds,suitArtStats_.tintPixels,suitArtStats_.windowCells};}
+ struct ShipStats{uint64_t articulatedBuilds,articulatedHits,shipImageBuilds,shipImageHits,evaBuilds,evaHits,renders,rotations,tiltZeroMoves;};
+ ShipStats shipStats()const{const auto&v=visual_;return {v.articulatedBuilds,v.articulatedHits,v.shipImageBuilds,v.shipImageHits,v.evaBuilds,v.evaHits,v.artStats.renders,v.artStats.rotations,v.artStats.tiltZeroMoves};}
  struct SkyStats{uint64_t resolves,builds,suns,parents,moons;size_t images;double radius,altitude;};
  SkyStats skyStats()const{return {sky_.resolves,sky_.builds,sky_.suns,sky_.parents,sky_.moonDraws,sky_.images.size(),sky_.lastRadius,sky_.lastAltitude};}
  struct CanopyStats{size_t images;uint64_t builds,windUses;double time,wind;uint64_t fallingWindSections;double fallingTime,fallingWind;};
