@@ -98,7 +98,7 @@ jobs:
             echo "Cada tarball incluye bin/, assets/, jugar.sh y LEEME.txt."
             echo ""
             echo "## Base de fuentes"
-            echo "Commit indicado por la ejecución de CI (${GITHUB_SHA}); incluye rondas 217–219 (Fase1/EM250 §4.2 traje EVA, §4.3/§6.1 nave/actor Journey, §4.4 invalidación selectiva de terreno)."
+            echo "Commit indicado por la ejecución de CI (${GITHUB_SHA}); incluye rondas 217–221 (Fase1/EM250 §4.2 traje EVA, §4.3/§6.1 nave/actor Journey, §4.4 invalidación selectiva de terreno, §4.1 EVA/herramienta App, y ronda-221: autoguardado antes de viajar a otro cuerpo, botón VIAJAR habilitado)."
             echo ""
             echo "## Estado honesto — leer antes de usar"
             echo "- Compilación verificada en GitHub Actions (Ubuntu + multilib, -O2). **No verificado en hardware EM250/GMA950**; sin mediciones FPS/GPU."
