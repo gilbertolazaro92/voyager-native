@@ -1,40 +1,30 @@
-# Recompilar en Debian13: i686 y x86_64
+# Compilar fuentes216 — Debian13/multilib y límites de portabilidad
 
-Mantenimiento posterior al cierre090: no es una ronda091 ni un nuevo jugable.
-Los ZIP históricos no se han modificado. Estas herramientas se aplican a las
-fuentes que extraigas; los binarios resultantes contienen esa versión de fuentes.
-El último jugable previamente publicado sigue siendo086 (sin087–090).
+Esta guía describe los scripts presentes; **no declara una compilación216 ejecutada** durante la depuración documental. El paquete fuente no trae un nuevo jugable. Estado de distribución y QA: reporte principal.
 
-## Uso
+## Scripts Debian
 
-Coloca `recompilar.sh` y `recompilar-i686.sh` en la raíz de las fuentes,
-al lado de `src/`, `assets/`, `Makefile` y `bin/`. Desde esa carpeta:
+Desde la raíz de las fuentes, junto a `src/`, `assets/`, `Makefile` y los scripts:
 
 ```sh
-bash recompilar.sh --deps   # muestra lo que puedes necesitar instalar
-bash recompilar.sh --plan   # revisa herramientas/.pc, muestra las órdenes; no compila
-bash recompilar.sh --check  # sólo sondas mínimas de cabeceras/enlace, no el juego
-bash recompilar.sh          # genera AMBOS ejecutables, secuencialmente
+bash recompilar.sh --deps    # muestra dependencias; no las instala
+bash recompilar.sh --plan    # muestra órdenes; no compila
+bash recompilar.sh --check   # compila/enlaza sondas mínimas, no el juego
+bash recompilar.sh           # compila ambos destinos secuencialmente
+# O sólo uno:
+bash recompilar.sh --i686
+bash recompilar.sh --x86_64
 ```
 
-El nombre histórico `bash recompilar-i686.sh` también genera ambos por defecto.
-Para pedir sólo uno: `bash recompilar.sh --i686` o `--x86_64`.
-No requiere permisos de ejecución si se invoca con `bash`.
+`recompilar-i686.sh` conserva por compatibilidad el mismo comportamiento: ambos destinos por defecto. Invocar con bash no requiere chmod.
 
-Salidas:
+Salidas: `bin/voyager-native-i686` y `bin/voyager-native-x86_64`. i686 usa `-m32 -march=i686 -mtune=atom -msse2 -mfpmath=sse`;64bits es x86-64 genérico, sin `-march=native`. No cambiar aO3/native automáticamente como presunta optimización.
 
-- `bin/voyager-native-i686`: ELF32, instrucciones i686/SSE2, ajuste Atom.
-- `bin/voyager-native-x86_64`: ELF64, base x86-64 genérica, sin `-march=native`.
+Se comprueban herramientas/dependencias y una sonda de enlace por destino antes de compilar el juego. Las sondas no se ejecutan. Si falla una compilación, los binarios previos se conservan. La publicación de dos salidas son dos renombrados individuales, no una transacción atómica entre ambos frente a cortes eléctricos.
 
-Se comprueban todas las dependencias y se enlaza una sonda por destino ANTES de
-compilar el juego. Las sondas no se ejecutan. Si una compilación falla, los dos
-binarios anteriores permanecen intactos. Sólo después de compilar y verificar
-ambos se publican con dos renombrados individuales: no es una transacción
-atómica entre archivos frente a cortes eléctricos.
+## Dependencias Debian amd64
 
-## Bibliotecas y compiladores
-
-En host Debian amd64:
+Receta para el usuario/administrador; este mantenimiento no la ejecutó:
 
 ```sh
 sudo dpkg --add-architecture i386
@@ -43,89 +33,25 @@ sudo apt install build-essential g++-multilib pkg-config binutils
 sudo apt install libsdl2-dev:i386 libsdl2-dev:amd64 libgl-dev:i386 libgl-dev:amd64 zlib1g-dev:i386 zlib1g-dev:amd64
 ```
 
-En un entorno Debian i386 existente, cambia la primera orden por:
+En un entorno Debian i386 existente la arquitectura adicional es amd64. Debian13 mantiene i386 como arquitectura parcial; esto no es una guía para instalar un Debian13 completo de32bits ni para ejecutar64bits en AtomN270. Las dependencias/sondas deben validarse en el host real.
+
+## Void y compilación manual
+
+No ejecutar apt/dpkg en Void ni copiarle bibliotecas Debian. Preparar compiladorC++17, make, pkg-config y desarrollo SDL2/OpenGL/zlib de la arquitectura correcta con las herramientas de la distribución. El objetivo EM250 es Linuxi686/SSE2; no se presupone glibc/musl ni versión deABI sin comprobar el sistema.
 
 ```sh
-sudo dpkg --add-architecture amd64
+make ARCH=i686    # con pkg-config/libdir de32bits correctamente configurado
+# make          # destino nativo del host; no significa i686 por sí solo
 ```
 
-El resto de las órdenes es el mismo. El script prefiere `g++` nativo con multilib
-(`-m32`/`-m64`) en ambos hosts x86; no instala el compilador amd64 para ejecutarlo
-en una CPU32. Debian13 mantiene i386 como arquitectura parcial, no como una
-instalación oficial32bits completa: esto no es una guía para instalar Debian13
-nuevo en un equipo sólo32bits.
+Make produce `bin/voyager-native-i686` paraARCH=i686 y `bin/voyager-native` en nativo. Los scripts de recompilación nombran explícitamente su salida64bits como se indicó arriba. No borrar binarios anteriores con `make clean` como parte de una simple revisión documental.
 
-Si quieres usar compiladores cruzados explícitos:
+## Memoria, ejecución y alcance
 
-```sh
-sudo apt install g++-i686-linux-gnu g++-x86-64-linux-gnu
-CXX_I686=i686-linux-gnu-g++ CXX_X86_64=x86_64-linux-gnu-g++ bash recompilar.sh --check
-CXX_I686=i686-linux-gnu-g++ CXX_X86_64=x86_64-linux-gnu-g++ bash recompilar.sh
-```
+Compilar en secuencia para no multiplicar picos deRAM. No asumir memoria instalada oGPU disponible a partir del modelo del portátil. Ejecutar desde un escritorioGL real cuando se mida el equipo; Xvfb/Mesa software no emula su rendimiento.
 
-Las variables aceptan un nombre o ruta de ejecutable, no una cadena de opciones.
-Se aíslan los `.pc` por arquitectura y se ignoran `PKG_CONFIG_PATH` y sysroots
-heredados. SDL2/OpenGL/zlib se resuelven desde las bibliotecas Debian de destino,
-no desde las del host. Una sonda comprueba punteros y cabeceras y el script revisa
-clase ELF, little-endian y máquina x86 para no publicar un archivo de otra ABI.
+Una compilación/enlace exitosos no certifican hardwareGMA950, FPS, sonido/mando físicos, musl o distribuciones con otraABI. El último jugable local214i686 tiene sus propios requisitos de enlace; no se atribuyen a un216 aún no distribuido.
 
-El script muestra instrucciones si falta algo y conserva el error real del
-compilador si el enlace falla. No instala nada ni descarga paquetes por su cuenta.
-`apt` calcula dependencias transitivas y tamaño de descarga; no se inventa una
-cifra fija. Revisa sus propuestas antes de confirmar. Si no encuentra paquetes,
-comprueba repositorios Debian13/main y filtros de arquitectura de tus entradas;
-no mezcles releases para forzar la instalación.
+Los targets `test-liquid-tint-cache` y `test-journey-lighting-batch` del informeEM250 adjunto **no existen en Makefile216**. Requieren el parche de otra copia o una implementación futura. No declarar sus resultados como QA actual.
 
-## Memoria y ejecución
-
-Se usa una compilación a la vez, sin batería de tests ni regeneración de assets.
-En2GB de RAM puede ser necesario swap. Si el compilador termina por falta de
-memoria, prueba `OPT_LEVEL=1 bash recompilar.sh`; puede tardar y no hay garantía
-de rendimiento/memoria sin medir en tu equipo.
-
-Para ejecutar directamente desde la raíz:
-
-```sh
-./bin/voyager-native-i686 --assets "$PWD/assets"
-# Sólo en CPU/kernel64 con sus bibliotecas instaladas:
-./bin/voyager-native-x86_64 --assets "$PWD/assets"
-```
-
-El `jugar.sh` del árbol de fuentes da preferencia al nuevo binario64 en host64
-y conserva el nombre antiguo como fallback. Los launchers de ZIP experimentales
-históricos siguen fijados a i686; recompilar no los reescribe. Ejecuta la ruta
-explícita anterior si quieres probar64 desde uno de esos paquetes.
-
-**Generar un ejecutable64 no permite ejecutarlo en una CPU exclusivamente32.**
-El AtomN270 no pasa a ser64bits por compilación cruzada. Una compilación y enlace
-correctos tampoco certifican FPS, GMA950, OpenGL real, jugabilidad ni portabilidad
-a distribuciones con otra glibc. El usuario compila y prueba el juego; el control
-del asistente en este mantenimiento cubre scripts y sondas, no un juego recompilado.
-
-## QA por riesgo y documentación antigua
-
-- Ronda normal: pruebas mínimas del cambio y consumidores inmediatos; no
-  reconstruir el juego, ambas arquitecturas o suites globales por costumbre.
-- Memoria/ownership/formatos/persistencia: i686, sanitizadores y pruebas de
-  corrupción/rollback/preservación dirigidas a esa frontera.
-- Escena/input/audio: arnés/SDL real de lo afectado; CPU sola no lo sustituye.
-- Hitos de integración o acumulación relevante: batería amplia y jugable cuando
-  proceda. Distinguir NOT_RUN, timeout y fallo de PASS.
-
-Los `.md` y `.sha256` antiguos no hacen falta para ejecutar el juego y ocupan
-poco; son evidencia de procedencia, cierres y cotejo. Mantener documentación
-vigente y evidencias únicas; retirar hashes huérfanos o notas duplicadas sólo
-tras inventariarlos y preservar lo que sea único. Este mantenimiento NO borra
-indiscriminadamente la documentación local ni modifica recibos históricos.
-En Drive se aplicó la retención autorizada una vez:089+090+jugable086 y la
-referencia original;116 archivos antiguos enviados a papelera recuperable, sin
-vaciarla. La consulta final no encontró versiones antiguas activas del port.
-
-## Referencias de paquetes
-
-- https://packages.debian.org/trixie/g++-multilib (disponible amd64/i386).
-- https://packages.debian.org/trixie/g++-x86-64-linux-gnu (incluye hosti386).
-- https://packages.debian.org/trixie/libsdl2-dev
-
-Las recetas deben validarse con `--check` en el sistema real. No se ha probado
-una instalación nueva completa de dependencias en un hosti386 físico aquí.
+Para reproducirCPU216 con los oráculos conservados, usar la receta del apartado10 del reporte. No volver a ejecutar `round_close.py` con un plan ya cerrado. No se ejecutó una nueva matriz del juego por cambiar estos documentos.

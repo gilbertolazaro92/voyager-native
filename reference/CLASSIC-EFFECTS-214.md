@@ -1,5 +1,7 @@
 # Efectos independientes en App clásico214
 
+> Contrato técnico de la implementación indicada, conservado por sus reglas e invariantes. Estado global y pendientes vigentes: [reporte216](../ESTADO-IMPLEMENTACION-Y-CONTINUIDAD-216.md). Las listas de QA y pendientes originales se consultan en Git `ronda-216:reference/CLASSIC-EFFECTS-214.md`, no son instrucciones de ejecución sobre HEAD.
+
 ## Frontera y consumidor real
 
 Adaptación parcial del bloque51: reutiliza `JourneyGraphics210` sin modificarlo. Un perfil global por Frontend, cargado desde `graphics-effects.txt` junto a las preferencias de presentación. No se incorpora a Config, Native, Journey, snapshot ni codecs. Host y App leen/escriben el mismo esquema `VOYAGER_GRAPHICS_EFFECTS 1`; no hay sincronización externa en caliente. No selectorSDL ni cambio de renderizador: sigue SDL2/OpenGL1.4.
@@ -20,16 +22,6 @@ Izquierda/derecha ajustan contadores (estrellas de10 en10; partículas de20 en20
 
 Guardar es inmediato y atómico mediante el escritor210. Un fallo mantiene el perfil efectivo de sesión, no corrompe el anterior, muestra estado en ajustes y emite `GRAPHICS_PREFS_ERROR`. El modo diagnóstico puede ajustar memoria pero no escribe el perfil. Carga limitada a8192 bytes; encabezados/filas inválidos conservan el contrato210 de recuperación. Una edición posterior o reset reintenta guardar, sin bucle de IO.
 
-## Validación reproducible
+## Evidencia y alcance vigente
 
-`python3 tools/round_close.py completa --plan rounds/000214-classic-effects.json` ejecuta seis grupos declarados, necesarios por tocar App/Frontend compartidos. `tools/check-effects214.py` congela inputs y verifica frontera main: fuera de background/worldDraw sólo cambia el reset de excepciones del atajo de preset; STEP, stepGame, install/snapshot/modelo permanecen literales213. Todas las fuentes/tests/assets213 no declaradas deben seguir byteexactas, incluido JourneyGraphics210, quality, weather y los oráculos históricos.
-
-- CPU64 optimizado, i686Atom/SSE2 y ASan/UBSan/LSan64: política, nueve opciones independientes, herencia nativa, cache fija sin heap, IO/errores/parseo limitado y geometría/foco/bilingüismo. Regresión literal UI203 CPU en las tres; settings/audio histórico CPU64 normal/SAN con vectores originales1750 regenerados en scratch por el oráculo185 literal. SDL32 no instalado ni declarado probado.
-- SDL64GL1.4 software: los nueve cambios deben alterar los píxeles de App real en fixtures visibles y reset recuperarlos exactamente; render no cambia modelo, variantes invalidan atlas y techo meteorológico no muta Field. F2/teclado/ratón/mando virtual muestreado/foco/cierre, persistencia fría, no escritura diagnóstico, falloIO con estado, botones/atajos de preset, F5/recarga fría y edición desde portada. Regresión literal Host UI203.
-- Humo:18 pares de capturas completas213/214 (6presets×3resolucionesIDs3/5/6), más portada e intro congeladas. Baseline usa TODOsrc213 literal salvo identidad de presentación214 aplicada a ambos; no normaliza gráficos. Regresiones interactivas211 y resoluciones203 sin modificar.
-
-Resultados ejecutados y logs efectivos sólo en el cierre214 y su evidenciaQA; este contrato describe aserciones, no sustituye una ejecución.
-
-## No probado / pendiente
-
-Escala/adaptativoApp, opciones de arte Canvasportada/intro, solar56App con identidad real, otros55 y arco52 completo. No GPU físicaEM250/GMA950, FPS físicos, musl, SDL32/SAN32, audio/mando físicos ni campañaWeb. Conservadas exclusiones F0/fortalezas/oleadas, tres resoluciones y partidas. No nuevo jugable, ZIP ni subidaDrive.
+Evidencia histórica de esta implementación: `cierres/RONDA-214.md` y QA preservada cuando esté disponible. El contrato no sustituye los resultados ejecutados ni certifica hardware físico. No repetir cierres ni sus runners pre-cierre sobre el árbol actual. Estado acumulado hasta216 y exclusiones: reporte principal.

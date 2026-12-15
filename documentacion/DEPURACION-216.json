@@ -1,0 +1,910 @@
+{
+  "format": "VoyagerDocumentationCleanup216",
+  "edition": "216-depurado-em250-1",
+  "code_baseline_commit": "a4fb3cfc8b82ad2413aa914bde08221f2beed7bd",
+  "code_baseline_tag": "ronda-216",
+  "code_version": "0.216.0",
+  "guide": "1.7.57",
+  "guide_status": "PARTIAL",
+  "product_code_assets_tests_tools_unchanged": true,
+  "closures_and_round_plans_unchanged": true,
+  "protected_workspace_files_verified": 2290,
+  "removed_obsolete_documents_count": 170,
+  "removed_obsolete_documents": [
+    {
+      "path": "ESTADO-PORT-115.md",
+      "prior_sha256": "d1984957a3e775da9534fcc7393cb8c5ab0b2b09b1417843f525bb1c462af991",
+      "recovery": "Git:ronda-216:ESTADO-PORT-115.md"
+    },
+    {
+      "path": "ESTADO-PORT-116.md",
+      "prior_sha256": "5ec99229f404103a1019946b082f18b1a65e7826963ee093986153f2e41acbed",
+      "recovery": "Git:ronda-216:ESTADO-PORT-116.md"
+    },
+    {
+      "path": "ESTADO-PORT-117.md",
+      "prior_sha256": "5e7b72b832a4d4c41cd1826713e47b99b6cbc18886327fdc6abeb209d6f51efd",
+      "recovery": "Git:ronda-216:ESTADO-PORT-117.md"
+    },
+    {
+      "path": "ESTADO-PORT-118.md",
+      "prior_sha256": "ecb8d35fb2ce56744a6ea3c3b0de97074da148b2322395226d012da3a1c84b60",
+      "recovery": "Git:ronda-216:ESTADO-PORT-118.md"
+    },
+    {
+      "path": "ESTADO-PORT-119.md",
+      "prior_sha256": "3ee25108b79964c0983b45e5f3a3921b7c0beae9d83d2d5393d867d7c4410433",
+      "recovery": "Git:ronda-216:ESTADO-PORT-119.md"
+    },
+    {
+      "path": "ESTADO-PORT-120.md",
+      "prior_sha256": "c0f93328c13e7a745ae1c082596ad8ac9cca1f04c8d8c581a31639e76bd252ae",
+      "recovery": "Git:ronda-216:ESTADO-PORT-120.md"
+    },
+    {
+      "path": "ESTADO-PORT-121.md",
+      "prior_sha256": "689bd88e74e0ba89602c1ba3cdfc64b55b79a8d18964ac11b6c0b00a367f6ae2",
+      "recovery": "Git:ronda-216:ESTADO-PORT-121.md"
+    },
+    {
+      "path": "ESTADO-PORT-122.md",
+      "prior_sha256": "55e050759d7ed0338b5b897ff7742c91ce60b20ad63cf110a43f943ba33e7540",
+      "recovery": "Git:ronda-216:ESTADO-PORT-122.md"
+    },
+    {
+      "path": "HARDWARE-i686-108.md",
+      "prior_sha256": "e228d128f07f82fdeab71b4aea5a6912d02550cf86fbef7e962c7a0d0e6089ed",
+      "recovery": "Git:ronda-216:HARDWARE-i686-108.md"
+    },
+    {
+      "path": "INFORME-PROGRESO-106.md",
+      "prior_sha256": "190c2efbde8bfe00272d72e7d1ae79ce633bb375a06918be940772dfdf6997b4",
+      "recovery": "Git:ronda-216:INFORME-PROGRESO-106.md"
+    },
+    {
+      "path": "PLAN-1x1-1.6.11.md",
+      "prior_sha256": "36f76d616bf3c0a82e8e6c6fec0046f3f0fa870f2fca24ade54adf7cc8794f1e",
+      "recovery": "Git:ronda-216:PLAN-1x1-1.6.11.md"
+    },
+    {
+      "path": "PLAN-1x1-1.6.14.md",
+      "prior_sha256": "cb3eaeb84d0f162eee0c97343eade1503d4c9c68b2b8ea9edf59d545c8a781b8",
+      "recovery": "Git:ronda-216:PLAN-1x1-1.6.14.md"
+    },
+    {
+      "path": "PLAN-1x1-1.6.7.md",
+      "prior_sha256": "28ef7f1e04b980ff829808aeba3ccf71ae8ed960eca76fc0f737448580986e56",
+      "recovery": "Git:ronda-216:PLAN-1x1-1.6.7.md"
+    },
+    {
+      "path": "PLAN-1x1-1.7.37.md",
+      "prior_sha256": "ce91d384f8343d6c4d166e36152ec41079a3e9a5060c403b8c006ae10e45f5ae",
+      "recovery": "Git:ronda-216:PLAN-1x1-1.7.37.md"
+    },
+    {
+      "path": "PLAN-1x1-1.7.50.md",
+      "prior_sha256": "8baa85709739f3c892909a57f1232ad9f13cb510351a1974e2c9142a7ab06ecd",
+      "recovery": "Git:ronda-216:PLAN-1x1-1.7.50.md"
+    },
+    {
+      "path": "PLAN-1x1-1.7.56.md",
+      "prior_sha256": "2e65c1222a744c6a88789715c9342b11aec5682b61dac1b02dcded3aecea4c5f",
+      "recovery": "Git:ronda-216:PLAN-1x1-1.7.56.md"
+    },
+    {
+      "path": "USER-REQUIREMENTS.md",
+      "prior_sha256": "fe0c4fac5c28cbd3e97d19452ba997cea117a298de2c22f4a0dfe60234845955",
+      "recovery": "Git:ronda-216:USER-REQUIREMENTS.md"
+    },
+    {
+      "path": "WORKSPACE.md",
+      "prior_sha256": "aa9d76071b619b8c0cebb0acf8c55a35796a594e319f78061f32435197ec729d",
+      "recovery": "Git:ronda-216:WORKSPACE.md"
+    },
+    {
+      "path": "reference/ACTION-SOUND-1.6.7.md",
+      "prior_sha256": "33d69481efa59d33e1fe26024f9d48f13868f18e8c9f330977e1e2a6da2de92b",
+      "recovery": "Git:ronda-216:reference/ACTION-SOUND-1.6.7.md"
+    },
+    {
+      "path": "reference/ATLAS-144.md",
+      "prior_sha256": "55b2ba6aabcac86a0a06782d496261363304256e3f9b98190e76d30c45e55fae",
+      "recovery": "Git:ronda-216:reference/ATLAS-144.md"
+    },
+    {
+      "path": "reference/ATMOSPHERE-1.6.7.md",
+      "prior_sha256": "89f803bfe36e9c634ca94c9d314efa4d6d8eea76fbdb3b294ee8c53946a6c009",
+      "recovery": "Git:ronda-216:reference/ATMOSPHERE-1.6.7.md"
+    },
+    {
+      "path": "reference/BASE-MIGRATION-126.md",
+      "prior_sha256": "c217fbf2539ad81668defe5236a656ea2d2b752e6a545e92ac861012e4a342b6",
+      "recovery": "Git:ronda-216:reference/BASE-MIGRATION-126.md"
+    },
+    {
+      "path": "reference/BASE-MIGRATION-1750-145.md",
+      "prior_sha256": "b4375fb6700dc7a0873470e765380dd21ced19d2b6862811a76bde592bc43311",
+      "recovery": "Git:ronda-216:reference/BASE-MIGRATION-1750-145.md"
+    },
+    {
+      "path": "reference/BASE-MIGRATION-1756-204.md",
+      "prior_sha256": "5c1a3e8c40add6fdf529442ccabc4ba8803eaa3ab201fc8141d0bff7754efe07",
+      "recovery": "Git:ronda-216:reference/BASE-MIGRATION-1756-204.md"
+    },
+    {
+      "path": "reference/BASE-MIGRATION-1757-205.md",
+      "prior_sha256": "93ba11d5163f2434f691e0e0efc45126e7f9c011e270618b3bf70a191d3c57a6",
+      "recovery": "Git:ronda-216:reference/BASE-MIGRATION-1757-205.md"
+    },
+    {
+      "path": "reference/BEACON-1.6.7.md",
+      "prior_sha256": "b13a772ccd412d2e194cdd7d604e470e30d18faf54e0c7ad407938b3cc6612fa",
+      "recovery": "Git:ronda-216:reference/BEACON-1.6.7.md"
+    },
+    {
+      "path": "reference/CANOPY-135.md",
+      "prior_sha256": "b5291b261d64a763c1ab669364d2aac77a9623cbc98253588e86401feab9145f",
+      "recovery": "Git:ronda-216:reference/CANOPY-135.md"
+    },
+    {
+      "path": "reference/CARGO-1.6.7.md",
+      "prior_sha256": "29fa0c7d71434d1611006e0b9f07beffe3e4050ce4d002ffcc11563337a80cb2",
+      "recovery": "Git:ronda-216:reference/CARGO-1.6.7.md"
+    },
+    {
+      "path": "reference/CATALOG-1.6.7.md",
+      "prior_sha256": "ee24c635cc01215e64ab2e590f92436667e4bd07cf675dcd937bd43cf5248aed",
+      "recovery": "Git:ronda-216:reference/CATALOG-1.6.7.md"
+    },
+    {
+      "path": "reference/CATALOG-CONSOLE-059.md",
+      "prior_sha256": "9663f7818db826b0dc8cb5d3a1c546b0cb36df340e04fd4fb3b52e50ecef571c",
+      "recovery": "Git:ronda-216:reference/CATALOG-CONSOLE-059.md"
+    },
+    {
+      "path": "reference/CATALOG-ORIGIN-060.md",
+      "prior_sha256": "940ed4440993c0aba69e5d1b9c15c34abede3e9778d206d9f17e144550860498",
+      "recovery": "Git:ronda-216:reference/CATALOG-ORIGIN-060.md"
+    },
+    {
+      "path": "reference/CATALOG-SELECTION-061.md",
+      "prior_sha256": "8a407fd662645a824394b606e7240adb2736c87614794c769233eb3c1c5a798f",
+      "recovery": "Git:ronda-216:reference/CATALOG-SELECTION-061.md"
+    },
+    {
+      "path": "reference/CHESTS-1.6.7.md",
+      "prior_sha256": "6c66ddd28e74fffdd0f580ccf3920a5e5e4387575d94cdc7ea72cc09e24468fe",
+      "recovery": "Git:ronda-216:reference/CHESTS-1.6.7.md"
+    },
+    {
+      "path": "reference/CLOUD-WEATHER-132.md",
+      "prior_sha256": "9ed973090a9086997e60dfd219df96e50758935f27b5f0d88806a129ebcd3c13",
+      "recovery": "Git:ronda-216:reference/CLOUD-WEATHER-132.md"
+    },
+    {
+      "path": "reference/COMBAT-1.6.7.md",
+      "prior_sha256": "8ff36750a271625d9d6cf5e92543e12bf5eda42d7b3e7f5018b22ce17602ac0c",
+      "recovery": "Git:ronda-216:reference/COMBAT-1.6.7.md"
+    },
+    {
+      "path": "reference/DECK-139.md",
+      "prior_sha256": "f836f0d7c72b0f3732d9d133b24847178baff14706c1d9b21ad58a10269b7db0",
+      "recovery": "Git:ronda-216:reference/DECK-139.md"
+    },
+    {
+      "path": "reference/DRILL-1.6.7.md",
+      "prior_sha256": "df0d3c4aee0de61183430b958cdb5f2393e4104b7ebb02d775265b184493035f",
+      "recovery": "Git:ronda-216:reference/DRILL-1.6.7.md"
+    },
+    {
+      "path": "reference/EVA-1.6.7.md",
+      "prior_sha256": "7a3d6167ce13566a823ff06c54e08f80e209b672bee3a062de59ae4e837fbc92",
+      "recovery": "Git:ronda-216:reference/EVA-1.6.7.md"
+    },
+    {
+      "path": "reference/EVA-CAPABILITIES-098.md",
+      "prior_sha256": "57722dfe0f0c822db6a1a98746bbab28b9e9ff080604e5af464385a3ee5f5cdd",
+      "recovery": "Git:ronda-216:reference/EVA-CAPABILITIES-098.md"
+    },
+    {
+      "path": "reference/EXPEDITION-HANDOFF-072.md",
+      "prior_sha256": "5a453ac8337a65fa3145fc42f1c8e6982d1ad59578044c00f5341280d11ddb82",
+      "recovery": "Git:ronda-216:reference/EXPEDITION-HANDOFF-072.md"
+    },
+    {
+      "path": "reference/EXPERIMENTAL-082-LEEME.md",
+      "prior_sha256": "9e0727c2e9f53b2b32716930162e568f680309b656fe8f0b9007c89c7d3018df",
+      "recovery": "Git:ronda-216:reference/EXPERIMENTAL-082-LEEME.md"
+    },
+    {
+      "path": "reference/EXPERIMENTAL-083-LEEME.md",
+      "prior_sha256": "d6397321649bdcd55f01ba74d381b18f1fcd331d54bdaf510aab00ff0429144c",
+      "recovery": "Git:ronda-216:reference/EXPERIMENTAL-083-LEEME.md"
+    },
+    {
+      "path": "reference/EXPERIMENTAL-084-LEEME.md",
+      "prior_sha256": "091babb474436c59a9a7611fbcd1fa2acd961e633eeafd5d6ea3ccc04fd9d914",
+      "recovery": "Git:ronda-216:reference/EXPERIMENTAL-084-LEEME.md"
+    },
+    {
+      "path": "reference/EXPERIMENTAL-085-LEEME.md",
+      "prior_sha256": "67f8043cad7053bb45fbbd9571363cbe6daea7d5375c749c96f20399b1e6cad4",
+      "recovery": "Git:ronda-216:reference/EXPERIMENTAL-085-LEEME.md"
+    },
+    {
+      "path": "reference/EXPERIMENTAL-086-LEEME.md",
+      "prior_sha256": "9060dbf90250b7adf4bb0ee65528480b1345cb74a88a55c6d58b16814360196f",
+      "recovery": "Git:ronda-216:reference/EXPERIMENTAL-086-LEEME.md"
+    },
+    {
+      "path": "reference/FEEDBACK-137.md",
+      "prior_sha256": "91e9d4992c13635054dcd724d033d37db0e00c64f9b2d9a4c6e55842f753a7d0",
+      "recovery": "Git:ronda-216:reference/FEEDBACK-137.md"
+    },
+    {
+      "path": "reference/FIELD-ASSEMBLY-1.6.7.md",
+      "prior_sha256": "02dee44c7fd7120c6cb404e3e82410a84423b7393b2586ac22aec0adf22de9ba",
+      "recovery": "Git:ronda-216:reference/FIELD-ASSEMBLY-1.6.7.md"
+    },
+    {
+      "path": "reference/FIELD-BOOK-1.6.7.md",
+      "prior_sha256": "764a64e09de3b07bae9436714519588cdc84c512c48c7c471b3a62de73e79a9c",
+      "recovery": "Git:ronda-216:reference/FIELD-BOOK-1.6.7.md"
+    },
+    {
+      "path": "reference/FORTRESS-INSIDE-1.6.7.md",
+      "prior_sha256": "e88655bd3d50f82e47bd4d0835542124df03c5b50c32394af5c0f69c417a5019",
+      "recovery": "Git:ronda-216:reference/FORTRESS-INSIDE-1.6.7.md"
+    },
+    {
+      "path": "reference/FRESH-EXPEDITION-117.md",
+      "prior_sha256": "db420dbc68278278101afba61154d0e3a507e3d7184ada973a18de360064f110",
+      "recovery": "Git:ronda-216:reference/FRESH-EXPEDITION-117.md"
+    },
+    {
+      "path": "reference/FROST-1.6.7.md",
+      "prior_sha256": "2aed02d3d8221509440881df229b8be15ecd91ca5edadb1a2478b4f7a9ddb65b",
+      "recovery": "Git:ronda-216:reference/FROST-1.6.7.md"
+    },
+    {
+      "path": "reference/GALAXY-HORIZONS-1.6.7.md",
+      "prior_sha256": "8e5a37cd0884418eb915019e4ecb91aa535fdaf00a16c805ec3b36af0c9c1a7e",
+      "recovery": "Git:ronda-216:reference/GALAXY-HORIZONS-1.6.7.md"
+    },
+    {
+      "path": "reference/GEAR-BOOK-143.md",
+      "prior_sha256": "9038c0d86030dcd6fcb8cf822e436f761893265aa85b1ec5f09ab136e9c8cfd1",
+      "recovery": "Git:ronda-216:reference/GEAR-BOOK-143.md"
+    },
+    {
+      "path": "reference/GENERATION-1.6.7.md",
+      "prior_sha256": "11c7952ac0bbd44c4db2e5e68c3e625e641448337cb2397c7edd2a372e70e4e8",
+      "recovery": "Git:ronda-216:reference/GENERATION-1.6.7.md"
+    },
+    {
+      "path": "reference/GEODES-115.md",
+      "prior_sha256": "e9c9375032fc9070fd20afbc1b8d5dd0672bdc64fc84f762e3fbf5510a21ce4f",
+      "recovery": "Git:ronda-216:reference/GEODES-115.md"
+    },
+    {
+      "path": "reference/GOLD-146.md",
+      "prior_sha256": "aa26e5b706f83cd067461f679a3a69e550f45ff70ee59a7bfc544c9bc8c99157",
+      "recovery": "Git:ronda-216:reference/GOLD-146.md"
+    },
+    {
+      "path": "reference/GROUND-CARGO-112.md",
+      "prior_sha256": "08d81f9c594d2d4eb18fc43b031729963f5e7af763ec18ba0bdd6fcc55a66de7",
+      "recovery": "Git:ronda-216:reference/GROUND-CARGO-112.md"
+    },
+    {
+      "path": "reference/GUARDIAN-GATE-1.6.7.md",
+      "prior_sha256": "31e5f9f328aed6e433f85b774b085d0bbed29ead9d3e3796ea28e2d6f1dbc8f8",
+      "recovery": "Git:ronda-216:reference/GUARDIAN-GATE-1.6.7.md"
+    },
+    {
+      "path": "reference/HARDWARE-FEEDBACK.md",
+      "prior_sha256": "e00fdca5a79c869e0db00b1a91738b6b1b77aed55dccaca530beded0a40cbba9",
+      "recovery": "Git:ronda-216:reference/HARDWARE-FEEDBACK.md"
+    },
+    {
+      "path": "reference/HARDWARE-USUARIO.md",
+      "prior_sha256": "186a74f5bb24e60dd6b6e1dd076ba7ed6728ae0555875f7d4bd2175e03b97191",
+      "recovery": "Git:ronda-216:reference/HARDWARE-USUARIO.md"
+    },
+    {
+      "path": "reference/HARVEST-FX-129.md",
+      "prior_sha256": "47fa094ccc88a36641c67e78dbd3515d0fbf3efc6ea1b86b69c263857d9eb0ba",
+      "recovery": "Git:ronda-216:reference/HARVEST-FX-129.md"
+    },
+    {
+      "path": "reference/INITIAL-GROUND-113.md",
+      "prior_sha256": "08440f4a9d0cb548b901c875dc949eeadcd9352b99b6c9c4b05113d155eb0d83",
+      "recovery": "Git:ronda-216:reference/INITIAL-GROUND-113.md"
+    },
+    {
+      "path": "reference/INITIAL-IMPORT-116.md",
+      "prior_sha256": "f7f61b433881eecc6c4852f6e215e2c912be12600fe55d4a37f675d2b515e7a4",
+      "recovery": "Git:ronda-216:reference/INITIAL-IMPORT-116.md"
+    },
+    {
+      "path": "reference/INTERFACE-AUDIT-185.md",
+      "prior_sha256": "dc5af74d82d3e118f49d9c89af6c609f09b033a1a41e9e6acad4b3df96b222a4",
+      "recovery": "Git:ronda-216:reference/INTERFACE-AUDIT-185.md"
+    },
+    {
+      "path": "reference/INTERFACE-AUDIT-186.md",
+      "prior_sha256": "a6be50cbd815d5b1122c346abf015ecaeeddf97493ff8ad8ca4afa22f65a86a3",
+      "recovery": "Git:ronda-216:reference/INTERFACE-AUDIT-186.md"
+    },
+    {
+      "path": "reference/INTERFACE-AUDIT-187.md",
+      "prior_sha256": "53459ba875172dfa2c981b99160d922ecfdf2ed8b5f9bedf10664a149b8c71f8",
+      "recovery": "Git:ronda-216:reference/INTERFACE-AUDIT-187.md"
+    },
+    {
+      "path": "reference/INTERFACE-AUDIT-188.md",
+      "prior_sha256": "5b27909b9ae2ae37cd985bc1dfd8333c699000234d36c4fc1bc9afd6ab6880af",
+      "recovery": "Git:ronda-216:reference/INTERFACE-AUDIT-188.md"
+    },
+    {
+      "path": "reference/INTERFACE-AUDIT-189.md",
+      "prior_sha256": "596d3e2a68c00d371f18628feaf94eb5b0eef0c8cf1b27792d1fca0ea5da0d2c",
+      "recovery": "Git:ronda-216:reference/INTERFACE-AUDIT-189.md"
+    },
+    {
+      "path": "reference/INTERFACE-AUDIT-190.md",
+      "prior_sha256": "41cbae53f52110c15ecdc55e9284ac8ba2ea2d1e0524d6d295b6622a5d6069b7",
+      "recovery": "Git:ronda-216:reference/INTERFACE-AUDIT-190.md"
+    },
+    {
+      "path": "reference/INTERFACE-AUDIT-191.md",
+      "prior_sha256": "fa39148ca747c93cb6d28b9b23f4896d3e9a1f119ad6780ecffaff95161fde55",
+      "recovery": "Git:ronda-216:reference/INTERFACE-AUDIT-191.md"
+    },
+    {
+      "path": "reference/INTERFACE-AUDIT-192.md",
+      "prior_sha256": "fd4e224e43fcb09195b61d71685f79e7d43ec3d020a3494a5fd7920635fac7fd",
+      "recovery": "Git:ronda-216:reference/INTERFACE-AUDIT-192.md"
+    },
+    {
+      "path": "reference/INVENTORY-1.6.7.md",
+      "prior_sha256": "fe87689172a5454863281f7ad8a99833dbf30c01062bece548279ca8cfc10230",
+      "recovery": "Git:ronda-216:reference/INVENTORY-1.6.7.md"
+    },
+    {
+      "path": "reference/IOLITE-SURFACE-062.md",
+      "prior_sha256": "9e3768e65dd3e4188b99ea2b23429672558741f7fd0f49f43da132b62c40fff7",
+      "recovery": "Git:ronda-216:reference/IOLITE-SURFACE-062.md"
+    },
+    {
+      "path": "reference/JOURNEY-AUDIO-084.md",
+      "prior_sha256": "d85902a2a6dec104dfe2c67a43ef60c3e96457cb3d4d62e759aa7e82078c5381",
+      "recovery": "Git:ronda-216:reference/JOURNEY-AUDIO-084.md"
+    },
+    {
+      "path": "reference/JOURNEY-AUTOSAVE-091.md",
+      "prior_sha256": "dfb2a2aad520ca954fae693403aa6ba3088c8f0f92cbbbd0465b3b04343c8202",
+      "recovery": "Git:ronda-216:reference/JOURNEY-AUTOSAVE-091.md"
+    },
+    {
+      "path": "reference/JOURNEY-BACKGROUND-121.md",
+      "prior_sha256": "d94d2c0541fd8848cac43686f4483049ae1d3a48758437ed905e3568416d734b",
+      "recovery": "Git:ronda-216:reference/JOURNEY-BACKGROUND-121.md"
+    },
+    {
+      "path": "reference/JOURNEY-BOOK-114.md",
+      "prior_sha256": "8bd4444aaf0f8b728585b12d96998f3f12cf3a16b107a87db92a12fd7941944b",
+      "recovery": "Git:ronda-216:reference/JOURNEY-BOOK-114.md"
+    },
+    {
+      "path": "reference/JOURNEY-CARGO-087.md",
+      "prior_sha256": "35c01ca03f298feb803bcd47b2965ce895612977d97126397506e5979197960c",
+      "recovery": "Git:ronda-216:reference/JOURNEY-CARGO-087.md"
+    },
+    {
+      "path": "reference/JOURNEY-CONTROLLER-079.md",
+      "prior_sha256": "c45ab9c8ba60cc61aafdf440895d2767138e696b5d40789ecf25bb0f6ec85e2b",
+      "recovery": "Git:ronda-216:reference/JOURNEY-CONTROLLER-079.md"
+    },
+    {
+      "path": "reference/JOURNEY-COPY-092.md",
+      "prior_sha256": "349db736288de14d3aec38620eb5caa7164567322d04684df5b7c278bc8b12f3",
+      "recovery": "Git:ronda-216:reference/JOURNEY-COPY-092.md"
+    },
+    {
+      "path": "reference/JOURNEY-ENVIRONMENT-123.md",
+      "prior_sha256": "6c909629f498ed065e38fc574deb4a563443fa833edb2b83fc7c95339fc4b972",
+      "recovery": "Git:ronda-216:reference/JOURNEY-ENVIRONMENT-123.md"
+    },
+    {
+      "path": "reference/JOURNEY-FLIGHT-ART-095.md",
+      "prior_sha256": "e99faab4fd510f6662a5c5df209975c625d6ea462de8929dd72f8a9b76b3c02f",
+      "recovery": "Git:ronda-216:reference/JOURNEY-FLIGHT-ART-095.md"
+    },
+    {
+      "path": "reference/JOURNEY-GROUND-110.md",
+      "prior_sha256": "8c2222f869b9a932eed0e610ffd8003b13235c0ec867afe7f1d40af6bdec2961",
+      "recovery": "Git:ronda-216:reference/JOURNEY-GROUND-110.md"
+    },
+    {
+      "path": "reference/JOURNEY-HOST-082.md",
+      "prior_sha256": "68ea02999880f13487034f8fe770c10a3131fe16a3a2f0da58b47edcba007f56",
+      "recovery": "Git:ronda-216:reference/JOURNEY-HOST-082.md"
+    },
+    {
+      "path": "reference/JOURNEY-MENU-BANKS-086.md",
+      "prior_sha256": "9bde9b5cc40d1ff166b2a585c784848160b332887f8dfaec2da76fdb0cb9fda7",
+      "recovery": "Git:ronda-216:reference/JOURNEY-MENU-BANKS-086.md"
+    },
+    {
+      "path": "reference/JOURNEY-PRESENTATION-083.md",
+      "prior_sha256": "74cb60685c5657c1056320140ce2d23eee0d24f8a13660d1564638a5e8e72752",
+      "recovery": "Git:ronda-216:reference/JOURNEY-PRESENTATION-083.md"
+    },
+    {
+      "path": "reference/JOURNEY-REACTOR-089.md",
+      "prior_sha256": "bdf491aa59d10378f25ff7c1c5b53f71825d6ba43013783b27cbcebcc34dd181",
+      "recovery": "Git:ronda-216:reference/JOURNEY-REACTOR-089.md"
+    },
+    {
+      "path": "reference/JOURNEY-RECORD-078.md",
+      "prior_sha256": "f903a7f57f901ed34e41863bdae66588d5d8455794872a907ba1a31a1acf4c40",
+      "recovery": "Git:ronda-216:reference/JOURNEY-RECORD-078.md"
+    },
+    {
+      "path": "reference/JOURNEY-REPEAT-094.md",
+      "prior_sha256": "67876db310431a50ecac4c794c2997cafaf00d7703237bcbd964ae767806366a",
+      "recovery": "Git:ronda-216:reference/JOURNEY-REPEAT-094.md"
+    },
+    {
+      "path": "reference/JOURNEY-RETURN-090.md",
+      "prior_sha256": "06bd03f6af69dccdc228b991d68eebb65ca216f8c7db4ee65b8e43e85f830fb7",
+      "recovery": "Git:ronda-216:reference/JOURNEY-RETURN-090.md"
+    },
+    {
+      "path": "reference/JOURNEY-RETURN-CARGO-093.md",
+      "prior_sha256": "73beae83b6b1f5a6603535041622cfc820d62af9fee49b5356655e5ce89be15f",
+      "recovery": "Git:ronda-216:reference/JOURNEY-RETURN-CARGO-093.md"
+    },
+    {
+      "path": "reference/JOURNEY-RETURN-REACTOR-096.md",
+      "prior_sha256": "89ce2a285ed689fa04770574a6f47642e7c3a385511435bd80d731bc33be25cc",
+      "recovery": "Git:ronda-216:reference/JOURNEY-RETURN-REACTOR-096.md"
+    },
+    {
+      "path": "reference/JOURNEY-SCENE-080.md",
+      "prior_sha256": "edca9d44a16c38733dde5f0054a9bdb2f2bffa349852a658c97c7057565ab888",
+      "recovery": "Git:ronda-216:reference/JOURNEY-SCENE-080.md"
+    },
+    {
+      "path": "reference/JOURNEY-SCENE-111.md",
+      "prior_sha256": "58fd5fc7c1b3d069c9397e8e0883cf08f2d921653185c38af41d7dceb922e36f",
+      "recovery": "Git:ronda-216:reference/JOURNEY-SCENE-111.md"
+    },
+    {
+      "path": "reference/JOURNEY-SLOTS-085.md",
+      "prior_sha256": "7db03ba62319ce6953d53d0b965935580c1f341c75b6b7720e2a818c78ed8ebc",
+      "recovery": "Git:ronda-216:reference/JOURNEY-SLOTS-085.md"
+    },
+    {
+      "path": "reference/JOURNEY-STATION-CARGO-088.md",
+      "prior_sha256": "320d8b112ee90e4b8f44855a62d59d030cac742c0a31eefcd5a5e359d6de2f1c",
+      "recovery": "Git:ronda-216:reference/JOURNEY-STATION-CARGO-088.md"
+    },
+    {
+      "path": "reference/JOURNEY-SUIT-125.md",
+      "prior_sha256": "2c026c0e82ec0fbc84ca910c0013c724723dc7bf2803e87712b0035178e5af24",
+      "recovery": "Git:ronda-216:reference/JOURNEY-SUIT-125.md"
+    },
+    {
+      "path": "reference/JOURNEY-SURFACE-FX-124.md",
+      "prior_sha256": "e802935eb0a3649b7b294fa6fd38fe459ed195d939d4fa19017cd1d72216e0e5",
+      "recovery": "Git:ronda-216:reference/JOURNEY-SURFACE-FX-124.md"
+    },
+    {
+      "path": "reference/JOURNEY-TERRAIN-122.md",
+      "prior_sha256": "e434f7acc78d56c04e5747ab46d4f42d58b09bebff8923e1139868d33855aa2f",
+      "recovery": "Git:ronda-216:reference/JOURNEY-TERRAIN-122.md"
+    },
+    {
+      "path": "reference/JOURNEY-VALIDATION-081.md",
+      "prior_sha256": "af765db4ee46ad6ec4b9fa8de36268ad6af112de2040d160547c2d57131c5a9d",
+      "recovery": "Git:ronda-216:reference/JOURNEY-VALIDATION-081.md"
+    },
+    {
+      "path": "reference/LANDSCAPE-1.6.7.md",
+      "prior_sha256": "cb9bb97469f69da3dc7add2512d2699df61eb267e7dcf7ae511554011ee73df7",
+      "recovery": "Git:ronda-216:reference/LANDSCAPE-1.6.7.md"
+    },
+    {
+      "path": "reference/LAVA-1.6.7.md",
+      "prior_sha256": "9c2e555f938e9c7db6a3491dba30685f620e59d6e76983146fb67942e99d7eff",
+      "recovery": "Git:ronda-216:reference/LAVA-1.6.7.md"
+    },
+    {
+      "path": "reference/LOCAL-NAVIGATION-118.md",
+      "prior_sha256": "b14d732b6b81b846269aeb5aecf0ade94ec634a202932e16213ee7604b261a93",
+      "recovery": "Git:ronda-216:reference/LOCAL-NAVIGATION-118.md"
+    },
+    {
+      "path": "reference/MATERIAL-FLYERS-130.md",
+      "prior_sha256": "e5588df082d3af6c5e9408d8fab3678cda3c3c49787059c6703b2ffc87f9002c",
+      "recovery": "Git:ronda-216:reference/MATERIAL-FLYERS-130.md"
+    },
+    {
+      "path": "reference/MATRIZ-1.6.7.csv",
+      "prior_sha256": "f5dbe281ae4ebcb0c30e770df140d11f277ba20744711a4be5a00bc10a78f70b",
+      "recovery": "Git:ronda-216:reference/MATRIZ-1.6.7.csv"
+    },
+    {
+      "path": "reference/MEADOW-SURFACE-063.md",
+      "prior_sha256": "899bd793a2e57f33fb97dbffee7c0c11a264f05986667690b89395d4f3012a00",
+      "recovery": "Git:ronda-216:reference/MEADOW-SURFACE-063.md"
+    },
+    {
+      "path": "reference/MEADOW-WATCH-1.6.7.md",
+      "prior_sha256": "635f1847bdfc92d9b10ffef90029bbf5a90aad9da576386072f126fef0819254",
+      "recovery": "Git:ronda-216:reference/MEADOW-WATCH-1.6.7.md"
+    },
+    {
+      "path": "reference/MINING-065.md",
+      "prior_sha256": "48cfbdf9113711aec18a5aa4a57a7c66c6dabdfee001f4bc182c3938cfde2df1",
+      "recovery": "Git:ronda-216:reference/MINING-065.md"
+    },
+    {
+      "path": "reference/MINING-UPGRADE-141.md",
+      "prior_sha256": "d2fdaa328d6a863329e6eaa159213e73581360050ba6541c362459531f32f5e5",
+      "recovery": "Git:ronda-216:reference/MINING-UPGRADE-141.md"
+    },
+    {
+      "path": "reference/MUSIC-134.md",
+      "prior_sha256": "b8561302abbd3dce4b0d03d070097989fe8c0da82b010828517f5f59da70b8c8",
+      "recovery": "Git:ronda-216:reference/MUSIC-134.md"
+    },
+    {
+      "path": "reference/NATIVE-EXCHANGE.md",
+      "prior_sha256": "00661fdd5a3ce5d6d7f2138d6e4671ea52111a96ce16362dc1ccd28069aa854d",
+      "recovery": "Git:ronda-216:reference/NATIVE-EXCHANGE.md"
+    },
+    {
+      "path": "reference/NAVIGATION-SURVEY-127.md",
+      "prior_sha256": "c2888433b05fbcac11bc37904e3ed0b92f42f5de02f19fa1d6b146ffb31e526d",
+      "recovery": "Git:ronda-216:reference/NAVIGATION-SURVEY-127.md"
+    },
+    {
+      "path": "reference/ORBITAL-WRECK-1.6.7.md",
+      "prior_sha256": "34c15a605d91ab35542552bf1c4b86082150ee1b0960ad1453a931eb96493e8d",
+      "recovery": "Git:ronda-216:reference/ORBITAL-WRECK-1.6.7.md"
+    },
+    {
+      "path": "reference/PACK-POINTER-1.6.7.md",
+      "prior_sha256": "581ec2a44de95acfcdb83f0537438ec0f25fb11419b9b39d27e08f2e160f5a0d",
+      "recovery": "Git:ronda-216:reference/PACK-POINTER-1.6.7.md"
+    },
+    {
+      "path": "reference/PAID-NAVIGATION-120.md",
+      "prior_sha256": "f1ac7c7c46be199d06e82bf9d2418adf78f903c42b1fd0b0dde02217fc56e7f6",
+      "recovery": "Git:ronda-216:reference/PAID-NAVIGATION-120.md"
+    },
+    {
+      "path": "reference/PATROL-1.6.7.md",
+      "prior_sha256": "14515adb3f2384066730c1359dbda80720549ea3a622493f138004e2e350702d",
+      "recovery": "Git:ronda-216:reference/PATROL-1.6.7.md"
+    },
+    {
+      "path": "reference/PC-CONTROLS-1.6.7.md",
+      "prior_sha256": "52365cb2ffd5c14335a89743130770a17994f2698eb8da9df8a63731fca017c6",
+      "recovery": "Git:ronda-216:reference/PC-CONTROLS-1.6.7.md"
+    },
+    {
+      "path": "reference/PC-GUIDE-1.6.7.md",
+      "prior_sha256": "a5d43bcddb3335c95f16e48535dfcd491d0148877c2381b9cb89195be25a0d23",
+      "recovery": "Git:ronda-216:reference/PC-GUIDE-1.6.7.md"
+    },
+    {
+      "path": "reference/PLANET-SAVE-0.14.md",
+      "prior_sha256": "b6e70c245024ce1b9d15efdfd266b8502bbaca156fc7a94451901c03b1f901ed",
+      "recovery": "Git:ronda-216:reference/PLANET-SAVE-0.14.md"
+    },
+    {
+      "path": "reference/POCKET-1.6.7.md",
+      "prior_sha256": "48970a3411b1729d202b41c4f37226cbcf363e79d3cf2d0f7dd34ecf202d1995",
+      "recovery": "Git:ronda-216:reference/POCKET-1.6.7.md"
+    },
+    {
+      "path": "reference/PORT-LINUX-CAMBIOS-1.6.11-a-1.6.14.md",
+      "prior_sha256": "b2e83994f22b2c8e8bbfc4478dcb161365c21a18388b060b8724c9e161da0916",
+      "recovery": "Git:ronda-216:reference/PORT-LINUX-CAMBIOS-1.6.11-a-1.6.14.md"
+    },
+    {
+      "path": "reference/PORT-LINUX-CAMBIOS-1.6.7-a-1.6.11.md",
+      "prior_sha256": "075a9291f0dd9702bb84472692a3b5676ece566ecc8836b4fbe7b003dc6c4251",
+      "recovery": "Git:ronda-216:reference/PORT-LINUX-CAMBIOS-1.6.7-a-1.6.11.md"
+    },
+    {
+      "path": "reference/PRAIRIE-1.6.7.md",
+      "prior_sha256": "0f1b96d8c7e0d27dea5802155d49f649af3ac68d7f8ee84b6c68465a5e85d6a5",
+      "recovery": "Git:ronda-216:reference/PRAIRIE-1.6.7.md"
+    },
+    {
+      "path": "reference/PROBE-SURFACE-064.md",
+      "prior_sha256": "b5fa0b6b8405fc3cbd94890a9bccc48703e2527e291961b552c866fd75243376",
+      "recovery": "Git:ronda-216:reference/PROBE-SURFACE-064.md"
+    },
+    {
+      "path": "reference/PROCEDENCIA.md",
+      "prior_sha256": "66e66355e179ac1b7c766addb679f74c18c6aa6a32d7a81b9bc6b2c6b459e73d",
+      "recovery": "Git:ronda-216:reference/PROCEDENCIA.md"
+    },
+    {
+      "path": "reference/REACTOR-CORE-067.md",
+      "prior_sha256": "1c5f0b29b8747a0eb11592433b324e229c3ba94f5fc2a2c3e7586e0be228bcf4",
+      "recovery": "Git:ronda-216:reference/REACTOR-CORE-067.md"
+    },
+    {
+      "path": "reference/RECOVERY-1.6.7.md",
+      "prior_sha256": "79a65a26da25b3679e5eab1f4234dc238403305a42c242bdfe63baecf93d39af",
+      "recovery": "Git:ronda-216:reference/RECOVERY-1.6.7.md"
+    },
+    {
+      "path": "reference/REFERENCE-UPGRADE-1.6.11.md",
+      "prior_sha256": "db0339f6d48ed5745f4ca7e910212215426677984bc949b07f3265f61cc86161",
+      "recovery": "Git:ronda-216:reference/REFERENCE-UPGRADE-1.6.11.md"
+    },
+    {
+      "path": "reference/RELIEF-1.6.7.md",
+      "prior_sha256": "3e2a499c4aeea9be3ee12d8b985116c28577140899cd9bfc73116f25cc11ed5d",
+      "recovery": "Git:ronda-216:reference/RELIEF-1.6.7.md"
+    },
+    {
+      "path": "reference/RETURN-RESOURCES-104.md",
+      "prior_sha256": "4b4dd994ba941a93b275b2811acb307bd6ea1e565dcc39e98031049240a2d52c",
+      "recovery": "Git:ronda-216:reference/RETURN-RESOURCES-104.md"
+    },
+    {
+      "path": "reference/RETURN-SERVICE-106.md",
+      "prior_sha256": "7ce1eb78df5a361cb055e25f2d41542d71b0595bfaed4556671504ded6cd81d3",
+      "recovery": "Git:ronda-216:reference/RETURN-SERVICE-106.md"
+    },
+    {
+      "path": "reference/RETURN-SURFACE-103.md",
+      "prior_sha256": "5b7afabcc3a2a2996899c000fe4822676bddc181be26c9625ca583abed5f6cbc",
+      "recovery": "Git:ronda-216:reference/RETURN-SURFACE-103.md"
+    },
+    {
+      "path": "reference/RIG-136.md",
+      "prior_sha256": "f230bcb8766f5ab8f39576c6fadfb0c5afb0ffc1effc93c27762a40daf534019",
+      "recovery": "Git:ronda-216:reference/RIG-136.md"
+    },
+    {
+      "path": "reference/SAILS-1.6.7.md",
+      "prior_sha256": "afde8e621459df082c9bb839ad7f0f5b1eea0f17221e6849adaa8df1d9ff3e50",
+      "recovery": "Git:ronda-216:reference/SAILS-1.6.7.md"
+    },
+    {
+      "path": "reference/SCORCH-1.6.7.md",
+      "prior_sha256": "26537c28365adc9c712ae27a755653fd0de751963a792b7dfbe07193287ed630",
+      "recovery": "Git:ronda-216:reference/SCORCH-1.6.7.md"
+    },
+    {
+      "path": "reference/SERVICE-PANELS-142.md",
+      "prior_sha256": "91eac25581d1d2d0c8d1602f5cc88b66691553e34a39c16d805cb60995fadc16",
+      "recovery": "Git:ronda-216:reference/SERVICE-PANELS-142.md"
+    },
+    {
+      "path": "reference/SERVICES-140.md",
+      "prior_sha256": "f6ac1bf10e06ca3667c646ae6b37e9c3d0851190a86be2b749ac070eb60940b5",
+      "recovery": "Git:ronda-216:reference/SERVICES-140.md"
+    },
+    {
+      "path": "reference/SHA256-1.6.11-subida.txt",
+      "prior_sha256": "e1a20a0a80b41df716e29a82bd7d3ddae88dafa8f935c74a3ffe36204294b933",
+      "recovery": "Git:ronda-216:reference/SHA256-1.6.11-subida.txt"
+    },
+    {
+      "path": "reference/SHIP-ACCESS-1.6.7.md",
+      "prior_sha256": "7192190b677d83c42acaad743e48142a776e84f23c1fdcc43dc82f7a357f186b",
+      "recovery": "Git:ronda-216:reference/SHIP-ACCESS-1.6.7.md"
+    },
+    {
+      "path": "reference/SHIP-SURFACE-1.6.7.md",
+      "prior_sha256": "bd79095f2bd6a7ed78c8ee2e1ba77d761ccf13a488ef0075bb90448d0e5d4c01",
+      "recovery": "Git:ronda-216:reference/SHIP-SURFACE-1.6.7.md"
+    },
+    {
+      "path": "reference/SKY-CELESTIAL-131.md",
+      "prior_sha256": "c99ab4cca51cf420c5adc5a041df82eb2f787e64c08fdc27baf170bec76adbe2",
+      "recovery": "Git:ronda-216:reference/SKY-CELESTIAL-131.md"
+    },
+    {
+      "path": "reference/STARTUP-PERFORMANCE-0.12.md",
+      "prior_sha256": "41649d83b6444c0e67e599e3b43a410fc9320080f14dd9d17220d08d564e7e41",
+      "recovery": "Git:ronda-216:reference/STARTUP-PERFORMANCE-0.12.md"
+    },
+    {
+      "path": "reference/STATION-138.md",
+      "prior_sha256": "71ca9526b899a5505408146c6d29df6090939e6e46e10d6c9cc97d67b9de18b6",
+      "recovery": "Git:ronda-216:reference/STATION-138.md"
+    },
+    {
+      "path": "reference/STATION-ARCHIVE-076.md",
+      "prior_sha256": "c0d858bff05cba5b61ca37dbeb7f7a97c4126ad1b187ef6c5169ecbd97327744",
+      "recovery": "Git:ronda-216:reference/STATION-ARCHIVE-076.md"
+    },
+    {
+      "path": "reference/STATION-ARRIVAL-077.md",
+      "prior_sha256": "aaf68874a36711725f74d2719cb31b48447d70606d44c1c7f21e54fa254fcc07",
+      "recovery": "Git:ronda-216:reference/STATION-ARRIVAL-077.md"
+    },
+    {
+      "path": "reference/STATION-RECEIVER-075.md",
+      "prior_sha256": "0e01e38f02f28b49d9eb4d5e25a296e8ff706f4f12d22cb93182cd5760049cdd",
+      "recovery": "Git:ronda-216:reference/STATION-RECEIVER-075.md"
+    },
+    {
+      "path": "reference/STELLAR-ATLAS-066.md",
+      "prior_sha256": "9071a0bfe67a3dc2e446d5ca5d51be5aff5539f23067f1a3d442d539a313fe9b",
+      "recovery": "Git:ronda-216:reference/STELLAR-ATLAS-066.md"
+    },
+    {
+      "path": "reference/STOCK-107.md",
+      "prior_sha256": "a0b2b7783b3e5d0699dd6535a8ccd7460ec442fe50c6a02fca77b275ab3b27c8",
+      "recovery": "Git:ronda-216:reference/STOCK-107.md"
+    },
+    {
+      "path": "reference/SURFACE-ENCOUNTER-ECOLOGY-101.md",
+      "prior_sha256": "67e46ff603e14c1da550dc2374609aaf49c1fa90583fc0ed700995780a07dc2b",
+      "recovery": "Git:ronda-216:reference/SURFACE-ENCOUNTER-ECOLOGY-101.md"
+    },
+    {
+      "path": "reference/SURFACE-FLIGHT-073.md",
+      "prior_sha256": "385aabe5fc01ddaa9ca864ceddd42f1ea7e66618b709b69b7cb9bc358c995eaf",
+      "recovery": "Git:ronda-216:reference/SURFACE-FLIGHT-073.md"
+    },
+    {
+      "path": "reference/SURFACE-RESTORE-099.md",
+      "prior_sha256": "553f76a80bea31a34664a11727220d721a2160624e3393a1c170dbc93775dc51",
+      "recovery": "Git:ronda-216:reference/SURFACE-RESTORE-099.md"
+    },
+    {
+      "path": "reference/SURFACE-RUNTIME-097.md",
+      "prior_sha256": "29cf3b2c9825c2056aa40096c7c8755ad5f6dc60fdfa14c414b461ca5c7883a0",
+      "recovery": "Git:ronda-216:reference/SURFACE-RUNTIME-097.md"
+    },
+    {
+      "path": "reference/SURFACE-STATE-102.md",
+      "prior_sha256": "afd10349cbd3b54620f02f0d4359f1e141e4ffc634f95a5b4b1cedfb6d224122",
+      "recovery": "Git:ronda-216:reference/SURFACE-STATE-102.md"
+    },
+    {
+      "path": "reference/SURFACE-SYSTEMS-100.md",
+      "prior_sha256": "6923a8d593775f0879971e341242fdca9bb0e619ed4416dba2502c5e2bb40102",
+      "recovery": "Git:ronda-216:reference/SURFACE-SYSTEMS-100.md"
+    },
+    {
+      "path": "reference/SURFACE-TICK-105.md",
+      "prior_sha256": "44a1aa15d01e481cb0b918d3f9ee9aab759632a1cdef948ad010adf3585f0cd2",
+      "recovery": "Git:ronda-216:reference/SURFACE-TICK-105.md"
+    },
+    {
+      "path": "reference/TERRAIN-FIELDS-1.6.7.md",
+      "prior_sha256": "3549e4e2970a4dfdaf18ca5c8ab46e9072a0beb3e76da4c0a91fd778b2c26ca0",
+      "recovery": "Git:ronda-216:reference/TERRAIN-FIELDS-1.6.7.md"
+    },
+    {
+      "path": "reference/THERMOXITE-1.6.7.md",
+      "prior_sha256": "2102139bf102e03a447e8cf313b0bf6b33bf00f6105ff2f1297fc4d8aa179cc8",
+      "recovery": "Git:ronda-216:reference/THERMOXITE-1.6.7.md"
+    },
+    {
+      "path": "reference/TITLE-GAME-119.md",
+      "prior_sha256": "286e13e70abcf4f967d3bbcde7e012848d8f92fc768738a8bde19730b1970a1a",
+      "recovery": "Git:ronda-216:reference/TITLE-GAME-119.md"
+    },
+    {
+      "path": "reference/TREES-1.6.7.md",
+      "prior_sha256": "f955b37ff1cd16f81e858af087abcf8bcc1c6db1679846a2431c330b4d39ee7f",
+      "recovery": "Git:ronda-216:reference/TREES-1.6.7.md"
+    },
+    {
+      "path": "reference/UPROOT-FX-133.md",
+      "prior_sha256": "023d533079c9a10a53097e18c7c4d72996d96819f776e9d98507026c91b87ba4",
+      "recovery": "Git:ronda-216:reference/UPROOT-FX-133.md"
+    },
+    {
+      "path": "reference/VESTIGES-1.6.7.md",
+      "prior_sha256": "9996eb335deba7e246a6551a89b07b4b3fac0543f14c8ce361d04eebcd14ae5d",
+      "recovery": "Git:ronda-216:reference/VESTIGES-1.6.7.md"
+    },
+    {
+      "path": "reference/WATCH-1.6.7.md",
+      "prior_sha256": "94f362c28c3a83e8f189c00adff035369558ec47e219ba7d11bfe6e241762b34",
+      "recovery": "Git:ronda-216:reference/WATCH-1.6.7.md"
+    },
+    {
+      "path": "reference/WATCH-PC-1.6.7.md",
+      "prior_sha256": "2da1fad54f65c2cc73274964a54c4c3d69dd926bdcc087ae88c3f91d3b0a8a4a",
+      "recovery": "Git:ronda-216:reference/WATCH-PC-1.6.7.md"
+    },
+    {
+      "path": "reference/WATER-1.6.7.md",
+      "prior_sha256": "97ca505fd7117b5f60dacad3114b986b18b142f7606e06a31972edbb12893906",
+      "recovery": "Git:ronda-216:reference/WATER-1.6.7.md"
+    },
+    {
+      "path": "reference/WEB-SAVE-CONTRACT.md",
+      "prior_sha256": "e2cb61d6b88bebe3c6e6bd9f59d12db0126019318ef6fc9715229bb88ace758b",
+      "recovery": "Git:ronda-216:reference/WEB-SAVE-CONTRACT.md"
+    },
+    {
+      "path": "reference/YARD-ARCHIVE-071.md",
+      "prior_sha256": "bdc3aff70b1ffde0781628982d980e469e0d35436977c5d6c5d1e5c5c1f811ac",
+      "recovery": "Git:ronda-216:reference/YARD-ARCHIVE-071.md"
+    },
+    {
+      "path": "reference/YARD-ECONOMY-069.md",
+      "prior_sha256": "85780ab17d34814165c6828617e25ea1accf6114aa78d34c92d9ecf14825e95e",
+      "recovery": "Git:ronda-216:reference/YARD-ECONOMY-069.md"
+    },
+    {
+      "path": "reference/YARD-SESSION-070.md",
+      "prior_sha256": "0dee3deff801ba5491886c8dc0b650b66d1b1e9662bddc8678242ff2b9607233",
+      "recovery": "Git:ronda-216:reference/YARD-SESSION-070.md"
+    },
+    {
+      "path": "reference/YARD-TRANSIT-074.md",
+      "prior_sha256": "941df00c17921ae2cfb68061ed33a60e471c7a50fd9ded769bac3b5a7a0afd62",
+      "recovery": "Git:ronda-216:reference/YARD-TRANSIT-074.md"
+    },
+    {
+      "path": "reference/YARD-VISIT-068.md",
+      "prior_sha256": "229706939dbf0a917e21e58750dcff711db58b52ae2a5ab955850a6a73998fa1",
+      "recovery": "Git:ronda-216:reference/YARD-VISIT-068.md"
+    }
+  ],
+  "updated_existing_documentation": [
+    "COMPILAR-DEBIAN13.md",
+    "PLAN-1x1-1.7.57.md",
+    "README.md",
+    "reference/BACKGROUND-CACHE-206.md",
+    "reference/CIERRE-LIGERO.md",
+    "reference/CLASSIC-EFFECTS-214.md",
+    "reference/CLASSIC-RENDER-CONTEXT-213.md",
+    "reference/CLASSIC-RESOLUTION-215.md",
+    "reference/COLUMN-PROXIMITY-216.md",
+    "reference/FLORA-FALLBACK-209.md",
+    "reference/FLORA-INDEX-207.md",
+    "reference/GRAPHICS-DIAGNOSTICS-208.md",
+    "reference/GRAPHICS-EFFECTS-210.md",
+    "reference/GRAPHICS-OPTIMIZATIONS-1757.md",
+    "reference/PRESENTATION-PACING-211.md",
+    "reference/SOLAR-LOW-LIGHT-128.md",
+    "reference/WORLD-RESOLUTION-212.md",
+    "reference/active-version.json"
+  ],
+  "attachment": {
+    "path": "documentacion/REPORTE-IA-OPTIMIZACION-VOYAGER-EM250-0.215.0.md",
+    "bytes": 51898,
+    "sha256": "ee53b190238f9405572b4ea8026a80d4694668387d16472c9aa0a71cdc3916b3",
+    "original_bytes_preserved": true,
+    "reported_local_patches_present": false,
+    "reported_new_test_targets_present": false,
+    "reported_24_cases_executed_on_this_project": false
+  },
+  "validation_this_maintenance": {
+    "maintained_markdown_file_links_checked": 18,
+    "json_parse": "PASS",
+    "protected_hashes": "PASS",
+    "attachment_byteexact": "PASS",
+    "historical_tag_preserved": "PASS",
+    "recompilation_script_tests": {
+      "command": "python3 tests/recompilar_script_tests.py",
+      "result": "PASS",
+      "tests": 19,
+      "environment": "mock compiler/ELF fixtures, no gameplay or real game build"
+    },
+    "new_game_build_or_matrix": "NOT_RUN_DOCUMENTATION_ONLY",
+    "em250_physical_hardware_benchmark": "NOT_RUN"
+  },
+  "recovery_note": "Removed prose is recoverable from preserved Git tag216 and prior project ZIP. Originals/corpus/QA remain data, not current instructions."
+}

@@ -1,5 +1,7 @@
 # Proximidad por columnas216 — adaptación parcial55
 
+> Contrato técnico de la implementación indicada, conservado por sus reglas e invariantes. Estado global y pendientes vigentes: [reporte216](../ESTADO-IMPLEMENTACION-Y-CONTINUIDAD-216.md). Las listas de QA y pendientes originales se consultan en Git `ronda-216:reference/COLUMN-PROXIMITY-216.md`, no son instrucciones de ejecución sobre HEAD.
+
 ## Consumidores reales y reglas conservadas
 `ship::berth`: antes construía `std::set<int>` de columnas de árboles vivos y realizaba161×14 búsquedas logarítmicas durante cada búsqueda de atraque. Ahora la pertenencia se calcula con una máscara efímera de1bit por columna. Se preservan los161candidatos en su orden original, las14muestras de superficie, reservas/habitación/ruinas/baliza, expresiones de coste, comparaciones estrictas, desempates y posición circular final. No cambia el plan de vuelo ni el punto guardado de una nave estacionada.
 
@@ -14,14 +16,6 @@ Una asignación opcional de `ceil(cols/64)` palabrasuint64, máximo1048576column
 
 Construcción O(N+C/64), consultas O(1), carga dejardín O(G logG + N + C/64 + G) más copias/creación de árboles, en lugar de explorar todos los naturales/plantados en cada candidato. No se promete mejora en todos los casos pequeños o mundos muy dispersos: inicializar la máscara tiene coste y sustituye la estructura sólo dentro de este presupuesto. Se evita construirla para jardines de0/1, y no se altera la siembra directa de un único árbol.
 
-## Validación reproducible
-`tools/check-proximity216.py`: extrae desdeGit `ronda-215` los dos headers completos, cambia sólo namespaces para obtener kernels independientes literales215; no genera resultados esperados desde la máscara216. Extrae todo src215 para comparar App completo con la misma identidad visible216 a ambos lados, sin normalizar arte/posiciones.
+## Evidencia y alcance vigente
 
-CPU64/i686/SAN planificados: oráculo independiente de pertenencia en ambas reglas con columnas1..1048576, árboles0/1/31/32/79/777, cortes, negativos, fuera de rango, marcas y noheap tras construcción;150pares deatraque con reservas/costuras/empates,25lotes dejardín yrechazos/rollback,70posiciones de fallos deasignación y prueba explícita de laasignación opcional. Planetas generados5tipos×3semillas ymutaciones/reordenación al mismo tamaño; fallback real deatraque sobrecota. Siembra directa/consumo/ocupación/compactación cotejados contra215. Regresión CPU203 literal conNative/Journey201 verificados.
-
-SDL/App planificados: test histórico `cultivation_game_tests.cpp` sin modificar (plantar,3fases,guardar/cargar,cortar/replantar/soporte,GL), regresiónHostUI203 literal (guardar/cargar/F5/AUTO/legacy/Selene),18pares de capturasApp215/216 en6presets×3resoluciones y2pares portada/intro, más recorrido interactivo resolución203. Éxitos y conteos efectivos sólo en cierre/logs oficiales; esta lista no sustituye la ejecución.
-
-Medición CPUaislada O2 con5pares alternados:6000árboles/8192columnas,100búsquedas deatraque y8restauraciones de1500árboles por muestra, incluyendo construcción, validación ycopias, sin excluir el coste del nuevo índice. El benchmark no es FPS ni una medición global de carga de campaña. No se alteran corpus históricos ni se descargan referencias por rutina.
-
-## Límites
-No completa55: aves, resto deproximidad y siembra directa no acelerados. Sin solar56App, artearco52, selectorSDL ni cambio de backend. Arte/defaults/tresres/entrada/RNG/simulación/partidas/fortalezasF0/oleadas conservados. NoGPUfísicaEM250/GMA950/FPS,musl,SDL32SAN,audio-mandofísicos ni campañaWeb completa. No nuevas entregas/ZIP/Drive por cerrar esta ronda.
+Evidencia histórica de esta implementación: `cierres/RONDA-216.md` y QA preservada cuando esté disponible. El contrato no sustituye los resultados ejecutados ni certifica hardware físico. No repetir cierres ni sus runners pre-cierre sobre el árbol actual. Estado acumulado hasta216 y exclusiones: reporte principal.

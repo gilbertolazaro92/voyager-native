@@ -1,6 +1,6 @@
 #128 — luz solar y baja luminosidad1.7.37 integradas en JourneyHost
 
-Fuentes0.128.0, guía1.7.37 PARCIAL desde1.6.14. Continúan excluidos planetasfortaleza/oleadas/F0/asociados; S0 y destinos normales conservados. No nuevo jugable. El usuario pidió expresamente subir esta versión: después del cierre se prepara y sube un ZIP de fuentes con referencias/QA conservadas, fuenteoriginal1.7.37 completa y bundleGit, una consulta remota tamaño/MD5. No supone petición de matriz completa ni de ejecutables nuevos.
+> Contrato técnico de la implementación indicada, conservado por sus reglas e invariantes. Estado global y pendientes vigentes: [reporte216](../ESTADO-IMPLEMENTACION-Y-CONTINUIDAD-216.md). Las listas de QA y pendientes originales se consultan en Git `ronda-216:reference/SOLAR-LOW-LIGHT-128.md`, no son instrucciones de ejecución sobre HEAD.
 
 ## Integración real
 
@@ -10,16 +10,7 @@ Nuevo `JourneySolarLight`: solarDaylight original en función de distancia y ban
 
 `JourneyLightingGL`: linterna consulta geometría/pecho y corteza original para priorizar cave→surfaceNight→lowLightSurface; umbraldaylight≤.65, nofinite=false. El casco conserva preferencia/controlesL/LB/ratón y fences existentes. Focos de nave independientes del casco: reglasworkLightTarget1.7.37 para maniobras nocturnas/rango80 y, en baja luz, también de día a cualquier altitud≥0; sin wash de superficie en órbita/pecio. Las carcasas usan el mismo objetivo, sin introducir actores ni recursos. Los predicados puros incluyen exclusiones de visita para estación/interior/aire/tránsito/regreso; el consumidor sólo se ejecuta en la rama planetaria real Flight o Return ya llegado, NO durante viaje/estación.
 
-No se porta aquí animaciónservo/nightRig ni sonidosDeploy/Fold; sigue postura instantánea de la presentación nativa previa. Tampoco interiores/salas/sourceOnly completos, perfilesestelaresA/K/galaxia, radio/color del disco solar/cielos/lunas completos, ni todo vuelo1.7.37. El tinte nuevo#ffdb8f se utiliza en exposición del sistema solar actual, no se modifica catalog::System ni su formato/global antiguo por este bloque. Sin cambiosApp/Strata/Journey/State/formatos/guardado/recursos/controlautoridad.
 
-## Oráculo y QA
+## Evidencia y alcance vigente
 
-`tools/oracle-solar128.cjs` ejecuta sin modificar los módulos originales1.7.37render/night_watch/headlamp/starsystem enNodeVM sólo build-time. `reference/solar137-source128` copia32módulos transitivos no modificados+package; hashes individuales cotejados con inventariocompleto126. `reference/solar137-128` es corpus NUEVO:455cuerpos/49sistemas (7semillas×7tipos),9180casospredicados,6912casosgeometríalinterna de pruebaexterior y108comandosexposición. No incorpora salidasC++ ni reemplaza oráculos previos ausentes. Se regenera en scratchnuevo y se compara byteexacto.
-
-CPU solar128: comparaciónoriginal con tolerancia1e-13 en valoresdouble, clasificaciónexacta, padres/cache/cave/geometría/ciclo/umbralnan/infinito/.65 y fronterasaltitud/fases; regresiónCPU123literal por función y CPU126literal parafortalezas/survey/noconsumo/retorno. SDL128: GLreal compara screen/multiply con resultadoanalítico de comandosoriginales (≤1nivel RGB por cuantización), HUD intocado, estadoGL restaurado, luces/día/noche/altitud/órbita/preferencia, invalidaciónrayos123literal. Hostreal128 abre planeta fríoP3/seed41mediodía desdeNativecompleto, verifica derivación.06/cacheúnica/bytes/disco/redrawexacto, tecladoL/resize/F5/reanudaciónnuevaHost. Reutiliza recorridos123 completos de ratón/teclado/mando/foco/held/fences/clima/Returnpagado. SDL118literal prueba viaje natural, llegada y Journey6reanudado. Humo128 separado con dueño frío y123 cargar–F5–reanudar.
-
-Guardiaopt-inVY123_SDL_NO_MAIN facilita reutilizar funciones del arnés123 SIN cambiar sus aserciones ni mainpredeterminado. En esta ronda no se cambiaron mecánicas para adaptar fixtures. La captura fría fue inspeccionada antes del cierre. QA proporcional enfocada por presentaciónprivada; no matriz completa por el mero respaldo aDrive.
-
-`tools/pack_source_snapshot.py` sólo empaqueta a rutaNUEVA fuera del proyecto después de commit/tag/cierre limpio, incluye bundleGit y manifiestotodosSHA256; verificaCRC y cada miembro delZIP. Excluye binariosgenerados/caches/.git/credenciales y no incluye operativosexternos. Referenciaoriginal137completa opcional añadida al ZIP sin moverla/alterarla en workspace.4tests en repositoriosfalsos cubren contenido/exclusiones/nosobrescritura/árbolsucio/symlinks/salidainterna. En uso real se comprueba también límite100MB antes de subir. No permisos públicos nuevos ni borradosDrive. Cierre único≤15líneas `cierres/RONDA-128.md`; logs locales no son recibos duplicados.
-
-No probado: Appcompleto/matrizi686/sanitizadores, Atom/GMA950/FPS/audio/mando físicos, paridadglobal1.7.37, fortalezasaplazadas, partidasWeb1.7.37, oráculoshistóricos ausentes. No confundir contar píxeles/asseriones con porcentaje de avance. Distribución122dual e históricos protegidos, no reconstruidos.
+Evidencia histórica de esta implementación: `cierres/RONDA-128.md` y QA preservada cuando esté disponible. El contrato no sustituye los resultados ejecutados ni certifica hardware físico. No repetir cierres ni sus runners pre-cierre sobre el árbol actual. Estado acumulado hasta216 y exclusiones: reporte principal.

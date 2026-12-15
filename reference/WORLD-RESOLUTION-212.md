@@ -1,5 +1,7 @@
 # Mundo a resolución interna independiente — ronda212
 
+> Contrato técnico de la implementación indicada, conservado por sus reglas e invariantes. Estado global y pendientes vigentes: [reporte216](../ESTADO-IMPLEMENTACION-Y-CONTINUIDAD-216.md). Las listas de QA y pendientes originales se consultan en Git `ronda-216:reference/WORLD-RESOLUTION-212.md`, no son instrucciones de ejecución sobre HEAD.
+
 ## Alcance e integración
 Pausa → Ajustes → Gráficos → Resolución y adaptativa, en JourneyHost y en el Host abierto desde JourneyManager. Escala manual50–400%, pasos25; adaptativa **NO** por defecto y escala100. A100 no se consulta extensión/límiteGL ni se crea FBO/textura ni reloj de adaptación. Recursos opcionales previos se retiran al volver a100. La rutaApp clásica/portada NO recibe estas opciones; se conserva OpenGL, sin selectorSDL.
 
@@ -15,7 +17,6 @@ Control fijo sin heap/historial creciente. Techo = escala manual; piso50; cambio
 
 Preferencias separadas `render-presentation.txt`, cabecera `VOYAGER_RENDER_PRESENTATION 1`, máximo4096B, enteros conocidos y rango validado. Guarda con atomicWrite existente; falloIO mantiene ajuste de sesión y archivo anterior con aviso visible/terminal. No modifica Config, formatosNative/Journey ni archivos de partida. Reset restaura100/adaptativaOFF. Guardar F5 sólo persiste el mundo normal, no la escala efectiva.
 
-## QA elegida y límites
-Runner `tools/check-render212.py`: políticaCPU64/i686AtomSSE2/ASanUBSanLSan por nueva aritmética/recursos; oráculo independientePython4140feedbacks y parseo/corrupción/límites/IO/clamps/noheap. SDLGL1.4software: 36frames default contra Host211 literal (6presets×3resoluciones×cold/hot), escalas50/75/125/200/400 reales y máscara positiva de glifosHUD nativos, resize vivo, caché/retirada, targetanidado y restauraciónGL, fallosEXT/allocation/incomplete explícitos, teclado/ratón/padvirtual, prefsfrías/F5cold y modelo/disco inmutables durante render/adaptación. Manager abre Host real a50 y reenvía feedback con exclusiónQA.
+## Evidencia y alcance vigente
 
-Humo reutiliza UI203SDL **sin modificar** (manuales/AUTO/legacy/Selene), y entry211interactivo **sin modificar** (AppF6/settings/reinicio y ochoHost+dosManager render-only), más cuatroframesApp. No es matriz completa de dueños: main.cpp/state/Config/owners permanecen literales211. Resultados efectivos sólo en cierre212 y logs. No SDL32/SAN, GPUfísica/EM250/GMA950/FPS/audio o mandofísicos, App clásico con escala/adaptación, paridadcampañaWeb ni portglobal51–56. Sin jugable/ZIP/Drive.
+Evidencia histórica de esta implementación: `cierres/RONDA-212.md` y QA preservada cuando esté disponible. El contrato no sustituye los resultados ejecutados ni certifica hardware físico. No repetir cierres ni sus runners pre-cierre sobre el árbol actual. Estado acumulado hasta216 y exclusiones: reporte principal.

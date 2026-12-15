@@ -1,5 +1,7 @@
 # Escala y adaptación del mundo clásico215
 
+> Contrato técnico de la implementación indicada, conservado por sus reglas e invariantes. Estado global y pendientes vigentes: [reporte216](../ESTADO-IMPLEMENTACION-Y-CONTINUIDAD-216.md). Las listas de QA y pendientes originales se consultan en Git `ronda-216:reference/CLASSIC-RESOLUTION-215.md`, no son instrucciones de ejecución sobre HEAD.
+
 ## Consumidor real / frontera
 
 Completa otro bloque51 en App clásico, reutilizando **sin modificar** `JourneyWorldTargetGL`, `JourneyRenderSettings`, `JourneyRenderPlan` y `JourneyAdaptive`212. Nuevo `ClassicPresentation` sólo reúne preferencias, información visible y coste transitorio. Frontend carga el mismo perfil global `render-presentation.txt` de Host212, fuera de Config/Native/Journey. No recarga externa en caliente ni esquema nuevo de partidas. No selectorSDL, backend distinto ni nuevo renderizador: continúa SDL2/OpenGL1.4.
@@ -26,14 +28,6 @@ F2 → Gráficos → Render mundo, también en portada para configurar el juego.
 
 Archivo global212 `VOYAGER_RENDER_PRESENTATION 1`, limitado4KiB y escritura atómica. Fallo de escritura mantiene sesión y disco anterior, muestra estado y terminal `RENDER_PREFS_ERROR`. Diagnóstico puede cambiar memoria pero no escribe. Reset100/OFF retira recursos en el siguiente render; retry reintenta recursos sin modificar preferencias ni partidas. La adaptación efectiva no se guarda.
 
-## QA reproducible / alcance
+## Evidencia y alcance vigente
 
-Plan previo `rounds/000215-classic-resolution.json`; `python3 tools/round_close.py completa --plan rounds/000215-classic-resolution.json`. Matriz completa por App compartida. Runner congela fuentes y verifica que todos los inputs214 no declarados sigan byteexactos; comprueba cuerpos de simulación/instalación/snapshot/dibujo. Baseline contiene TODOsrc214 literal salvo identidad215 en ambos lados de las comparaciones.
-
-CPU64O2/i686AtomSSE2/ASanUBSanLSan64: test212 literal con su oráculo Python independiente de4140 feedbacks, más wrapper/geometry/bilingüismo/gates/noheap215; regresión UI203CPU literal. Settings/audio CPU64 normal/SAN con oráculo original1750 mediante script185 literal. SDL64GL1.4 software: fixtures target/HUD212 y efectos/UI/F5214 extraídos literalmente, más15 combinaciones3res×5escalas, HUD positivo exacto, reset exacto, reuse/resize/model purity/snapshot, adaptación y gates reales App, controles/padvirtual/IO/diagnóstico/persistencia. Host UI203SDL literal.
-
-Humo:18 pares completos de capturas214/215 (6presets×3res), más portada/intro congeladas; regresiones interactivas211 y resolución203 sin modificar. Resultados efectivos sólo en el cierre215 y sus logs: este contrato describe las aserciones, no sustituye su ejecución. No altera históricos ni el jugable214i686 ya entregado.
-
-## No probado / pendiente
-
-EM250/GMA950/GPU física, FPS físicos, musl/ABI de otros sistemas, SDL32/SAN32, audio/mando físicos y campañaWeb. No efectos de raster Canvasportada/intro, solar56App con identidad real, otros55 ni arco52 completo. F0/fortalezas/oleadas aplazados. Sin nueva distribución jugable, ZIP ni Drive en esta ronda.
+Evidencia histórica de esta implementación: `cierres/RONDA-215.md` y QA preservada cuando esté disponible. El contrato no sustituye los resultados ejecutados ni certifica hardware físico. No repetir cierres ni sus runners pre-cierre sobre el árbol actual. Estado acumulado hasta216 y exclusiones: reporte principal.

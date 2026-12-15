@@ -1,5 +1,7 @@
 # Presentación211 — límites de dibujo y actualización independiente
 
+> Contrato técnico de la implementación indicada, conservado por sus reglas e invariantes. Estado global y pendientes vigentes: [reporte216](../ESTADO-IMPLEMENTACION-Y-CONTINUIDAD-216.md). Las listas de QA y pendientes originales se consultan en Git `ronda-216:reference/PRESENTATION-PACING-211.md`, no son instrucciones de ejecución sobre HEAD.
+
 ## Alcance1751
 Se admiten **30,45,60 y SIN LÍMITE** en ajustes de portada/App, F6 de App y pausaHost. El gestor delega al límite del Host cuando hay partida; su escritorio conserva30. `fps 0` significa sólo «sin límite de software», nunca dividir por cero ni dejar de actualizar. Config sigue siendo settings.txt, separado de Native/Journey. Predeterminado30, calidad y tres resoluciones intactos.
 
@@ -21,11 +23,6 @@ El gestor ahora transmite al contadorFPS del Host las presentaciones realmente c
 ## Corrección de mando encontrada al probar
 La pausa usaba `buttons[14]` (cruceta izquierda) como derecha y `buttons[11]` (R3) como izquierda. Se corrige al mapa común: derecha15, izquierda14. No se cambia sdl_pad ni se remapea el juego. SDL comprueba ambos sentidos y queR3 ya no ajuste preferencias.
 
-## QA declarada
-Plan/baseline previos contra210. `tools/check-pacing211.py` ejecuta seis grupos porque cambia Config/App compartidos. Oráculo temporal independiente con fractions de Python:28800 muestras exactas, cuatro tasas y paradas. CPU64/i686/SAN compara cada tick/deadline, límites/cambios/retroceso de reloj y persistencia; regresiónUI203 literal y registros201 congelados. Verifica hashes de consumidores/modelos no afectados y literalidad del acumuladorApp y cuerpoHost::frame.
+## Evidencia y alcance vigente
 
-SDL/GL1.4: comparaciónRGBA210 fría/caliente en las tres resoluciones; mismo modelo completo y píxel final tras120 pasos reales de Host bajo cuatro cadencias de dibujo; teclado/ratón/mando virtual, reinicio de preferencias, F5/carga fría, contador del gestor. El escenario de240 iteraciones a120Hz no pretende medir45FPS exactos: una cuadrícula de120Hz sólo puede espaciar ese límite en múltiplos de8.33ms; se demuestra independencia del modelo. La pruebaCPU a7200Hz sí es divisible por30/45/60. UI203SDL conserva F5/AUTO/manuales/legacy/Selene sin modificar aserciones.
-
-Humo: ejecuta los entry pointsApp reales, ajustes/ratón/F6/título/juego/reinicio, ocho rutasHost (4tasas×framebudget/probe) con contadorUpdate0 y fichero de mundo intacto, dos rutasgestor render-only, regresión de las tres resoluciones203 y frame-budgetApp. Resultados definitivos en cierre211 cuando exista; no inferir PASS por esta lista.
-
-**No probado/completado:** escala interna real0.5–4 y adaptativo optativo, controles de efectos210 equivalentes enApp/portada, restantes55/App53/56/arco52, SDL32/SAN, audio/mando físicos, musl, EM250/GMA950/FPS físicos o campañaWeb completa. No nuevo jugable distribuido, ZIP o Drive.
+Evidencia histórica de esta implementación: `cierres/RONDA-211.md` y QA preservada cuando esté disponible. El contrato no sustituye los resultados ejecutados ni certifica hardware físico. No repetir cierres ni sus runners pre-cierre sobre el árbol actual. Estado acumulado hasta216 y exclusiones: reporte principal.
