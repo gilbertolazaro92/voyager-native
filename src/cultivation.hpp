@@ -1,5 +1,6 @@
 #pragma once
 #include "ecology.hpp"
+#include "flora_columns.hpp"
 #include <set>
 namespace vy::cultivation {
 // Original world.js plantar/updateTrees. No habitat/vestige reservations exist in
@@ -28,9 +29,11 @@ inline void validate(const Garden &g, int cols) {
         (t.phase == 2 && t.time != 0))
       throw std::runtime_error("Invalid planted tree continuation");
 }
+namespace detail216 {
 inline std::optional<generation::Tree>
 candidate(const World &w, const std::vector<generation::Biome> &biomes, bool sterile,
-          const std::vector<generation::Tree> &trees, int tx, const std::string &kind = "") {
+          const std::vector<generation::Tree> &trees, int tx, const std::string &kind,
+          const FloraColumns216 *occupied) {
   if (sterile)
     return {};
   int x = wrapi(tx, w.cols), b = int(biomes.at(x));
@@ -40,9 +43,13 @@ candidate(const World &w, const std::vector<generation::Biome> &biomes, bool ste
   int y = int(w.surface[x] / TILE), soil = w.at(x, y);
   if (std::find(r.soil.begin(), r.soil.end(), soil) == r.soil.end())
     return {};
-  for (const auto &t : trees)
-    if (!t.cut && int(t.x / TILE) == x)
-      return {};
+  if(occupied&&occupied->ready()) {
+    if(occupied->contains(x))return {};
+  } else {
+    for (const auto &t : trees)
+      if (!t.cut && int(t.x / TILE) == x)
+        return {};
+  }
   Rng rng(w.seed ^ (uint32_t(x) * 2654435761u));
   generation::Tree t;
   t.x = x * TILE + TILE / 2;
@@ -55,6 +62,12 @@ candidate(const World &w, const std::vector<generation::Biome> &biomes, bool ste
   t.phase = 0;
   t.planted = 1;
   return t;
+}
+} // namespace detail216
+inline std::optional<generation::Tree>
+candidate(const World &w, const std::vector<generation::Biome> &biomes, bool sterile,
+          const std::vector<generation::Tree> &trees, int tx, const std::string &kind = "") {
+  return detail216::candidate(w,biomes,sterile,trees,tx,kind,nullptr);
 }
 inline bool plant(const World &w, const std::vector<generation::Biome> &biomes, bool sterile,
                   std::vector<generation::Tree> &trees, Inventory &bag, int column, int slot,
@@ -107,13 +120,15 @@ inline void install(const Garden &g, const World &w, const generation::Planet &p
   for (const auto &t : next)
     if (t.planted)
       throw std::runtime_error("Garden already installed");
+  FloraColumns216 occupied(g.size()<2?0:w.cols,next,FloraColumns216::Rule::Plant);
   for (const auto &q : g) {
-    auto t = candidate(w, p.biomes, p.sterile, next, q.column, q.kind);
+    auto t = detail216::candidate(w, p.biomes, p.sterile, next, q.column, q.kind, &occupied);
     if (!t)
       throw std::runtime_error("Planted tree has invalid soil/overlaps live tree");
     t->phase = q.phase;
     t->time = q.time;
     next.push_back(*t);
+    occupied.mark(q.column);
   }
   trees.swap(next);
 }

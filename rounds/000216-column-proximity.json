@@ -1,0 +1,107 @@
+{
+  "id": "216",
+  "tag": "ronda-216",
+  "closure": "cierres/RONDA-216.md",
+  "shared_owners": true,
+  "planning_note": "PREPRODUCTO baseline215 capturado. Bloque55: máscara de ocupación efímera por columna, lectura solamente, berth y restauración garden. Sin nuevos campos de State ni cambios de selección/empates/RNG/art/siembra directa. Fallback exacto no heap anteOOM/cotas. Respeta floor berth vs trunc cultivo, no normalizar x externas. Jardín máscara mantenida en stagednext, publicación alfinal. Originales215literales pornamespace; oracle independiente/CPU64/i686/SAN/allocfaults/benchmark,SDLsiembragamehistórico+203Hostinmutable/Apparranque3res yolddefaultpairs; smokeCPU203+saveload. No entrega/Drive ni backendselector.",
+  "changed": "Proximidad55: ocupación por columna para atraque yrestauración de jardines, con fallback exacto ytransitorio; fuentes0.216.0.",
+  "not_tested": "GPUfisicaEM250/GMA950/FPS,musl,SDL32SAN,audio-mandofisicos,campanaWeb. Solar56App,aves/arco52noimplementados. SinjugableZIPDrive.",
+  "risks": "Aceleración de consultas repetidas acotada; fuera decota o sinmemoria se usa recorrido exacto. No promesaFPSglobal.",
+  "next": "Continuar56solarAppconidentidadreal o55aves según auditoría; preservar3res/defaults/partidas/F0fortalezasoleadasaplazadas.",
+  "changes": [
+    "rounds/000216-column-proximity.json",
+    "src/flora_columns.hpp",
+    "src/ship_surface.hpp",
+    "src/cultivation.hpp",
+    "src/build_identity.hpp",
+    "tests/proximity216_tests.cpp",
+    "tools/check-proximity216.py",
+    "reference/COLUMN-PROXIMITY-216.md",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.57.md",
+    "reference/active-version.json",
+    "reference/GRAPHICS-OPTIMIZATIONS-1757.md"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "proximity216-focused",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-proximity216.py",
+          "focused",
+          "{scratch}"
+        ],
+        "expect": "PROXIMITY216_FOCUSED_PASS",
+        "timeout": 3600
+      }
+    ],
+    "normal": [
+      {
+        "name": "proximity216-native",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-proximity216.py",
+          "native",
+          "{scratch}"
+        ],
+        "expect": "PROXIMITY216_NATIVE_PASS",
+        "timeout": 3600
+      }
+    ],
+    "i686": [
+      {
+        "name": "proximity216-i686",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-proximity216.py",
+          "i686",
+          "{scratch}"
+        ],
+        "expect": "PROXIMITY216_I686_PASS",
+        "timeout": 3600
+      }
+    ],
+    "sanitizadores": [
+      {
+        "name": "proximity216-san",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-proximity216.py",
+          "san",
+          "{scratch}"
+        ],
+        "expect": "PROXIMITY216_SAN_PASS",
+        "timeout": 3600
+      }
+    ],
+    "sdl_gl": [
+      {
+        "name": "proximity216-sdl",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-proximity216.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "PROXIMITY216_SDL_PASS",
+        "timeout": 3600
+      }
+    ],
+    "humo": [
+      {
+        "name": "proximity216-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-proximity216.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "PROXIMITY216_SMOKE_PASS",
+        "timeout": 3600
+      }
+    ]
+  }
+}

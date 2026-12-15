@@ -1,5 +1,6 @@
 #pragma once
 #include "world_generation.hpp"
+#include "flora_columns.hpp"
 #include <array>
 #include <optional>
 #include <set>
@@ -72,10 +73,13 @@ inline Deck deck(const World &w, double x, double y) {
 inline double berth(const World &w, const std::vector<generation::Tree> &trees, double near,
                     const Reservations &r = {}) {
   double best = near, cost = INFINITY;
-  std::set<int> treeCols;
-  for (auto &t : trees)
-    if (!t.cut)
-      treeCols.insert(int(std::floor(t.x / 16.)));
+  FloraColumns216 treeCols(trees.empty()?0:w.cols,trees,FloraColumns216::Rule::Berth);
+  auto occupied=[&](int column){
+    if(treeCols.ready())return treeCols.contains(column);
+    for(const auto&t:trees)
+      if(!t.cut&&int(std::floor(t.x/16.))==column)return true;
+    return false;
+  };
   for (int i = -80; i <= 80; i++) {
     double x = near + i * 16.;
     if (blocked(w, x, 170, r))
@@ -86,7 +90,7 @@ inline double berth(const World &w, const std::vector<generation::Tree> &trees, 
       double wx = x + j * 16., y = w.surfaceAt(wx);
       lo = std::min(lo, y);
       hi = std::max(hi, y);
-      if (treeCols.count(wrapi(int(std::floor(wx / 16.)), w.cols)))
+      if (occupied(wrapi(int(std::floor(wx / 16.)), w.cols)))
         obstacles++;
     }
     double datum = floor(w, x), toe = x - 96 * MODEL_SCALE, entry = w.span(toe - 8, toe + 8),

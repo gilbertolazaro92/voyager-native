@@ -1,3 +1,7 @@
+## Proximidad216 — atraque y restauración de jardines
+
+Bloque55: ocupación efímera por columna para las2254consultas de obstáculos de cada búsqueda de atraque y para restaurar lotes de árboles plantados. Una máscara de1bit/columna (máximo128KiB, sin estado retenido) conserva las reglas distintas de floor delatraque y truncado dela siembra, sin envolver coordenadas externas. La búsqueda conserva orden, reservas, coste y desempates215. El jardín se valida y prepara antes de publicar; su máscara se actualiza sólo en ese lote. Ante falta de memoria o cota excedida, recorrido completo exacto sin asignaciones opcionales. La siembra directa, semilla, crecimiento, talas, RNG, arte, simulación y formatos no cambian. Contrato `reference/COLUMN-PROXIMITY-216.md`; QA ylímites en `cierres/RONDA-216.md` al cerrar. No mejoraFPSglobal prometida, ni nuevosíndices paraaves/atraquevuelo continuo; solar56App yartearco52 siguen pendientes. Sinjugable/ZIP/Drive rutinarios.
+
 # Continuación215 — escala y adaptación de App clásico
 
 ## Render clásico215 — escala del mundo y adaptación opcional
