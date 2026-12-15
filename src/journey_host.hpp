@@ -590,6 +590,8 @@ public:
    c.batches=rectBatch_.draws;c.quads=rectBatch_.quads;
    auto terrain=terrain_.cacheStats();c.terrainPages=terrain.pages;c.fieldBuilds=terrain.fieldBuilds;c.pageBuilds=terrain.pageBuilds;c.invalidations=terrain.invalidations;
    auto bg=background_.stats();c.mixBuilds=bg.mixBuilds;c.mixHits=bg.mixHits;c.skyBuilds=bg.skyBuilds;c.skyHits=bg.skyHits;
+   //225 Diagnostics (§6.2): bytes de banda, builds/bytes de marco y mezcla; None/0 cuando no hay diagnostics.
+   c.bandBytes=bg.bandBytes;c.frameBuilds225=bg.frameBuilds;c.frameBytes=bg.frameBytes;c.blendBuilds=bg.blendBuilds;c.blendBytes=bg.blendBytes;c.panoramaSpans=bg.panoramaSpans;
    c.hasVegetation=measuredVegetation208;
    if(measuredVegetation208){auto t=visual_.treeIndex207.stats(),p=visual_.plantIndex207.stats();c.treeCandidates=t.candidates;c.treeTotal=t.total;c.plantCandidates=p.candidates;c.plantTotal=p.total;}
    diagnostics_.counters(c);

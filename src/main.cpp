@@ -32,6 +32,7 @@
 #include "journey_host.hpp"
 #include "journey_manager.hpp"
 #include "gl_frame_check.hpp"
+#include "app_solar_exposure.hpp"
 // BEGIN86
 #include "journey_menu_bridge.hpp"
 // END86
@@ -294,6 +295,7 @@ struct Particle {
 struct App {
   surface::State ground;
   App()=default;App(const App&)=delete;App&operator=(const App&)=delete;App(App&&)=delete;App&operator=(App&&)=delete;
+  expedition::JourneySolarLight solarLight_; //225 App solar: cached body/star resolve; never retained world/catalogue pointers.
   startup::Frontend front;
   pc::Controls controls;
   startup::PCGuide guide;
@@ -1288,6 +1290,19 @@ struct App {
     }
     auto day = cycle(hour());
     if(day.alpha>.01)ink.rect(0,0,view().width(),view().height(),SceneArt::color(day.tint,day.alpha));
+    // §8 App solar (P02 solar56App): celeste real cuando el guardado trae catalogueOrigin;
+    // los guardados legacy sin ruta celeste no dibujan nada (fallback neutral, camino histórico exacto).
+    // Capa de grado global tras el mundo y antes del lavado de lampara/resplandor de lava;
+    // cuevas, lampara, interiores y fases de nave conservan sus reglas intactas.
+    if(auto e=app::appSolarExposure(catalogueOrigin,solarLight_,hour())){
+      ink.end();
+      glPushAttrib(GL_ENABLE_BIT|GL_COLOR_BUFFER_BIT|GL_TEXTURE_BIT|GL_CURRENT_BIT);
+      glDisable(GL_TEXTURE_2D);glEnable(GL_BLEND);
+      if(e->mode==1){glBlendFunc(GL_ONE,GL_ONE_MINUS_SRC_COLOR);glColor4d(e->r*e->alpha,e->g*e->alpha,e->b*e->alpha,1);}
+      else{glBlendFunc(GL_DST_COLOR,GL_ZERO);glColor4d(1-e->alpha+e->r*e->alpha,1-e->alpha+e->g*e->alpha,1-e->alpha+e->b*e->alpha,1);}
+      glBegin(GL_QUADS);glVertex2d(0,0);glVertex2d(view().width(),0);glVertex2d(view().width(),view().height());glVertex2d(0,view().height());glEnd();
+      glPopAttrib();glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA);ink.mode=-1; // la cola del Painter queda vacia; el lote siguiente re-agrupa
+    }
     if(lighting::nightSurface(hour())) {
       double sx=view().width()/2+wrapDelta(cameraX+view().width()/2,access.x,world.width());
       if(sx>-240&&sx<view().width()+240){double amount=clamp((lightRig.travel-.12)/.88,0.,1.);
