@@ -1,4 +1,4 @@
-# Voyager Native0.212.0 — base1.7.57 (migración parcial)
+# Voyager Native0.213.0 — base1.7.57 (migración parcial)
 
 Fuente1757 verificada:763archivos,754iguales/7modificados/2nuevos/1retirado frente1756. Delta y restauración offline exacta en `reference/BASE-MIGRATION-1757-205.md`; plan activo `PLAN-1x1-1.7.57.md`.
 
@@ -994,3 +994,9 @@ QA y límites: `cierres/RONDA-192.md` y `reference/INTERFACE-AUDIT-192.md`. Orá
 Pausa → Ajustes → Gráficos → Resolución y adaptativa: escala raster real50–400% por25 y adaptación opcional con techo manual, histéresis y presupuestoCPUdraw+Swap. Predeterminados100%/OFF: sin FBO ni reloj de adaptación. HUD/radar/modales nativos, sin alterar zoom, controles, simulación, partidas ni tres resoluciones aprobadas. FBOEXTGL1.4 detectado y acotado a64MiB (128MiB transitorios al reemplazar); dimensiones/limitación/fallo visibles, fallback nativo y reintento explícito. Preferencias separadas con falloIO no destructivo. No cambia OpenGL ni añade selectorSDL.
 
 Contrato y límites: `reference/WORLD-RESOLUTION-212.md`; resultados de QA en `cierres/RONDA-212.md`. No certificaciónFPS/hardware ni portglobal51: efectos/escala/adaptación deAppclásico y portada, otros55/App53/56 y arco52 siguen pendientes. No jugable/ZIP/Drive rutinarios.
+
+## Contextos clásicos213 — cielo y vegetación visible
+
+SceneArt/Appclásico reutiliza el índice circular207/209 para seleccionar árboles yplantas, conservando margen100/24, orden, shortest-wrap ysprites212. Si el índice no obtiene memoria, recorre la lista original sinrepetir dibujos. Cielo clásico con caché fija decolores, biomix/daylight exactos, estrellas vivas yfallbackoriginal fuera dealto2048. Ningún cambio de calidad, simulación, controles, partidas o tresresoluciones. Contrato `reference/CLASSIC-RENDER-CONTEXT-213.md`; QA/mediciones efectivas sólo en `cierres/RONDA-213.md` ylogs. No prometeFPS físicos.
+
+Pendientes:51opcionesindependientes/escala/adaptación deAppclásico yportada,56solarApp,otros55 yartearco52. OpenGL sin selectorSDL;sinjugable/ZIP/Drive rutinarios.

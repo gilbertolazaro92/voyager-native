@@ -1,0 +1,107 @@
+{
+  "id": "213",
+  "tag": "ronda-213",
+  "closure": "cierres/RONDA-213.md",
+  "shared_owners": true,
+  "planning_note": "ANTESproducto212. Bloquegraphics52/53Appclasico:SceneArtfoliageusaFloraSpatialIndexexistenteconmargenesLITERALES100trees/24plants,wrapDeltaSHORTexacto(seconserva,inclusomundosestrechos),mismoorden/cut/roots/wind/spritekeys;OOMdelindicevuelvefullsinreplaycallbacks. NuevocontextodrawpurousadoSceneArtconCPUoraculoliteral212. Cachefixed512RGBskyrows(height<=2048,elseoriginalsky),keyvh/biomemix/daylightNOcuantizacion,widthemisionviva,starsAtmospherevivos. NoarcoWeb/sinartenativo,nocachedormida. NoAppmain/state/owners/formato/sim/preset/input/resolucionesmodificados;sharedtrueporconsumidorSceneArtApp+matrizcompleta. QAfocusedhashotherliteral212;CPU64/32/SANcontextscommandsinvalidaciones/oom/hotsinkexceptions/benchmark5pairs;regUI203CPUliteral3arches. SDLmicroSceneArt212literalinherithelperscomparaskyfoliageRG->RGBAactual3res/6presets/coldhot/seams/zoom/wind/edit/restore;Apprealdefault212captureviaentrybaselineheaderliteral+runtimenewharness/F5cold/save/noownerredraw. RegUI203SDLyentry211interactive,res203interactive. No51Appopciones/56solarotrocapitulo/noFPSfisicos/noSDLselector/noZIPDrive.",
+  "changed": "Contextos reales52/53 enAppclasico:cacheacotadaexactadelcielo yseleccioncircular devegetacionvisibleconorden/filtros212 yfallbackOOMsinreplay. Estrellasydinamicosvivos,calidad/simulacion/partidasintactas. Fuentes0.213.0.",
+  "not_tested": "Opciones51deefectos/escala/adaptativoAppclasico-portada,otros55/56App yartearco52. GPUfisicaEM250/GMA950/FPS/musl/SDL32SAN/audio-mandofisicos/campanaWeb. Nojugable/ZIP/Drive.",
+  "risks": "ValidaciondexsigueO(N)ligera;seleccionencubetasyordenamientocuestan, noFPSgarantizados. Cachecieloexacta1entrada512RGB,fallbackoriginalfueradealtura2048. Geometriawrappedshortnativaseconserva,nocopiasWebnuevas.",
+  "next": "Prioridadgrafica51Appclasico/portaday56solarconidentidadreal,otros55consumidores. Preservardefaults/resoluciones/sim/partidas, consultardudasconcretas,noselectorSDLniarco-cachehuérfana.",
+  "changes": [
+    "rounds/000213-classic-render-context.json",
+    "src/classic_render_context.hpp",
+    "src/visual_renderer.hpp",
+    "src/build_identity.hpp",
+    "tests/classic213_tests.cpp",
+    "tests/classic213_sdl_tests.cpp",
+    "tools/check-classic213.py",
+    "reference/CLASSIC-RENDER-CONTEXT-213.md",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.57.md",
+    "reference/active-version.json",
+    "reference/GRAPHICS-OPTIMIZATIONS-1757.md"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "classic213-focused",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-classic213.py",
+          "focused",
+          "{scratch}"
+        ],
+        "expect": "CLASSIC213_FOCUSED_PASS",
+        "timeout": 3600
+      }
+    ],
+    "normal": [
+      {
+        "name": "classic213-native",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-classic213.py",
+          "native",
+          "{scratch}"
+        ],
+        "expect": "CLASSIC213_NATIVE_PASS",
+        "timeout": 3600
+      }
+    ],
+    "i686": [
+      {
+        "name": "classic213-i686",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-classic213.py",
+          "i686",
+          "{scratch}"
+        ],
+        "expect": "CLASSIC213_I686_PASS",
+        "timeout": 3600
+      }
+    ],
+    "sanitizadores": [
+      {
+        "name": "classic213-san",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-classic213.py",
+          "san",
+          "{scratch}"
+        ],
+        "expect": "CLASSIC213_SAN_PASS",
+        "timeout": 3600
+      }
+    ],
+    "sdl_gl": [
+      {
+        "name": "classic213-sdl",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-classic213.py",
+          "sdl",
+          "{scratch}"
+        ],
+        "expect": "CLASSIC213_SDL_PASS",
+        "timeout": 3600
+      }
+    ],
+    "humo": [
+      {
+        "name": "classic213-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-classic213.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "CLASSIC213_SMOKE_PASS",
+        "timeout": 3600
+      }
+    ]
+  }
+}

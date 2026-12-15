@@ -1,5 +1,6 @@
 #pragma once
 #include "native_background.hpp"
+#include "classic_render_context.hpp"
 #include "atmosphere.hpp"
 #include "eva_art.hpp"
 #include "lava_art.hpp"
@@ -12,6 +13,7 @@
 // Included after Painter: legacy-GL presentation of original 1.6.7 scene assets.
 struct SceneArt {
   int vw = 480, vh = 270;
+  ClassicSkyRows skyRows213;ClassicFloraView floraView213;
   Strata strata;
   atmosphere::Field atmosphere;
   std::shared_ptr<surface::Vegetation> vegetation_=std::make_shared<surface::Vegetation>();
@@ -455,7 +457,7 @@ struct SceneArt {
     return {c.r / 255.f, c.g / 255.f, c.b / 255.f, float(a)};
   }
   void sky(Painter &ink,double cameraY,BiomeMix m,Daylight day){
-    background::sky(vw,vh,atmosphere,currentStars,[&](double x,double y,double w,double h,RGB c,double a){ink.rect(x,y,w,h,color(c,a));},cameraY,m,day);
+    skyRows213.draw(vw,vh,atmosphere,currentStars,[&](double x,double y,double w,double h,RGB c,double a){ink.rect(x,y,w,h,color(c,a));},cameraY,m,day);
   }
   int currentStars=50;
   void sun(Painter &ink,double cameraX,BiomeMix m,double hour,const Quality&q){
@@ -704,13 +706,8 @@ struct SceneArt {
   }
   void foliage(Painter &ink, double cameraX, double cameraY, const Quality &q, double time = 0,
                double wind = 0) {
-    for (size_t i = 0; i < vegetation().nativeTrees.size(); ++i) {
-      const auto &tree = vegetation().nativeTrees[i];
-      if (tree.cut)
-        continue;
-      double sx = wrapDelta(cameraX, tree.x, strata.p->width());
-      if (sx < -100 || sx > vw + 100)
-        continue;
+    floraView213.draw(vegetation().nativeTrees,vegetation().nativePlants,strata.p->width(),cameraX,vw,
+    [&](size_t i,const generation::Tree&tree,double sx){
       bool canopy = botany::canopyKind(tree.kind);
       if (canopy && q.variants > 1)
         roots(ink, tree, jr(sx), jr(tree.y - cameraY));
@@ -719,15 +716,8 @@ struct SceneArt {
       int id = -1000000 - int(i) * 2 - int(windy);
       const auto &t = picture(id, ink);
       image(id, jr(sx) - t.ax, jr(tree.y - cameraY) - t.ay, ink);
-    }
-    for (size_t i = 0; i < vegetation().nativePlants.size(); ++i) {
-      const auto &p = vegetation().nativePlants[i];
-      if (p.cut)
-        continue;
-      double sx = wrapDelta(cameraX, p.x, strata.p->width());
-      if (sx < -24 || sx > vw + 24)
-        continue;
+    },[&](size_t i,const generation::Plant&p,double sx){
       image(-1000 - int(i), jr(sx) - 11, jr(p.y - cameraY) - 15, ink);
-    }
+    });
   }
 };

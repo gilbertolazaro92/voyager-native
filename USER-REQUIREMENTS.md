@@ -876,3 +876,6 @@ Controles independientes de efectos integrados en pausaHost con consumidores rea
 
 ## Ronda212 — escala interna real y adaptación opcional
 Host/gestor:50–400% por25, HUDnativo, techo manual y adaptaciónOFF de fábrica;100%bypassGL. FBOEXTdetectado/noasumirsoporte, memoriaacotada/fallbacknativo/estadoefectivoyreintento. Preferencias aparte, nozoom/nuevasresoluciones/guardados/simulación. Usuario rechazó propuestas de selectorbackendSDL: mantenerOpenGLsinselector. No afirmarAppclásico/portada ni todo51 terminado. Contrato WORLD-RESOLUTION-212.
+
+## Ronda213 — contextos gráficos clásicos sin reducir calidad
+Prioridadgráfica: completar consumidoresreales. SceneArtcielo/vegetaciónvisible optimizados porvalores, salidaexacta212 yfallbackOOMsinreplay; no cambiar main/State ni presets/simulacion/input/partidas/resoluciones. Noequiparar53nativoconportglobal51–56;nocachedearcohuérfana,noselectorSDL descartado. Contrato CLASSIC-RENDER-CONTEXT-213.
