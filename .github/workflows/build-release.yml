@@ -1,0 +1,122 @@
+name: build-release
+
+# Compila binarios x86_64 e i686 en Ubuntu (con multilib) y publica un GitHub Release
+# con los paquetes. No ejecuta el juego: compilar no certifica hardware/FPS/SDL.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag del release a crear (p.ej. v0.219.0)"
+        required: true
+        default: "v0.219.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependencias (amd64 + i386)
+        run: |
+          set -e
+          sudo dpkg --add-architecture i386
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential g++-multilib pkg-config binutils file \
+            zlib1g-dev:i386 zlib1g-dev:amd64 \
+            libsdl2-dev:i386 libsdl2-dev:amd64 \
+            libgl-dev:i386 libgl-dev:amd64
+
+      - name: Versión desde src/build_identity.hpp
+        id: version
+        run: |
+          set -e
+          V=$(sed -n 's/#define VY_PORT_VERSION "\([^"]*\)"/\1/p' src/build_identity.hpp)
+          test -n "$V"
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+
+      - name: Compilar i686 y x86_64 (secuencial)
+        run: |
+          set -e
+          bash recompilar.sh
+          ls -l bin/
+          file bin/voyager-native-i686 bin/voyager-native-x86_64
+
+      - name: Empaquetar tarballs (binario + assets + jugar.sh + LEEME)
+        id: pack
+        run: |
+          set -e
+          V="${{ steps.version.outputs.version }}"
+          rm -rf dist && mkdir -p dist
+          for ARCH in i686 x86_64; do
+            STAGE="voyager-native-${V}-${ARCH}"
+            mkdir -p "dist/${STAGE}/bin"
+            cp "bin/voyager-native-${ARCH}" "dist/${STAGE}/bin/"
+            chmod 755 "dist/${STAGE}/bin/voyager-native-${ARCH}"
+            cp -a assets "dist/${STAGE}/"
+            cp jugar.sh "dist/${STAGE}/"
+            chmod 755 "dist/${STAGE}/jugar.sh"
+            cat > "dist/${STAGE}/LEEME.txt" <<'EOF'
+Voyager Native — port parcial en progreso (no es la versión 1.7.57 original completa).
+
+Ejecutar: ./jugar.sh   (o ./bin/voyager-native-<arquitectura>)
+Requisitos en tiempo de ejecución (Debian/Ubuntu):
+  x86_64:  libsdl2-2.0-0, libgl1, zlib1g
+  i686:    libsdl2-2.0-0:i386, libgl1:i386, zlib1g:i386
+  En Debian amd64: sudo dpkg --add-architecture i386 && sudo apt update
+  Resoluciones internas: 480x272 / 800x450 / 960x540 (IDs 3/5/6).
+
+Estado honesto: compilación verificada en CI (Ubuntu, multilib). NO verificado en
+hardware EM250/GMA950 ni con mediciones FPS. SDL2/OpenGL necesarios en el sistema.
+Sin garantía de portabilidad a otras distribuciones/ABI.
+EOF
+            tar -C dist -czf "dist/${STAGE}.tar.gz" "${STAGE}"
+            rm -rf "dist/${STAGE}"
+          done
+          ( cd dist && sha256sum *.tar.gz > SHA256SUMS.txt )
+          ls -l dist/
+          cat dist/SHA256SUMS.txt
+
+      - name: Notas del release
+        id: notes
+        run: |
+          V="${{ steps.version.outputs.version }}"
+          cat > release-notes.md <<EOF
+Jugable parcial de **Voyager Native ${V}** (referencia 1.7.57 PARCIAL, no paridad global).
+
+## Contenido
+- \`voyager-native-${V}-i686.tar.gz\` — binario 32 bits (\`-march=i686 -mtune=atom -msse2 -mfpmath=sse\`), objetivo EM250/Linux i686.
+- \`voyager-native-${V}-x86_64.tar.gz\` — binario 64 bits genérico (sin \`-march=native\`).
+- \`SHA256SUMS.txt\` — sumas de verificación de ambos tarballs.
+Cada tarball incluye \`bin/\`, \`assets/\`, \`jugar.sh\` y \`LEEME.txt\`.
+
+## Base de fuentes
+Tag/commit indicado por la ejecución de CI (\`${GITHUB_SHA}\`); incluye rondas 217–219 (Fase1/EM250 §4.2 traje EVA, §4.3/§6.1 nave/actor Journey, §4.4 invalidación selectiva de terreno).
+
+## Estado honesto — leer antes de usar
+- Compilación verificada en GitHub Actions (Ubuntu + multilib, \`-O2\`). **No verificado en hardware EM250/GMA950**; sin mediciones FPS/GPU.
+- Requiere SDL2 y OpenGL en el sistema (ver LEEME.txt de cada tarball). i686 necesita bibliotecas i386 instaladas en sistemas amd64.
+- Paridad visual/SDL y rendimiento físico: no certificados. Mesa/Xvfb no equivale a GMA950.
+- El código fuente es la referencia del repositorio; las licencias de recursos originales no cambian con este paquete.
+EOF
+          echo "notes-file=release-notes.md" >> "$GITHUB_OUTPUT"
+
+      - name: Crear/actualizar GitHub Release y adjuntar paquetes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          TAG="${{ inputs.tag }}"
+          V="${{ steps.version.outputs.version }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" --clobber dist/*.tar.gz dist/SHA256SUMS.txt
+          else
+            gh release create "$TAG" dist/*.tar.gz dist/SHA256SUMS.txt \
+              --target "$GITHUB_SHA" \
+              --title "Voyager Native ${V} — jugable i686 y x86_64" \
+              --notes-file release-notes.md
+          fi
+          gh release view "$TAG"
