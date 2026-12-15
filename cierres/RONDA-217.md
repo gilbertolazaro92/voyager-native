@@ -1,0 +1,12 @@
+# Cierre 217
+Fecha: 2026-12-15T15:18:22+00:00
+Nivel: enfocada (alcance Fase1/EM250 §4.2). No es una ronda completa de fases posteriores ni una medición física de hardware.
+Cambió: Fase1/§4.2 — `JourneySuitArt::tint` lee una vez las celdas de líquido que el sprite toca (ventana acotada 16×16, pila) en lugar de consultar `Flow::at`/`frost.locked` por píxel; mismos sx/sy, redondeos, helada, quemado y espejo. Contadores optativos `Stats` (scaledCalls/handBuilds/tintPixels/windowCells) y exposición en `JourneyHost::suitStats()`; `body`/`hand` aceptan `Stats*` (nullptr por defecto). Fuentes 0.217.0.
+Probado: suit217-focused PASS (baseline HEAD 60c7f0f, conjunto de cambios ⊆ plan); suit217-native -O2 PASS (3084 checks, oráculo byte a byte vs kernel216 renombrado, 1500 casos fuzz dirigido+aleatorios); suit217-san ASan/UBSan -O1 PASS, stderr vacío; bench local x86-64 (checksum idéntico 636080; ~360–370 µs vs ~385–397 µs por body, NO EM250/FPS). Regresión del mismo camino: suit125 PASS (3351 checks); suit98 PASS (1536031 checks).
+No probado: GPUfisicaEM250/GMA950/FPS,musl,i686 (sin multilib en el host de esta ronda),SDL/GL ni paridad visual,audio-mandofisicos,campanaWeb. Preexistencias del snapshot sin relación con este cambio (fallan igual en HEAD): suit98_journey_tests ("current denominators"), scorch_tests y eva_tests (faltan los .gz de referencia en el árbol: sólo hay manifest/report.json). scorch_game_tests requiere SDL2, ausente aquí. Sin jugableZIPDrive.
+Riesgos: Ventana >16×16 o fuera de cota → recorrido exacto por píxel (`tintCell` con win=nullptr), byte igual. Sin nuevas cachés ni estado retenido; ninguna invalidación de spans cambia. `Sprite::set` sigue comparando bytes; no se introduce clave de pose gruesa (pose.time es continuo → cero aciertos; congelar animación prohibido).
+Siguiente: Fase1 restante (§4.3 nave: clave fija/sin copia/rotación reutilizada) según coste medido, o solar56App/aves55 según auditoría. Preservar3res/defaults/partidas/F0-fortalezas-oleadas aplazadas.
+Hashes: oráculo reference217-suit.hpp sha256 8333fa19af8df03a8b4797d5e0b75e7d81963ec4d17ecedebb2fc486a8e747b8; procedencia en qa-external/qa217/oracle-provenance.json.
+Git: este cierre y 11 archivos en commit nuevo; etiqueta ronda-217.
+Evidencia: corrida local en /tmp (efímera, no versionada); oráculo y procedencia versionados en qa-external/qa217/. ESTADO-IMPLEMENTACION-Y-CONTINUIDAD-216.md sigue siendo el reporte de corte216; la consolidación documental 217 es mantenimiento posterior.
+Respaldo remoto: no solicitado; sin ZIP/subida/Drive.

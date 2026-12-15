@@ -226,8 +226,9 @@ public:
  JourneyBackground::Stats backgroundStats()const{return background_.stats();}
  JourneyTerrain::Stats terrainStats()const{return terrain_.cacheStats();}
  JourneyTerrainGL::Stats terrainGLStats()const{return terrain_.stats();}
- struct SuitStats{uint64_t revisions,flames;};
- SuitStats suitStats()const{return {suitSprite_.revisions,suitFlames_};}
+ struct SuitStats{uint64_t revisions,flames,scaledCalls,handBuilds,tintPixels,windowCells;};
+ JourneySuitArt::Stats suitArtStats_{};
+ SuitStats suitStats()const{return {suitSprite_.revisions,suitFlames_,suitArtStats_.scaledCalls,suitArtStats_.handBuilds,suitArtStats_.tintPixels,suitArtStats_.windowCells};}
  struct SkyStats{uint64_t resolves,builds,suns,parents,moons;size_t images;double radius,altitude;};
  SkyStats skyStats()const{return {sky_.resolves,sky_.builds,sky_.suns,sky_.parents,sky_.moonDraws,sky_.images.size(),sky_.lastRadius,sky_.lastAltitude};}
  struct CanopyStats{size_t images;uint64_t builds,windUses;double time,wind;uint64_t fallingWindSections;double fallingTime,fallingWind;};
@@ -467,7 +468,7 @@ public:
     bool aboard=j.surfaceActive()?j.surface().access().aboard():s.aboard();
     const auto*wet=aboard||fluidWater.cells.empty()?nullptr:&fluidWater;const auto*hot=aboard||fluidLava.cells.empty()?nullptr:&fluidLava;
     const scorch::Marks clean;const auto&marks=aboard?clean:j.surfaceActive()?j.surface().marks():f.retainedSystems().marks;
-    auto body=JourneySuitArt::body(pose,marks,ep.first,ep.second,scale,wet,hot,cx,cy);
+    auto body=JourneySuitArt::body(pose,marks,ep.first,ep.second,scale,wet,hot,cx,cy,&suitArtStats_);
     suitSprite_.set(std::move(body.image));suitSprite_.draw(rect,body.left,body.top,1);
     scorch::View burnView{w,fluidWater,fluidLava,e,j.surfaceActive()?j.surface().contact().in:f.retainedSystems().contact.in,aboard};
     JourneySuitArt::flames(burnView,pose,ep.first,ep.second,scale,[&](int x,int y,int ww,int hh,const char*c,double a){++suitFlames_;rect(x,y,ww,hh,JourneyEnvironment::rgba(startup::rgb(c),a));});
@@ -475,7 +476,7 @@ public:
      auto v=j.surface();const auto&t=v.tool().fire?tool::weapon(v.tool().angle,v.tool().appearance(v.capabilities())):tool::get(v.swing(),v.clock());
      auto grip=eva::grip(pose,ep.first,ep.second,scale);
      auto toolRect=[&](double x,double y,double ww,double hh,RGB c,double a){rect(x,y,ww,hh,uint32_t(c.r)<<24|uint32_t(c.g)<<16|uint32_t(c.b)<<8|uint32_t(a*255));};
-     auto hand=JourneySuitArt::hand(t,pose,ep.first,ep.second,scale,wet,hot,cx,cy);
+     auto hand=JourneySuitArt::hand(t,pose,ep.first,ep.second,scale,wet,hot,cx,cy,&suitArtStats_);
      combat::rgba(hand.data.data(),hand.w,hand.h,jr(grip[0])-24*e.facing,jr(grip[1])-26,e.facing,toolRect);
     }
    }

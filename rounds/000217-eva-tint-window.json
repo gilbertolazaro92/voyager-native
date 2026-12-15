@@ -1,0 +1,49 @@
+{
+  "id": "217",
+  "tag": "ronda-217",
+  "closure": "cierres/RONDA-217.md",
+  "shared_owners": true,
+  "planning_note": "PREPRODUCTO baseline0.216.0 (60c7f0f, snapshot). BloqueEM250Fase1/§4.2: traje EVA de Journey (body/hand). Ventana local acotada (16x16 celdas máx) de líquido sustituye las consultas Flow::at/frost por píxel; salida byte idéntica (oráculo contra HEAD renombrado a namespace vy::reference217expedition). Contadores optativos (scaledCalls/handBuilds/tintPixels/windowCells) en JourneySuitArt::Stats y JourneyHost::suitStats(). Sin clave de pose gruesa: pose.time es continuo, una clave cruda daría cero aciertos; no se congela animación ni se separan capas sin equivalencia demostrada. Sin cambios de arte, RNG, simulación, formatos ni cachés compartidas. Fallback exacto por píxel si la ventana excede el tope o está fuera de cota. Sin medición física EM250/GMA950 ni FPS.",
+  "changed": "EVA Journey Fase1/§4.2: ventana local de líquido byte-exacta + contadores acotados; fuentes0.217.0.",
+  "not_tested": "GPUfisicaEM250/GMA950/FPS,musl,SDL32,audio-mandofisicos,campanaWeb,paridad visual SDL/GL. i686/SAN sólo si el host los permite.",
+  "risks": "Ventana mayor al tope o fuera de cota usa el recorrido exacto por píxel. Sin nuevas cachés: nada que invalidar fuera del raster existente.",
+  "next": "Continuar Fase1 restante (§4.3 nave: clave fija/sin copia/rotación reutilizada) según coste medido, o solar56App/aves55 según auditoría. Preservar 3 resoluciones/defaults/partidas/F0-fortalezas-oleadas aplazadas.",
+  "changes": [
+    "rounds/000217-eva-tint-window.json",
+    "src/journey_suit_art.hpp",
+    "src/journey_host.hpp",
+    "src/build_identity.hpp",
+    "tests/suit217_tests.cpp",
+    "tools/check-suit217.py",
+    "reference/SUIT-TINT-217.md",
+    "cierres/RONDA-217.md",
+    "qa-external/qa217/oracles/reference217-suit.hpp",
+    "qa-external/qa217/oracle-provenance.json",
+    "README.md",
+    "reference/active-version.json"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "suit217-focused",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-suit217.py",
+          "focused"
+        ],
+        "expect": "SUIT217_FOCUSED_PASS",
+        "timeout": 3600
+      },
+      {
+        "name": "suit217-native",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-suit217.py",
+          "native"
+        ],
+        "expect": "SUIT217_NATIVE_PASS",
+        "timeout": 3600
+      }
+    ]
+  }
+}
