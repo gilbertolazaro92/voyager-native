@@ -1,17 +1,17 @@
 {
   "version": "1.7.57",
   "source_directory": "reference/base1757-source205",
-  "port_source_version": "0.225.0",
+  "port_source_version": "0.226.0",
   "source_drive_id": "1npXS90-ygSE0r_4t2JHBq5Nj9UbkYbK2",
   "source_archive": "VOYAGER_1.7.57_proyecto.zip",
   "source_sha256": "22360d2b172b26e5e296a8dd86c45a9537ad03b62e878d85f45d24e1dd09af20",
-  "scope": "GUIDE_1_7_57_PARTIAL_NATIVE_225_APP_SOLAR_EXPOSURE",
+  "scope": "GUIDE_1_7_57_PARTIAL_NATIVE_226_AVES55_HABITAT_REBIND",
   "technical_notes": "ESTADO-IMPLEMENTACION-Y-CONTINUIDAD-216.md",
   "guide_plan": "PLAN-1x1-1.7.57.md",
   "code_baseline_commit": "a4fb3cfc8b82ad2413aa914bde08221f2beed7bd",
   "code_baseline_tag": "ronda-216",
   "documentation_edition": "216-medidas-em250-2",
-  "current_priority": "ronda-225: exposición solar del App clásico (P02 solar56App: resolución celestial cacheada desde catalogueOrigin; Screen/Multiply tras el mundo; legado exactamente neutro) + endpoint de diagnósticos de caché del panorama Journey (§6.2). EM250 Phase1 restante: §5.1 panorama por capas y medicion fisica EM250 pending",
+  "current_priority": "ronda-226: aves55 P01 — Habitat::bind revalida la caché de copas/columnas tras la compactación de plantados (huella determinista por buffer, cierra el hueco size-only) y crown() publica ready al final. EM250 Phase1 restante: §5.1 panorama por capas y medicion fisica EM250 pending",
   "resolutions": [
     {
       "id": 3,
@@ -55,5 +55,5 @@
     "new_p0_p1_optimizations_completed": false,
     "implementation_requested_by_this_maintenance": false
   },
-  "historical_metadata": "Git:ronda-225:reference/active-version.json"
+  "historical_metadata": "Git:ronda-226:reference/active-version.json"
 }

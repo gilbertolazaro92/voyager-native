@@ -48,17 +48,30 @@ struct Habitat {
   };
   std::vector<Crown> crowns;
   size_t count = SIZE_MAX;
+  //226 aves55 §P01: plant()/install() compact planes mediante swap() sobre un buffer
+  // RECIEN COPIADO; tras el swap el vector externo conserva su tamaño cuando se
+  // compacta un plantado muerto y se mete uno nuevo. El tamaño por sí solo no
+  // delata la reordenación (índices desplazados): se conserva el puntero de datos
+  // del buffer como huella determinista (una copia fresca nunca comparte buffer con
+  // el vector vivo del mundo). Cambios en sitio (grow/cut) no disparan rebuild.
+  const generation::Tree *base_ = nullptr;
   void reset() {
     cols.clear();
     crowns.clear();
     count = SIZE_MAX;
+    base_ = nullptr;
   }
   void bind(const World &p, const std::vector<generation::Tree> &trees) {
-    if (count == trees.size() && cols.size() == size_t(p.cols))
+    const generation::Tree *base = trees.data();
+    if (count == trees.size() && cols.size() == size_t(p.cols) && base_ == base)
       return;
     cols.assign(p.cols, {});
+    // La reordenación puede dejar el MISMO tamaño con árboles en otros índices:
+    // el huella de buffer cambia y las copas cacheadas ya no describen estos índices.
+    crowns.clear();
     crowns.resize(trees.size());
     count = trees.size();
+    base_ = base;
     for (size_t i = 0; i < trees.size(); ++i)
       cols[wrapi(int(std::floor(double(trees[i].x) / TILE)), p.cols)].push_back(i);
   }
@@ -81,7 +94,9 @@ struct Habitat {
     auto &result = crowns.at(i);
     if (result.ready)
       return result;
-    result.ready = true;
+    //226 aves55 §P01: calcular en local y publicar al final; una excepción deja
+    // ready=false y el intento queda repetible (antes marcaba ready antes de calcular).
+    Crown next;
     const auto &t = trees.at(i);
     botany::Shape s;
     if (botany::canopyKind(t.kind))
@@ -102,13 +117,15 @@ struct Habitat {
       for (int dy = -s.ay; dy < -s.h * .3; ++dy) {
         bool contact = botany::botanicalHit(s, dx, dy) && botany::botanicalHit(s, dx + 1, dy);
         if (contact && prev) {
-          result.points[result.count++] = {wrap(t.x + dx, p.width()), double(t.y + dy - 1), 0,
-                                           int(i), true};
+          next.points[next.count++] = {wrap(t.x + dx, p.width()), double(t.y + dy - 1), 0,
+                                       int(i), true};
           break;
         }
         prev = contact;
       }
     }
+    next.ready = true;
+    result = next;
     return result;
   }
 };
