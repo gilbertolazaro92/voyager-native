@@ -111,7 +111,7 @@ public:
  JourneyManager(SDL_Window*w,const std::string&root,const std::filesystem::path&browseStart,JourneyAudio::Options sound=JourneyAudio::Options{}):slots_(root),window_(w),sound_(sound),levels_(JourneyAudio::settingsLevels()),directory_(browseStart){SDL_GetWindowSize(w,&width_,&height_);focused_=bool(SDL_GetWindowFlags(w)&SDL_WINDOW_INPUT_FOCUS);devices_.init();refresh();}
  JourneyManager(const JourneyManager&)=delete;JourneyManager&operator=(const JourneyManager&)=delete;
  int fpsLimit202()const{return host_?host_->fpsLimit202():30;}
- void presented(double seconds){if(host_)host_->presented(seconds);}
+ void presented(double seconds,double swapMs=-1,bool allowAdaptive=true){if(host_)host_->presented(seconds,swapMs,allowAdaptive);}
  bool quitting()const{return quit_;}bool playing()const{return bool(host_);}bool armed()const{return armed_;}Page page()const{return page_;}int selected()const{return selected_;}
  const std::string&notice()const{return notice_;}const std::vector<Entry>&entries()const{return entries_;}const auto&slots()const{return view_;}const JourneyHost*host()const{return host_.get();}
  void importPath(const std::string&path){
@@ -209,8 +209,8 @@ inline int journeyMenuEntry(int argc,char**argv){
     if(!frames&&!pacing211.due(seconds,rate)){SDL_Delay(1);continue;}
     double drawBegin=report?report->elapsed():0;manager.draw();
     if(glGetError()!=GL_NO_ERROR)throw std::runtime_error("Manager OpenGL error");
-    double drawEnd=report?report->elapsed():0;SDL_GL_SwapWindow(window);pacing211.drawn(seconds,rate);
-    if(!frames)manager.presented(double(SDL_GetPerformanceCounter())/SDL_GetPerformanceFrequency());
+    double drawEnd=report?report->elapsed():0;auto swapBegin212=manager.host()&&manager.host()->renderSettings212().adaptive?SDL_GetPerformanceCounter():0;SDL_GL_SwapWindow(window);pacing211.drawn(seconds,rate);
+    if(!frames)manager.presented(double(SDL_GetPerformanceCounter())/SDL_GetPerformanceFrequency(),swapBegin212?1000.*double(SDL_GetPerformanceCounter()-swapBegin212)/SDL_GetPerformanceFrequency():-1,probeSeconds==0);
     if(report){report->frame(updatePending211,drawEnd-drawBegin,report->elapsed()-drawEnd);updatePending211=0;}
     if((frames&&++rendered>=frames)||(probeSeconds>0&&report->elapsed()>=probeSeconds))break;
    }

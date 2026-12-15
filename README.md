@@ -1,4 +1,4 @@
-# Voyager Native0.211.0 — base1.7.57 (migración parcial)
+# Voyager Native0.212.0 — base1.7.57 (migración parcial)
 
 Fuente1757 verificada:763archivos,754iguales/7modificados/2nuevos/1retirado frente1756. Delta y restauración offline exacta en `reference/BASE-MIGRATION-1757-205.md`; plan activo `PLAN-1x1-1.7.57.md`.
 
@@ -999,3 +999,9 @@ Fuentes0.192.0/base1.7.50 parcial. En **Ajustes → Gráficos → Portada** se a
 QA y límites: `cierres/RONDA-192.md` y `reference/INTERFACE-AUDIT-192.md`. Oráculo12929tiempos, CPU26007, settings histórico literal790 con vectores1750 frescos, AppSDL177+reg190130 y humo85, GL0; teclado/ratón/mando virtual, ES/EN640960, coldboot/IO, conservación de estado y discoF5/F9. Sin i686/sanitizadores/hardwareFPS/audio-mando físicos/campaña completa/lectores de pantalla/detectorOS. NoZIP/Drive/jugable/poda.
 
 **Pendiente concreto:** alternativa semánticaPC para asistencia real (AT-SPI/UIA u otro consumidor funcional), no satisfecha por dibujar foco o imprimir texto. La auditoría delimita las diferencias de arte/flujoPC; no declara UIglobal terminada. Revisiones185–190 y transversal191 ya hechas, no repetirlas enteras. EM250<10FPS sigue después deUI, sin causa ni mejora medidas. Accesoexperimental conservado; no unificación final sin consentimiento; fortalezas/oleadas/F0aplazadas, S0ordinaria incluida.
+
+## Resolución del mundo212 — Host/gestor, opt-in
+
+Pausa → Ajustes → Gráficos → Resolución y adaptativa: escala raster real50–400% por25 y adaptación opcional con techo manual, histéresis y presupuestoCPUdraw+Swap. Predeterminados100%/OFF: sin FBO ni reloj de adaptación. HUD/radar/modales nativos, sin alterar zoom, controles, simulación, partidas ni tres resoluciones aprobadas. FBOEXTGL1.4 detectado y acotado a64MiB (128MiB transitorios al reemplazar); dimensiones/limitación/fallo visibles, fallback nativo y reintento explícito. Preferencias separadas con falloIO no destructivo. No cambia OpenGL ni añade selectorSDL.
+
+Contrato y límites: `reference/WORLD-RESOLUTION-212.md`; resultados de QA en `cierres/RONDA-212.md`. No certificaciónFPS/hardware ni portglobal51: efectos/escala/adaptación deAppclásico y portada, otros55/App53/56 y arco52 siguen pendientes. No jugable/ZIP/Drive rutinarios.

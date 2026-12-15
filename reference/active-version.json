@@ -4,8 +4,8 @@
   "technical_notes": "reference/BASE-MIGRATION-1757-205.md",
   "previous_version": "1.7.56",
   "previous_directory": "Git:ronda-204:reference/base1756-source204 (tools/restore-reference204.py)",
-  "port_source_version": "0.211.0",
-  "scope": "GUIDE_1_7_57_PARTIAL_NATIVE_PRESENTATION_CAPS_FIXED_ENTRY_TICKS_211_FORTRESSES_WAVES_F0_DEFERRED",
+  "port_source_version": "0.212.0",
+  "scope": "GUIDE_1_7_57_PARTIAL_NATIVE_HOST_WORLD_SCALE_ADAPTIVE_212_FORTRESSES_WAVES_F0_DEFERRED",
   "source_drive_id": "1npXS90-ygSE0r_4t2JHBq5Nj9UbkYbK2",
   "source_archive": "VOYAGER_1.7.57_proyecto.zip",
   "source_sha256": "22360d2b172b26e5e296a8dd86c45a9537ad03b62e878d85f45d24e1dd09af20",
@@ -440,5 +440,7 @@
   "graphics_effects210": "INTEGRATED_HOST_PAUSE_NINE_INDEPENDENT_DRAW_OPTIONS_INHERIT209_EXACT_BOUNDED_CACHED_PROFILE_SEPARATE_PREFERENCES_PARTIAL51",
   "graphics_effects210_contract": "reference/GRAPHICS-EFFECTS-210.md",
   "presentation_pacing211": "INTEGRATED_30_45_60_UNLIMITED_APP_HOST_MANAGER_PERSISTENT_CONFIG_HOST_MANAGER_FIXED60HZ_CAP005_QA_RENDER_ONLY",
-  "presentation_pacing211_contract": "reference/PRESENTATION-PACING-211.md"
+  "presentation_pacing211_contract": "reference/PRESENTATION-PACING-211.md",
+  "world_resolution212": "INTEGRATED_HOST_MANAGER_REAL_50_TO400_FBO_EXT_NATIVE_HUD_ADAPTIVE_OPTIN_DEFAULT100_OFF_BOUNDED_FALLBACK_NO_BACKEND_SELECTOR",
+  "world_resolution212_contract": "reference/WORLD-RESOLUTION-212.md"
 }

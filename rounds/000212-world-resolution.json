@@ -1,0 +1,58 @@
+{
+  "id": "212",
+  "tag": "ronda-212",
+  "closure": "cierres/RONDA-212.md",
+  "shared_owners": false,
+  "planning_note": "ANTESproducto211. Usuariopidealtoritmoprudente ysiguerondagrafica; selectorSDL/GLDESCARTADOenconsulta,noañadirbackend. Mayorbloque51Host(gestorusaHost):escala rastermundo50..400pasos25conFBOEXToptinGL1.4,HUDnative/inputs/camarasin cambios; default100FBOBYPASSNOCLOCKQUERY/GLRESOURCES. Prefsarchivoapartado render-presentation.txt parseracotado/atomicWrite, nocodecs. PlanCPUcalculadimspreservaaspectpot/maxtexture/16MpixelsRGBA64MiB,limitacionesefectivasvisibles,noresize/zoom;sinEXT/IO/GLalloc/statusbadfallbacknativo/aviso/reintentoexplicito,sinreplaymodelo. FBOguardstaged/restauraoldframebuffer/texture,noGPUquerybyframeoff. AdaptiveOPTOUTdefaultfalse:ajustasoloescala50..techomanual25porpaso,60warmup/30samplewindows/2over1.2budgetdown/6under.72up/cooldown60,historiafija;costeCPUdraw+swap(noidle/sim/noGPUtimer). FeedbackdesdepresentedconworkMSexplicito,eligibilityfocused/unpaused/nopanel/closing,QAframes/probeNOADAPT/NOSIM. Noautoguardarpctefectiva. State/App/Strata/owners/Config/formatosintactos,Inputy3resIDSintactos. UIaccesoGraphics5conserva3back4effects, Renderingpageescala/adaptativa/info/reset/reintentar/back. QA64/32/SANpoliticasprefsIO/stream/invalidacions+SDLGLrealFBOcap/autofallbackOOMfake/status/resize/retire/stateHUDnative/mousepad/restart/F5cold/defaultHost211RGBAexact36frames;regUI203SDL yentry211humoQA0updates. NoFPSfísicos. Appclasicoyefectosportadaseparados,notermina51global.",
+  "changed": "Escala interna real50-400% del mundoHost conHUDnativo, FBOEXToptativo/fallbackyestadoefectivovisible; adaptativaoptinconhistéresis/techomanual/persistenciaseparada. Defaults211/simulacion/partidas intactos. Fuentes0.212.0.",
+  "not_tested": "Escala/adaptativa/efectosAppclasico-portada,otros55/App53/56/arco52. GPUfisicaEM250/GMA950/FPS/musl/SDL32SAN/audio-mandofisicos/campanaWeb. FBOsinextensioncaeanativonoalternativaSDL. Sinjugable/ZIP/Drive.",
+  "risks": "Optinpuedecambiarpixelesdelmundo, noHUD/input.64MiBmaxtexturaPOT/128MiBpicoalreemplazar;driverpuedeimponerlimite,mostrarefectivaofallback. AdaptativausacosteCPUdraw+swap,noGPUtimer;ignoramodales/foco/QAysinsaltosdesimulacion.",
+  "next": "Prioridadgrafica:completarequivalentesAppclasico/portada51,otros55/App53/56yarteorbitalantescache52. Mantenerdefaultsyresolverdudasconcretas,noañadirselectorSDLdescartado.",
+  "changes": [
+    "rounds/000212-world-resolution.json",
+    "src/journey_render_policy.hpp",
+    "src/journey_world_target_gl.hpp",
+    "src/journey_host.hpp",
+    "src/journey_manager.hpp",
+    "src/pause202.hpp",
+    "src/build_identity.hpp",
+    "tests/render212_tests.cpp",
+    "tests/render212_sdl_tests.cpp",
+    "tools/check-render212.py",
+    "reference/WORLD-RESOLUTION-212.md",
+    "README.md",
+    "WORKSPACE.md",
+    "USER-REQUIREMENTS.md",
+    "PLAN-1x1-1.7.57.md",
+    "reference/active-version.json",
+    "reference/GRAPHICS-OPTIMIZATIONS-1757.md"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "render212-focused",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-render212.py",
+          "focused",
+          "{scratch}"
+        ],
+        "expect": "RENDER212_FOCUSED_PASS",
+        "timeout": 3600
+      }
+    ],
+    "humo": [
+      {
+        "name": "render212-smoke",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-render212.py",
+          "smoke",
+          "{scratch}"
+        ],
+        "expect": "RENDER212_SMOKE_PASS",
+        "timeout": 3600
+      }
+    ]
+  }
+}

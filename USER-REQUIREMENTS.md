@@ -873,3 +873,6 @@ Controles independientes de efectos integrados en pausaHost con consumidores rea
 
 ## Ronda211 — límite de presentación sin acelerar simulación
 30/45/60/ilimitado enApp/Host; configuración separada de partidas. AcumuladorApp intacto, entryHost/gestor pasan de dt variable porframe aSTEP60Hz existente/cap.05/max3 para desacoplar dibujo. QA render-only debe seguir con0updates ysinmutación de registros. No afirmar trayectoria idéntica a integración anterior variable niFPS físicos. Escala interna real/adaptativo y rutas restantes siguen pendientes. Contrato PRESENTATION-PACING-211.
+
+## Ronda212 — escala interna real y adaptación opcional
+Host/gestor:50–400% por25, HUDnativo, techo manual y adaptaciónOFF de fábrica;100%bypassGL. FBOEXTdetectado/noasumirsoporte, memoriaacotada/fallbacknativo/estadoefectivoyreintento. Preferencias aparte, nozoom/nuevasresoluciones/guardados/simulación. Usuario rechazó propuestas de selectorbackendSDL: mantenerOpenGLsinselector. No afirmarAppclásico/portada ni todo51 terminado. Contrato WORLD-RESOLUTION-212.

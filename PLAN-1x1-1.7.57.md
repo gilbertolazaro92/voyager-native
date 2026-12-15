@@ -1,4 +1,4 @@
-# Plan activo — base1.7.57 / fuentes0.211.0, migración parcial
+# Plan activo — base1.7.57 / fuentes0.212.0, migración parcial
 
 ## Orden vigente
 Actualizar a1.7.57, retirar referencias antiguas innecesarias y continuar implementaciones. Orden posterior a205: optimización gráfica como primera prioridad (sustituye contenido antes de optimización). Consultar dudas de diseño/lógica, no autorización archivo por archivo. Fortalezas/oleadas/F0 siguen aplazados; S0 ordinaria incluida; accesibilidad descartada.
@@ -38,3 +38,9 @@ Limites30/45/60/ilimitado y persistencia/controlesApp+Host; entryHost/gestorSTEP
 Tres resoluciones480×272/800×450/960×540; IDs3/5/6, sin640×360. Banco nuevo3manuales+AUTO separado y6legacy protegidas enExperimental. Tab inventario, pausa única y diagnósticos a terminalLinux. No cambiar esquemas de guardado o reinterpretar partidas antiguas al cargar. Los planes1750/1756 y cierres anteriores son históricos; no reejecutarlos como ronda actual.
 
 Fuentes anteriores y referencias retiradas están enGit y respaldoDrive ya verificado. El original137 completo sigue siendo necesario para la cadena offline; no eliminar por antigüedad. Último jugable entregado203/base1750 está archivado enDrive, no local;205 no genera otro.
+
+## Resolución del mundo212 — Host/gestor, opt-in
+
+Pausa → Ajustes → Gráficos → Resolución y adaptativa: escala raster real50–400% por25 y adaptación opcional con techo manual, histéresis y presupuestoCPUdraw+Swap. Predeterminados100%/OFF: sin FBO ni reloj de adaptación. HUD/radar/modales nativos, sin alterar zoom, controles, simulación, partidas ni tres resoluciones aprobadas. FBOEXTGL1.4 detectado y acotado a64MiB (128MiB transitorios al reemplazar); dimensiones/limitación/fallo visibles, fallback nativo y reintento explícito. Preferencias separadas con falloIO no destructivo. No cambia OpenGL ni añade selectorSDL.
+
+Contrato y límites: `reference/WORLD-RESOLUTION-212.md`; resultados de QA en `cierres/RONDA-212.md`. No certificaciónFPS/hardware ni portglobal51: efectos/escala/adaptación deAppclásico y portada, otros55/App53/56 y arco52 siguen pendientes. No jugable/ZIP/Drive rutinarios.

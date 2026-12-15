@@ -48,3 +48,6 @@ Nueve opciones reales de dibujo en pausaHost y preferencias separadas, herencia2
 
 ## Presentación211
 Limites persistentes30/45/60/ilimitado, guardia0sin división, deadline sincatchup yentryHost/gestorSTEP60Hz/cap.05/máx3 independiente deldibujo. Appacumuladorliteral210; QAframes/probeHostManager0updates. ContadorFPSgestortrasSwap ycrucetaajustescorregida. Ver PRESENTATION-PACING-211.md. Siguen escala interna0.5–4/adaptativo optin, efectosApp/portada, otros55/App53/56 y52arco. No promesaFPS/hardware.
+
+## Resolución y adaptación212
+51Host incluye escala raster real0.5–4 y adaptación opt-in,HUDnativo, fallbackEXT/recursos explícito y100%bypasssin cambiar defaults. Consumido también porHostdelgestor; noequivalenteAppclásico/portada, no selectorSDL. ControlCPUdraw+Swap noGPUtime, sin promesaFPS. Ver WORLD-RESOLUTION-212.md; quedan opcionesApp/portada, otros55/App53/56 y arco52sinartesnativos.
