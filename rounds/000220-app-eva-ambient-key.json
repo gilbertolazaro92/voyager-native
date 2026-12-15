@@ -1,0 +1,52 @@
+{
+  "id": "220",
+  "tag": "ronda-220",
+  "closure": "cierres/RONDA-220.md",
+  "shared_owners": true,
+  "planning_note": "PREPRODUCTO baseline0.219.0 (143ffdd, ronda-219+CI). BloqueEM250Fase1/§4.1 App clásica EVA/herramienta: la condición `wet || hot || marks || evaWetUploaded` (puntero no nulo ⇒ reconstruir glTexSubImage2D cada fotograma) se sustituye por una clave ambiental LOCAL acotada: sólo las celdas 16x16 que intersecta la ventana del sprite (misma aritmética que SceneArt::wetTint: rows/cols en rango, x con wrap vía wrapi, bot=jr((row+1)*16-cy) por fila, frost.locked del flujo húmedo, lava sin umbral frost, como wetTint). La clave de pose (14 dobles) y scale se conservan íntegras; marks añade sus 14 valores y el desplazamiento local del paint (x-jr(x-42*scale), y-jr(y-73*scale)); sin wet/hot/marks el ambiental aporta 0 constante y los movimientos/escala de pose se comportan como antes. Herramienta: grados/fase (frame.image identity vía Frame::phase 100+band) + dirección + jr grip + ventana ambiental, mismo helper. destroy() ya anula haveEva/toolDegrees: la recreación de recursos GL/partida fuerza re-subida. Contadores evaHits/evaBuilds/toolHits/toolBuilds; evaUploads/toolUploads conservan semántica. Sin cambios de arte, simulación, RNG, formatos, resoluciones ni defaults. Raster final byte-igual llamando a las mismas primitivas en las mismas órdenes.",
+  "changed": "App §4.1: clave ambiental local acotada para EVA/herramienta; fuentes0.220.0.",
+  "not_tested": "EM250/GMA950 físico,FPS,i686 (runner CI usa multilib Ubuntu: compila ambos; la verificación GL aquí sólo vía Xvfb+Mesa), sonido/mando físicos,campañaWeb. Suit125_sdl_tests/eva_gl_tests reejecutados como regresión en CI (sin Mesa hardware).",
+  "risks": "Ventana subdimensionada ⇒ EVA/tool obsoletos. Mitigación: misma fórmula que wetTint con margen por dirección (sx0..sxLast reales), bot por fila idéntico, wrap verificado, fallback implícito: cualquier duda ⇒ clave distinta (reconstruye), nunca bytes obsoletos; destroy() invalida todo. La huella sólo evita trabajo cuando bytes no pueden cambiar.",
+  "next": "P1 restante (§5.1 panorama Journey por capas tras más perfil; §5.3 llamas; medición físicaEM250) osolar56App/aves55. Preservar3res/defaults/partidas/F0 aplazadas.",
+  "changes": [
+    "rounds/000220-app-eva-ambient-key.json",
+    "src/ambient_window.hpp",
+    "src/visual_renderer.hpp",
+    "src/build_identity.hpp",
+    "tests/eva220_tests.cpp",
+    "tests/eva220_sdl_tests.cpp",
+    "tools/check-eva220.py",
+    "reference/APP-EVA-220.md",
+    "cierres/RONDA-220.md",
+    "qa-external/qa220/oracles/reference220-visual-renderer.hpp",
+    "qa-external/qa220/oracle-provenance.json",
+    ".github/workflows/sdl-tests.yml",
+    "README.md",
+    "reference/active-version.json",
+    ".github/workflows/build-release.yml"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "eva220-focused",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-eva220.py",
+          "focused"
+        ],
+        "expect": "EVA220_FOCUSED_PASS",
+        "timeout": 3600
+      },
+      {
+        "name": "eva220-cpu",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-eva220.py",
+          "native"
+        ],
+        "expect": "EVA220_NATIVE_PASS",
+        "timeout": 3600
+      }
+    ]
+  }
+}

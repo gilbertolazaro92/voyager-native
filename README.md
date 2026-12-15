@@ -1,11 +1,11 @@
-# Voyager Native0.219.0 — referencia1.7.57 PARCIAL
+# Voyager Native0.220.0 — referencia1.7.57 PARCIAL
 
 Port Linux en C++17, SDL2 y OpenGL1.4. Sin navegador ni JavaScript al jugar. **Usar la referencia1.7.57 no significa paridad funcional global.**
 
 ## Leer sólo esto para orientarse
 
 1. **[Estado de implementación y continuidad216](ESTADO-IMPLEMENTACION-Y-CONTINUIDAD-216.md)**: implementado, parcial, pendiente, diferencias App/Journey, pruebas y punto de continuación. Es el reporte consolidado solicitado por el usuario. Aún describe el corte216; la ronda217 se resume en [cierres/RONDA-217.md](cierres/RONDA-217.md) hasta el mantenimiento documental posterior.
-2. **[Plan vigente](PLAN-1x1-1.7.57.md)**: siguiente trabajo y prioridad de rendimiento EM250; las rondas218/219 cubren Fase1 §4.3/§6.1 (nave/actor) y §4.4 (terreno).
+2. **[Plan vigente](PLAN-1x1-1.7.57.md)**: siguiente trabajo y prioridad de rendimiento EM250; las rondas218/219 cubren Fase1 §4.3/§6.1 (nave/actor) y §4.4 (terreno); la ronda220 cubre Fase1 §4.1 (EVA/herramienta App, clave ambiental local).
 3. **[Informe EM250 aportado](documentacion/REPORTE-MEDIDAS-PENDIENTES-VOYAGER-EM250-0.215.0.md)**: con estados anotados a partir del código actual. Leer la aclaración siguiente.
 4. **[Compilar](COMPILAR-DEBIAN13.md)**: scripts Debian/multilib y sus límites. No usar una receta Debian como instalador universal para Void.
 
@@ -13,12 +13,13 @@ Port Linux en C++17, SDL2 y OpenGL1.4. Sin navegador ni JavaScript al jugar. **U
 
 El nuevo informe sustituye al anterior. Está anotado contra **el código216 actual**, aunque su texto de origen nombre215. Marca **YA IMPLEMENTADO**, **PARCIAL**, **PENDIENTE** y **CONDICIONAL**, con rutas concretas y límites de verificación. Mantiene íntegro el texto recibido entre las notas añadidas.
 
-Ya existen el batching/atlas/cachés base, deduplicación de spans, CabinCompositor, revisión de subida porslot, diagnósticoCPU y flagsi686. **No están terminadas las nuevas medidasP0/P1** deEVA, nave, revisiones locales de terreno, panoramas, llamas o consultasGL. No confundir sus prerrequisitos con la solución completa. Esta tarea sólo sustituye y revisa documentación, no optimiza el motor ni mideFPS físicos. Detalle en el informe y apartado8 del reporte de estado.
+Ya existen el batching/atlas/cachés base, deduplicación de spans, CabinCompositor, revisión de subida porslot, diagnósticoCPU y flagsi686. Las nuevas medidasP0/P1 deEVA clásica (App) quedaron cubiertas en la ronda220; **siguen pendientes** panoramas, llamas y consultasGL, y la medición físicaEM250. No confundir sus prerrequisitos con la solución completa. Esta tarea sólo sustituye y revisa documentación, no optimiza el motor ni mideFPS físicos. Detalle en el informe y apartado8 del reporte de estado.
 
 ## Estado mínimo que no debe perderse
 
-- Código de la ronda217 cerrado sobre la base216: `ronda-216` = `a4fb3cfc8b82ad2413aa914bde08221f2beed7bd`; ronda217 = Fase1/EM250 §4.2 (`ronda-217`, ventana local del traje EVA de Journey); ronda218 = Fase1/EM250 §4.3+§6.1 (`ronda-218`, sin copia 320×320 con tilt==0 y claves fijas de nave/actor); ronda219 = Fase1/EM250 §4.4 (`ronda-219`, invalidación selectiva híbrida del atril de terreno).
+- Código de la ronda217 cerrado sobre la base216: `ronda-216` = `a4fb3cfc8b82ad2413aa914bde08221f2beed7bd`; ronda217 = Fase1/EM250 §4.2 (`ronda-217`, ventana local del traje EVA de Journey); ronda218 = Fase1/EM250 §4.3+§6.1 (`ronda-218`, sin copia 320×320 con tilt==0 y claves fijas de nave/actor); ronda219 = Fase1/EM250 §4.4 (`ronda-219`, invalidación selectiva híbrida del atril de terreno); ronda220 = Fase1/EM250 §4.1 (`ronda-220`, clave ambiental local acotada para EVA/herramienta App).
 - Última mejora216: máscara efímera de ocupación para atraque y restauración de jardines; no implica acelerar aves, siembra directa o todo el vuelo.
+- Última mejora220: clave ambiental local acotada (`vy::ambientWindow`, misma aritmética/ventana que `SceneArt::wetTint`) para la decisión de subida de la EVA App y de su herramienta; la existencia del puntero húmedo/caliente ya no fuerza `glTexSubImage2D` por fotograma. Contadores `evaHits/evaBuilds/toolHits/toolBuilds`. No implica medición EM250, FPS ni paridad SDL/GL.
 - Última mejora217: ventana local acotada y byte-exacta para las consultas de líquido en `JourneySuitArt::body/hand` (sin clave de pose gruesa ni congelamiento de animación), con contadores optativos. No implica spans distintos, caché de nave, medición EM250 ni FPS.
 - Última mejora219: invalidación selectiva híbrida del atril de terreno ante `tiles_!=w.tiles` (huella ±1 sobre el horno/parche, x con wrap; >64 tiles o >96 páginas sucias ⇒ vaciado global; identidad de planeta sigue total). El frame es byte-igual; menos páginas rehorneadas y, en GL, menos `glTexSubImage2D`. No implica medición EM250, FPS ni paridad SDL/GL.
 - Última mejora218: sin copia 320×320 con tilt==0 en `flight_art::render` (move, no copia) y claves fijas `FixedKey` para `shipImage`/`articulatedImage`/`evaImage` (mismos campos/orden/comparación exacta; overflow nunca igual → peor caso reconstruye). Contadores `shipStats()` en JourneyHost. No implica medición EM250, FPS ni paridad SDL/GL.
@@ -27,8 +28,8 @@ Ya existen el batching/atlas/cachés base, deduplicación de spans, CabinComposi
 - Tres ranuras manuales más AUTO; seis expediciones antiguas separadas en Experimental. No adoptar contenido nuevo al cargar mundos históricos.
 - Contenido reciente de interiores/N01/B03/rastros/Selene integrado en Expediciones; App clásico no acepta todos esos registros.
 - F0, fortalezas y oleadas aplazados; S0 ordinaria sí incluida. Sin selector ni cambio de renderer.
-- Último jugable local identificado:214i686, no contiene215–219. Este proyecto fuente no incluye un ejecutable219.
-- Sin benchmark físico vigente enEM250/GMA950 para216–219. Mesa/Xvfb y tests32 no sustituyen ese ensayo.
+- Último jugable local identificado:214i686, no contiene215–220. Este proyecto fuente no incluye un ejecutable220.
+- Sin benchmark físico vigente enEM250/GMA950 para216–220. Mesa/Xvfb y tests32 no sustituyen ese ensayo.
 
 ## Estructura y documentación imprescindible
 

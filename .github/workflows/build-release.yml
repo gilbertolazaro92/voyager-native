@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Tag del release a crear (p.ej. v0.219.0)"
+        description: "Tag del release a crear (p.ej. v0.220.0)"
         required: true
-        default: "v0.219.0"
+        default: "v0.220.0"
   # Al crear un tag v* desde una ref que contiene este workflow, la ejecución
   # usa la copia del workflow en ese tag (no depende de la rama por defecto).
   push:

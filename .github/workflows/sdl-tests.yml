@@ -1,0 +1,50 @@
+name: SDL tests
+
+on:
+  push:
+    branches:
+      - main
+      - "arena/**"
+    tags:
+      - "ronda-*"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sdl:
+    name: SDL/GL checks (Xvfb + Mesa, software GL 1.4)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libsdl2-dev libgl1-mesa-dev libglu1-mesa-dev xvfb zlib1g-dev
+
+      - name: Build SDL/GL checks
+        run: |
+          set -eux
+          g++ -std=c++17 -O0 -g0 -ffp-contract=off -I src $(pkg-config --cflags sdl2) tests/eva_gl_tests.cpp -o /tmp/eva_gl_tests $(pkg-config --libs sdl2 gl) -lz
+          g++ -std=c++17 -O0 -g0 -ffp-contract=off -I src $(pkg-config --cflags sdl2) tests/eva220_sdl_tests.cpp -o /tmp/eva220_sdl_tests $(pkg-config --libs sdl2 gl) -lz
+          g++ -std=c++17 -O0 -g0 -ffp-contract=off $(pkg-config --cflags sdl2) tests/suit125_sdl_tests.cpp -o /tmp/suit125_sdl_tests $(pkg-config --libs sdl2 gl) -lz
+
+      - name: Run SDL/GL checks
+        env:
+          SDL_VIDEODRIVER: x11
+          SDL_AUDIODRIVER: dummy
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          MESA_GL_VERSION_OVERRIDE: "1.4"
+          MESA_SHADER_CACHE_DISABLE: "true"
+          SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS: "1"
+        run: |
+          set -eux
+          xvfb-run -a /tmp/eva_gl_tests
+          xvfb-run -a /tmp/eva220_sdl_tests
+          mkdir -p /tmp/suit125-scratch
+          xvfb-run -a /tmp/suit125_sdl_tests /tmp/suit125-scratch
