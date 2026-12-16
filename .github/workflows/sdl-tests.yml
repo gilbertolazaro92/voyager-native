@@ -64,7 +64,7 @@ jobs:
           MESA_SHADER_CACHE_DISABLE: "true"
         run: |
           set +e
-          xvfb-run -a /tmp/journey_panorama_gl_tests >/tmp/panorama230.log 2>&1
+          xvfb-run -a -s "-screen 0 1600x1000x24" /tmp/journey_panorama_gl_tests >/tmp/panorama230.log 2>&1
           code=$?
           cat /tmp/panorama230.log
           if [ $code -ne 0 ]; then

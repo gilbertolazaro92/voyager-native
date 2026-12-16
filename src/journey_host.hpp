@@ -420,7 +420,7 @@ public:
     for(int l=3-layers;l<3;++l)bands[l]=&bg.glBand(ww,family,l);
     const auto shifts=bg.glShifts(ww,family,layers,cx);
     rectBatch_.end();
-    const bool engaged=panoramaGl_.draw(ww,family,bands,shifts,3-layers,y);
+    const bool engaged=panoramaGl_.draw(ww,family,bands,shifts,3-layers,y,layout,width_,height_,dw,dh);
     rectBatch_.begin();
     return engaged;
    };
