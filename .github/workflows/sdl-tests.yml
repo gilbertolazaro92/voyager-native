@@ -96,6 +96,20 @@ jobs:
             exit $code
           fi
 
+      # Ronda-239: contratos de licencia y atribución 1.8.1 (solo estáticos, sin build).
+      # Comprueba LICENSE byte-idéntica al tag v1.8.1, AUDIO-CREDITS.md verbatim y la
+      # sección Licencias del README. No ejecuta el juego ni audio.
+      - name: Run license239 static contracts (round-239)
+        run: |
+          set +e
+          python3 tools/check-license239.py focused >/tmp/license239.log 2>&1
+          code=$?
+          cat /tmp/license239.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-license239.py,title=license239 falló::$(tail -c 1500 /tmp/license239.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+
       - name: Run sails_tests (aves55 1.6.7 corpus byte)
         run: |
           g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/sails_tests.cpp -o sails233_tests -lz

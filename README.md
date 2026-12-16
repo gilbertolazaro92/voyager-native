@@ -1,4 +1,4 @@
-# Voyager Native0.238.0 — referencia1.8.1 PARCIAL
+# Voyager Native0.238.1 — referencia1.8.1 PARCIAL
 
 Port Linux en C++17, SDL2 y OpenGL1.4. Sin navegador ni JavaScript al jugar. **Usar la referencia1.8.1 no significa paridad funcional global.**
 
@@ -57,3 +57,9 @@ No se acumulan versiones anteriores del estado en el árbol activo; su recuperac
 Medir antes de optimizar; un bloque coherente por ronda. Mantener calidad, animaciones, RNG, simulación, partidas y controles. Memoria acotada e invalidación por todos los valores relevantes. Comparación independiente de raster/framebuffer y pruebas proporcionales; no inventar PASS, FPS o hardware probado. El documento EM250 define candidatos para una futura implementación, no resultados nuevos.
 
 Los recursos y fuentes originales conservan su procedencia y sus condiciones; este mantenimiento no les concede una licencia nueva.
+
+## Licencias
+
+- El árbol fuente original de VOYAGER (tag público `v1.8.1`, commit `4605987be79c2310478f4210b800c3429ff92702`) está bajo **MIT License** — [`LICENSE`](LICENSE) en la raíz; la misma licencia se conserva en `reference/base181-source235/LICENSE` (byte-idéntica, SHA-256 `72d0a85480443253624d1e4a9a8028f182c7ddafea907568a7d11a32516b1e65`).
+- Los recursos y fuentes originales conservan su procedencia y sus condiciones; el port no les concede una licencia nueva. Los assets que terceros aportan bajo licencias propias (p. ej. audio CC0 1.0 y el `windPass` **CC-BY 4.0**) no cambian a MIT.
+- **El port todavía NO incluye los assets de audio de 1.8.x** (146 recursos + 13 MIDI + `voyager-gm.sf3`): requieren ronda propia y orden del usuario. Las condiciones de esos assets (CC0 1.0 / CC-BY 4.0 / MIT de FluidR3 GM / Apache-2.0 de spessasynth_lib) quedan copiadas como referencia en [`reference/base181-source235/docs/AUDIO-CREDITS.md`](reference/base181-source235/docs/AUDIO-CREDITS.md) (SHA-256 `6fc00de2290d0ee60ee089b26685537f1a6d9485bbc36b56a9d6a19e9fb5cade`, verbatim del tag). Si se incorporan en el futuro, el `windPass` (JC Sounds, *JC Sounds — Nature Ambient Pack Vol 1*, CC-BY 4.0) exige mantener esa atribución en la distribución.
