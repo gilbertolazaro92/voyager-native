@@ -1695,6 +1695,14 @@ int voyagerAppEntry(int argc, char **argv, bool returnTitle=false, std::string*f
               << " VIEWPORT=" << app.ink.viewW << "x" << app.ink.viewH
               << " VIEW_OFFSET=" << app.ink.viewX << "," << app.ink.viewY
               << " PANORAMA_UPLOADS=" << app.art.panoramaUploads
+              << " PANORAMA_NOCHANGE=" << app.art.panoramaStats.noChange
+              << " PANORAMA_SHIFT_ONLY=" << app.art.panoramaStats.shiftOnlyRebuilds
+              << " PANORAMA_KEY_REBUILDS=" << app.art.panoramaStats.keyRebuilds
+              << " PANORAMA_COMPOSES=" << app.art.panoramaStats.composes
+              << " PANORAMA_BYTES=" << app.art.panoramaStats.uploadBytes
+              << " PANORAMA_PREMUL_BYTES=" << app.art.panoramaStats.premulBytes
+              << " PANORAMA_COMPOSE_MS=" << app.art.panoramaStats.composeSeconds * 1000.0
+              << " PANORAMA_SWAPS=" << app.art.panoramaStats.familySlotSwaps
               << " HORIZON_BANDS=" << app.art.horizonPictures.size() << "\n";
     if (app.gameInitialized)
       std::cout << "WEATHER_FINAL active=" << app.weather.active
