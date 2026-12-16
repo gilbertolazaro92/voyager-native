@@ -80,14 +80,20 @@ private:
   return p==Journey::Phase::Station;
  }
  Result transition(const Command&c,Fault fault){
-  //221: viaje (BeginTransit) autoguarda ANTES de partir — publica el estado sucio
-  // como checkpoint propio; si la publicación no queda confirmada en disco, el salto
-  // se rechaza sin destruir nada. El fallo inyectado por el llamador llega al salto,
-  // no al autoguardado. El resto de fronteras conserva NeedsCheckpoint.
+  //Fronteras con autoguardado previo (221 viaje; 229 cancelar/llegada): publican el estado sucio
+  // como checkpoint propio; si la publicación no queda confirmada en disco, el cruce se rechaza
+  // sin destruir nada. El fallo inyectado por el llamador llega a la frontera, no al autoguardado.
+  // El resto de las fronteras (AcceptDeparture/DockAgain/etc.) conserva la exigencia de checkpoint.
   if(dirty_&&c.action==Action::BeginTransit){
    checkpoint(Fault::None); // propaga fallo de almacenamiento (blocked_=true)
    if(durability_==Durability::Uncertain)
     return status(Code::NeedsCheckpoint,"Partida no confirmada en disco; revisa y reintenta el viaje");
+  }else if(dirty_&&(c.action==Action::CancelTransit||c.action==Action::AcceptArrival)){
+   //229 (decisión del usuario): cancelar el tránsito o aceptar la llegada autoguarda SIEMPRE
+   // — igual que el viaje en 221. El F5 sigue disponible como guardado manual sin cruzar fronteras.
+   checkpoint(Fault::None); // el fallo inyectado por el llamador llega a la frontera, no al autoguardado
+   if(durability_==Durability::Uncertain)
+    return status(Code::NeedsCheckpoint,"Partida no confirmada en disco; revisa y reintenta la cancelación/llegada");
   }else if(dirty_&&c.action!=Action::Jump)return status(Code::NeedsCheckpoint,"Checkpoint current changes before changing journey phase");
   input_.fence(); // also fences unsuccessful attempts; before any possible rename
   try{
@@ -151,7 +157,7 @@ public:
   if(blocked_)return status(Code::Refused,"Storage recovery required before gameplay");
   if(sample.kind!=JourneyInput::Kind::Ready)return status(Code::InputFenced);
   const auto phase=live_->phase();
-  if(phase==Journey::Phase::Arrival)return status(dirty_?Code::NeedsCheckpoint:Code::AwaitingArrival,dirty_?"Llegada pendiente: F5 guarda; Enter guarda y acepta":"Llegada lista: Enter acepta");
+  if(phase==Journey::Phase::Arrival)return status(dirty_?Code::NeedsCheckpoint:Code::AwaitingArrival,dirty_?"Llegada pendiente: Enter guarda y acepta (F5 solo guarda)":"Llegada lista: Enter acepta");
   if(live_->modal()=="beaconLog"||live_->modal()=="systems"||live_->modal()=="chest"||live_->modal()=="locker"||live_->modal()=="name")return status(Code::NoEffect);
   if(phase==Journey::Phase::Station&&live_->station().holding())return status(Code::NoEffect);
 

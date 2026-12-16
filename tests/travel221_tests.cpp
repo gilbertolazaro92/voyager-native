@@ -77,18 +77,19 @@ int main(){fs::path root;try{
   ck(repo.load().token!=pending,"221 published departure revision differs from pre-travel local bytes");
   advance221(*c,.8);
   ck(c->view().dirty,"221 transit ticks require checkpoint");
-  ck(send221(*c,Action221::CancelTransit).code==Code221::NeedsCheckpoint,"221 cancel transit is NOT auto-saved (policy unchanged)");
-  ck(c->checkpoint().published,"221 checkpoint before legal cancel");
-  ck(send221(*c,Action221::CancelTransit).published&&c->view().phase==Phase221::Flight,"221 clean cancel returns to the actual pretrip frame");
+  //229 (usuario): cancelar y llegar autoguardan siempre — el checkpoint dejó de ser exigido.
+  const auto dirtyReady=bytes221(*c);
+  auto cancel=send221(*c,Action221::CancelTransit);
+  ck(cancel.published&&c->view().phase==Phase221::Flight&&!c->view().dirty,"229 dirty cancel auto-saves and returns to flight");
+  ck(bytes221(*c)!=dirtyReady,"229 dirty cancel published a new revision");
   savedBytes=bytes221(*c);savedToken=repo.load().token;
   // Reach arrival: departure again then ride to pending arrival.
   auto begin2=send221(*c,Action221::BeginTransit,catalog::makeSystem(c->journey().flight().orbit()->systemSeed).yard->id);
   ck(begin2.published&&c->view().phase==Phase221::Transit,"221 second departure also one-shot");
   advance221(*c,1.7);
-  ck(c->view().phase==Phase221::Arrival&&c->view().dirty,"221 pending arrival is unsaved");
-  ck(send221(*c,Action221::AcceptArrival).code==Code221::NeedsCheckpoint,"221 pending arrival is NOT auto-saved (policy unchanged)");
-  ck(c->checkpoint().published,"221 checkpoint before arrival");
-  ck(send221(*c,Action221::AcceptArrival).published&&c->view().phase==Phase221::Station,"221 clean arrival publishes station phase");
+  ck(c->view().phase==Phase221::Arrival&&c->view().dirty,"221 pending arrival begins unsaved");
+  auto arrival229=send221(*c,Action221::AcceptArrival);
+  ck(arrival229.published&&c->view().phase==Phase221::Station&&!c->view().dirty,"229 dirty arrival auto-saves and publishes the station phase");
  }
  // ===== Fixture 3: durabilidad incierta impide el salto y no destruye nada
  {

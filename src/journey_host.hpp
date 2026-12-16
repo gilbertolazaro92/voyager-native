@@ -39,6 +39,7 @@
 #include "journey_surface_fx_gl.hpp"
 #include "journey_suit_art.hpp"
 #include "journey_clouds_gl.hpp"
+#include "journey_panorama_gl.hpp"
 #include "journey_harvest_gl.hpp"
 #include "journey_material_fx.hpp"
 #include "journey_audio.hpp"
@@ -59,7 +60,7 @@ class JourneyHost {
  JourneyDiagnostics diagnostics_;
  JourneyVisual visual_;JourneyVisual::Sprite bookSprite_,gearSprite_,atlasSprite_,orbitSprite_,signalSprite_,suitSprite_;uint64_t suitFlames_=0;
  JourneyHarvestFX harvest_;JourneyHarvestGL harvestGL_;JourneyMaterialFX materials_;
- JourneyCloudsGL clouds_;JourneySky sky_;JourneySolarLight solar_;JourneyBackground background_;JourneyTerrainGL terrain_;JourneyLightingGL lighting_;JourneySurfaceFXGL surfaceFX_;JourneyLamp lamp_;bool lampGesture_=false;int visualQuality_=1;
+ JourneyCloudsGL clouds_;JourneyPanoramaGL panoramaGl_;JourneySky sky_;JourneySolarLight solar_;JourneyBackground background_;JourneyTerrainGL terrain_;JourneyLightingGL lighting_;JourneySurfaceFXGL surfaceFX_;JourneyLamp lamp_;bool lampGesture_=false;int visualQuality_=1;
  JourneyStationGL stationGL_;JourneyDeckGL deckGL_;
  JourneyAudio audio_;JourneyWorkRig workRig_;JourneySkyAltitude skyAltitude_;
  JourneyAutosave autosave_;
@@ -225,6 +226,7 @@ public:
  RenderStats193 renderStats193()const{return {rectBatch_.draws,rectBatch_.quads};}
  JourneyCloudsGL::Stats cloudStats()const{return clouds_.stats();}
  JourneyBackground::Stats backgroundStats()const{return background_.stats();}
+ JourneyPanoramaGL::Stats panoramaGlStats()const{return panoramaGl_.stats();}
  JourneyTerrain::Stats terrainStats()const{return terrain_.cacheStats();}
  JourneyTerrainGL::Stats terrainGLStats()const{return terrain_.stats();}
  struct SuitStats{uint64_t revisions,flames,scaledCalls,handBuilds,tintPixels,windowCells;};
@@ -410,13 +412,25 @@ public:
    if(origin)sky_.resolve(origin->systemSeed,origin->body,origin->stellar);
    double skyAltitude=skyAltitude_.current(s,w.seed,int(j.phase()));
    {auto backgroundMeasurement208=diagnostics_.measure(JourneyDiagnostics::Background);
+   //230 ruta alternativa de familia única: bandas del panorama como tejas GL
+   // (biomas mezclados -> camino de spans intacto). glPano se salta el
+   // re-composición 674×160 y la reconstrucción de spans en cada cambio de cx.
+   auto glPano=[&](JourneyBackground&bg,const World&ww,int layers,int family,double cx,int y)->bool{
+    std::array<const landscape::Band*,3>bands{};
+    for(int l=3-layers;l<3;++l)bands[l]=&bg.glBand(ww,family,l);
+    const auto shifts=bg.glShifts(ww,family,layers,cx);
+    rectBatch_.end();
+    const bool engaged=panoramaGl_.draw(ww,family,bands,shifts,3-layers,y);
+    rectBatch_.begin();
+    return engaged;
+   };
    background_.draw(w,biomes,backgroundClock,s.free()?(j.surfaceActive()?j.surface().passenger().x:f.passenger().x):s.x,camera.x-337,camera.y,s.spaceBlend,visualQuality_,rect,origin?&sky_:nullptr,skyAltitude,daylight,[&](BiomeMix mix){
     JourneyClouds::Weather cloudWeather;cloudWeather.atmosphere=!origin||sky_.bodyAtmosphere;cloudWeather.moon=origin&&sky_.bodyMoon;
     // There is no retained meteorological owner in pre-ground historicalFlight.
     // Read live/returned weather when present, otherwise explicit calm, no RNG.
     if(j.surfaceActive()||j.phase()==Journey::Phase::Return){const auto&v=j.surface().weather();cloudWeather.kind=v.kind;cloudWeather.intensity=v.intensity;cloudWeather.wind=v.wind;}
     rectBatch_.end();clouds_.draw(w.seed,mix,camera.x-337,backgroundClock,skyAltitude,s.spaceBlend,cloudWeather,visualQuality_,layout,width_,height_,dw,dh,profile210);rectBatch_.begin();
-   },profile210,effects210.horizonBlend);}
+   },profile210,effects210.horizonBlend,glPano);}
    double cx=camera.x-337,cy=camera.y;
    //122 Native terrain consumes retained pristine crust and CURRENT edited tiles; never a new Planet.
    const auto&crust=j.surfaceActive()?j.surface().crust():f.habitat().crust;

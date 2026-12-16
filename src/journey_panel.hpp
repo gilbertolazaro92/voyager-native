@@ -428,9 +428,9 @@ struct JourneyPanel {
      auto why=journey.systemsReason(true);command("Sistemas RI-01"+(why.empty()?std::string{}:" / "+engineering148::text(why)),Controller::Action::SystemsOpen,why.empty());
     }
    }else if(out.state.phase==Journey::Phase::Transit){
-    command("Cancelar transito",Controller::Action::CancelTransit,!out.state.dirty);
+    command("Cancelar transito (autoguarda)",Controller::Action::CancelTransit,true);
    }else if(out.state.phase==Journey::Phase::Arrival){
-    command("Aceptar llegada guardada",Controller::Action::AcceptArrival,!out.state.dirty);
+    command("Aceptar llegada (autoguarda)",Controller::Action::AcceptArrival,true);
    }else{
     const auto&s=journey.station();const auto&session=s.session();const auto&v=session.yard().visit();
     add(Kind::CargoOpen,"Mochila / bodega...",ui&&out.modal.empty());
