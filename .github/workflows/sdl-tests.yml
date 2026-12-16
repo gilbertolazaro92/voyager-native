@@ -21,6 +21,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # Historial completo: el checker de la ronda-238 verifica la
+          # ancestría de la baseline (ronda-235); un clone --depth=1 la rompe.
+          fetch-depth: 0
 
       - name: Install dependencies
         run: |
