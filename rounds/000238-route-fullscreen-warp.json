@@ -1,10 +1,10 @@
 {
   "id": "238",
-  "tag": "ronda-238 (sin tag/release; commit+push+PR #8 autorizados por el usuario)",
+  "tag": "v0.238.0 (release publicado; sin merge a main)",
   "closure": "no creado en esta ronda (el usuario pidió checker+allowlist, sin docs/cierre)",
   "shared_owners": true,
   "planning_note": "Decisiones del usuario 2026-12-16 (cuestionario): (1) suites archivadas incompatibles con el flujo 238 (p.ej. console182, rojo pre-existente por diseño 238) quedan como archivo: no se tocan, no se migran, no se fuerzan en verde y quedan fuera del alcance; (2) ronda238 = checker + allowlist (tools/check-travel238.py), sin README/cierre; (3) commit+push y apertura/actualización del PR #8 autorizados; (4) residuales AcceptArrival verificados: src/journey_scene.hpp:452 NO está muerto — es el mecanismo de auto-aceptación de la llegada (comando sintético Game+AcceptArrival que nunca se proyecta ni se pinta); se añadió sólo un comentario clarificador; journey_hud.hpp no contiene residuales; (5) audio 1.8.1 sigue EXCLUIDO (requiere ronda propia). La escena 238 es el «viaje pantalla completa» (ddc/xdc): warp full-screen auto-conducido por el reloj del modelo, entrada inerte en Transit/Arrival, Esc pausa, F5 sólo guarda; panel/menú EXPERIMENTAL nunca se abren ni se proyectan en Transit/Arrival; la llegada se acepta automáticamente en la frontera de escena (checkpoint previo si dirty).",
-  "changed": "Flujo ddc/xdc portado: warp a pantalla completa en Transit/Arrival (host), panel nunca visible en esas fases (visible()/actionSheet()/routePhase botones=0), entradas inertes, console/visual actualizados (guías 238), controller con la frontera de llegada, journey80 migrada a 238 (arm80+tick80; PASS tours=6 checks=1350). Checker y allowlist de la ronda. Texto de release LEEME 1.7.57→1.8.1. Paso de CI en sdl-tests.yml con este checker.",
+  "changed": "Flujo ddc/xdc portado: warp a pantalla completa en Transit/Arrival (host), panel nunca visible en esas fases (visible()/actionSheet()/routePhase botones=0), entradas inertes, console/visual actualizados (guías 238), controller con la frontera de llegada, journey80 migrada a 238 (arm80+tick80; PASS tours=6 checks=1350). Checker y allowlist de la ronda. Texto de release LEEME 1.7.57→1.8.1. Paso de CI en sdl-tests.yml con este checker. Release v0.238.0 publicada desde el tag sobre esta rama (sin merge): incluye las rondas 234, 235 y 238 (v0.235.0 nunca se publicó); VY_PORT_VERSION 0.235.0→0.238.0; notas de release enumeran 238 y el estado de verificación; binario 0.238.0.",
   "not_tested": "EM250/GMA950 físico, FPS/GPU, i686 físico, SDL/GL real del Host en este sandbox (sin Mesa/apt; se compiló con clang 18 + stubs GL/EGL no-op: arranque y 30/90 frames con GL_ERRORS=0 y capturas BMP SINTÉTICAS magenta — no render), la escena 238 en pantalla (sin inyección de entrada). Mesa/Xvfb CI cubre sólo lo que CI compila.",
   "risks": "La llegada se acepta sola y publica estación con sesión sucia (decisión del usuario, semántica 229). El warp depende del reloj del modelo: una rama defensiva en console queda para regreso local. El comando sintético de llegada nunca se pinta; si alguien proyecto el panel en Transit/Arrival, las aserciones del checker y journey80 lo delatan. console182 (y otras archivadas) quedan rojas a propósito; ningún CI activo las ejecuta.",
   "next": "Merge/tag/release sólo con orden expresa del usuario. Ronda propia para audio 1.8.1 (CC0/CC-BY, 13 MIDI) y para incorporar el contenido 1.8.1 al port. Medición física EM250. Diagnóstico completo de las suites archivadas si el usuario decide migrarlas algún día.",
@@ -19,6 +19,9 @@
     "src/journey_panel.hpp",
     "src/journey_scene.hpp",
     "src/journey_visual.hpp",
+    "src/build_identity.hpp",
+    "README.md",
+    "reference/active-version.json",
     "tests/journey80_tests.cpp"
   ],
   "tests": {
