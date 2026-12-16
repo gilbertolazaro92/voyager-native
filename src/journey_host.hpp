@@ -80,6 +80,8 @@ class JourneyHost {
  JourneyGraphics graphics210_;
  void preferences210(){try{graphics210_.save(userDir(true)/"graphics-effects.txt");pauseUI_.status.clear();}catch(const std::exception&e){pauseUI_.status="Aplicado; no se guardaron efectos";setNotice(e.what(),false);}}
  Pause202 pauseUI_;Config settings202_;Radar202 radar202_;bool wasPause202_=false;std::string slotRoot202_,autoToken202_;bool autoUsable202_=true,legacy202_=false;
+ //238 warp destination cache: galaxy/system generation runs once per leg, not per frame.
+ std::string warpDestKey_,warpDestName_;std::optional<catalog::Celestial> warpDest_;
  static std::string slotsRoot202(){const char*x=std::getenv("XDG_DATA_HOME"),*h=std::getenv("HOME");if((!x||!*x)&&(!h||!*h))throw std::runtime_error("HOME/XDG no configurado");auto root=x&&*x?std::filesystem::path(x):std::filesystem::path(h)/".local/share";std::filesystem::create_directories(root);return (root/"voyager-native-game-slots").string();}
  void preferences202(){try{saveConfig(settings202_);std::ofstream out(userDir(true)/"pause-preferences.txt");out<<radar202_.enabled<<' '<<audio_.stats().muted<<'\n';if(!out)throw std::runtime_error("No se guardaron preferencias");}catch(const std::exception&e){pauseUI_.status="Aplicado; no se guardaron preferencias";setNotice(e.what(),false);}}
  void adopt202(const std::string&path,const std::string&expected){
@@ -400,7 +402,19 @@ public:
   for(int n=0;n<4;++n){glClipPlane(GL_CLIP_PLANE0+n,planes[n]);glEnable(GL_CLIP_PLANE0+n);}
   rectBatch_.begin();rect(0,0,674,540,0x0c1b2aff);clip={0,0,674,445};
   const auto&j=scene_->controller().journey();
-  if(j.surfaceActive()&&j.surface().habitatVisit()){JourneyHabitatArt::draw(j.surface(),lamp_.on,rect,text);
+  const bool warpPhase=j.phase()==Journey::Phase::Transit||j.phase()==Journey::Phase::Arrival;
+  if(warpPhase){
+   clip={0,0,960,540};rect(0,0,960,540,0x04050cff);
+   const auto passage=j.passage();const double u=std::clamp(passage.duration>0?passage.elapsed/passage.duration:1.,0.,1.);
+   auto hash=[](int i,uint32_t salt){uint32_t x=salt+uint32_t(i)*2654435761u;x^=x>>16;x*=2246822519u;x^=x>>13;return x;};
+   for(int i=0;i<90;++i){const uint32_t h=hash(i,0x9e3779b9u);const double x=double(h%960),y=double((hash(i,0x85ebca6bu))%470),v=.32+.68*double(hash(i,0xc2b2ae35u)%1000)/1000.;int len=int(2+v*78.*std::sin(u*3.141592653589793));uint8_t a=uint8_t(90+v*165);rect(x,y,len,1,(uint32_t(0xc8)<<24)|(uint32_t(0xdc)<<16)|(uint32_t(0xff)<<8)|a);}
+   const std::string warpKey=(j.naturalPassage()?std::string("nat "):std::string("leg "))+passage.from+">"+passage.to;
+   if(warpDestKey_!=warpKey){warpDestKey_=warpKey;warpDestName_=passage.to;warpDest_.reset();try{auto origins=j.surfaceOrigins();if(j.naturalPassage()&&!origins.empty()){auto o=origins.back();auto system=catalog::originSystem(o.systemSeed,o.stellar);if(const auto*b=system.find(o.body)){warpDest_=*b;warpDestName_=b->name;}}}catch(...){}}
+   const std::string&name=warpDestName_;const std::optional<catalog::Celestial>&dest=warpDest_;
+   if(u>.45){const double k=(u-.45)/.55;const int r=int(3+k*k*82);const double cx=480,cy=214;const RGB c=dest?startup::rgb(dest->tint.c_str()):RGB{110,150,175};uint32_t col=(uint32_t(c.r)<<24)|(uint32_t(c.g)<<16)|(uint32_t(c.b)<<8)|0xff;for(int y=-r;y<=r;++y){const double f=double(y)/double(std::max(1,r));const int span=int(r*std::sqrt(std::max(0.,1.-f*f)));rect(cx-span,cy+y,2*span+1,1,col);if(std::abs(y)<r/3)rect(cx-span,cy+y,2*span+1,1,(col&0xffffff00u)|uint32_t(0xdd));}}
+   const double shipX=240+211.2*u,shipY=354;rect(shipX-58,shipY-8,116,16,0x536270ff);rect(shipX+42,shipY-5,34,10,0xa9c1d0ff);rect(shipX-78,shipY-5,26,10,0x78e7ea88);rect(shipX-58,shipY-12,64,4,0x78e7ea66);if(u<1.){int flick=8+int(hash(int(std::floor(u*1000.)),0x27d4eb2fu)%18);rect(shipX-58-flick-10,shipY-3,flick+10,6,0xffcf6bff);rect(shipX-58-flick,shipY-1,flick,3,0xfff2b0ff);}
+   const std::string caption=std::string(u>=1?"LLEGADA A ":"VIAJE A ")+name;const double tw=caption.size()*4.;text(caption,std::max(8.,480-tw),22,0xf4cf82ff);rect(330,501,300,5,0x294b65ff);rect(330,501,300*u,5,0x64d8b5ff);
+  }else if(j.surfaceActive()&&j.surface().habitatVisit()){JourneyHabitatArt::draw(j.surface(),lamp_.on,rect,text);
   }else if(j.surfaceActive()&&j.surface().rooms()&&j.surface().rooms()->inside){JourneyRoomArt::draw(j.surface(),lamp_.on,rect,text);
   }else if(j.phase()==Journey::Phase::Flight||(j.phase()==Journey::Phase::Return&&j.returning().arrived())){
    const auto&effects210=graphics210_.get(visualQuality_);const auto*profile210=&effects210.quality;
@@ -420,7 +434,7 @@ public:
     for(int l=3-layers;l<3;++l)bands[l]=&bg.glBand(ww,family,l);
     const auto shifts=bg.glShifts(ww,family,layers,cx);
     rectBatch_.end();
-    const bool engaged=panoramaGl_.draw(ww,family,bands,shifts,3-layers,y);
+    const bool engaged=panoramaGl_.draw(ww,family,bands,shifts,3-layers,y,layout,width_,height_,dw,dh);
     rectBatch_.begin();
     return engaged;
    };
@@ -539,7 +553,7 @@ public:
    auto ct=[&](const std::string&s,double x,double y,double w,uint32_t c){consoleText.draw(JourneyVisual::codepoints(s),x,y,{x,y,w+1,11},[&](double xx,double yy,double ww,double hh){cr(xx,yy,ww,hh,c);});};
    JourneyConsole::backdrop(panel,cr,ct);if(panel.actionSheet()&&!closing_)JourneyConsole::menu(panel,cr,ct,{});
   }
-  if(!panel.visible()&&!closing_){
+  if(!panel.visible()&&!closing_&&!warpPhase){
    JourneyText hudText(layout.scale*2,layout.offsetX,layout.offsetY,width_,height_,dw,dh);
    auto hr=[&](double x,double y,double w,double h,uint32_t c){rect(x*2,y*2,w*2,h*2,c);};
    auto ht=[&](const std::string&s,double x,double y,uint32_t c){hudText.draw(JourneyVisual::codepoints(s),x,y,{0,0,480,270},[&](double xx,double yy,double w,double h){hr(xx,yy,w,h,c);});};

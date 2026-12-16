@@ -1,0 +1,36 @@
+{
+  "id": "235",
+  "tag": "v0.235.0 (pendiente de orden)",
+  "closure": "cierres/RONDA-235.md",
+  "shared_owners": true,
+  "planning_note": "Orden del usuario 2026-12-16: «cambia a versión base 1.8.1, está en drive». El ZIP del Drive (voyager-1.8.1-github.zip, 16 585 983 B, md5 696e74988ef65dab0ef54574e01e2142, folder 1.8) es la misma fuente que el repo público gilbertolazaro92/voyager-xdc tag v1.8.1 (commit 4605987be79c2310478f4210b800c3429ff92702): provenance por nombre/fecha (commit 16:01Z → zip 16:08Z). El sandbox no descarga el zip de Drive; el árbol se obtuvo de codeload (tag v1.8.1) y sobre él se computaron todos los SHA-256.",
+  "changed": "0.234.0→0.235.0; VY_BASE_VERSION 1.7.57→1.8.1; reference/active-version.json → base 1.8.1 (source_directory base181-source235, puntero Drive+tag); snapshot curado reference/base181-source235 (7 análogos a base1757: README, docs/IMPLEMENTACION.md, docs/PRUEBAS.md, package.json, changelog.js, texts.js, smoke.js); manifiesto completo reference/BASE-181-DELTA-235.json (793 ficheros: 426 same / 92 changed / 275 new / 245 removed vs new_sha256 de BASE-1757-DELTA-205.json; 227 505 B; sin delta_archive: las novedades son audio ~15 MB y reorganización de docs — no se versiona); notas de release enumeran ronda-235; README raíz → 0.235.0/1.8.1.",
+  "not_tested": "EM250/FPS; arranque del juego (sin SDL local); verificación byte del zip de Drive (no descargable inline; ver planning_note). CI verifica el host en syntax-only; ningún código de juego cambia en esta ronda salvo build_identity.",
+  "risks": "Identidad byte Drive↔tag no verificada (tamaños distintos 16 585 983 vs 16 627 574); mitigado con tag+commit público y orden del usuario. texts.js IDÉNTICO a 1.7.57 (17ba2b69…); save_file/saves sin cambios; smoke.js solo cambia VOYAGER_VERSION; gameplay/audio del port sin tocar. El contenido de 1.8.1 (audio CC0/CC-BY, 13 MIDI, SF3, compresión) NO está implementado en el port.",
+  "next": "Ronda propia para contenido 1.8.1 en el port (audio: 146 assets + 13 MIDI + atribución windPass CC-BY 4.0; textos ya idénticos; changelog 1.8.0/1.8.1 no visible todavía en el port) — requiere orden del usuario. Merge/tag/release sólo con orden expresa.",
+  "changes": [
+    "src/build_identity.hpp",
+    "README.md",
+    "reference/active-version.json",
+    "reference/BASE-181-DELTA-235.json",
+    "reference/base181-source235/README.md",
+    "reference/base181-source235/docs/IMPLEMENTACION.md",
+    "reference/base181-source235/docs/PRUEBAS.md",
+    "reference/base181-source235/package.json",
+    "reference/base181-source235/src/game/changelog.js",
+    "reference/base181-source235/src/game/texts.js",
+    "reference/base181-source235/test/smoke.js",
+    "rounds/000235-base181.json",
+    "cierres/RONDA-235.md",
+    ".github/workflows/build-release.yml"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "tree-vs-manifest",
+        "argv": ["python3", "-c", "import hashlib,json,pathlib; m=json.load(open('reference/BASE-181-DELTA-235.json')); bad=[f['path'] for f in m['files'] if f['status']!='same' and hashlib.sha256(pathlib.Path('/tmp/base181/src',f['path']).read_bytes()).hexdigest()!=f['new_sha256']]; assert not bad, bad; print('BASE181_MANIFEST_CONSISTENT', m['counts'])"],
+        "expect": "BASE181_MANIFEST_CONSISTENT"
+      }
+    ]
+  }
+}

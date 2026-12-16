@@ -119,9 +119,14 @@ int main(){try{
   p=s->panel();ck(p.buttons[index80(p,Kind80::Game,Action80::BeginTransit,destination)].enabled,"dirty ascent may travel; UI relies on auto-save before departure");
   ck(choose80(*s,Kind80::Game,Action80::BeginTransit,destination).result.published,"travel auto-saves pending changes and departs through existing owner/token");
   advance80(*s,1.7);ck(s->controller().view().phase==Phase80::Arrival&&s->controller().view().dirty,"scene reaches pending arrival not fabricated station");
-  choose80(*s,Kind80::Checkpoint);auto arrival=choose80(*s,Kind80::Game,Action80::AcceptArrival,"",version==29?Fault80::DirectorySync:Fault80::None);
-  ck(arrival.result.published&&s->controller().view().phase==Phase80::Station,"scene persists real arrival");
-  if(version==29){ck(s->controller().view().durability==Controller80::Durability::Uncertain,"HUD keeps uncertain publication visible");choose80(*s,Kind80::Checkpoint);}
+  //238 xdc: llegada a pantalla completa, sin botones. La frontera de la
+  //escena acepta el aterrizaje en el siguiente tick neutro (sin Enter ni
+  //clic); la frontera autoguarda y publica la fase Estacion en un solo gesto.
+  //238 xdc: llegada a pantalla completa, sin botones. Tras el fence del cruce
+  //hace falta un tick neutro para re-armar; el siguiente tick acepta en la frontera.
+  arm80(*s);
+  auto arrival=tick80(*s);
+  ck(arrival.result.published&&s->controller().view().phase==Phase80::Station,"scene auto-accepts and persists real arrival through the boundary");
   Deck80 deck{*s};ck(!deck.session().departureReady(),"initial station hold is not a completed departure");capture(deck);enter(deck,"A-01");
   ck(s->panel().modal=="shop","HUD follows real fixture modal");choose80(*s,Kind80::Game,Action80::ExchangeOpen);
   auto sale=choose80(*s,Kind80::Game,Action80::Recycle,"scrap",Fault80::None,4,"all");ck(sale.result.amount==64,"actual resources sold once through scene UI");

@@ -1,17 +1,15 @@
 {
-  "version": "1.7.57",
-  "source_directory": "reference/base1757-source205",
-  "port_source_version": "0.232.0",
-  "source_drive_id": "1npXS90-ygSE0r_4t2JHBq5Nj9UbkYbK2",
-  "source_archive": "VOYAGER_1.7.57_proyecto.zip",
-  "source_sha256": "22360d2b172b26e5e296a8dd86c45a9537ad03b62e878d85f45d24e1dd09af20",
-  "scope": "GUIDE_1_7_57_PARTIAL_NATIVE_232_CLASSIC_PANORAMA_CIRCULAR",
+  "version": "1.8.1",
+  "source_directory": "reference/base181-source235",
+  "port_source_version": "0.238.0",
+  "source_drive_id": "10z2LmotxLu-W8kuunjUP-JdCdSQnT8O2",
+  "scope": "GUIDE_1_8_1_PARTIAL_NATIVE_235_BASE_SWITCH",
   "technical_notes": "documentacion/REPORTE-MEDIDAS-PENDIENTES-VOYAGER-EM250-0.215.0.md",
   "guide_plan": "cierres/README.md",
   "code_baseline_commit": "a4fb3cfc8b82ad2413aa914bde08221f2beed7bd",
   "code_baseline_tag": "ronda-216",
   "documentation_edition": "216-medidas-em250-2",
-  "current_priority": "ronda-233 mergeada (corpus aves55 1.6.7 versionado y replay en CI). Pendiente: medición física EM250 (§7.3-7.6); §5.2 finalización con datos PANORAMA_*. La documentación del corte216 (ESTADO/PLAN) se retiró en la limpieza posterior a ronda233.",
+  "current_priority": "ronda-238 (release v0.238.0): viaje pantalla completa auto-conducido (ddc/xdc) — tránsito/llegada avanzan solos, sin menú EXPERIMENTAL ni panel en esas fases; llegada auto-aceptada; base 1.8.1 conservada. Ronda-235 (base 1.8.1): puntas conmutadas (VY_BASE_VERSION, snapshot curado base181-source235, manifiesto BASE-181-DELTA-235.json; texts.js idéntico byte a byte a 1.7.57; save format sin cambios). Contenido de 1.8.1 (audio CC0/CC-BY, 13 MIDI, compresión voyager.xdc≈2,76 MiB) NO implementado en el port: requiere ronda propia y orden del usuario. Release/tag/merge sólo con orden expresa.",
   "resolutions": [
     {
       "id": 3,
@@ -55,5 +53,10 @@
     "new_p0_p1_optimizations_completed": false,
     "implementation_requested_by_this_maintenance": false
   },
-  "historical_metadata": "Git:limpieza-post-233:reference/active-version.json"
+  "historical_metadata": "Git:ronda-238:reference/active-version.json",
+  "source_drive_name": "voyager-1.8.1-github.zip",
+  "source_drive_md5": "696e74988ef65dab0ef54574e01e2142",
+  "source_drive_bytes": 16585983,
+  "source_tree_ref": "refs/tags/v1.8.1",
+  "source_tree_commit": "4605987be79c2310478f4210b800c3429ff92702"
 }

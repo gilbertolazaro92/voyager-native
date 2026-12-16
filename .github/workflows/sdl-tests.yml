@@ -21,6 +21,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # Historial completo: el checker de la ronda-238 verifica la
+          # ancestría de la baseline (ronda-235); un clone --depth=1 la rompe.
+          fetch-depth: 0
 
       - name: Install dependencies
         run: |
@@ -55,6 +59,11 @@ jobs:
             exit $code
           fi
 
+      # journey_host.hpp no se ejecuta aquí (needs fixtures de partidas), pero su
+      # compilación syntax-only verifica la pasada completa del mundo (fachada glPano).
+      - name: Compile-check journey_host.hpp (cabecera completa, syntax-only)
+        run: g++ -std=c++17 -O0 -g0 -fsyntax-only -I src -I tests $(pkg-config --cflags sdl2) tests/journey82_tests.cpp
+
       - name: Run journey_panorama_gl_tests (230 Fase1 §5.1 A/B byte)
         env:
           SDL_VIDEODRIVER: x11
@@ -64,11 +73,26 @@ jobs:
           MESA_SHADER_CACHE_DISABLE: "true"
         run: |
           set +e
-          xvfb-run -a /tmp/journey_panorama_gl_tests >/tmp/panorama230.log 2>&1
+          xvfb-run -a -s "-screen 0 1600x1000x24" /tmp/journey_panorama_gl_tests >/tmp/panorama230.log 2>&1
           code=$?
           cat /tmp/panorama230.log
           if [ $code -ne 0 ]; then
             echo "::error file=tests/journey_panorama_gl_tests.cpp,title=journey_panorama_gl_tests falló::$(tail -c 1200 /tmp/panorama230.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+
+      # Ronda-238: contratos del viaje pantalla completa (CPU, sin SDL/GL).
+      # Compila journey80 + travel221/223/229/journey79 y comprueba además
+      # los contratos estáticos 238 (panel/hoja no visibles en Transit/Arrival).
+      # Si falla, publica la cola del log como ::error:: legible vía API.
+      - name: Run travel238 CPU contracts (round-238)
+        run: |
+          set +e
+          TRAVEL238_SCRATCH=/tmp/travel238-scratch python3 tools/check-travel238.py native >/tmp/travel238.log 2>&1
+          code=$?
+          cat /tmp/travel238.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-travel238.py,title=travel238 falló::$(tail -c 1500 /tmp/travel238.log | tr '\n' ' ' | tr '%' '_')"
             exit $code
           fi
 

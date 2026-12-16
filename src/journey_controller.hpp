@@ -80,21 +80,40 @@ private:
   return p==Journey::Phase::Station;
  }
  Result transition(const Command&c,Fault fault){
-  //Fronteras con autoguardado previo (221 viaje; 229 cancelar/llegada): publican el estado sucio
-  // como checkpoint propio; si la publicación no queda confirmada en disco, el cruce se rechaza
-  // sin destruir nada. El fallo inyectado por el llamador llega a la frontera, no al autoguardado.
-  // El resto de las fronteras (AcceptDeparture/DockAgain/etc.) conserva la exigencia de checkpoint.
+  //236: los viajes naturales no se bloquean por un checkpoint previo fallido.
+  //Se intenta guardar primero; si no puede confirmarse, el cruce se hace en
+  //memoria y el propietario real queda sucio para el siguiente guardado. Nunca
+  //se usa como excusa para borrar la partida ni para duplicar recursos.
+  bool forced=false;
   if(dirty_&&c.action==Action::BeginTransit){
-   checkpoint(Fault::None); // propaga fallo de almacenamiento (blocked_=true)
-   if(durability_==Durability::Uncertain)
-    return status(Code::NeedsCheckpoint,"Partida no confirmada en disco; revisa y reintenta el viaje");
-  }else if(dirty_&&(c.action==Action::CancelTransit||c.action==Action::AcceptArrival)){
-   //229 (decisión del usuario): cancelar el tránsito o aceptar la llegada autoguarda SIEMPRE
-   // — igual que el viaje en 221. El F5 sigue disponible como guardado manual sin cruzar fronteras.
+   try{const auto saved=checkpoint(Fault::None);forced=saved.code!=Code::Saved&&saved.code!=Code::NoEffect;}catch(...){blocked_=false;forced=true;}
+  }else if(dirty_&&c.action==Action::AcceptArrival){
+   try{const auto saved=checkpoint(Fault::None);forced=saved.code!=Code::Saved&&saved.code!=Code::NoEffect;}catch(...){blocked_=false;forced=true;}
+  }else if(dirty_&&(c.action==Action::CancelTransit)){
+   //229 (decisión del usuario): cancelar el tránsito autoguarda SIEMPRE.
    checkpoint(Fault::None); // el fallo inyectado por el llamador llega a la frontera, no al autoguardado
    if(durability_==Durability::Uncertain)
     return status(Code::NeedsCheckpoint,"Partida no confirmada en disco; revisa y reintenta la cancelación/llegada");
   }else if(dirty_&&c.action!=Action::Jump)return status(Code::NeedsCheckpoint,"Checkpoint current changes before changing journey phase");
+  if(forced){
+   input_.fence();
+   //238 Atomic in-memory crossing: the same encode/decode validation the
+   //repository boundary uses, applied to a disposable candidate. The real
+   //owner only swaps in on success; nothing reaches disk, so the previous
+   //durable bytes stay exactly as they were.
+   try{
+    auto candidate=JourneyArchive::decode(JourneyArchive::encode(*live_));
+    bool ok=false;
+    if(c.action==Action::BeginTransit){candidate->beginTransit(c.id);ok=true;}
+    else ok=candidate->acceptArrival();
+    if(!ok)return status(Code::Refused,"La llegada no esta disponible todavia");
+    live_.swap(candidate);
+    dirty_=true;blocked_=false;durability_=Durability::Uncertain;
+    Result r;r.code=Code::Applied;r.published=false;r.durable=false;r.message="Viaje sin guardado confirmado; la partida sigue sucia";return r;
+   }catch(const std::exception&e){
+    blocked_=false;dirty_=true;durability_=Durability::Uncertain;return status(Code::Refused,e.what());
+   }
+  }
   input_.fence(); // also fences unsuccessful attempts; before any possible rename
   try{
    JourneyRepository::Written written;
