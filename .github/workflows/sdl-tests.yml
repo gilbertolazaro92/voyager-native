@@ -55,6 +55,11 @@ jobs:
             exit $code
           fi
 
+      # journey_host.hpp no se ejecuta aquí (needs fixtures de partidas), pero su
+      # compilación syntax-only verifica la pasada completa del mundo (fachada glPano).
+      - name: Compile-check journey_host.hpp (cabecera completa, syntax-only)
+        run: g++ -std=c++17 -O0 -g0 -fsyntax-only -I src -I tests $(pkg-config --cflags sdl2) tests/journey82_tests.cpp
+
       - name: Run journey_panorama_gl_tests (230 Fase1 §5.1 A/B byte)
         env:
           SDL_VIDEODRIVER: x11
