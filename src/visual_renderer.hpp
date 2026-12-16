@@ -11,6 +11,8 @@
 #include "water.hpp"
 #include "surface_state.hpp"
 #include "ambient_window.hpp"
+#include "classic_panorama_key.hpp"
+#include <chrono>
 // Included after Painter: legacy-GL presentation of original 1.6.7 scene assets.
 struct SceneArt {
   int vw = 480, vh = 270;
@@ -560,6 +562,8 @@ struct SceneArt {
   };
   std::array<PanoramaFrame, 2> panoramaFrames;
   uint64_t panoramaUploads = 0;
+  //231 Fase1/EM250 §5.2 paso1-2: contadores de atribución del panorama (coste cero en estado estable).
+  vy::classic::ClassicPanoramaStats panoramaStats;
   PanoramaFrame &panoramaFrame(Painter &ink, int slot, int f, double cameraX, int layers) {
     auto &frame = panoramaFrames[slot];
     std::array<int, 3> shifts{{-1, -1, -1}};
@@ -571,8 +575,19 @@ struct SceneArt {
           jr((wrap(cameraX, strata.p->width()) / strata.p->width()) * band.cycles * band.cpu.w) %
           band.cpu.w;
     }
-    if (frame.family == f && frame.width == vw && frame.layers == layers && frame.shifts == shifts)
-      return frame;
+    switch (vy::classic::panoramaKeyMatch(frame.family, frame.width, frame.layers, frame.shifts,
+                                           f, vw, layers, shifts)) {
+      case vy::classic::PanoramaKeyMatch::Same:
+        ++panoramaStats.noChange;
+        return frame;
+      case vy::classic::PanoramaKeyMatch::ShiftOnly:
+        ++panoramaStats.shiftOnlyRebuilds;
+        break;
+      default:
+        ++panoramaStats.keyRebuilds;
+        break;
+    }
+    const auto composeBegin = std::chrono::steady_clock::now();
     // Reuse storage; build only the 160-row panorama, not the viewport/sky/ground.
     if (frame.cpu.w != vw)
       frame.cpu = Raster(vw, 160);
@@ -602,12 +617,17 @@ struct SceneArt {
         for (int c = 0; c < 3; c++)
           frame.cpu.data[i + c] = uint8_t((frame.cpu.data[i + c] * alpha + 127) / 255);
     }
+    ++panoramaStats.composes;
+    panoramaStats.premulBytes += vy::classic::ClassicPanoramaStats::uploadBytesFor(vw);
+    panoramaStats.composeSeconds +=
+        std::chrono::duration<double>(std::chrono::steady_clock::now() - composeBegin).count();
     ink.end();
     if (!frame.texture)
       setupTexture(frame.texture, 1024, 256);
     glBindTexture(GL_TEXTURE_2D, frame.texture);
     glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, vw, 160, GL_RGBA, GL_UNSIGNED_BYTE,
                     frame.cpu.data.data());
+    panoramaStats.uploadBytes += vy::classic::ClassicPanoramaStats::uploadBytesFor(vw);
     ink.boundTexture = 0;
     frame.family = f;
     frame.width = vw;
@@ -630,8 +650,10 @@ struct SceneArt {
       family(ink, b, cameraX, y, layers);
       return;
     }
-    if (panoramaFrames[0].family == b && panoramaFrames[1].family == a)
+    if (panoramaFrames[0].family == b && panoramaFrames[1].family == a) {
       std::swap(panoramaFrames[0], panoramaFrames[1]);
+      ++panoramaStats.familySlotSwaps;
+    }
     auto &first = panoramaFrame(ink, 0, a, cameraX, layers);
     auto &second = panoramaFrame(ink, 1, b, cameraX, layers);
     ink.end();

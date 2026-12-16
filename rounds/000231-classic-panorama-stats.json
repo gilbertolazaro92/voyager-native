@@ -1,0 +1,48 @@
+{
+  "id": "231",
+  "tag": "ronda-231",
+  "closure": "cierres/RONDA-231.md",
+  "shared_owners": true,
+  "planning_note": "Fase1 §5.2 pasos 1-2 (MEDIR PRIMERO; decisión del usuario 2026-12-16). Se instrumenta el caso mezclado del panorama clásico (SceneArt::panoramaFrame) SIN cambiar la ruta: atribución noChange/shiftOnlyRebuilds/keyRebuilds; contadores de recompositings, bytes subidos (ancho*160*4), bytes barridos por premultiplicación, swaps de slots a<->b y tiempo CPU real compone+premultiplica (steady_clock). Expuesto en la línea de resumen del App (PANORAMA_*). El caso de familia única YA NO recompone (family() dibuja tejas sueltas con parallax); el coste pendiente sólo existe con mezcla 0<t<1. La decisión de implementación (ruta GL / composición parcial / nada) queda pendiente de los datos.",
+  "changed": "Instrumentación del panorama clásico (Fase1 §5.2 pasos 1-2); cero cambio visual; fuentes 0.231.0.",
+  "not_tested": "EM250/GMA950 físico, FPS/GPU, medición en controlador real (los contadores cuentan trabajo CPU, no GPU ni swap); el A/B GL del App clásico queda para la ronda candidata de implementación §5.2 (si los datos lo justifican).",
+  "risks": "RIESGO MÍNIMO de corrección: no se altera ni un byte del render; sólo enteros y chrono en la rama de recompose (coste cero en estado estable). Los detalles del banner cambian texto de stdout del App (no parseado por tests salvo presencia de la línea). La decisión de qué hacer con los datos la tomará el usuario con el perfilado encima.",
+  "next": "Ejecutar en hardware (o al menos en el App jugado) con desplazamiento normal y acumular PANORAMA_*; decidir §5.2 implementación (ruta GL por capas vs composición circular/parcial vs nada si el coste medido es insignificante); medición física EM250; corpus aves55 1.6.7; merge/tag v0.231.0 sólo con orden.",
+  "changes": [
+    "rounds/000231-classic-panorama-stats.json",
+    "src/classic_panorama_key.hpp",
+    "src/visual_renderer.hpp",
+    "src/main.cpp",
+    "tests/panorama231_tests.cpp",
+    "tools/check-travel231.py",
+    "cierres/RONDA-231.md",
+    "reference/active-version.json",
+    "src/build_identity.hpp",
+    "README.md",
+    ".github/workflows/build-release.yml"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "travel231-focused",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-travel231.py",
+          "focused"
+        ],
+        "expect": "TRAVEL231_FOCUSED_PASS",
+        "timeout": 600
+      },
+      {
+        "name": "travel231-cpu",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-travel231.py",
+          "native"
+        ],
+        "expect": "TRAVEL231_NATIVE_PASS",
+        "timeout": 3600
+      }
+    ]
+  }
+}
