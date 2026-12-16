@@ -19,6 +19,7 @@ struct ClassicPanoramaStats {
   uint64_t uploadBytes = 0;      // bytes pasados a glTexSubImage2D (ancho*160*4 por subida)
   uint64_t premulBytes = 0;      // bytes barridos por la premultiplicación (mismo volumen que el compuesto)
   uint64_t familySlotSwaps = 0;  // intercambios a<->b de los slots al invertir el orden de mezcla
+  uint64_t circularExtBuilds = 0; // veces que se reconstruye la extensión cíclica (banda/ANCHO interno cambian)
   double composeSeconds = 0.0;   // CPU real dentro de la rama de recompose (compone + premultiplica)
 
   static constexpr int kRows = 160;

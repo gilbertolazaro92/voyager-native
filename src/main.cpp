@@ -1703,6 +1703,7 @@ int voyagerAppEntry(int argc, char **argv, bool returnTitle=false, std::string*f
               << " PANORAMA_PREMUL_BYTES=" << app.art.panoramaStats.premulBytes
               << " PANORAMA_COMPOSE_MS=" << app.art.panoramaStats.composeSeconds * 1000.0
               << " PANORAMA_SWAPS=" << app.art.panoramaStats.familySlotSwaps
+              << " PANORAMA_EXT_BUILDS=" << app.art.panoramaStats.circularExtBuilds
               << " HORIZON_BANDS=" << app.art.horizonPictures.size() << "\n";
     if (app.gameInitialized)
       std::cout << "WEATHER_FINAL active=" << app.weather.active

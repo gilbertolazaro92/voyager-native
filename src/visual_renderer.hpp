@@ -12,6 +12,7 @@
 #include "surface_state.hpp"
 #include "ambient_window.hpp"
 #include "classic_panorama_key.hpp"
+#include "classic_panorama_circular.hpp"
 #include <chrono>
 // Included after Painter: legacy-GL presentation of original 1.6.7 scene assets.
 struct SceneArt {
@@ -559,6 +560,7 @@ struct SceneArt {
     std::array<int, 3> shifts{{-1, -1, -1}};
     RGB bottom{};
     Raster cpu;
+    std::array<vy::classic::CircularStrip, 3> circular{};
   };
   std::array<PanoramaFrame, 2> panoramaFrames;
   uint64_t panoramaUploads = 0;
@@ -593,21 +595,21 @@ struct SceneArt {
       frame.cpu = Raster(vw, 160);
     else
       std::fill(frame.cpu.data.begin(), frame.cpu.data.end(), 0);
+    //232 §5.2 paso3: composición circular byte-exacta (extensión cíclica por capa,
+    // construida sólo si cambia la banda o el ancho interno; la copia es lineal).
     for (int l = 3 - layers; l < 3; l++) {
       const auto &src = bands[l]->cpu;
-      for (int y = 0; y < 160; y++) {
-        int x = 0, sx = shifts[l];
-        while (x < vw) {
-          int count = std::min(vw - x, src.w - sx);
-          const uint8_t *from = src.data.data() + (size_t(y) * src.w + sx) * 4;
-          uint8_t *to = frame.cpu.data.data() + (size_t(y) * vw + x) * 4;
-          for (int i = 0; i < count; i++, from += 4, to += 4)
-            if (from[3])
-              std::copy_n(from, 4, to);
-          x += count;
-          sx = 0;
-        }
+      auto &strip = frame.circular[l];
+      if (strip.bandId != static_cast<const void *>(src.data.data()) || strip.srcWidth != src.w ||
+          strip.vw != vw) {
+        vy::classic::buildCircularStrip(src.data.data(), src.w, vw, 160, strip.pixels);
+        strip.bandId = src.data.data();
+        strip.srcWidth = src.w;
+        strip.vw = vw;
+        ++panoramaStats.circularExtBuilds;
       }
+      vy::classic::blitCircularLayer(strip.pixels, src.w, vw, 160, shifts[l],
+                                     frame.cpu.data.data(), size_t(vw) * 4);
       frame.bottom = bands[l]->bottom;
     }
     // Premultiplication is essential: straight-alpha interpolation produces dark fringes.
