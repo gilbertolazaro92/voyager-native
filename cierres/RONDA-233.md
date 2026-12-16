@@ -1,0 +1,18 @@
+# Cierre 233
+Fecha: 2026-12-16T16:40:00+00:00
+Nivel: versión y CI del corpus aves55 1.6.7 (decisión del usuario 2026-12-16). No es una implementación de código ni una medición de hardware; cero cambios en fuentes (`src/`, tests C++, assets, fórmulas aves). Fuentes 0.232.0 sin bump de binario.
+Cambió:
+
+1. **Corpus versionado** — `reference/sails-1.6.7/`: `crowns.txt` (11 174 B), `routes.gz` (2 406 718 B), `art.txt` (30 168 B), `rgba.gz` (105 656 B); total ≈2,6 MB. `report.json` ya era versionado. El corpus se regeneró del original 1.6.7 con `node --experimental-vm-modules tools/export_sails.cjs` (nota: sin el flag VM → `TypeError: vm.SourceTextModule is not a constructor`) y los SHA256 coinciden **byte a byte** con `report.json` (crowns `1405c992…`, routes `4a17682c…`, art `90d64c17…`, rgba `a7e768b4…`).
+2. **CI** — `.github/workflows/sdl-tests.yml`: nuevo step `Run sails_tests (aves55 1.6.7 corpus byte)` antes de suit125_sdl_tests (compila `tests/sails_tests.cpp`, `-I src -I tests -lz`, zlib `zlib1g-dev` ya instalado en el job; falla el job si el replay no pasa).
+3. **Checker** — `tools/check-sail233.py` (patrón 232): modos `focused`/`native` (+`i686`/`san` disponibles). Baseline `bbb94593fe3b53c412f327df17e61fcc3d3a989e` (merge PR #5, tag v0.232.0). Variables `TRAVEL233_ZLIB_INCLUDE` / `TRAVEL233_ZLIB_LIB` / `TRAVEL233_SCRATCH`.
+4. `rounds/000233-aves55-corpus.json` (cambios declarados), `reference/active-version.json` → prioridad ronda-233; `cierres/RONDA-233.md` (este).
+
+Probado: local — `TRAVEL233_FOCUSED_PASS` (baseline `bbb9459`, árbol ahora descendiente de main). `TRAVEL233_NATIVE_PASS`: sails `PASS sails 64bit checks=24313965 crowns=192 steps=28800 bird_states=115200 poses=896 RGBA=exact`, PANORAMA232 `checks=47`, PANORAMA231 `checks=24`, PANORAMA230 `checks=131054 passCases=90`, TRAVEL229 `checks=50`, TRAVEL221 `checks=41`, TRAVEL223 `checks=63`, JOURNEY79 `checks=982`, JOURNEY80 `tours=6 checks=1373`. Nota: el NATIVE inicial se ejecutó sobre el árbol pre-rebase `5deb647` (árbol idéntico a `origin/main`: `git diff --stat 5deb647 origin/main` vacío, verificado) y se repitió completo tras `git reset --hard bbb9459` + `stash pop`: mismo resultado. CI Windows/i686/san: pendiente del push de esta ronda.
+No probado: EM250/GMA950 físico, FPS/GPU; i686 físico (sin multilib local ⇒ CI); el App jugado en host (sin SDL local); el corpus no sustituye E2E del App.
+Riesgos: tamaño del repo +≈2,6 MB (aceptado por el usuario). El corpus deriva exclusivamente de fuentes 1.6.7 originales (sin modificar), SHA256 verificados contra `report.json`. Sin cambio de comportamiento en runtime; `sails_tests` es CPU puro (sin GL/SDL).
+Siguiente: mini-ronda documental ESTADO/PLAN (decisión del usuario: sí, sigue pendiente); medición física EM250 (§7.3–7.6, 0%); tag/release sólo con orden.
+Hashes: formato de partidas intacto; defaults intactos; RNG intacto; render intacto; cero fósiles; fórmulas aves intactas.
+Git: ronda-233 = este commit (fuentes 0.232.0); base `bbb94593fe3b53c412f327df17e61fcc3d3a989e` (merge PR #5, tag v0.232.0); rama `arena/3848099c-voyager-native`; PR pendiente de apertura / merge sólo con orden.
+Evidencia: `TRAVEL233_ZLIB_INCLUDE=/tmp/zshim TRAVEL233_ZLIB_LIB=/usr/lib/x86_64-linux-gnu/libz.so.1 TRAVEL233_SCRATCH=/tmp/sail233-* python3 tools/check-sail233.py {focused|native}` ⇒ FOCUSED/NATIVE_PASS. Verificación manual previa del replay: `PASS sails 64bit checks=24313965 crowns=192 steps=28800 bird_states=115200 poses=896 RGBA=exact`.
+Respaldo remoto: no solicitado; sin tag ni release (requiere orden). El merge a `main` requiere orden expresa del usuario.

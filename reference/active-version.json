@@ -11,7 +11,7 @@
   "code_baseline_commit": "a4fb3cfc8b82ad2413aa914bde08221f2beed7bd",
   "code_baseline_tag": "ronda-216",
   "documentation_edition": "216-medidas-em250-2",
-  "current_priority": "ronda-232: Fase1 §5.2 composición circular byte-exacta del panorama clásico (extensión cíclica por capa; extensión construida sólo cuando cambia banda o ancho interno; contadores en PANORAMA_EXT_BUILDS). Médida física EM250 pendiente; corpus aves55 1.6.7 pendiente; doc de estado actualizado en la ronda-233 (mini-ronda documental).",
+  "current_priority": "ronda-233: corpus aves55 1.6.7 versionado y replay en CI (equivalencia byte verificada: SAILS PASS checks=24313965). Pendiente: mini-ronda documental ESTADO/PLAN (orden del usuario); medición física EM250 (§7.3-7.6); §5.2 finalización con datos PANORAMA_*.",
   "resolutions": [
     {
       "id": 3,
@@ -55,5 +55,5 @@
     "new_p0_p1_optimizations_completed": false,
     "implementation_requested_by_this_maintenance": false
   },
-  "historical_metadata": "Git:ronda-232:reference/active-version.json"
+  "historical_metadata": "Git:ronda-233:reference/active-version.json"
 }
