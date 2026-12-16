@@ -23,6 +23,8 @@ class JourneyDiagnostics {
   uint64_t mixBuilds=0,mixHits=0,skyBuilds=0,skyHits=0;
   uint64_t bandBytes=0,frameBuilds225=0,frameBytes=0,blendBuilds=0,blendBytes=0;
   uint64_t panoramaSpans=0; //225 §6.2 panorama runtime spans live at this revision
+  //227 §5.1 paso1: atribución de coste (marco noop/por desplazamiento/por clave; entradas early-return/set del panorama)
+  uint64_t frameNoop227=0,frameShiftOnly227=0,frameKeyRebuilds227=0,panoramaNoChange227=0,panoramaSetRebuilds227=0,panoramaSetSkips227=0;
   uint64_t treeCandidates=0,treeTotal=0,plantCandidates=0,plantTotal=0;
   bool hasVegetation=false;
  };
@@ -62,7 +64,7 @@ class JourneyDiagnostics {
   const auto s=snapshot();if(!s.enabled)return;
   out<<"VOYAGER_DIAGNOSTICS native_host window=240 logical=960x540 world=674x445 drawable="<<s.counters.drawableW<<'x'<<s.counters.drawableH<<" pixels="<<s.counters.pixels<<" collecting="<<s.collecting<<" CPU_submission_not_GPU_or_FPS=1\n";
   for(size_t i=0;i<TimerCount;++i){const auto&d=s.timers[i];out<<"VOYAGER_DIAGNOSTICS timer="<<label(i)<<" samples="<<d.samples<<" total="<<d.total<<" mean="<<d.mean<<" p50="<<d.p50<<" p95="<<d.p95<<" p99="<<d.p99<<" max="<<d.max<<'\n';}
-  const auto&c=s.counters;out<<"VOYAGER_DIAGNOSTICS counters batches="<<c.batches<<" quads="<<c.quads<<" terrain_pages="<<c.terrainPages<<" field_builds="<<c.fieldBuilds<<" page_builds="<<c.pageBuilds<<" invalidations="<<c.invalidations<<" mix_builds="<<c.mixBuilds<<" mix_hits="<<c.mixHits<<" sky_builds="<<c.skyBuilds<<" sky_hits="<<c.skyHits<<" band_bytes="<<c.bandBytes<<" frame_builds="<<c.frameBuilds225<<" frame_bytes="<<c.frameBytes<<" blend_builds="<<c.blendBuilds<<" blend_bytes="<<c.blendBytes<<" panorama_spans="<<c.panoramaSpans<<" vegetation_current="<<c.hasVegetation<<" trees_candidates="<<c.treeCandidates<<" trees_total="<<c.treeTotal<<" plants_candidates="<<c.plantCandidates<<" plants_total="<<c.plantTotal<<'\n';
+  const auto&c=s.counters;out<<"VOYAGER_DIAGNOSTICS counters batches="<<c.batches<<" quads="<<c.quads<<" terrain_pages="<<c.terrainPages<<" field_builds="<<c.fieldBuilds<<" page_builds="<<c.pageBuilds<<" invalidations="<<c.invalidations<<" mix_builds="<<c.mixBuilds<<" mix_hits="<<c.mixHits<<" sky_builds="<<c.skyBuilds<<" sky_hits="<<c.skyHits<<" band_bytes="<<c.bandBytes<<" frame_builds="<<c.frameBuilds225<<" frame_bytes="<<c.frameBytes<<" blend_builds="<<c.blendBuilds<<" blend_bytes="<<c.blendBytes<<" panorama_spans="<<c.panoramaSpans<<" frame_noop="<<c.frameNoop227<<" frame_shift_only="<<c.frameShiftOnly227<<" frame_key_rebuilds="<<c.frameKeyRebuilds227<<" panorama_no_change="<<c.panoramaNoChange227<<" panorama_set_rebuilds="<<c.panoramaSetRebuilds227<<" panorama_set_skips="<<c.panoramaSetSkips227<<" vegetation_current="<<c.hasVegetation<<" trees_candidates="<<c.treeCandidates<<" trees_total="<<c.treeTotal<<" plants_candidates="<<c.plantCandidates<<" plants_total="<<c.plantTotal<<'\n';
  }
  class Scope {
   JourneyDiagnostics*owner_;Timer timer_;uint64_t epoch_;int exceptions_;

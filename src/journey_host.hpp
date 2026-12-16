@@ -592,6 +592,8 @@ public:
    auto bg=background_.stats();c.mixBuilds=bg.mixBuilds;c.mixHits=bg.mixHits;c.skyBuilds=bg.skyBuilds;c.skyHits=bg.skyHits;
    //225 Diagnostics (§6.2): bytes de banda, builds/bytes de marco y mezcla; None/0 cuando no hay diagnostics.
    c.bandBytes=bg.bandBytes;c.frameBuilds225=bg.frameBuilds;c.frameBytes=bg.frameBytes;c.blendBuilds=bg.blendBuilds;c.blendBytes=bg.blendBytes;c.panoramaSpans=bg.panoramaSpans;
+   //227 §5.1 paso1: atribución de coste del panorama (marco/set) en VOYAGER_DIAGNOSTICS.
+   c.frameNoop227=bg.frameNoop;c.frameShiftOnly227=bg.frameShiftOnly;c.frameKeyRebuilds227=bg.frameKeyRebuilds;c.panoramaNoChange227=bg.panoramaNoChange;c.panoramaSetRebuilds227=bg.panoramaSetRebuilds;c.panoramaSetSkips227=bg.panoramaSetSkips;
    c.hasVegetation=measuredVegetation208;
    if(measuredVegetation208){auto t=visual_.treeIndex207.stats(),p=visual_.plantIndex207.stats();c.treeCandidates=t.candidates;c.treeTotal=t.total;c.plantCandidates=p.candidates;c.plantTotal=p.total;}
    diagnostics_.counters(c);
