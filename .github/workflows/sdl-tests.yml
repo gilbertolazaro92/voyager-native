@@ -72,6 +72,10 @@ jobs:
             exit $code
           fi
 
+      - name: Run sails_tests (aves55 1.6.7 corpus byte)
+        run: |
+          g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/sails_tests.cpp -o sails233_tests -lz
+          if ! ./sails233_tests; then echo "::error::sails_tests failed"; exit 1; fi
       - name: Run suit125_sdl_tests (regression)
         env:
           SDL_VIDEODRIVER: x11

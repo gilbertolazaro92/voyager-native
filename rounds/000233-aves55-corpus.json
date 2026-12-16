@@ -1,0 +1,46 @@
+{
+  "id": "233",
+  "tag": "ronda-233",
+  "closure": "cierres/RONDA-233.md",
+  "shared_owners": true,
+  "planning_note": "Corpus aves55 1.6.7 (decisión del usuario 2026-12-16: versionar y cablear en CI). El corpus (crowns.txt, routes.gz, art.txt, rgba.gz) se regeneró del original 1.6.7 con node --experimental-vm-modules tools/export_sails.cjs; SHA256 idénticos a reference/sails-1.6.7/report.json (crowns 1405c992…, routes 4a17682c…, art 90d64c17…, rgba a7e768b4…). Equivalencia byte verificada: PASS sails 64bit checks=24313965 crowns=192 steps=28800 bird_states=115200 poses=896 RGBA=exact. Sin cambios de código C++: sólo datos de referencia + wiring de CI + checker.",
+  "changed": "Versionado del corpus aves55 1.6.7 y replay cableada en CI (sdl-tests.yml); cero cambios de código; fuentes 0.232.0 (sin bump de binario).",
+  "not_tested": "EM250/GMA950 físico, FPS/GPU, i686 físico (multilib ausente); sails_game_tests (SDL/GL) no se ejecuta en CI aquí — el replay es CPU.",
+  "risks": "El corpus deriva de fuentes 1.6.7 originales (sin modificar); versión de referencia idéntica a la medida histórica (SHA256 verificados). Tamaño +2,6 MB en el repo. CI gana un paso CPU (~5 s). Sin riesgos de corrección.",
+  "next": "Mini-ronda documental (ESTADO/PLAN, orden del usuario); medición física EM250; §5.2 finalización si procede con PANORAMA_* en hardware; tag/release sólo con orden.",
+  "changes": [
+    "rounds/000233-aves55-corpus.json",
+    "reference/sails-1.6.7/crowns.txt",
+    "reference/sails-1.6.7/routes.gz",
+    "reference/sails-1.6.7/art.txt",
+    "reference/sails-1.6.7/rgba.gz",
+    ".github/workflows/sdl-tests.yml",
+    "tools/check-sail233.py",
+    "cierres/RONDA-233.md",
+    "reference/active-version.json"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "sail233-focused",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-sail233.py",
+          "focused"
+        ],
+        "expect": "TRAVEL233_FOCUSED_PASS",
+        "timeout": 600
+      },
+      {
+        "name": "sail233-native",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-sail233.py",
+          "native"
+        ],
+        "expect": "TRAVEL233_NATIVE_PASS",
+        "timeout": 3600
+      }
+    ]
+  }
+}
