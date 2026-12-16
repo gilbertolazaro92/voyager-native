@@ -1,6 +1,6 @@
 # Referencias: contratos y datos, no un segundo estado del proyecto
 
-El estado vigente y los pendientes están únicamente en `../ESTADO-IMPLEMENTACION-Y-CONTINUIDAD-216.md`; el siguiente bloque, en `../PLAN-1x1-1.7.57.md`. `active-version.json` contiene sólo metadatos actuales.
+El estado vigente está en `active-version.json` (prioridad y metadatos) y en el último cierre de código; los pendientes, en el informe EM250 `../documentacion/REPORTE-MEDIDAS-PENDIENTES-VOYAGER-EM250-0.215.0.md`. (El informe consolidado ESTADO-216 y su plan se retiraron en la limpieza posterior a ronda233; siguen en el historial Git.)
 
 ## Contratos conservados
 
