@@ -1,17 +1,17 @@
 {
   "version": "1.7.57",
   "source_directory": "reference/base1757-source205",
-  "port_source_version": "0.232.0",
+  "port_source_version": "0.234.0",
   "source_drive_id": "1npXS90-ygSE0r_4t2JHBq5Nj9UbkYbK2",
   "source_archive": "VOYAGER_1.7.57_proyecto.zip",
   "source_sha256": "22360d2b172b26e5e296a8dd86c45a9537ad03b62e878d85f45d24e1dd09af20",
-  "scope": "GUIDE_1_7_57_PARTIAL_NATIVE_232_CLASSIC_PANORAMA_CIRCULAR",
+  "scope": "GUIDE_1_7_57_PARTIAL_NATIVE_234_ROUTE_MINIMAL_MESSAGE",
   "technical_notes": "documentacion/REPORTE-MEDIDAS-PENDIENTES-VOYAGER-EM250-0.215.0.md",
   "guide_plan": "cierres/README.md",
   "code_baseline_commit": "a4fb3cfc8b82ad2413aa914bde08221f2beed7bd",
   "code_baseline_tag": "ronda-216",
   "documentation_edition": "216-medidas-em250-2",
-  "current_priority": "ronda-233 mergeada (corpus aves55 1.6.7 versionado y replay en CI). Pendiente: medición física EM250 (§7.3-7.6); §5.2 finalización con datos PANORAMA_*. La documentación del corte216 (ESTADO/PLAN) se retiró en la limpieza posterior a ronda233.",
+  "current_priority": "ronda-234 (fix panorama GL: layout de mundo en la ruta GL por tejas + llegada/transito con mensaje minimo y una unica accion pulsable; menus experimentales suprimidos en esas fases). Pendiente: medicion fisica EM250 (§7.3-7.6); merge/tag/release de la ronda solo con orden del usuario.",
   "resolutions": [
     {
       "id": 3,
@@ -55,5 +55,5 @@
     "new_p0_p1_optimizations_completed": false,
     "implementation_requested_by_this_maintenance": false
   },
-  "historical_metadata": "Git:limpieza-post-233:reference/active-version.json"
+  "historical_metadata": "Git:ronda-234:reference/active-version.json"
 }

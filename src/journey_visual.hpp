@@ -198,8 +198,8 @@ struct JourneyVisual {
    if(s.phase=="flight")return "W / eje arriba: ascender. A-D / eje horizontal: deriva. Espacio / A: aterrizar.";
    return "Maniobra: "+s.phase+". Espera su final; no se omiten fases.";
   }
-  if(j.phase()==Journey::Phase::Transit)return "Transito en curso. El panel permite cancelar; guarda automáticamente antes de volver.";
-  if(j.phase()==Journey::Phase::Arrival)return "Enter / A: guarda y acepta la llegada. F5: solo guarda. No vuelvas a importar la partida.";
+  if(j.phase()==Journey::Phase::Transit)return "Transito en curso. Enter / A o clic en la tarjeta: cancela (autoguarda) y vuelve.";
+  if(j.phase()==Journey::Phase::Arrival)return "Enter / A o clic en la tarjeta: acepta la llegada (autoguarda). F5: solo guarda. No vuelvas a importar la partida.";
   const auto&s=j.station();const auto&v=s.session().yard().visit();
   if(s.holding())return "Espera segura: panel para volver a entrar en esta misma estacion.";
   if(!p.modal.empty())return "Servicio: "+p.modal+". Esc pausa > EXPERIMENTAL y Enter / A para elegir; permisos y precios del modelo.";

@@ -106,7 +106,7 @@ struct JourneyPanel {
 
  bool pauseSheet()const{return state.paused&&!confirming&&!library.open&&!gear.open&&!atlas.open()&&!orbitMap.open()&&!returnBook.open()&&!survey.open&&modal!="name"&&modal!="chest"&&modal!="locker"&&modal!="passcode";}
 
- bool actionSheet()const{return (panelFocus||state.blocked)&&visible()&&!pauseSheet()&&!state.paused&&!confirming&&!cargoOpen&&!tradeOpen&&!bench.open()&&!survey.open&&!library.open&&!gear.open&&!atlas.open()&&!orbitMap.open()&&!returnBook.open()&&modal.empty();}
+ bool actionSheet()const{return (panelFocus||state.blocked)&&visible()&&!pauseSheet()&&!state.paused&&!confirming&&!cargoOpen&&!tradeOpen&&!bench.open()&&!survey.open&&!library.open&&!gear.open&&!atlas.open()&&!orbitMap.open()&&!returnBook.open()&&modal.empty()&&state.phase!=Journey::Phase::Transit&&state.phase!=Journey::Phase::Arrival;}
 
  // Logical 960x540 draw list. The future GL1.4 host applies layout's transform
  // and clips every text primitive to rect. No font/texture/GL allocation here.
@@ -115,7 +115,8 @@ struct JourneyPanel {
   std::vector<Paint>out;if(!visible()||actionSheet()||survey.open||JourneyInteriorData::accepts(modal)||atlas.open()||modal=="natural-confirm"||orbitMap.open()||returnBook.open()||library.open||gear.open||pauseSheet()||confirming||cargoOpen||tradeOpen||bench.open())return out;
   auto fill=[&](Rect r,uint32_t color){out.push_back({Paint::Kind::Fill,r,color,{}});};
   auto text=[&](Rect r,const std::string&s,uint32_t color=0xd9e5efff){out.push_back({Paint::Kind::Text,r,color,s});};
-  if(visible()){
+  const bool routePhase=state.phase==Journey::Phase::Transit||state.phase==Journey::Phase::Arrival;
+  if(visible()&&!routePhase){ // ruta en curso/llegada: el mensaje con la unica accion se dibuja en el pase de consola; sin panel
   JourneyInk::plate([&](double x,double y,double w,double h,uint32_t c){fill({x,y,w,h},c);},674,0,286,540);
   text({690,12,254,22},title);
   text({690,36,254,20},location);
@@ -482,12 +483,13 @@ struct JourneyPanel {
     }
    }
   }
-  if(!out.bench.open()&&!out.tradeOpen&&!out.survey.open&&out.modal!="beaconLog"&&out.modal!="passcode"&&out.modal!="chest"&&out.modal!="locker"&&out.modal!="name"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen&&bodyTarget.empty())add(Kind::OrbitOpen,"Carta orbital local / destinos",game&&JourneyOrbitMap::available(journey));
-  if(!out.bench.open()&&!out.tradeOpen&&!out.survey.open&&out.modal!="beaconLog"&&out.modal!="passcode"&&out.modal!="chest"&&out.modal!="locker"&&out.modal!="name"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen&&bodyTarget.empty()&&journey.surfaceActive())add(Kind::BookOpen,"Libro de campo / cabina",game&&journey.bookReason().empty()&&out.modal.empty());
-  if(!out.bench.open()&&!out.tradeOpen&&!out.survey.open&&out.modal!="beaconLog"&&out.modal!="passcode"&&out.modal!="chest"&&out.modal!="locker"&&out.modal!="name"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen&&bodyTarget.empty())add(Kind::GearOpen,"Cuaderno EVA / solo consulta",game&&JourneyGearBook::available(journey));
-  if(!out.bench.open()&&!out.tradeOpen&&!out.survey.open&&out.modal!="beaconLog"&&out.modal!="passcode"&&out.modal!="chest"&&out.modal!="locker"&&out.modal!="name"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.atlas.open()&&!out.gear.open&&!out.library.open&&!confirming&&!out.cargoOpen&&bodyTarget.empty())add(Kind::AtlasOpen,"Carta estelar / solo consulta",game&&JourneyAtlas::available(journey));
-  if(!out.bench.open()&&!out.tradeOpen&&!out.survey.open&&out.modal!="beaconLog"&&out.modal!="passcode"&&out.modal!="chest"&&out.modal!="locker"&&out.modal!="name"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.atlas.open()&&!out.gear.open&&!out.library.open&&!confirming&&!out.cargoOpen&&bodyTarget.empty())add(Kind::SignalsOpen,"LR-01 / cargas de otros mundos",game&&JourneyRecoveryBook::available(journey));
-  if(!out.bench.open()&&!out.tradeOpen&&!out.survey.open&&out.modal.empty()&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen&&bodyTarget.empty()&&JourneyHabitatSurvey::available(journey))add(Kind::SurveyOpen,"Replanteo N-01 / fundar con kit",game);
+  const bool routePhase=out.state.phase==Journey::Phase::Transit||out.state.phase==Journey::Phase::Arrival; // ruta en curso/llegada: mensaje con una sola accion, sin lista experimental
+  if(!routePhase&&!out.bench.open()&&!out.tradeOpen&&!out.survey.open&&out.modal!="beaconLog"&&out.modal!="passcode"&&out.modal!="chest"&&out.modal!="locker"&&out.modal!="name"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen&&bodyTarget.empty())add(Kind::OrbitOpen,"Carta orbital local / destinos",game&&JourneyOrbitMap::available(journey));
+  if(!out.bench.open()&&!out.tradeOpen&&!out.survey.open&&out.modal!="beaconLog"&&out.modal!="passcode"&&out.modal!="chest"&&out.modal!="locker"&&out.modal!="name"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen&&!routePhase&&bodyTarget.empty()&&journey.surfaceActive())add(Kind::BookOpen,"Libro de campo / cabina",game&&journey.bookReason().empty()&&out.modal.empty());
+  if(!out.bench.open()&&!out.tradeOpen&&!out.survey.open&&out.modal!="beaconLog"&&out.modal!="passcode"&&out.modal!="chest"&&out.modal!="locker"&&out.modal!="name"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen&&!routePhase&&bodyTarget.empty())add(Kind::GearOpen,"Cuaderno EVA / solo consulta",game&&JourneyGearBook::available(journey));
+  if(!out.bench.open()&&!out.tradeOpen&&!out.survey.open&&out.modal!="beaconLog"&&out.modal!="passcode"&&out.modal!="chest"&&out.modal!="locker"&&out.modal!="name"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.atlas.open()&&!out.gear.open&&!out.library.open&&!confirming&&!out.cargoOpen&&!routePhase&&bodyTarget.empty())add(Kind::AtlasOpen,"Carta estelar / solo consulta",game&&JourneyAtlas::available(journey));
+  if(!out.bench.open()&&!out.tradeOpen&&!out.survey.open&&out.modal!="beaconLog"&&out.modal!="passcode"&&out.modal!="chest"&&out.modal!="locker"&&out.modal!="name"&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.atlas.open()&&!out.gear.open&&!out.library.open&&!confirming&&!out.cargoOpen&&!routePhase&&bodyTarget.empty())add(Kind::SignalsOpen,"LR-01 / cargas de otros mundos",game&&JourneyRecoveryBook::available(journey));
+  if(!routePhase&&!out.bench.open()&&!out.tradeOpen&&!out.survey.open&&out.modal.empty()&&!out.returnBook.open()&&!out.orbitMap.open()&&!out.gear.open&&!out.atlas.open()&&!out.library.open&&!confirming&&!out.cargoOpen&&bodyTarget.empty()&&JourneyHabitatSurvey::available(journey))add(Kind::SurveyOpen,"Replanteo N-01 / fundar con kit",game);
   out.selected=out.buttons.empty()?0:std::min(selected,out.buttons.size()-1);
   out.layout=Layout::fit(width,height,out.selected);
   if(out.cargoOpen){

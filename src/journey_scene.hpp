@@ -440,21 +440,24 @@ public:
   if(tabEdge&&view.modal=="systems")return perform({Panel::Kind::Game,"",true,Controller::Action::SystemsClose},Controller::Fault::None);
   if(tabEdge){controller_->releaseInput();panelFocus_=!panelFocus_;selected_=0;sync();release();return {Kind::Interface};}
   if(saveEdge)return perform({Panel::Kind::Checkpoint,"",true},Controller::Fault::None);
-  // Llegada: Enter/A/Espacio o un clic en la tarjeta LLEGADA guarda (si hace
-  // falta) y acepta directamente, sin abrir el panel experimental. La
-  // aceptacion sigue exigiendo una llegada confirmada en disco; un fallo de
+  // Transito/llegada (ronda-234): Enter/A/Espacio o un clic en la tarjeta
+  // guardan (si hace falta; CancelTransit/AcceptArrival autoguardan en la
+  // frontera) y ejecutan la UNICA accion del mensaje, sin abrir el panel ni la
+  // lista experimental. El cruce sigue exigiendo disco confirmado; un fallo de
   // guardado nunca transfiere los propietarios.
-  if(view.state.phase==Journey::Phase::Arrival&&!view.state.paused&&!view.state.blocked&&!panelFocus_&&!cargoOpen_&&view.modal!="systems"&&!confirming_&&bodyTarget_.empty()){
+  const bool routeCardPhase=view.state.phase==Journey::Phase::Arrival||view.state.phase==Journey::Phase::Transit;
+  if(routeCardPhase&&!view.state.paused&&!view.state.blocked&&!panelFocus_&&!cargoOpen_&&view.modal!="systems"&&!confirming_&&bodyTarget_.empty()){
    bool onCard=false;
    if(click&&m.present){auto pt=view.layout.point(m.x,m.y);onCard=pt&&pt->first>=254&&pt->first<708&&pt->second>=158&&pt->second<460;}
    if(choose||onCard){
+    const bool arrival=view.state.phase==Journey::Phase::Arrival;
     if(view.state.dirty){
      try{auto saved=controller_->checkpoint(Controller::Fault::None);sync();
       if(saved.code!=Controller::Code::Saved){release();Outcome out;out.kind=Kind::Interface;out.result=std::move(saved);return out;}
-      controller_->neutralInterface(); // checkpoint fenced the input; re-arm so the AcceptArrival below is not InputFenced
+      controller_->neutralInterface(); // checkpoint fenced the input; re-arm so the boundary action below is not InputFenced
      }catch(const std::exception&e){sync();release();Outcome out;out.kind=Kind::Failure;out.result.code=Controller::Code::Refused;out.result.message=e.what();return out;}
     }
-    Panel::Button accept{Panel::Kind::Game,"Aceptar llegada",true,Controller::Action::AcceptArrival};
+    Panel::Button accept{Panel::Kind::Game,arrival?"Aceptar llegada":"Cancelar transito",true,arrival?Controller::Action::AcceptArrival:Controller::Action::CancelTransit};
     return perform(accept,Controller::Fault::None);
    }
   }

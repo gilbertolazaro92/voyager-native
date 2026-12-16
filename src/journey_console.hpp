@@ -15,10 +15,21 @@ struct JourneyConsole {
   I::plate(r,x,y,w,151,I::caseInk,I::seam);label(t,d.returning?"REGRESO":d.arrival?"LLEGADA":"TRANSITO LOCAL",x+7,y+8,w-14,I::warm);
   label(t,"DESDE",x+7,y+26,w-14,I::dim);label(t,d.from,x+7,y+38,w-14,I::sun);
   label(t,"HACIA",x+7,y+56,w-14,I::dim);label(t,d.to,x+7,y+68,w-14,I::sun);
-  I::gauge(r,x+7,y+85,w-14,fraction(d),I::mint,5);
-  label(t,std::to_string(int(std::round(100*fraction(d))))+"% / "+remaining(d),x+7,y+96,w-14,I::mint);
-  label(t,d.returning?"Espera la orbita":d.arrival?"NO ACEPTADA AUN":"Modelo en curso",x+7,y+114,w-14,I::type);
-  label(t,p.state.paused?"PAUSA":d.arrival?"Enter/A: guardar y aceptar":p.panelFocus?"Acciones fijas":"Pausa > Experimental",x+7,y+132,w-14,I::dim);
+  if(d.returning){
+   I::gauge(r,x+7,y+85,w-14,fraction(d),I::mint,5);
+   label(t,std::to_string(int(std::round(100*fraction(d))))+"% / "+remaining(d),x+7,y+96,w-14,I::mint);
+   label(t,"Espera la orbita",x+7,y+114,w-14,I::type);
+   label(t,p.state.paused?"PAUSA":p.panelFocus?"Acciones fijas":"Pausa > Experimental",x+7,y+132,w-14,I::dim);
+  }else{
+   // Mensaje minimo para transito/llegada: una unica opcion pulsable (la frontera).
+   // Nada de la lista de acciones experimentales; el mundo sigue avanzando.
+   const bool arrival=d.arrival;
+   I::gauge(r,x+7,y+85,w-14,fraction(d),I::mint,5);
+   label(t,arrival?(std::to_string(int(std::round(100*fraction(d))))+"% / LISTA PARA ACEPTAR"):(std::to_string(int(std::round(100*fraction(d))))+"% / "+remaining(d)),x+7,y+94,w-14,I::mint);
+   I::action(r,x+7,y+106,w-14,20,false);
+   label(t,arrival?"ACEPTAR LLEGADA":"CANCELAR TRANSITO",x+13,y+111,w-26,I::sun);
+   label(t,"Enter / A o clic (autoguarda)",x+7,y+128,w-14,I::dim);
+  }
  }
  template<class R,class T>static void backdrop(const P&p,R r,T t){if(!p.route.active)return;r(0,0,480,270,I::night);if(!p.actionSheet())routeCard(p,false,r,t);}
  template<class R,class T>static void menu(const P&p,R r,T t,const std::string&notice={}){

@@ -1,0 +1,35 @@
+{
+  "id": "234",
+  "tag": "v0.234.0",
+  "closure": "cierres/RONDA-234.md",
+  "shared_owners": true,
+  "planning_note": "Decisión del usuario 2026-12-16 (dos órdenes): (1) «error gráfico grave — el fondo que cambia con el bioma aparece pequeño en la esquina izquierda superior»; (2) «cuando viajo a otro planeta/luna me sale el menú experimental al llegar, deseo que no me aparezca»; si la llegada necesita confirmación, mensaje con esa opción; alcance pedido también para tránsito. Compilar y poner en releases «como lo hiciste con la última versión que compilaste».",
+  "changed": "0.232.0 → 0.234.0. (a) JourneyPanoramaGL::draw acepta (layout de mundo, width, height, drawableW, drawableH): glScissor al rectángulo 674×445 mapeado a píxeles de drawable + glTranslate/glScale en MODELVIEW (push/pop, restauración de GL_MATRIX_MODE), mismo contrato que nubes/iluminación/superficie/cosecha; el functor glPano pasa layout/world y dw,dh (world-target 212 included). (b) Caso llegada/tránsito: pintura mínima — visible() sigue ocultando el HUD pero paint() ya no pinta el panel derecho en Transit/Arrival; actionSheet() (EXPERIMENTAL) nunca se abre en esas fases; buttons limita a la frontera (Cancelar tránsito / Aceptar llegada); JourneyConsole pinta tarjeta con origen→destino, gauge, un único botón pulsable 'CANCELAR TRANSITO/ACEPTAR LLEGADA' e Enter/A/clic; clic en la tarjeta ejecuta la frontera (checkpoint previo si dirty). Pase 2f55b1b..4780270 + esta ronda.",
+  "not_tested": "EM250/GMA950 físico, FPS/GPU, i686 físico; el App no se ejecuta en CI (Mesa/Xvfb verifica GL 1.4 software: journey_panorama_gl_tests con layout de mundo NO IDENTIDAD, 0 errores GL; journey_host.hpp syntax-only en CI). Validez funcional en pantalla verificada por el usuario (solicitó release para probar).",
+  "risks": "El clic sobre la tarjeta (254..708 × 158..460 en 960×540) ahora también cancela tránsito (antes solo llegada); comportamiento buscado. La ruta de biomas mezclados (t>0) sigue por spans CPU intacta. Sin cambios de RNG/guardado/formato; ambas fronteras autoguardan con sesión sucia (ronda-229). Mínima superficie nueva: texto de sugerencias y active-version.",
+  "next": "Merge de la ronda sólo con orden expresa del usuario; medición física EM250; §5.2 finalización si procede.",
+  "changes": [
+    "src/journey_panorama_gl.hpp",
+    "src/journey_host.hpp",
+    "tests/journey_panorama_gl_tests.cpp",
+    ".github/workflows/sdl-tests.yml",
+    "src/journey_panel.hpp",
+    "src/journey_console.hpp",
+    "src/journey_scene.hpp",
+    "src/journey_visual.hpp",
+    "src/build_identity.hpp",
+    "reference/active-version.json",
+    "rounds/000234-route-minimal-message.json",
+    "cierres/RONDA-234.md",
+    ".github/workflows/build-release.yml"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "github-actions-sdl-tests",
+        "argv": ["gh", "run", "list", "--branch", "arena/3848099c-voyager-native", "--limit", "1"],
+        "expect": "success"
+      }
+    ]
+  }
+}
