@@ -90,7 +90,12 @@ int main(){try{
   c->checkpoint();ck(send79(*c,Action79::CancelTransit).published&&bytes79(*c)==orbital,"cancel returns actual pretrip frame, no new Native seed");
   send79(*c,Action79::BeginTransit,destination);advance79(*c,.8);advance79(*c,.9);
   ck(c->view().phase==Phase79::Arrival&&c->view().dirty,"arrival frame fences subsequent gameplay");
-  ck(send79(*c,Action79::AcceptArrival).code==Code79::NeedsCheckpoint,"pending arrival checkpoint required");
+  //229 (decisión del usuario): la aceptación AUTOGUARDA siempre antes de publicar la Estación; ya no exige F5.
+  const auto dirtyBytes79=bytes79(*c),dirtyToken79=repo.load().token;
+  bad([&]{send79(*c,Action79::AcceptArrival,"",Controller79::Fault::BeforeRename);});
+  // con el autoguardado, el estado sucio queda a salvo en disco ANTES del fallo de la frontera
+  ck(repo.load().token!=dirtyToken79,"dirty arrival auto-saved before the failed boundary");
+  ck(bytes79(*c)==dirtyBytes79,"local pending arrival state is preserved on the failed boundary");
   c->checkpoint();auto pending=bytes79(*c);
   bad([&]{send79(*c,Action79::AcceptArrival,"",Controller79::Fault::BeforeRename);});
   ck(bytes79(*c)==pending&&c->view().blocked,"failed station publication remains arrived");

@@ -27,7 +27,7 @@ struct JourneyConsole {
   if(p.route.active)routeCard(p,true,r,t);
   else{I::plate(r,4,32,115,151,I::caseInk,I::seam);label(t,"EXPEDICION",11,40,101,I::warm);label(t,p.title,11,59,101);label(t,p.location,11,76,101,I::mint);label(t,p.state.blocked?"GUARDADO BLOQUEADO":p.state.dirty?"CAMBIOS LOCALES":"SIN CAMBIO LOCAL",11,97,101,I::dim);label(t,"Fuel "+std::to_string(int(p.shipFuel)),11,116,101);label(t,"Jet "+std::to_string(int(p.jetFuel)),11,133,101);label(t,p.credits?std::to_string(*p.credits)+" CR":"CR / --",11,150,101,I::sun);}
   I::plate(r,362,32,114,70,I::caseInk,I::seam);label(t,"CONTROL PC",369,40,100,I::warm);label(t,"Arriba/abajo",369,57,100);label(t,"Enter / A",369,71,100);label(t,"Raton elige",369,85,100,I::dim);
-  if(p.route.active){label(t,p.route.arrival?"Enter/A guarda y acepta":p.route.returning?"Regreso local":"Cancelar exige",369,119,100,I::mint);label(t,p.route.arrival?"Aqui mismo":p.route.returning?"hasta la orbita":"estado guardado",369,133,100,I::dim);}
+  if(p.route.active){label(t,p.route.arrival?"Enter/A guarda y acepta":p.route.returning?"Regreso local":"Cancelar",369,119,100,I::mint);label(t,p.route.arrival?"Aqui mismo":p.route.returning?"hasta la orbita":"autoguarda y vuelve",369,133,100,I::dim);}
   // Replace pause-specific footer: opening this menu never toggles paused.
   r(0,236,480,34,I::night);
   if(p.selected<p.buttons.size())label(t,p.buttons[p.selected].label,8,238,464);

@@ -1,0 +1,51 @@
+{
+  "id": "229",
+  "tag": "ronda-229",
+  "closure": "cierres/RONDA-229.md",
+  "shared_owners": true,
+  "planning_note": "Decisión del usuario (2026-12-16) tras el cuestionario: autoguardado de tránsito SIEMPRE — cancelar el tránsito (CancelTransit) y aceptar la llegada (AcceptArrival) autoguardan como el viaje (BeginTransit, ronda-221): checkpoint(Fault::None) antes de cruzar la frontera; si la durabilidad queda Uncertain, se rechaza NeedsCheckpoint sin publicar ni destruir bytes locales. Cambia el comportamiento previo (F5 manual obligatorio; NeedsCheckpoint). Los textos de UI que afirmaban la obligación ('Cancelar exige estado guardado', 'Llegada pendiente: F5 guarda') se actualizan. journey79/80 (contratos 221) ajustados: la política Cancel/Arrival cambió con la decisión del usuario. Ninguna otra frontera cambia (AcceptDeparture/DockAgain/Jump conservan NeedsCheckpoint si sucio; Jump nunca autoguardaba). Sin cambios en render, formato de partidas ni fórmulas.",
+  "changed": "Autoguardado al cancelar el tránsito y al aceptar la llegada (decisión del usuario); UI y guía de tránsito/llegada actualizadas; fuentes 0.229.0.",
+  "not_tested": "EM250/GMA950 físico, FPS/GPU, i686 físico (multilib no disponible en este host), SDL/GL real del Host completo, ejecución de la App en este host (joURNEY80 sigue rojo pre-existente por aserción de arranque idéntica en baseline). La rama Uncertain del AUTOGUARDADO no es inyectable en los tests unitarios (checkpoint interno usa Fault::None); guard conservador verificado por lectura y por la suite de frontera con Fault::BeforeRename. La App no se ha jugado visualmente con la nueva semántica en este host.",
+  "risks": "El autoguardado publica en disco el estado previo a cancelar/llegar; si la frontera falla al publicar, el disco conserva las partidas autoguardadas y el estado local queda intacto (temp limpiado por save() al fallar). La llegada acepta y publica la fase Estación en un solo gesto con cambios sin guardar (comportamiento decidido por el usuario). El botón cancelar/Enter ya no exige F5; las pruebas históricas fijadas a NeedsCheckpoint se actualizan conscientemente. Ningún rechazo publica (rechazo previo o Uncertain explícito).",
+  "next": "§5.1 implementación de ruta alternativa para familia única por biomas mezclados intactos (A/B en GL, verificación por CI) — decisión del usuario (2026-12-16), pendiente de ronda propia con plan; medición física EM250; corpus de aves 1.6.7. Decisiones de producto aplazadas (cofre de créditos desconocidos, arco52).",
+  "changes": [
+    "rounds/000229-transit-autosave.json",
+    "src/journey_controller.hpp",
+    "src/journey_console.hpp",
+    "src/journey_visual.hpp",
+    "src/journey_panel.hpp",
+    "src/build_identity.hpp",
+    "tests/travel229_tests.cpp",
+    "tests/travel221_tests.cpp",
+    "tests/journey79_tests.cpp",
+    "tools/check-travel229.py",
+    "cierres/RONDA-229.md",
+    "reference/active-version.json",
+    "README.md",
+    ".github/workflows/build-release.yml"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "travel229-focused",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-travel229.py",
+          "focused"
+        ],
+        "expect": "TRAVEL229_FOCUSED_PASS",
+        "timeout": 600
+      },
+      {
+        "name": "travel229-cpu",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-travel229.py",
+          "native"
+        ],
+        "expect": "TRAVEL229_NATIVE_PASS",
+        "timeout": 3600
+      }
+    ]
+  }
+}
