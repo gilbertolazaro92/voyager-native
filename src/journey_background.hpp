@@ -4,6 +4,7 @@
 #include "journey_sky.hpp"
 #include "journey_background_cache.hpp"
 #include "render_quality.hpp"
+#include <type_traits>
 namespace vy::expedition {
 //121 Presentation cache only. No World/State pointer, resource, RNG, clock or GL owner retained.
 // Exact existing sky/sun/cloud commands; existing generated horizon bands. Not final scene parity.
@@ -87,7 +88,13 @@ class JourneyBackground {
  static BiomeMix mix(const World&w,const std::vector<generation::Biome>&biomes,double focus){
   return JourneyBiomeContext::sample(w,biomes,focus); //206 Same stable blend, no temporary Strata/heap.
  }
- template<class Rect,class Clouds=std::nullptr_t>void draw(const World&w,const std::vector<generation::Biome>&biomes,double clock,double focus,double cx,double cy,double space,int quality,Rect rect,JourneySky*celestial=nullptr,double altitude=0,double solarLight=1,Clouds cloudDraw=nullptr,const Quality*profile=nullptr,bool blend=true){
+ //230 Fase1 §5.1 ruta GL familia única: bandas fuente y desplazamientos parallax
+ //(misma fórmula que frameKey, sin componer frames ni reconstruir spans).
+ const landscape::Band&glBand(const World&w,int family,int layer){return band(w.seed,w.cols,family,layer);}
+ std::array<int,3>glShifts(const World&w,int family,int layers,double cx){std::array<int,3>out{};
+  for(int l=3-layers;l<3;++l){const auto&b=band(w.seed,w.cols,family,l);out[l]=jr((wrap(cx,w.width())/w.width())*b.cycles*b.image.w)%b.image.w;}
+  return out;}
+ template<class Rect,class Clouds=std::nullptr_t,class GlPano=std::nullptr_t,class Marker=std::nullptr_t>void draw(const World&w,const std::vector<generation::Biome>&biomes,double clock,double focus,double cx,double cy,double space,int quality,Rect rect,JourneySky*celestial=nullptr,double altitude=0,double solarLight=1,Clouds cloudDraw=nullptr,const Quality*profile=nullptr,bool blend=true,GlPano glPano=nullptr,Marker marker=nullptr){
   for(double v:{clock,focus,cx,cy,space})if(!std::isfinite(v)||std::abs(v)>1e12)throw std::runtime_error("Invalid background coordinates");
   if(clock<0||space<0||space>1||quality<0||quality>5||w.rows<1||w.surface.size()!=size_t(w.cols))throw std::runtime_error("Invalid background state");
   auto m=mixContext_.get(w,biomes,focus);const auto&q=renderQuality(quality,profile);double hour=wrap(12+clock/60,24.);auto day=cycle(hour);
@@ -104,11 +111,23 @@ class JourneyBackground {
   if constexpr(std::is_same_v<Clouds,std::nullptr_t>)background::clouds(674,atmosphere_,fade,cx,clock,m,q);
   else cloudDraw(m); //132 between celestial bodies and ridges/terrain; Host may use a GL texture batch.
   if(q.ridges>0){
-   panorama(w,cx,m,q,blend);double total=0;int count=0;
+   const int layers=std::clamp(q.ridges,0,3);
+   const int familyA=landscape::familyOfArt(m.a,false,""),familyB=landscape::familyOfArt(m.b,false,"");
+   const double tMix=(familyA==familyB||!blend)?0.:m.t;
+   double total=0;int count=0;
    for(int x=0;x<=674;x+=32){total+=w.surface[wrapi(int(std::floor(wrap(cx+x,w.width())/TILE)),w.cols)];++count;}
    int y=jr(clamp(total/count-cy,-30.,461.)-108);
+   if constexpr(!std::is_same_v<Marker,std::nullptr_t>)marker(y); //230 hook de prueba (no emite destino visual)
+   bool glDrawn=false;
+   //230 ruta alternativa familia única (t==0): bandas como tejas GL; la ruta de
+   //biomas mezclados (t>0) queda en el camino de producción intacto. space>0 (espacio)
+   //conserva el camino CPU (el fade por byte exige mezclar bytes sobre el underlay).
+   if constexpr(!std::is_same_v<GlPano,std::nullptr_t>){
+    if(space==0 && tMix==0 && layers>0){panoramaBottom_=band(w.seed,w.cols,familyA,2).bottom;glDrawn=glPano(*this,w,layers,familyA,cx,y);}
+   }
+   if(!glDrawn)panorama(w,cx,m,q,blend);
    auto fadedRect=[&](double x,double yy,double width,double height,uint32_t c){uint32_t alpha=uint32_t(jr((c&255)*(1-space)));rect(x,yy,width,height,(c&0xffffff00u)|alpha);};
-   panorama_.draw(fadedRect,0,y,1);
+   if(!glDrawn)panorama_.draw(fadedRect,0,y,1);
    if(y+160<445)fade(0,y+160,674,445-y-160,panoramaBottom_,1);
   }
  }
