@@ -26,6 +26,8 @@ class JourneyBackground {
  FrameKey lastA_,lastB_;double lastMix_=-1;
  RGB panoramaBottom_{};
  uint64_t frameBuilds_=0,bandBuilds_=0,bandBytes_=0,frameBytes_=0,blendBuilds_=0,blendBytes_=0;
+ //227 §5.1 paso1 (instrumentación): atribución de coste de las reconstrucciones.
+ uint64_t frameNoop_=0,frameShiftOnly_=0,frameKeyRebuilds_=0,panoramaNoChange_=0,panoramaSetRebuilds_=0,panoramaSetSkips_=0,lastPanoramaRevisions_=0;
  static uint32_t rgba(RGB c,double alpha){return uint32_t(c.r)<<24|uint32_t(c.g)<<16|uint32_t(c.b)<<8|uint32_t(jr(clamp(alpha,0.,1.)*255));}
  const landscape::Band&band(uint32_t seed,int cols,int family,int layer){
   Key key{seed,cols,family,layer};auto it=bands_.find(key);
@@ -43,7 +45,10 @@ class JourneyBackground {
   return key;
  }
  void frame(size_t slot,const FrameKey&key){
-  if(frames_[slot].key==key)return;
+  const auto&prev=frames_[slot].key;
+  if(prev==key){++frameNoop_;return;}
+  const bool samePlane=prev.seed==key.seed&&prev.cols==key.cols&&prev.family==key.family&&prev.layers==key.layers;
+  if(samePlane&&key.layers>=1)++frameShiftOnly_;else ++frameKeyRebuilds_;
   Frame next;next.key=key;next.image=Raster(674,160);
   for(int l=3-key.layers;l<3;++l){
    const auto&b=band(key.seed,key.cols,key.family,l);next.bottom=b.bottom;
@@ -60,15 +65,19 @@ class JourneyBackground {
   auto first=frameKey(w,a,layers,cx),second=t>0?frameKey(w,b,layers,cx):first;
   // Each frame has an independent slot; switching/reload/eviction never binds another world's pointer.
   frame(0,first);if(t>0)frame(1,second);
-  if(first==lastA_&&second==lastB_&&t==lastMix_)return;
+  if(first==lastA_&&second==lastB_&&t==lastMix_){++panoramaNoChange_;return;}
   Raster next=frames_[0].image;
   if(t>0){++blendBuilds_;blendBytes_+=uint64_t(next.data.size());for(size_t k=0;k<next.data.size();++k)next.data[k]=uint8_t(jr(next.data[k]+(int(frames_[1].image.data[k])-next.data[k])*t));}
   RGB bottom=t>0?colorMix(frames_[0].bottom,frames_[1].bottom,t):frames_[0].bottom;
-  panorama_.set(std::move(next));panoramaBottom_=bottom;lastA_=first;lastB_=second;lastMix_=t;
+  panorama_.set(std::move(next));
+  {const uint64_t rev=panorama_.revisions;if(rev!=lastPanoramaRevisions_)++panoramaSetRebuilds_;else ++panoramaSetSkips_;lastPanoramaRevisions_=rev;}
+  panoramaBottom_=bottom;lastA_=first;lastB_=second;lastMix_=t;
  }
  public:
- struct Stats {size_t bands;uint64_t bandBuilds,bandBytes,frameBuilds,frameBytes,blendBuilds,blendBytes,panoramaRevisions;size_t panoramaSpans;uint64_t mixBuilds,mixHits,skyBuilds,skyHits;};
- Stats stats()const{auto m=mixContext_.stats();auto s=skyRows_.stats();return {bands_.size(),bandBuilds_,bandBytes_,frameBuilds_,frameBytes_,blendBuilds_,blendBytes_,panorama_.revisions,panorama_.spans.size(),m.builds,m.hits,s.builds,s.hits};}
+ struct Stats {size_t bands;uint64_t bandBuilds,bandBytes,frameBuilds,frameBytes,blendBuilds,blendBytes,panoramaRevisions;size_t panoramaSpans;uint64_t mixBuilds,mixHits,skyBuilds,skyHits;
+ //227 §5.1 paso1: desglose de atribución de las reconstrucciones del panorama.
+ uint64_t frameNoop,frameShiftOnly,frameKeyRebuilds,panoramaNoChange,panoramaSetRebuilds,panoramaSetSkips;};
+ Stats stats()const{auto m=mixContext_.stats();auto s=skyRows_.stats();return {bands_.size(),bandBuilds_,bandBytes_,frameBuilds_,frameBytes_,blendBuilds_,blendBytes_,panorama_.revisions,panorama_.spans.size(),m.builds,m.hits,s.builds,s.hits,frameNoop_,frameShiftOnly_,frameKeyRebuilds_,panoramaNoChange_,panoramaSetRebuilds_,panoramaSetSkips_};}
  static int settingsQuality(){
   const char*x=std::getenv("XDG_CONFIG_HOME"),*home=std::getenv("HOME");
   if((!x||!*x)&&(!home||!*home))return 1;

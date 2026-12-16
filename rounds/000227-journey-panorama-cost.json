@@ -1,0 +1,48 @@
+{
+  "id": "227",
+  "tag": "ronda-227",
+  "closure": "cierres/RONDA-227.md",
+  "shared_owners": true,
+  "planning_note": "Fase1 §5.1 pasos 1-2 (documentacion/REPORTE-MEDIDAS-PENDIENTES-VOYAGER-EM250-0.215.0.md, 'Journey: reducir la recomposición del panorama al mover la cámara'). Paso1: instrumentar frames reconstruidos (atribución: rebuild por desplazamiento puro vs por clave), píxeles copiados/bytes mezclados, reconstrucciones de spans del panorama; extender Stats y el endpoint VOYAGER_DIAGNOSTICS (patrón de ronda-225). Paso2: medición local de coste para uno/dos/tres niveles de crestas (presets 0/1/2) y una familia vs mezcla de dos familias. La ruta de producción NO cambia (eso sería un tercer paso, solo tras perfilado en EM250/GMA950 físico; no hay hardware en este entorno). Fuentes 0.227.0.",
+  "changed": "Instrumentación de atribución de coste del panorama Journey (frameNoop/frameShiftOnly/frameKeyRebuilds/panoramaNoChange/panoramaSetRebuilds/panoramaSetSkips) en JourneyBackground::Stats y en VOYAGER_DIAGNOSTICS (frame_noop, frame_shift_only, frame_key_rebuilds, panorama_no_change, panorama_set_rebuilds, panorama_set_skips). Sin cambios en la ruta de rasterización/blending, el RNG, la persistencia ni las resoluciones.",
+  "not_tested": "EM250/GMA950 físico, FPS/GPU, i686 físico, SDL/GL real de la App completa en este host, medición en Atom N270. Equivalencia de la ruta “por capas” (no implementada). La decisión de introducir el camino por capas/UV queda pendiente de perfilado en hardware.",
+  "risks": "Ningún riesgo de comportamiento: sólo contadores de telemetría opcionales (VOYAGER_DIAGNOSTICS opt-in; Stats públicos de sólo lectura) y un test de CPU. El size_t sizeof de JourneyDiagnostics::Counters crece unos bytes; no altera binarios de producción más que ese struct.",
+  "next": "Perfilado del panorama en EM250 físico (o GL/SDL real vía CI de eva220/suit125 con fixtures que ejerciten más frames de cámara); sólo con ese coste confirmado implementar la alternativa §5.1 paso 3-7 (dibujo por capas con offsets de textura, o actualización parcial de filas) manteniendo la ruta actual para el caso de mezcla de biomas (el blend por byte lerp no es sustituible por alpha compositing sin diferencia visual). Complementar con §5.2 (panorama App) si el mismo patrón aparece allí. Medición física EM250 pendiente en general.",
+  "changes": [
+    "rounds/000227-journey-panorama-cost.json",
+    "src/build_identity.hpp",
+    "src/journey_background.hpp",
+    "src/journey_diagnostics.hpp",
+    "src/journey_host.hpp",
+    "tests/panorama227_tests.cpp",
+    "tools/check-travel227.py",
+    "cierres/RONDA-227.md",
+    "reference/active-version.json",
+    "README.md",
+    ".github/workflows/build-release.yml"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "travel227-focused",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-travel227.py",
+          "focused"
+        ],
+        "expect": "TRAVEL227_FOCUSED_PASS",
+        "timeout": 600
+      },
+      {
+        "name": "travel227-cpu",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-travel227.py",
+          "native"
+        ],
+        "expect": "TRAVEL227_NATIVE_PASS",
+        "timeout": 3600
+      }
+    ]
+  }
+}

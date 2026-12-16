@@ -1,0 +1,45 @@
+{
+  "id": "228",
+  "tag": "ronda-228",
+  "closure": "cierres/RONDA-228.md",
+  "shared_owners": true,
+  "planning_note": "Continuación de aves55 §P01 (ESTADO-IMPLEMENTACION-Y-CONTINUIDAD-216.md, apartado8: 'Para aves, inspeccionar sail.hpp::Habitat::{bind,near,crown}, landingFor, cruiseFloor, sail_state.hpp y sus reseteos'). Ronda-226 cerró bind/crown; aquí se audita el resto del pipeline de consumidores con verificación diferencial brute-force: near() (multiplicidad envuelta + candidatos espurios), perchValid() (contrato exacto), landingFor() (feasibilidad/exclusiones/puntuación) y cruiseFloor(), además del install() de jardines que 226 dejó sin test dedicado. Resultado: cero divergencias; semántica preservada; ninguna fórmula de aves alterada. El corpus de equivalencia 1.6.7 (reference/sails-1.6.7/) sigue no versionado (sólo report.json) — la equivalencia byte contra el original NO es verificable en este host.",
+  "changed": "Tests exclusivamente (tests/sail228_tests.cpp, 483 checks): fixtures LCG deterministas e independientes; referencias brute-force propias en el test (near por fuerza bruta con multiplicidad; landingFor/cruiseFloor por evaluación exhaustiva de candidatos; perchValid por predicado directo). Cero cambios de comportamiento en src/.",
+  "not_tested": "EM250/GMA950 físico, FPS/GPU, i686 físico, SDL/GL real de la App completa en este host, equivalencia exacta contra el corpus original 1.6.7 de aves (no versionado), comportamiento de step()/ciclos completos y SAILS14 (ya validados en rondas previas), aves en runtime real.",
+  "risks": "Ninguno: no se toca src/. El test fija la semántica actual (incluidos los duplicados envueltos de near() sólo cuando 2r+1>cols — documentado e intencional para la lógica de wrapping; innecesario en mundo ≥32 columnas para ranges ≤140). Si una futura optimización elimina los duplicados, el check s1 lo delatará y requerirá actualización consciente del contrato.",
+  "next": "Perfilado del panorama en EM250 físico para decidir §5.1 pasos 3-7 (con la telemetría de ronda-227) o §5.2 (panorama App); verificación i686 en entorno con multilib; adquisición del corpus 1.6.7 de aves para equivalencia byte; medición física general EM250. Decisiones de producto pendientes (autoguardar cancel/arrival, cofre de créditos desconocidos) siguen aplazadas al usuario.",
+  "changes": [
+    "rounds/000228-aves55-consumers-audit.json",
+    "tests/sail228_tests.cpp",
+    "tools/check-travel228.py",
+    "cierres/RONDA-228.md",
+    "README.md",
+    "reference/active-version.json",
+    "src/build_identity.hpp",
+    ".github/workflows/build-release.yml"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "travel228-focused",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-travel228.py",
+          "focused"
+        ],
+        "expect": "TRAVEL228_FOCUSED_PASS",
+        "timeout": 600
+      },
+      {
+        "name": "travel228-cpu",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-travel228.py",
+          "native"
+        ],
+        "expect": "TRAVEL228_NATIVE_PASS",
+        "timeout": 3600
+      }
+    ]
+  }
+}
