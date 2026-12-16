@@ -1,0 +1,34 @@
+{
+  "id": "239",
+  "tag": "ronda-239 (release v0.238.1)",
+  "closure": "release v0.238.1: merge a main vía PR y tag v0.238.1. La release incluye además el pin build-release a ubuntu-24.04 (glibc 2.39) con gate CI que aborta si un símbolo GLIBC del binario exige > 2.41, y el bump a 0.238.1.",
+  "shared_owners": true,
+  "planning_note": "Orden del usuario (2026-12-16): «contenido — revisión del port contra la referencia 1.8.1 e implementación de una pieza concreta que tú indiques». Pieza elegida: licencia y atribución del árbol 1.8.1 — el port no tenía LICENSE y el README sólo decía que los recursos conservan su procedencia. La única pieza sustancial de 1.8.x que no es audio ni tooling: el cambio añade LICENSE MIT en la raíz (verbatim del tag v1.8.1, commit 4605987be79c2310478f4210b800c3429ff92702, SHA-256 72d0a85480443253624d1e4a9a8028f182c7ddafea907568a7d11a32516b1e65), la misma copia como snapshot en reference/base181-source235/LICENSE (byte-idéntica), docs/AUDIO-CREDITS.md verbatim del tag (SHA-256 6fc00de2290d0ee60ee089b26685537f1a6d9485bbc36b56a9d6a19e9fb5cade) con la atribución CC-BY 4.0 obligatoria de windPass (para cuando exista la ronda de audio), y una sección «Licencias» en README que deja claro que el port NO incluye todavía los assets de audio de 1.8.x y que los assets de terceros no cambian a MIT. texts.js permanece idéntico a 1.7.57 (verificado en ronda-235); sin cambios de simulación, render, formato de partidas ni código de juego. El workflow SDL Tests ejecuta además los contratos estáticos de esta ronda (paso license239) tras travel238.",
+  "changed": "Licencia y atribución 1.8.1 en el port: LICENSE MIT en raíz + snapshot reference/base181-source235/{LICENSE,docs/AUDIO-CREDITS.md} (verbatim del tag v1.8.1) + sección «Licencias» en README. Sin código de juego.",
+  "not_tested": "Sin ejecución de juego (no hay cambios de código). Verificación: hashes byte-idénticos contra el tag v1.8.1 obtenido por codeload (2026-12-16), checker estático (LICENSE presente y byte-idéntica; atribución windPass presente; README con sección Licencias; árbol limpio fuera del allowlist). El audio NO está portado: ningún claim sobre su funcionamiento o licencia en el binario. El paso CI es estático; no compila ni ejecuta binarios.",
+  "risks": "Ninguno funcional. Riesgo legal residual: el port distribuye MIT para el código pero los fixtures de reference/ (corpus 1.6.7/1.7.x/1.8.1) y los media de terceros conservan sus propios términos — la sección Licencias del README lo deja explícito; la distribución futura de audio debe conservar AUDIO-CREDITS.md (windPass, CC-BY 4.0).",
+  "next": "Ronda propia para el contenido de 1.8.x (audio CC0/CC-BY, 13 MIDI, spessasynth/SF3; exige portar el pipeline o los assets con atribución windPass). Merge/tag/release sólo con orden expresa.",
+  "changes": [
+    ".github/workflows/sdl-tests.yml",
+    "rounds/000239-license-attribution.json",
+    "tools/check-license239.py",
+    "LICENSE",
+    "reference/base181-source235/LICENSE",
+    "reference/base181-source235/docs/AUDIO-CREDITS.md",
+    "README.md"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "license239-focused",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-license239.py",
+          "focused"
+        ],
+        "expect": "LICENSE239_FOCUSED_PASS",
+        "timeout": 300
+      }
+    ]
+  }
+}
