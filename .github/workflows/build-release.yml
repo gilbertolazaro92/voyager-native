@@ -64,7 +64,7 @@ jobs:
             cp jugar.sh "dist/${STAGE}/"
             chmod 755 "dist/${STAGE}/jugar.sh"
             printf '%s\n' \
-              "Voyager Native — port parcial en progreso (no es la versión 1.7.57 original completa)." \
+              "Voyager Native — port parcial en progreso (no es la versión 1.8.1 original completa)." \
               "" \
               "Ejecutar: ./jugar.sh   (o ./bin/voyager-native-<arquitectura>)" \
               "Requisitos en tiempo de ejecución (Debian/Ubuntu):" \

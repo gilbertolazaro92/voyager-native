@@ -41,6 +41,8 @@ private:
   bool nameNow=controller_->journey().modal()=="name";if(nameNow&&!nameWasOpen_)selected_=0;nameWasOpen_=nameNow;if(!nameNow)nameDraft_.reset();
   if(controller_->journey().modal()!="passcode")gateChoice_=false;
   if(controller_->journey().modal()!="recycle")exchangeOne_=false;
+  const bool warpPhase=controller_->view().phase==Journey::Phase::Transit||controller_->view().phase==Journey::Phase::Arrival;
+  if(warpPhase){panelFocus_=false;cargoOpen_=false;}
   if(controller_->view().phase!=Journey::Phase::Flight&&controller_->view().phase!=Journey::Phase::Station&&controller_->view().phase!=Journey::Phase::Return)cargoOpen_=false;
   if(!controller_->journey().cargoPanelReady())cargoOpen_=false;
   if(survey_.open&&!JourneyHabitatSurvey::available(controller_->journey())){survey_.close();panelFocus_=false;}
@@ -210,7 +212,7 @@ public:
  const Controller&controller()const{return *controller_;}
  Panel panel()const{auto out=Panel::project(*controller_,revision_,released_,panelFocus_,confirming_,selected_,width_,height_,cargoOpen_,cargoHold_,cargoSlot_,cargoQty_,library_,bodyTarget_,gear_,atlas_,exchangeOne_,orbitMap_,returnBook_,survey_,nameDraft_?&*nameDraft_:nullptr,cargoActions_,tradeRow_,benchRow_,benchSoil_,benchNotice_,benchReceipt_);if(out.modal=="passcode"){const auto&d=*controller_->journey().surface().roomGate();if(!d.result.empty())out.selected=size_t(d.focus);else if(!gateChoice_)out.selected=out.buttons.size();}out.layout.zoom=zoom_;return out;}
  void worldZoom(int percent){zoom_=std::clamp(percent,75,180)/100.;}
- void experimental(){pause(false);panelFocus_=true;selected_=0;}
+ void experimental(){pause(false);const auto phase=controller_->view().phase;if(phase==Journey::Phase::Transit||phase==Journey::Phase::Arrival)return;panelFocus_=true;selected_=0;}
  // These are host events, not queued gameplay commands. No focus toggling hack
  // is used to handle a controller hotplug or a world/panel context switch.
  void focus(bool value){bump();if(controller_->view().focused==value)controller_->releaseInput();else controller_->focus(value);sync();release();}
@@ -440,28 +442,26 @@ public:
   if(tabEdge&&view.modal=="systems")return perform({Panel::Kind::Game,"",true,Controller::Action::SystemsClose},Controller::Fault::None);
   if(tabEdge){controller_->releaseInput();panelFocus_=!panelFocus_;selected_=0;sync();release();return {Kind::Interface};}
   if(saveEdge)return perform({Panel::Kind::Checkpoint,"",true},Controller::Fault::None);
-  // Transito/llegada (ronda-234): Enter/A/Espacio o un clic en la tarjeta
-  // guardan (si hace falta; CancelTransit/AcceptArrival autoguardan en la
-  // frontera) y ejecutan la UNICA accion del mensaje, sin abrir el panel ni la
-  // lista experimental. El cruce sigue exigiendo disco confirmado; un fallo de
-  // guardado nunca transfiere los propietarios.
-  const bool routeCardPhase=view.state.phase==Journey::Phase::Arrival||view.state.phase==Journey::Phase::Transit;
-  if(routeCardPhase&&!view.state.paused&&!view.state.blocked&&!panelFocus_&&!cargoOpen_&&view.modal!="systems"&&!confirming_&&bodyTarget_.empty()){
-   bool onCard=false;
-   if(click&&m.present){auto pt=view.layout.point(m.x,m.y);onCard=pt&&pt->first>=254&&pt->first<708&&pt->second>=158&&pt->second<460;}
-   if(choose||onCard){
-    const bool arrival=view.state.phase==Journey::Phase::Arrival;
-    if(view.state.dirty){
-     try{auto saved=controller_->checkpoint(Controller::Fault::None);sync();
-      if(saved.code!=Controller::Code::Saved){release();Outcome out;out.kind=Kind::Interface;out.result=std::move(saved);return out;}
-      controller_->neutralInterface(); // checkpoint fenced the input; re-arm so the boundary action below is not InputFenced
-     }catch(const std::exception&e){sync();release();Outcome out;out.kind=Kind::Failure;out.result.code=Controller::Code::Refused;out.result.message=e.what();return out;}
-    }
-    Panel::Button accept{Panel::Kind::Game,arrival?"Aceptar llegada":"Cancelar transito",true,arrival?Controller::Action::AcceptArrival:Controller::Action::CancelTransit};
+  //238 ddc/xdc flow: no TRANSITO LOCAL card, no cancel. The warp plays as a
+  //full-screen scene; the leg advances on its own clock, Esc still pauses.
+  if(view.state.phase==Journey::Phase::Transit||view.state.phase==Journey::Phase::Arrival){
+   if(pauseEdge)return perform({view.state.paused?Panel::Kind::Resume:Panel::Kind::Pause,"",true},Controller::Fault::None);
+   if(saveEdge)return perform({Panel::Kind::Checkpoint,"",true},Controller::Fault::None);
+   if(view.state.paused||view.state.blocked)return {Kind::Fenced};
+   if(view.state.phase==Journey::Phase::Arrival){
+    //238 xdc: auto-accept at the scene boundary. The synthetic button is never
+    //projected or painted (Panel::Kind::Game + AcceptArrival); perform() turns it
+    //into an ordinary boundary command (checkpoint first when dirty), never a panel.
+    Panel::Button accept{Panel::Kind::Game,"Aceptar llegada",true,Controller::Action::AcceptArrival};
     return perform(accept,Controller::Fault::None);
    }
+   //238 xdc: input is deliberately inert — zero axes/buttons. The leg
+   //advances on the model clock alone; any deflected axis would never arm
+   //the sampler (ReleaseRequired) and would stall the auto-driven warp.
+   JourneyInput::Frame input{controller_->view().generation,f.dt,0,0,false,false};
+   try{auto result=controller_->frame(input);sync();return {Kind::Model,std::move(result)};}
+   catch(const std::exception&e){controller_->releaseInput();sync();release();Outcome out;out.kind=Kind::Failure;out.result.code=Controller::Code::Refused;out.result.message=e.what();return out;}
   }
-
   const bool overPanel=view.visible()&&m.present&&view.layout.panel(m.x,m.y);
   if(overPanel&&(m.left||m.right||m.wheel)){
    if(m.wheel)moveSelection(-m.wheel,view);

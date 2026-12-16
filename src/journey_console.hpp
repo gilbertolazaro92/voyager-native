@@ -21,14 +21,12 @@ struct JourneyConsole {
    label(t,"Espera la orbita",x+7,y+114,w-14,I::type);
    label(t,p.state.paused?"PAUSA":p.panelFocus?"Acciones fijas":"Pausa > Experimental",x+7,y+132,w-14,I::dim);
   }else{
-   // Mensaje minimo para transito/llegada: una unica opcion pulsable (la frontera).
-   // Nada de la lista de acciones experimentales; el mundo sigue avanzando.
-   const bool arrival=d.arrival;
+   //238 xdc: warp a pantalla completa, avanza con el reloj del modelo y no
+   //tiene boton. Esta rama queda como defensiva: route.active ya solo se
+   //publica para el regreso local (238); nunca pinta una accion inexistente.
    I::gauge(r,x+7,y+85,w-14,fraction(d),I::mint,5);
-   label(t,arrival?(std::to_string(int(std::round(100*fraction(d))))+"% / LISTA PARA ACEPTAR"):(std::to_string(int(std::round(100*fraction(d))))+"% / "+remaining(d)),x+7,y+94,w-14,I::mint);
-   I::action(r,x+7,y+106,w-14,20,false);
-   label(t,arrival?"ACEPTAR LLEGADA":"CANCELAR TRANSITO",x+13,y+111,w-26,I::sun);
-   label(t,"Enter / A o clic (autoguarda)",x+7,y+128,w-14,I::dim);
+   label(t,d.arrival?"LLEGADA":"TRANSITO",x+7,y+94,w-14,I::mint);
+   label(t,"El viaje avanza solo",x+7,y+111,w-14,I::dim);
   }
  }
  template<class R,class T>static void backdrop(const P&p,R r,T t){if(!p.route.active)return;r(0,0,480,270,I::night);if(!p.actionSheet())routeCard(p,false,r,t);}
@@ -38,7 +36,7 @@ struct JourneyConsole {
   if(p.route.active)routeCard(p,true,r,t);
   else{I::plate(r,4,32,115,151,I::caseInk,I::seam);label(t,"EXPEDICION",11,40,101,I::warm);label(t,p.title,11,59,101);label(t,p.location,11,76,101,I::mint);label(t,p.state.blocked?"GUARDADO BLOQUEADO":p.state.dirty?"CAMBIOS LOCALES":"SIN CAMBIO LOCAL",11,97,101,I::dim);label(t,"Fuel "+std::to_string(int(p.shipFuel)),11,116,101);label(t,"Jet "+std::to_string(int(p.jetFuel)),11,133,101);label(t,p.credits?std::to_string(*p.credits)+" CR":"CR / --",11,150,101,I::sun);}
   I::plate(r,362,32,114,70,I::caseInk,I::seam);label(t,"CONTROL PC",369,40,100,I::warm);label(t,"Arriba/abajo",369,57,100);label(t,"Enter / A",369,71,100);label(t,"Raton elige",369,85,100,I::dim);
-  if(p.route.active){label(t,p.route.arrival?"Enter/A guarda y acepta":p.route.returning?"Regreso local":"Cancelar",369,119,100,I::mint);label(t,p.route.arrival?"Aqui mismo":p.route.returning?"hasta la orbita":"autoguarda y vuelve",369,133,100,I::dim);}
+  if(p.route.active){label(t,"Regreso local",369,119,100,I::mint);label(t,"hasta la orbita",369,133,100,I::dim);}
   // Replace pause-specific footer: opening this menu never toggles paused.
   r(0,236,480,34,I::night);
   if(p.selected<p.buttons.size())label(t,p.buttons[p.selected].label,8,238,464);
