@@ -85,8 +85,17 @@ jobs:
       # Ronda-238: contratos del viaje pantalla completa (CPU, sin SDL/GL).
       # Compila journey80 + travel221/223/229/journey79 y comprueba además
       # los contratos estáticos 238 (panel/hoja no visibles en Transit/Arrival).
+      # Si falla, publica la cola del log como ::error:: legible vía API.
       - name: Run travel238 CPU contracts (round-238)
-        run: python3 tools/check-travel238.py native
+        run: |
+          set +e
+          TRAVEL238_SCRATCH=/tmp/travel238-scratch python3 tools/check-travel238.py native >/tmp/travel238.log 2>&1
+          code=$?
+          cat /tmp/travel238.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-travel238.py,title=travel238 falló::$(tail -c 1500 /tmp/travel238.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
       - name: Run suit125_sdl_tests (regression)
         env:
           SDL_VIDEODRIVER: x11
