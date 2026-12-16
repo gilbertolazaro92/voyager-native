@@ -81,11 +81,6 @@ jobs:
             exit $code
           fi
 
-      - name: Run sails_tests (aves55 1.6.7 corpus byte)
-        run: |
-          g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/sails_tests.cpp -o sails233_tests -lz
-          if ! ./sails233_tests; then echo "::error::sails_tests failed"; exit 1; fi
-
       # Ronda-238: contratos del viaje pantalla completa (CPU, sin SDL/GL).
       # Compila journey80 + travel221/223/229/journey79 y comprueba además
       # los contratos estáticos 238 (panel/hoja no visibles en Transit/Arrival).
@@ -100,6 +95,11 @@ jobs:
             echo "::error file=tools/check-travel238.py,title=travel238 falló::$(tail -c 1500 /tmp/travel238.log | tr '\n' ' ' | tr '%' '_')"
             exit $code
           fi
+
+      - name: Run sails_tests (aves55 1.6.7 corpus byte)
+        run: |
+          g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/sails_tests.cpp -o sails233_tests -lz
+          if ! ./sails233_tests; then echo "::error::sails_tests failed"; exit 1; fi
       - name: Run suit125_sdl_tests (regression)
         env:
           SDL_VIDEODRIVER: x11
