@@ -1,17 +1,17 @@
 {
   "version": "1.7.57",
   "source_directory": "reference/base1757-source205",
-  "port_source_version": "0.231.0",
+  "port_source_version": "0.232.0",
   "source_drive_id": "1npXS90-ygSE0r_4t2JHBq5Nj9UbkYbK2",
   "source_archive": "VOYAGER_1.7.57_proyecto.zip",
   "source_sha256": "22360d2b172b26e5e296a8dd86c45a9537ad03b62e878d85f45d24e1dd09af20",
-  "scope": "GUIDE_1_7_57_PARTIAL_NATIVE_231_CLASSIC_PANORAMA_STATS",
+  "scope": "GUIDE_1_7_57_PARTIAL_NATIVE_232_CLASSIC_PANORAMA_CIRCULAR",
   "technical_notes": "ESTADO-IMPLEMENTACION-Y-CONTINUIDAD-216.md",
   "guide_plan": "PLAN-1x1-1.7.57.md",
   "code_baseline_commit": "a4fb3cfc8b82ad2413aa914bde08221f2beed7bd",
   "code_baseline_tag": "ronda-216",
   "documentation_edition": "216-medidas-em250-2",
-  "current_priority": "ronda-231: Fase1 §5.2 pasos 1-2, instrumentación de la recomposición del panorama clásico (atribución Same/ShiftOnly/Different, bytes y coste CPU; sin cambio de ruta). Pendiente: decisión de implementación §5.2 con datos (ruta GL / composición parcial / nada); medición física EM250; corpus aves55 1.6.7.",
+  "current_priority": "ronda-232: Fase1 §5.2 composición circular byte-exacta del panorama clásico (extensión cíclica por capa; extensión construida sólo cuando cambia banda o ancho interno; contadores en PANORAMA_EXT_BUILDS). Médida física EM250 pendiente; corpus aves55 1.6.7 pendiente; doc de estado actualizado en la ronda-233 (mini-ronda documental).",
   "resolutions": [
     {
       "id": 3,
@@ -55,5 +55,5 @@
     "new_p0_p1_optimizations_completed": false,
     "implementation_requested_by_this_maintenance": false
   },
-  "historical_metadata": "Git:ronda-231:reference/active-version.json"
+  "historical_metadata": "Git:ronda-232:reference/active-version.json"
 }

@@ -1,0 +1,49 @@
+{
+  "id": "232",
+  "tag": "ronda-232",
+  "closure": "cierres/RONDA-232.md",
+  "shared_owners": true,
+  "planning_note": "Fase1 §5.2 — implementación (decisión del usuario 2026-12-16 tras la instrumentación de 231: composición circular/parcial en CPU, byte-equivalente, sin tocar blend ni GL). Por capa se conserva una extensión cíclica ext[i]=src[i mod w], construida sólo si cambia la banda o el ancho interno; la composición es una copia lineal contigua que sustituye al bucle wrapi por segmentos (mismo resultado incluido premultiplicación y pila de capas). Oráculo byte-exacto: tests/panorama232_tests.cpp.",
+  "changed": "§5.2 composición circular byte-exacta del panorama clásico; cero cambio visual; fuentes 0.232.0.",
+  "not_tested": "EM250/GMA950 físico, FPS/GPU; no se mide aquí el ahorro real (los contadores PANORAMA_* permiten atribuirlo; la decisión de validar en hardware sigue abierta). A/B GL innecesario: no hay cambio de ruta GL; la igualdad es CPU contra el bucle histórico.",
+  "risks": "Coste de memoria extra: ext por capa por frame (w+vw)*160*4 B; peor caso ~3.3 MB por frame ×2 frames (~6.6 MB) en mundos anchos; aceptable. ext se reconstruye si la banda cambia (puntero de datos) o vw cambia; band identity estable mientras esté cacheada. Resultado byte a byte idéntico verificado por oráculo CPU; premultiplicación intacta.",
+  "next": "Medición física EM250 (§7.3); decidir §5.2 final con PANORAMA_*/EXT_BUILDS en escenario real; corpus aves55 1.6.7; doc de estado (ronda-233 documental); merge/release sólo con orden.",
+  "changes": [
+    "rounds/000232-classic-panorama-circular.json",
+    "src/classic_panorama_circular.hpp",
+    "src/classic_panorama_key.hpp",
+    "src/visual_renderer.hpp",
+    "src/main.cpp",
+    "tests/panorama232_tests.cpp",
+    "tools/check-travel232.py",
+    "cierres/RONDA-232.md",
+    "reference/active-version.json",
+    "src/build_identity.hpp",
+    "README.md",
+    ".github/workflows/build-release.yml"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "travel232-focused",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-travel232.py",
+          "focused"
+        ],
+        "expect": "TRAVEL232_FOCUSED_PASS",
+        "timeout": 600
+      },
+      {
+        "name": "travel232-native",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-travel232.py",
+          "native"
+        ],
+        "expect": "TRAVEL232_NATIVE_PASS",
+        "timeout": 3600
+      }
+    ]
+  }
+}
