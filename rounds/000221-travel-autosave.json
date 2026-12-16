@@ -1,0 +1,50 @@
+{
+  "id": "221",
+  "tag": "ronda-221",
+  "closure": "cierres/RONDA-221.md",
+  "shared_owners": true,
+  "planning_note": "Petición explícita del usuario (2026-12-15): viajar a otro cuerpo NO fortaleza exigía guardar a mano antes — el botón VIAJAR salía deshabilitado ('Guarda fuera de la carta antes de viajar'). Causa: execute(BeginTransit) sobre sesión sucia rechazaba con NeedsCheckpoint (transition()); los paneles derivaban enabled de !out.state.dirty. Fix: auto-guardado ANTES del salto dentro de transition() SOLO para Action::BeginTransit — checkpoint(Fault::None) y exigencia de durabilidad Confirmed; si queda Uncertain, rechaza con NeedsCheckpoint sin tocar bytes. El fallo inyectado por el llamador llega a la frontera del viaje, no al autoguardado. Rechazos previos (órbita/destino/modal/suitable) son anteriores a transition() ⇒ no publican ni consumen la sesión sucia. BeginTransit conserva semántica boundary (decode→op→save con token esperado). AcceptArrival/CancelTransit/AcceptDeparture/DockAgain/Jump conservan NeedsCheckpoint si sucio. UI: botón VIAJAR, 'Viaje natural' (Flight/Return), botones de astillero y OrbitAccept (por reúso del offer base) ya no exigen !dirty; aviso orbital dice que el viaje guarda antes de partir; guía HUD de órbita ya no exige F5 previo. journey79 actualizado (NeedsCheckpoint→autoguardado con BeforeRename sobre sucio); journey80: botón habilitado en sucio (no concluyente en este host: falla en la misma aserción de arranque en baseline y ronda, rojo pre-existente). ::tool calificado en journey79 (ambigüedad namespace vy::tool con gcc-12). Fuentes 0.221.0.",
+  "changed": "Viaje natural/astillero autoguarda antes de partir; VIAJAR habilitado con cambios sin guardar (si el destino es válido); tests/docs 0.221.0.",
+  "not_tested": "EM250/GMA950 físico, FPS/GPU, i686 físico, paridad física, sonido/mando físicos, campaña web, ejecución del juego, SDL/GL real del Host completo. Rama Uncertain del AUTOGUARDADO no inyectable en unit tests (checkpoint interno usa Fault::None); guard conservador verificado por lectura. JOURNEY80 no concluyente en este host (rojo pre-existente idéntico en baseline). UI habilitada no ejecutada visualmente.",
+  "risks": "El autoguardado publica en disco el estado previo al salto; si la frontera falla al publicar, disco conserva las partidas autoguardadas (nunca bytes locales perdidos; temp limpiado por save() al fallar). CancelTransit tras autoguardado devuelve al pre-partida conservando bytes. Uncertainty rechaza sin destruir nada; reintento parte limpio. Ningún rechazo publica (todo rechazo es previo a transition()).",
+  "next": "Verificar JOURNEY80 en entorno SDL/GL; decisión del usuario sobre autoguardar cancel/arrival (NO en esta ronda); P1 restante (§5.1 panorama Journey por capas; §5.3 llamas; medición física EM250) o solar56App/aves55. Preservar 3 resoluciones/defaults/partidas/F0-fortalezas-oleadas aplazadas.",
+  "changes": [
+    "rounds/000221-travel-autosave.json",
+    "src/journey_controller.hpp",
+    "src/journey_panel.hpp",
+    "src/journey_visual.hpp",
+    "src/build_identity.hpp",
+    "tests/journey79_tests.cpp",
+    "tests/journey80_tests.cpp",
+    "tests/travel221_tests.cpp",
+    "tools/check-travel221.py",
+    "cierres/RONDA-221.md",
+    "reference/active-version.json",
+    "README.md",
+    ".github/workflows/build-release.yml"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "travel221-focused",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-travel221.py",
+          "focused"
+        ],
+        "expect": "TRAVEL221_FOCUSED_PASS",
+        "timeout": 600
+      },
+      {
+        "name": "travel221-cpu",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-travel221.py",
+          "native"
+        ],
+        "expect": "TRAVEL221_NATIVE_PASS",
+        "timeout": 3600
+      }
+    ]
+  }
+}

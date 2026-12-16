@@ -440,6 +440,24 @@ public:
   if(tabEdge&&view.modal=="systems")return perform({Panel::Kind::Game,"",true,Controller::Action::SystemsClose},Controller::Fault::None);
   if(tabEdge){controller_->releaseInput();panelFocus_=!panelFocus_;selected_=0;sync();release();return {Kind::Interface};}
   if(saveEdge)return perform({Panel::Kind::Checkpoint,"",true},Controller::Fault::None);
+  // Llegada: Enter/A/Espacio o un clic en la tarjeta LLEGADA guarda (si hace
+  // falta) y acepta directamente, sin abrir el panel experimental. La
+  // aceptacion sigue exigiendo una llegada confirmada en disco; un fallo de
+  // guardado nunca transfiere los propietarios.
+  if(view.state.phase==Journey::Phase::Arrival&&!view.state.paused&&!view.state.blocked&&!panelFocus_&&!cargoOpen_&&view.modal!="systems"&&!confirming_&&bodyTarget_.empty()){
+   bool onCard=false;
+   if(click&&m.present){auto pt=view.layout.point(m.x,m.y);onCard=pt&&pt->first>=254&&pt->first<708&&pt->second>=158&&pt->second<460;}
+   if(choose||onCard){
+    if(view.state.dirty){
+     try{auto saved=controller_->checkpoint(Controller::Fault::None);sync();
+      if(saved.code!=Controller::Code::Saved){release();Outcome out;out.kind=Kind::Interface;out.result=std::move(saved);return out;}
+      controller_->neutralInterface(); // checkpoint fenced the input; re-arm so the AcceptArrival below is not InputFenced
+     }catch(const std::exception&e){sync();release();Outcome out;out.kind=Kind::Failure;out.result.code=Controller::Code::Refused;out.result.message=e.what();return out;}
+    }
+    Panel::Button accept{Panel::Kind::Game,"Aceptar llegada",true,Controller::Action::AcceptArrival};
+    return perform(accept,Controller::Fault::None);
+   }
+  }
 
   const bool overPanel=view.visible()&&m.present&&view.layout.panel(m.x,m.y);
   if(overPanel&&(m.left||m.right||m.wheel)){

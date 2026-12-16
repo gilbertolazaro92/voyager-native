@@ -8,10 +8,23 @@
 #include "sail_art.hpp"
 #include "combat_art.hpp"
 #include "flora_spatial_index.hpp"
+#include <array>
+#include <algorithm>
 namespace vy::expedition {
 //083 Presentation only. No scene/controller mutation, clock, GL object or resource owner.
 struct JourneyVisual {
  FloraSpatialIndex treeIndex207,plantIndex207;
+ //217/218: claves de presentación de tamaño fijo (antes std::vector<double>
+ // temporal por llamada). Mismos campos, orden y comparación exacta; cero heap.
+ struct FixedKey{
+  static constexpr size_t Max=64;
+  std::array<double,Max> v{};uint8_t n=0;bool overflow=false;
+  void push(double d){if(n<Max)v[n++]=d;else overflow=true;}
+  // Overflow => nunca igual: el peor caso es reconstruir, nunca confundir claves.
+  bool same(const FixedKey&o)const{return !overflow&&!o.overflow&&n==o.n&&std::equal(v.begin(),v.begin()+n,o.v.begin());}
+ };
+ uint64_t articulatedBuilds=0,articulatedHits=0,shipImageBuilds=0,shipImageHits=0,evaBuilds=0,evaHits=0;
+ ship::flight_art::ArtStats artStats{};
  struct Camera {
   double x=0,y=0,width=0;
   std::pair<double,double> point(double wx,double wy)const{return {337+wrapDelta(x,wx,width),wy-y};}
@@ -119,17 +132,17 @@ struct JourneyVisual {
   //124 Fluids/frost now belong to the native Host surface-FX passes, never two overlays.
  }
  ship::CabinCompositor cabin;Sprite vessel,actor;
- std::vector<double>shipKey;std::vector<double>actorKey;
+ FixedKey shipKey,actorKey;
  void shipImage(const ship::GroundPose&p,const ship::CabinPose&c,double ramp,bool supports){
   const Raster&body=cabin.get(c);
-  std::vector<double>key{double(cabin.revision),p.legL,p.legR,p.anchorL,p.anchorR,ramp,double(supports)};
-  if(supports)for(const auto&point:p.deck){key.push_back(point[0]);key.push_back(point[1]);}
-  if(key==shipKey)return;
+  FixedKey key;key.push(double(cabin.revision));key.push(p.legL);key.push(p.legR);key.push(p.anchorL);key.push(p.anchorR);key.push(ramp);key.push(double(supports));
+  if(supports)for(const auto&point:p.deck){key.push(point[0]);key.push(point[1]);}
+  if(key.same(shipKey)){++shipImageHits;return;}
   // Ground renderer is reused unchanged; flight uses the native hull/cabin only,
   // not a fabricated landing pose. Full original articulated flight art remains pending.
   if(supports)vessel.set(ship::render(p,false,320,320,140,128,1,true,&body,ramp));
   else{startup::Canvas image(320,320);image.image(body,14,9);vessel.set(std::move(image.r));}
-  shipKey=std::move(key);
+  shipKey=key;++shipImageBuilds;
  }
  //095 Cache only derived presentation. Exact same pose reuses raster and spans;
  // time participates only while dynamic flames/RCS/compression buzz can change.
@@ -137,11 +150,12 @@ struct JourneyVisual {
   const auto&body=cabin.get(p.cabin,false);
   (void)body;
   bool moving=p.left>=.035||p.right>=.035||std::abs(p.rcs)>.06||p.engine>.74;
-  std::vector<double>key{-95,double(cabin.revision),moving?p.time:0.,p.gear,p.compression,p.engine,p.left,p.right,p.altitude,p.vx,p.rcs,p.tilt,p.ramp,p.legL,p.legR,p.anchorL,p.anchorR,double(p.deck)};
-  if(p.deck)for(auto&q:p.points){key.push_back(q[0]);key.push_back(q[1]);}
-  if(key==shipKey)return;
-  auto image=ship::flight_art::render(p,cabin);
-  vessel.set(std::move(image));shipKey.swap(key);
+  FixedKey key;key.push(-95);key.push(double(cabin.revision));key.push(moving?p.time:0.);key.push(p.gear);key.push(p.compression);key.push(p.engine);key.push(p.left);key.push(p.right);key.push(p.altitude);key.push(p.vx);key.push(p.rcs);key.push(p.tilt);key.push(p.ramp);key.push(p.legL);key.push(p.legR);key.push(p.anchorL);key.push(p.anchorR);key.push(double(p.deck));
+  if(p.deck)for(auto&q:p.points){key.push(q[0]);key.push(q[1]);}
+  if(key.same(shipKey)){++articulatedHits;return;}
+  ++articulatedBuilds;
+  auto image=ship::flight_art::render(p,cabin,&artStats);
+  vessel.set(std::move(image));shipKey=key;
  }
  void flightImage(const SurfaceFlight&f){articulatedImage(ship::flight_art::pose(f.world(),f.ship()));}
  // Same default-livery renderer at the real D0 berth. No terrain or fabricated ship flight.
@@ -151,8 +165,9 @@ struct JourneyVisual {
   p.cabin={p.time,n("hatch"),n("pilot"),false,false,false};articulatedImage(p);
  }
  void evaImage(const eva::Pose&p){
-  std::vector<double>key{p.time,p.phase,p.walk,p.air,p.fly,p.thrust,p.crouch,p.rise,double(p.direction),double(p.lamp),p.tool,p.stroke,double(p.swim)};if(key==actorKey)return;
-  actor.set(eva::model(p));actorKey=std::move(key);
+  FixedKey key;key.push(p.time);key.push(p.phase);key.push(p.walk);key.push(p.air);key.push(p.fly);key.push(p.thrust);key.push(p.crouch);key.push(p.rise);key.push(double(p.direction));key.push(double(p.lamp));key.push(p.tool);key.push(p.stroke);key.push(double(p.swim));
+  if(key.same(actorKey)){++evaHits;return;}
+  ++evaBuilds;actor.set(eva::model(p));actorKey=key;
  }
  static std::string guidance(const Journey&j,const JourneyPanel&p){
   if(p.confirming)return "Recuperacion: confirma el descarte o cancela para conservar cambios.";
@@ -160,7 +175,7 @@ struct JourneyVisual {
   if(!p.state.focused)return "Sin foco: simulacion detenida. Al volver, suelta botones y ejes.";
   if(p.state.paused)return "Pausa: Esc/Start continua; F5/Y guarda sin reanudar.";
   if(p.modal=="beaconLog")return "Parte de campo: pista hacia un emplazamiento real. E/X/B/Enter cierra; F5 guarda; Esc pausa. Sin transferencia de recursos.";
-  if(p.modal=="name")return "Placa N01: texto o teclado virtual. Enter firma; Tab / X / B cancela. F5 guarda solo el nombre confirmado. No cuesta recursos.";
+  if(p.modal=="name")return "Placa N01: texto o teclado virtual. Enter firma; X / B cancela. F5 guarda solo el nombre confirmado. No cuesta recursos.";
   if(p.modal=="locker")return "Armario N01 local: Dep. deposita desde EVA (E); Ret. retira del armario (A). 1 o pila. Proteger bloquea transferencias. Flechas + Enter/A o raton; E/X cierra. F5 guarda.";
   if(p.modal=="passcode")return "Canal del custodio: una respuesta sin pistas. 1/2/3, raton o flechas + Enter/A. Esc pausa; F5 guarda. La defensa y el reloj esperan.";
   if(p.releaseRequired)return "Suelta teclas, botones y ejes antes de la siguiente accion.";
@@ -170,24 +185,24 @@ struct JourneyVisual {
   if(j.phase()==Journey::Phase::Return){const auto&r=j.returning();
    if(!r.arrived())return "Regreso local al planeta de origen. Sin regeneracion durante el transito.";
    if(r.surfaceActive()&&!r.surface().access().aboard())return r.surface().recovery().phase?"Recuperacion del traje en curso. F5 / Y guarda tambien esta fase.":"A-D / stick: caminar. Espacio / A: saltar. W: jet. C / RB / click: herramienta. Q / B: cambiar. E / X: embarcar cerca de nave. F5 / Y guarda.";
-   if(r.trajectory().ship().seated())return "Aterrizaje completo. E / X: desembarcar. Espacio / A: despegar. Tab / Back: bodega y sistemas. F5 / Y guarda.";
-   return r.trajectory().orbit()?"Orbita actual: guarda con F5 / Y. Tab / Back: naturales pacificos o astillero; Espacio / A aterriza.":"Regreso en nave: Espacio / A aterriza; ejes controlan vuelo. Sin EVA ni saltos. F5 / Y guarda.";
+   if(r.trajectory().ship().seated())return "Aterrizaje completo. E / X: desembarcar. Espacio / A: despegar. Esc pausa > EXPERIMENTAL: bodega. F5 / Y guarda.";
+   return r.trajectory().orbit()?"Orbita actual: guarda con F5 / Y. M: carta orbital; viajar guarda antes de partir. Espacio / A aterriza.":"Regreso en nave: Espacio / A aterriza; ejes controlan vuelo. Sin EVA ni saltos. F5 / Y guarda.";
   }
   if(j.phase()==Journey::Phase::Flight){const auto&f=j.flight();const auto&s=f.ship();
    if(s.mooredWreck)return "Nave inmovilizada: esta importacion no permite embarcar.";
    if(f.surfaceActive()&&s.free())return "A-D / stick: caminar. Espacio / A: salto. W: jet. C / RB / click: herramienta. Q / B: modo. E / X: embarcar. F5 / Y guarda.";
-   if(!f.surfaceActive()&&ship::accessPhase(s.phase))return "Tab / Back: activar EVA inicial completa. El modo anterior sigue disponible sin activarla.";
+   if(!f.surfaceActive()&&ship::accessPhase(s.phase))return "Esc pausa > EXPERIMENTAL: activar EVA inicial completa. El modo anterior sigue disponible sin activarla.";
    if(s.free())return s.canBoard(f.world(),f.passenger())?"E / X: embarcar. EVA libre y mineria aun no estan en este modo.":"Fuera de alcance: importa junto a la nave o usa la demo. No hay teletransporte ni EVA libre.";
    if(s.seated())return "Espacio / A: encender motores. E / X: salir a superficie.";
-   if(s.canNavigate())return p.state.dirty?"Orbita alcanzada: F5 / Y guarda antes de viajar.":"Orbita confirmada: Tab / Back abre panel para elegir el viaje.";
+   if(s.canNavigate())return "Orbita alcanzada: M abre la carta orbital; viajar guarda antes de partir.";
    if(s.phase=="flight")return "W / eje arriba: ascender. A-D / eje horizontal: deriva. Espacio / A: aterrizar.";
    return "Maniobra: "+s.phase+". Espera su final; no se omiten fases.";
   }
   if(j.phase()==Journey::Phase::Transit)return "Transito en curso. El panel permite cancelar tras guardar el estado actual.";
-  if(j.phase()==Journey::Phase::Arrival)return p.state.dirty?"Llegada pendiente: F5 / Y guarda primero.":"Tab / Back: acepta la llegada desde el panel. No vuelvas a importar la partida.";
+  if(j.phase()==Journey::Phase::Arrival)return "Enter / A: guarda y acepta la llegada. F5: solo guarda. No vuelvas a importar la partida.";
   const auto&s=j.station();const auto&v=s.session().yard().visit();
   if(s.holding())return "Espera segura: panel para volver a entrar en esta misma estacion.";
-  if(!p.modal.empty())return "Servicio: "+p.modal+". Tab / Back y Enter / A para elegir; permisos y precios del modelo.";
+  if(!p.modal.empty())return "Servicio: "+p.modal+". Esc pausa > EXPERIMENTAL y Enter / A para elegir; permisos y precios del modelo.";
   if(v.stage=="hold")return "Espacio / A: solicitar captura de la nave.";
   if(v.stage=="berth")return "E / X: salir a cubierta. Espacio / A solicita liberacion cuando proceda.";
   if(v.walk()){auto near=v.near();return near?"E / X: interactuar con "+near->to+". Flechas / eje: caminar.":"Flechas / eje: caminar hasta una puerta o servicio. E / X interactua al acercarte.";}

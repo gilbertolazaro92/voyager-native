@@ -1,0 +1,46 @@
+{
+  "id": "226",
+  "tag": "ronda-226",
+  "closure": "cierres/RONDA-226.md",
+  "shared_owners": true,
+  "planning_note": "aves55 P01 (App y Journey) según la tabla de la tabla7: auditar la caché de copas/columnas frente a la compactación de árboles plantados. Defecto real encontrado: `cultivation::plant()` e `install()` hacen `next = trees; next.erase(remove_if(planted && cut)); next.push_back(...); trees.swap(next)` — tras el swap el vector externo puede conservar el MISMO tamaño con árboles en otros índices. `sail::Habitat::bind()` sólo comprobaba `(trees.size(), p.cols)` y reutilizaba copas y buckets con índices desplazados, atribuyendo geometría de percha de un árbol a otro (aves posan/evalúan con datos stale; fallo silencioso). Fix: huella determinista por puntero de datos del buffer (una copia fresca nunca comparte buffer con el vector vivo del mundo; appends dentro de capacidad se delatan por tamaño; grow/cut en sitio no rebuild). `plant()`/`install()` siguen haciendo swap sobre copia fresca ⇒ base_ cambia en cada plantación ⇒ rebuild garantizado con sizes idénticos. Segundo defecto de la misma auditoría: `crown()` marcaba `ready=true` antes de calcular; una excepción mid-compute dejaba puntos stale marcados ready e impedía reintentar. Ahora calcula en local y publica al final. Validado con el plant() REAL (no replicado) como escenario de compactación + control negativo: el header anterior falla en la aserción de buckets/columnas. Fuentes 0.226.0.",
+  "changed": "Aves55 P01 cerrado con fix mínimo: Habitat::bind revalida (count, cols, fingerprint de buffer) y limpia/recrea copas en rebuild; Habitat::crown calcula en local y publica ready al final. Suite SAIL226 con plant() real (quick negative control contra el header anterior incluido en el cierre).",
+  "not_tested": "EM250/GMA950 físico, FPS/GPU, i686 físico, paridad física, SDL/GL real de la App completa en este host (sin SDL2/GL; CI cubre eva220/suit125). La ruta deaves en runtime no se ejercitó en hardware; cultivation_tests no ejecutable en este host (oráculo reference/cultivation-1.6.7/{planting,growth}.gz no versionado; sólo report.json — limitación pre-existente documentada). Instalación (install(), restauración de jardín) cubierta por el mismo mecanismo de swap pero no por test dedicado (mismo camino de código).",
+  "risks": "El rebuild por plantación/instalación invalida y recrea TODAS las copas cacheadas (coste incremental, nunca en grow/cut por fotograma — eso es el comportamiento previsto para descripciones stale). No se altera ninguna fórmula de aves (selección, orden, puntuación, RNG, persistencia SAILS14, capture()/map de índices). La huella por buffer puede disparar un rebuild extra en solicitudes excepcionales (p. ej., reserve() del vector de árboles por un tercero) — sólo un rebind barato, sin comportamiento incorrecto.",
+  "next": "Decisión del usuario sobre autoguardar cancel/arrival (NO en esta ronda); P1 restante (§5.1 panorama Journey por capas — requiere más perfil; §5.3 punto 4 caché de raíces — la ruta de contacto térmico es rara, no justifica la inversión sin medir; cofre del laboratorio con créditos desconocidos — requiere decisión de diseño del usuario); arco52 (requiere consumidor nativo primero); validación transversal final; verificar i686 en entorno con toolchain. Preservar 3 resoluciones/defaults/partidas/F0-fortalezas-oleadas aplazadas.",
+  "changes": [
+    "rounds/000226-aves55-habitat-rebind.json",
+    "src/build_identity.hpp",
+    "src/sail.hpp",
+    "tests/sail226_tests.cpp",
+    "tools/check-travel226.py",
+    "cierres/RONDA-226.md",
+    "reference/active-version.json",
+    "README.md",
+    ".github/workflows/build-release.yml"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "travel226-focused",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-travel226.py",
+          "focused"
+        ],
+        "expect": "TRAVEL226_FOCUSED_PASS",
+        "timeout": 600
+      },
+      {
+        "name": "travel226-cpu",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-travel226.py",
+          "native"
+        ],
+        "expect": "TRAVEL226_NATIVE_PASS",
+        "timeout": 3600
+      }
+    ]
+  }
+}

@@ -10,6 +10,7 @@
 #include "tree_art.hpp"
 #include "water.hpp"
 #include "surface_state.hpp"
+#include "ambient_window.hpp"
 // Included after Painter: legacy-GL presentation of original 1.6.7 scene assets.
 struct SceneArt {
   int vw = 480, vh = 270;
@@ -34,8 +35,31 @@ struct SceneArt {
   uint64_t age = 0;
   GLuint lavaTexture = 0, lavaGlow = 0;
   GLuint terrainAtlas = 0, blendTexture = 0, evaTexture = 0;
-  std::array<double, 14> evaKey{};
-  bool haveEva = false, evaWetUploaded = false, toolWetUploaded = false;
+  //220 Fase1/§4.1: clave ambiental local acotada; la existencia del puntero ya no
+  // invalida. Misma aritmética que wetTint; sin estado extra; destroy() fuerza re-subida.
+  struct EvaSignature {
+    std::array<double, 14> pose{};
+    double scale = 0, localX = 0, localY = 0;
+    uint64_t window = 0;
+    std::array<double, 14> marks{};
+    uint8_t withMarks = 0;
+    bool operator==(const EvaSignature &o) const {
+      return pose == o.pose && scale == o.scale && localX == o.localX && localY == o.localY &&
+             window == o.window && marks == o.marks && withMarks == o.withMarks;
+    }
+  };
+  struct ToolSignature {
+    int degrees = 0, phase = 0, direction = 1, left = 0, top = 0;
+    uint64_t window = 0;
+    bool operator==(const ToolSignature &o) const {
+      return degrees == o.degrees && phase == o.phase && direction == o.direction &&
+             left == o.left && top == o.top && window == o.window;
+    }
+  };
+  EvaSignature evaSignature_{};
+  ToolSignature toolSignature_{};
+  uint64_t evaHits = 0, evaBuilds = 0, toolHits = 0, toolBuilds = 0;
+  bool haveEva = false;
   static void wetTint(Raster &r, const water::Flow *f, double left, double top, double cx,
                       double cy, int dir = 1, const water::Flow *hot = nullptr) {
     if (!f && !hot)
@@ -82,20 +106,34 @@ struct SceneArt {
       setupTexture(evaTexture, 128, 128);
       ink.boundTexture = 0;
     }
-    if (!haveEva || evaKey != key || wet || hot || marks || evaWetUploaded) {
+    EvaSignature sig;
+    sig.pose = key;
+    sig.scale = scale;
+    sig.withMarks = marks ? 1 : 0;
+    if (marks) {
+      sig.marks = marks->p;
+      sig.localX = x - jr(x - 42 * scale);
+      sig.localY = y - jr(y - 73 * scale);
+    }
+    if (wet || hot)
+      sig.window = vy::ambientWindow(jr(x - 42 * scale), jr(y - 73 * scale), std::max(1, jr(88 * scale)),
+                                     std::max(1, jr(100 * scale)), cx, cy, 1, wet, hot);
+    if (haveEva && sig == evaSignature_) {
+      ++evaHits;
+    } else {
       auto frame = eva::scaled(pose, scale);
       wetTint(frame, wet, jr(x - 42 * scale), jr(y - 73 * scale), cx, cy, 1, hot);
       if (marks)
         scorch::paint(frame, pose, *marks, x - jr(x - 42 * scale), y - jr(y - 73 * scale), scale);
-      evaWetUploaded = wet || hot || marks;
       ink.end();
       glBindTexture(GL_TEXTURE_2D, evaTexture);
       glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, frame.w, frame.h, GL_RGBA, GL_UNSIGNED_BYTE,
                       frame.data.data());
       ink.boundTexture = 0;
-      evaKey = key;
+      evaSignature_ = sig;
       haveEva = true;
       ++evaUploads;
+      ++evaBuilds;
     }
     ink.textureQuad(evaTexture, 128, 128, 0, 0, ew, eh, jr(x - 42 * scale), jr(y - 73 * scale), ew,
                     eh);
@@ -182,17 +220,28 @@ struct SceneArt {
     auto grip = eva::grip(pose, x, y);
     double gx = jr(grip[0]), gy = jr(grip[1]);
     int f = pose.direction;
-    if (toolDegrees != frame.degrees || toolPhase != frame.phase || wet || hot || toolWetUploaded) {
+    ToolSignature tsig;
+    tsig.degrees = frame.degrees;
+    tsig.phase = frame.phase;
+    tsig.direction = f;
+    tsig.left = gx - f * 24;
+    tsig.top = gy - 26;
+    if (wet || hot)
+      tsig.window = vy::ambientWindow(tsig.left, tsig.top, 54, 52, cx, cy, f, wet, hot);
+    if (toolDegrees == frame.degrees && toolPhase == frame.phase && toolSignature_ == tsig) {
+      ++toolHits;
+    } else {
       Raster image = frame.image;
       wetTint(image, wet, gx - f * 24, gy - 26, cx, cy, f, hot);
-      toolWetUploaded = wet || hot;
       ink.end();
       glBindTexture(GL_TEXTURE_2D, toolTexture);
       glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 54, 52, GL_RGBA, GL_UNSIGNED_BYTE, image.data.data());
       ink.boundTexture = 0;
       toolDegrees = frame.degrees;
       toolPhase = frame.phase;
+      toolSignature_ = tsig;
       ++toolUploads;
+      ++toolBuilds;
     }
     // The grip uses the unrounded Player.render origin, then tool.js rounds the hand.
 
@@ -353,8 +402,11 @@ struct SceneArt {
     toolDegrees = 1000;
     toolPhase = -1;
     toolUploads = 0;
+    evaHits = evaBuilds = toolHits = toolBuilds = 0;
     terrainAtlas = blendTexture = evaTexture = 0;
     haveEva = false;
+    evaSignature_ = EvaSignature{};
+    toolSignature_ = ToolSignature{};
     evaUploads = 0;
   }
   Texture &picture(int id, Painter &ink) {

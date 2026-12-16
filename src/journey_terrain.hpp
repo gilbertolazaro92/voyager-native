@@ -1,5 +1,6 @@
 #pragma once
 #include "journey_background.hpp"
+#include <set>
 namespace vy::expedition {
 //122 Pure presentation data. Existing Strata::bake is the ONLY tile/cave raster algorithm.
 class JourneyTerrain {
@@ -7,7 +8,7 @@ class JourneyTerrain {
  Strata art_;uint32_t seed_=0;int cols_=0,rows_=0,detail_=0;
  std::vector<float>crust_;std::vector<generation::Biome>biomes_;
  std::vector<uint8_t>original_,tiles_;std::map<std::pair<int,int>,Page>pages_;
- uint64_t serial_=0,age_=0,fieldBuilds_=0,pageBuilds_=0,invalidations_=0;
+ uint64_t serial_=0,age_=0,fieldBuilds_=0,pageBuilds_=0,invalidations_=0,selectiveErases_=0;
  static Strata assemble(const World&world,const std::vector<float>&crust,const std::vector<generation::Biome>&nativeBiomes){
     Strata out;auto&p=out.p;auto&top=out.top;auto&bound=out.bound;auto&biomes=out.biomes;auto&fields=out.fields;auto&folio=out.folio;auto&wallPalettes=out.wallPalettes;
     p = &world;
@@ -61,7 +62,27 @@ class JourneyTerrain {
   }else if(tiles_!=w.tiles){
    auto t=w.tiles;auto open=art_.top;
    for(int x=0;x<w.cols;++x)while(open[x]<w.rows&&!w.at(x,open[x]))++open[x];
-   art_.open=std::move(open);tiles_=std::move(t);pages_.clear();++invalidations_;
+   art_.open=std::move(open);
+   // 4.4 híbrida: la clave global de identidad sigue siendo los vectores completos (seguridad),
+   // pero el vaciado de páginas pasa a ser selectivo. La huella de lectura de bake/patch es
+   // [tx-11,tx+8]x[ty-11,ty+8] (x con wrap, y acotada por at()): toda página cuyo horno lee un
+   // tile modificado se descarta; el resto conserva imagen y revisión. Si el diff supera 64 tiles
+   // o el conjunto sucio supera 96 páginas, vaciado global como antes de la ronda-219.
+   size_t changed=0;for(size_t i=0;i<t.size()&&changed<=64;++i)if(t[i]!=tiles_[i])++changed;
+   bool fullClear=changed>64;
+   if(!fullClear&&changed){
+    const int pageCols=(w.cols+3)/4,pageRows=(w.rows+3)/4;
+    auto floorDiv=[](int a,int b){return a>=0?a/b:-((-a+b-1)/b);};
+    std::set<uint64_t>dirty;
+    for(size_t i=0;i<t.size()&&!fullClear;++i)if(t[i]!=tiles_[i]){
+     int tx=int(i%size_t(w.cols)),ty=int(i/size_t(w.cols));
+     int cl0=floorDiv(tx-10,4)-1,cl1=floorDiv(tx+7,4)+1,r0=floorDiv(ty-10,4)-1,r1=floorDiv(ty+7,4)+1;
+     for(int c=cl0;c<=cl1;++c){int cc=((c%pageCols)+pageCols)%pageCols;for(int r=std::max(0,r0);r<=std::min(pageRows-1,r1);++r){dirty.insert((uint64_t(uint32_t(cc))<<32)|uint32_t(r));if(dirty.size()>96){fullClear=true;break;}}if(fullClear)break;}
+    }
+    if(!fullClear){size_t erased=0;for(uint64_t key:dirty){erased+=pages_.erase({int(key>>32),int(key&0xffffffffu)});}selectiveErases_+=erased;if(erased)++invalidations_;}
+   }
+   if(fullClear){pages_.clear();++invalidations_;}
+   tiles_=std::move(t);
   }
   if(detail_!=detail){pages_.clear();detail_=detail;++invalidations_;}
  }
@@ -79,8 +100,8 @@ class JourneyTerrain {
  }
  public:
  static constexpr size_t PAGE_LIMIT=128;
- struct Stats {size_t pages;uint64_t fieldBuilds,pageBuilds,invalidations;bool borrowed;};
- Stats stats()const{return {pages_.size(),fieldBuilds_,pageBuilds_,invalidations_,art_.p!=nullptr};}
+ struct Stats {size_t pages;uint64_t fieldBuilds,pageBuilds,invalidations;bool borrowed;uint64_t selectiveErases=0;};
+ Stats stats()const{return {pages_.size(),fieldBuilds_,pageBuilds_,invalidations_,art_.p!=nullptr,selectiveErases_};}
  // Synchronous page spans. Crop in CPU before GL; callback must not retain raster references.
  template<class Quad>void draw(const World&w,const std::vector<float>&crust,const std::vector<generation::Biome>&biomes,double cx,double cy,int quality,Quad quad,const Quality*profile=nullptr){
   if(!std::isfinite(cx)||!std::isfinite(cy)||std::abs(cx)>1e12||std::abs(cy)>1e12)throw std::runtime_error("Invalid terrain camera");

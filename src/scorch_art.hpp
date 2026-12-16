@@ -1,6 +1,7 @@
 #pragma once
 #include "scorch.hpp"
 #include "scorch_data.hpp"
+#include <limits>
 namespace vy::scorch {
 struct View {
   const World &w;
@@ -49,16 +50,40 @@ void platesArt(const eva::Pose &o, const Rig &rig, const Marks &marks, double x,
 }
 template <class Rect>
 void flames(const View &v, const eva::Pose &o, const Rig &rig, double x, double y, double scale,
-            Rect rect, bool reduced = false) {
-  auto rr = roots(v.w, v.water, v.lava, v.a, rig, v.in, v.aboard);
+            Rect rect, bool reduced = false, FlamesProbe *probe = nullptr) {
+  if (probe)
+    ++probe->flamesCalls;
+  auto rr = roots(v.w, v.water, v.lava, v.a, rig, v.in, v.aboard, probe);
   if (rr.empty())
     return;
   int frame = reduced ? 0 : int(std::floor(o.time * 9));
+  //222 §5.3: la fila py es constante dentro de la exploración; los elementos
+  // row/below son invariantes y las celdas de 16 px se reutilizan mientras el
+  // recorrido permanezca dentro de una. Misma aritmética y comparaciones exactas
+  // que air() (solid -> sky -> lava/agua), solo que sin recalcular por píxel.
   auto run = [&](int px, int py, int width, const char *c) {
     int start = -1;
+    const double wy = v.a.y + py + .5 - y;
+    const int row = int(std::floor(wy / 16));
+    const double below = row < 0 ? 0. : (row + 1) * 16 - wy;
+    int cacheCol = std::numeric_limits<int>::min(), cacheLava = 0, cacheWater = 0;
+    bool cacheSolid = false;
+    auto cellAir = [&](double wx) {
+      if (probe)
+        ++probe->airEvals;
+      int col = wrapi(int(std::floor(wx / 16)), v.w.cols);
+      if (col != cacheCol) {
+        if (probe)
+          ++probe->cellMisses;
+        cacheSolid = v.w.at(col, row) != 0;
+        cacheLava = v.lava.at(row * v.w.cols + col);
+        cacheWater = v.water.at(row * v.w.cols + col);
+        cacheCol = col;
+      }
+      return !cacheSolid && (row < 0 || (cacheLava < below && cacheWater < below));
+    };
     for (int i = 0; i <= width; ++i) {
-      bool ok =
-          i < width && air(v.w, v.water, v.lava, v.a.x + px + i + .5 - x, v.a.y + py + .5 - y);
+      bool ok = i < width && cellAir(v.a.x + px + i + .5 - x);
       if (ok && start < 0)
         start = i;
       else if (!ok && start >= 0) {

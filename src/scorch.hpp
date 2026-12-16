@@ -4,6 +4,14 @@
 namespace vy::scorch {
 constexpr double SOOT = 2.4, SEAM = 1.15, E = 1e-7;
 using Rig = std::array<eva::Plate, 14>;
+//222 §5.3: instrumentación optativa (mismos campos que el patrón Stats de 005).
+// flames()/roots() no cambian de comportamiento por ella; nullptr = sin contadores.
+struct FlamesProbe {
+ uint64_t flamesCalls = 0;
+ uint64_t rootsCalls = 0;
+ uint64_t airEvals = 0;
+ uint64_t cellMisses = 0;
+};
 struct Marks {
   std::array<double, 14> p{};
   bool any() const {
@@ -114,7 +122,9 @@ inline bool air(const World &w, const water::Flow &water, const water::Flow &lav
 }
 inline std::vector<eva::Point> roots(const World &w, const water::Flow &water,
                                      const water::Flow &lava, const Player &a, const Rig &rig,
-                                     bool in, bool aboard = false) {
+                                     bool in, bool aboard = false, FlamesProbe *probe = nullptr) {
+  if (probe)
+    ++probe->rootsCalls;
   if (!in || aboard || lava.cells.empty())
     return {};
   double crown = INFINITY, l = -a.w / 2, r = a.w / 2;
@@ -126,7 +136,12 @@ inline std::vector<eva::Point> roots(const World &w, const water::Flow &water,
   struct Span {
     double lo, hi, y;
   };
-  std::vector<Span> raw, sole;
+  //222 §6.2: buffers locales reutilizados (consulta por fotograma cuando hay
+  // contacto térmico). thread_local para no compartir estado entre hilos.
+  static thread_local std::vector<Span> raw, sole, spans;
+  raw.clear();
+  sole.clear();
+  spans.clear();
   double head = a.y + crown;
   volumes(lava, a, a.x + l, a.x + r, head, a.y, [&](double x0, double x1, double lip, double) {
     if (lip <= head + E || !air(w, water, lava, (x0 + x1) / 2, lip - .01))
@@ -147,7 +162,6 @@ inline std::vector<eva::Point> roots(const World &w, const water::Flow &water,
     return {};
   std::stable_sort(parts.begin(), parts.end(),
                    [](auto a, auto b) { return a.lo == b.lo ? a.y < b.y : a.lo < b.lo; });
-  std::vector<Span> spans;
   for (auto q : parts) {
     if (!spans.empty() && spans.back().y == q.y && spans.back().hi >= q.lo)
       spans.back().hi = std::max(spans.back().hi, q.hi);

@@ -31,6 +31,8 @@
 #include <SDL2/SDL_opengl.h>
 #include "journey_host.hpp"
 #include "journey_manager.hpp"
+#include "gl_frame_check.hpp"
+#include "app_solar_exposure.hpp"
 // BEGIN86
 #include "journey_menu_bridge.hpp"
 // END86
@@ -293,6 +295,7 @@ struct Particle {
 struct App {
   surface::State ground;
   App()=default;App(const App&)=delete;App&operator=(const App&)=delete;App(App&&)=delete;App&operator=(App&&)=delete;
+  expedition::JourneySolarLight solarLight_; //225 App solar: cached body/star resolve; never retained world/catalogue pointers.
   startup::Frontend front;
   pc::Controls controls;
   startup::PCGuide guide;
@@ -1287,6 +1290,19 @@ struct App {
     }
     auto day = cycle(hour());
     if(day.alpha>.01)ink.rect(0,0,view().width(),view().height(),SceneArt::color(day.tint,day.alpha));
+    // §8 App solar (P02 solar56App): celeste real cuando el guardado trae catalogueOrigin;
+    // los guardados legacy sin ruta celeste no dibujan nada (fallback neutral, camino histórico exacto).
+    // Capa de grado global tras el mundo y antes del lavado de lampara/resplandor de lava;
+    // cuevas, lampara, interiores y fases de nave conservan sus reglas intactas.
+    if(auto e=app::appSolarExposure(catalogueOrigin,solarLight_,hour())){
+      ink.end();
+      glPushAttrib(GL_ENABLE_BIT|GL_COLOR_BUFFER_BIT|GL_TEXTURE_BIT|GL_CURRENT_BIT);
+      glDisable(GL_TEXTURE_2D);glEnable(GL_BLEND);
+      if(e->mode==1){glBlendFunc(GL_ONE,GL_ONE_MINUS_SRC_COLOR);glColor4d(e->r*e->alpha,e->g*e->alpha,e->b*e->alpha,1);}
+      else{glBlendFunc(GL_DST_COLOR,GL_ZERO);glColor4d(1-e->alpha+e->r*e->alpha,1-e->alpha+e->g*e->alpha,1-e->alpha+e->b*e->alpha,1);}
+      glBegin(GL_QUADS);glVertex2d(0,0);glVertex2d(view().width(),0);glVertex2d(view().width(),view().height());glVertex2d(0,view().height());glEnd();
+      glPopAttrib();glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA);ink.mode=-1; // la cola del Painter queda vacia; el lote siguiente re-agrupa
+    }
     if(lighting::nightSurface(hour())) {
       double sx=view().width()/2+wrapDelta(cameraX+view().width()/2,access.x,world.width());
       if(sx>-240&&sx<view().width()+240){double amount=clamp((lightRig.travel-.12)/.88,0.,1.);
@@ -1601,6 +1617,7 @@ int voyagerAppEntry(int argc, char **argv, bool returnTitle=false, std::string*f
     double previous = SDL_GetPerformanceCounter() / frequency, accum = 0,
            statsStart = previous;
     int frames = 0, statsFrames = 0;
+    uint64_t glErrorCheckFrames222 = 0;
     double fps = 0;
     bool jump = false;
     std::optional<hardware::Report> hardwareReport;
@@ -1649,11 +1666,14 @@ int voyagerAppEntry(int argc, char **argv, bool returnTitle=false, std::string*f
         if(drawBegin215)app.front.render215.drawMs=1000.*double(SDL_GetPerformanceCounter()-drawBegin215)/SDL_GetPerformanceFrequency();
         frames++;
         statsFrames++;
+        ++glErrorCheckFrames222;
         if (!screenshot.empty() && frameLimit > 0 && frames == frameLimit)
           app.ink.capture(window, screenshot);
-        GLenum error = glGetError();
-        if (error != GL_NO_ERROR)
-          throw std::runtime_error("GL error " + std::to_string(error));
+        if (vy::glFrameCheckDue(glErrorCheckFrames222, hardwareReport.has_value())) {
+          GLenum error = glGetError();
+          if (error != GL_NO_ERROR)
+            throw std::runtime_error("GL error " + std::to_string(error));
+        }
         double drawEnd=hardwareReport?hardwareReport->elapsed():0;
         auto swapBegin215=app.front.render215.settings.adaptive?SDL_GetPerformanceCounter():0;
         SDL_GL_SwapWindow(window);

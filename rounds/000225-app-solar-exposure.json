@@ -1,0 +1,50 @@
+{
+  "id": "225",
+  "tag": "ronda-225",
+  "closure": "cierres/RONDA-225.md",
+  "shared_owners": true,
+  "planning_note": "P02 solar56App (App clásico) según la tabla de hoja de ruta: el App no graduaba la escena con procedencia celeste real; Journey ya tenía baja luz diurna. (1) Nuevo `src/app_solar_exposure.hpp`: `app::appSolarExposure()` recibe el `catalogueOrigin` del guardado (`SaveMeta::origin` → `surface::State::catalogueOrigin`, `catalog::Origin{systemSeed, body, recipe, stellar?}`; jamás la semilla del terreno) y lo resuelve con el `JourneySolarLight::resolve` cacheado (una sola resolución por identidad; luna hereda la distancia del padre, igual que Journey). De la exposición resultante se toma el primitivo normalizado: Screen (GL_ONE/GL_ONE_MINUS_SRC_COLOR) cuando e>1.01 o Multiply (GL_DST_COLOR/GL_ZERO) cuando e<.99, con la alfa estándar (≤ .34 / ≤ .72 según `(1-space)`, `space=0` en el App) y el color {255,219,143} / colorMix({7,16,31},{255,219,143},.12). Guardado sin ruta celeste ⇒ nullopt ⇒ sin grado (fallback neutral, camino histórico exacto; el resolver ni siquiera se ejecuta: `JOURNEY builds==0`). (2) `src/main.cpp`: `App::solarLight_` (caché por identidad, sin punteros retenidos); el bloque GL directo (patrón `JourneyLightingGL::solar()`) se dibuja tras el tinte diurno global y antes del lavado de lámpara/`drawLavaGlow` — mismo orden relativo a lámparas que Journey. Cuevas/lámpara/interiores/fases de nave sin tocar; el grado se dibuja también en cuevas (idéntico a Journey, cuyo solar() no recorta por área: la regla cueva/None existe sólo para lámpara/casco vía lighting::area/outsideHull, intacta). (3) §6.2 endpoint de diagnósticos del panorama Journey: `VOYAGER_DIAGNOSTICS counters` ahora publica `band_bytes` (bandas realmente en caché × h×w×4), `frame_builds`/`frame_bytes`, `blend_builds`/`blend_bytes` (mezcla final 674×160), `panorama_spans` (spans vivos del sprite Panorama al revision actual). Sin cambio de comportamiento; sólo contabilidad entera para perfilar builds reales en endpoint. Fuentes 0.225.0.",
+  "changed": "App clásico con exposición solar real (P02 solar56App): grado global Screen/Multiply tras el mundo con procedencia celeste cacheada desde el catalogueOrigin del guardado; legacy exactamente neutral; blends/colores/alfas idénticos a Journey solar(); endpoint de diagnósticos §6.2 del panorama Journey.",
+  "not_tested": "EM250/GMA950 físico, FPS/GPU, i686 físico, paridad física, SDL/GL real de la App completa (sin SDL2/GL en este host; CI cubre eva220/suit125 SDL que incluyes src/main.cpp pero no ejercitan el grado solar con origin de catálogo: sólo compilan y ejecutan la ruta sin origin → grado no dibujado). El grado solar con procedencia real es matemática CPU cubierta por APP_SOLAR225_CPU_PASS; su efecto en pantalla no está verificado en hardware. Captura de pantalla NASA/artística no realizada. `check-travel225.py i686` no ejecutado (sin multilib); `san` (ASan/UBSan) ejecutado y verde. Paridad byte con la referencia 1.7.57: no aplica (el App clásico nunca tuvo este grado).",
+  "risks": "El overlay es GL 1.4 directo (glPushAttrib/glPopAttrib con glDisable(GL_TEXTURE_2D) y glBlendFunc explícitos; Painter re-sincroniza con mode=-1) — mismo patrón probado por JourneyLightingGL::solar en CI (Mesa GL1.4). El App dibuja el grado también en cuevas/pasillos del mundo (idéntico a Journey, que no recorta solar() por área: la regla cueva/None existe sólo para lámpara/casco vía lighting::area/outsideHull, intacta). Screen puede aclarar la escena hasta .34 de alfa con sol interior-band; Multiply oscurece hasta .72 con sol exterior-band — los guardados de catálogo con estrellas lejanas verán la escena más oscura (correcto por procedencia). Un `installPlanet` con nuevo origin cambia la identidad y re-resuelve (resolve compara (seed, body, stellar)); no hace falta reset manual. VOYAGER_DIAGNOSTICS gana campos nuevos al FINAL de la línea de counters (lectores por prefijo no se ven afectados; ningún test fija la cadena completa). La suite de regresión (journey80/MVP de escena) sigue verde sobre este árbol.",
+  "next": "Decisión del usuario sobre autoguardar cancel/arrival (NO en esta ronda); P1 restante (§5.1 panorama Journey por capas; §5.3 punto 4 caché de raíces); cofre del laboratorio con créditos desconocidos (sigue pendiente de decisión de diseño); aves55; arco52; verificar check-travel225.py i686 en entorno con toolchain. Preservar 3 resoluciones/defaults/partidas/F0-fortalezas-oleadas aplazadas.",
+  "changes": [
+    "rounds/000225-app-solar-exposure.json",
+    "src/app_solar_exposure.hpp",
+    "src/build_identity.hpp",
+    "src/journey_background.hpp",
+    "src/journey_diagnostics.hpp",
+    "src/journey_host.hpp",
+    "src/main.cpp",
+    "tests/app_solar_exposure_tests.cpp",
+    "tools/check-travel225.py",
+    "cierres/RONDA-225.md",
+    "reference/active-version.json",
+    "README.md",
+    ".github/workflows/build-release.yml"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "travel225-focused",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-travel225.py",
+          "focused"
+        ],
+        "expect": "TRAVEL225_FOCUSED_PASS",
+        "timeout": 600
+      },
+      {
+        "name": "travel225-cpu",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-travel225.py",
+          "native"
+        ],
+        "expect": "TRAVEL225_NATIVE_PASS",
+        "timeout": 3600
+      }
+    ]
+  }
+}

@@ -74,7 +74,10 @@ int main(){try{
   c->pause(true);auto stopped=bytes79(*c);frame79(*c,.5,1,1,true,true);ck(bytes79(*c)==stopped,"pause does not simulate");c->pause(false);
   if(version==24){arm79(*c);ck(send79(*c,Action79::BeginTransit,"S0").code==Code79::Refused&&!c->view().blocked,"native24 never gets fictitious system context");c->checkpoint();++tours;continue;}
   auto system=catalog::makeSystem(c->journey().flight().orbit()->systemSeed);auto destination=system.yard->id;
-  ck(send79(*c,Action79::BeginTransit,destination).code==Code79::NeedsCheckpoint,"phase change refuses to hide unsaved flight ticks");
+  auto dirtyBefore79=bytes79(*c),diskBefore79=repo.load().token;ck(c->view().dirty&&dirtyBefore79!=diskBefore79,"flight ticks are unsaved before travel");
+  bad([&]{send79(*c,Action79::BeginTransit,destination,Controller79::Fault::BeforeRename);});
+  ck(c->view().blocked&&bytes79(*c)==dirtyBefore79,"boundary precommit failure cannot consume local pending state");
+  ck(repo.load().token!=diskBefore79,"travel auto-saved the pending ticks before the failed departure");
   c->checkpoint();auto orbital=bytes79(*c);auto token=repo.load().token;
   bad([&]{send79(*c,Action79::BeginTransit,destination,Controller79::Fault::BeforeRename);});
   ck(c->view().blocked&&!c->view().dirty&&bytes79(*c)==orbital&&repo.load().token==token,"boundary precommit failure leaves previous clean phase intact");
@@ -100,11 +103,11 @@ int main(){try{
   auto afterSale=bytes79(*c);ck(c->execute(recycle).code==Code79::InputFenced&&bytes79(*c)==afterSale,"duplicate command cannot charge/reward again");
   ck(send79(*c,Action79::Recycle,"iron").amount==1,"second sale");
   ck(send79(*c,Action79::ExchangeClose).code==Code79::Applied&&send79(*c,Action79::VendKit).code==Code79::Applied,"actual kit purchase");
-  auto earned=state(c->journey().station().session()),earnedTool=tool(c->journey().station().session());
+  auto earned=state(c->journey().station().session()),earnedTool=::tool(c->journey().station().session());
   bad([&]{c->checkpoint(Controller79::Fault::MidWrite);});
   ck(c->view().blocked&&state(c->journey().station().session())==earned&&!c->journey().station().session().yard().modal().empty(),"failed save retains earned resources and current live modal");
   ck(send79(*c,Action79::VendKit).code==Code79::Refused,"blocked controller refuses further purchase");
-  c->checkpoint();ck(state(c->journey().station().session())==earned&&tool(c->journey().station().session())==earnedTool,"retry saves same service result, no replay");
+  c->checkpoint();ck(state(c->journey().station().session())==earned&&::tool(c->journey().station().session())==earnedTool,"retry saves same service result, no replay");
   auto oldGeneration=c->view().generation;
   ck(c->recover().code==Code79::Reloaded&&c->view().durability==Durability79::Unknown&&!c->view().armed,"clean reload installs a fully validated candidate, not a durability assertion");
   ck(c->view().generation!=oldGeneration&&c->journey().station().session().yard().modal().empty()&&state(c->journey().station().session())==earned,"reload revokes old input/modal but not inventory");

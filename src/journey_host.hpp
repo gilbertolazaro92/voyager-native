@@ -47,6 +47,7 @@
 #include <SDL2/SDL_opengl.h>
 #include <fstream>
 #include <iostream>
+#include "gl_frame_check.hpp"
 namespace vy::expedition {
 //082 Opt-in technical scene. Same owner/record as079; no mutable world adapter.
 // Caller owns SDL lifetime/window/context. Devices close BEFORE SDL_Quit.
@@ -226,8 +227,11 @@ public:
  JourneyBackground::Stats backgroundStats()const{return background_.stats();}
  JourneyTerrain::Stats terrainStats()const{return terrain_.cacheStats();}
  JourneyTerrainGL::Stats terrainGLStats()const{return terrain_.stats();}
- struct SuitStats{uint64_t revisions,flames;};
- SuitStats suitStats()const{return {suitSprite_.revisions,suitFlames_};}
+ struct SuitStats{uint64_t revisions,flames,scaledCalls,handBuilds,tintPixels,windowCells;};
+ JourneySuitArt::Stats suitArtStats_{};
+ SuitStats suitStats()const{return {suitSprite_.revisions,suitFlames_,suitArtStats_.scaledCalls,suitArtStats_.handBuilds,suitArtStats_.tintPixels,suitArtStats_.windowCells};}
+ struct ShipStats{uint64_t articulatedBuilds,articulatedHits,shipImageBuilds,shipImageHits,evaBuilds,evaHits,renders,rotations,tiltZeroMoves;};
+ ShipStats shipStats()const{const auto&v=visual_;return {v.articulatedBuilds,v.articulatedHits,v.shipImageBuilds,v.shipImageHits,v.evaBuilds,v.evaHits,v.artStats.renders,v.artStats.rotations,v.artStats.tiltZeroMoves};}
  struct SkyStats{uint64_t resolves,builds,suns,parents,moons;size_t images;double radius,altitude;};
  SkyStats skyStats()const{return {sky_.resolves,sky_.builds,sky_.suns,sky_.parents,sky_.moonDraws,sky_.images.size(),sky_.lastRadius,sky_.lastAltitude};}
  struct CanopyStats{size_t images;uint64_t builds,windUses;double time,wind;uint64_t fallingWindSections;double fallingTime,fallingWind;};
@@ -467,7 +471,7 @@ public:
     bool aboard=j.surfaceActive()?j.surface().access().aboard():s.aboard();
     const auto*wet=aboard||fluidWater.cells.empty()?nullptr:&fluidWater;const auto*hot=aboard||fluidLava.cells.empty()?nullptr:&fluidLava;
     const scorch::Marks clean;const auto&marks=aboard?clean:j.surfaceActive()?j.surface().marks():f.retainedSystems().marks;
-    auto body=JourneySuitArt::body(pose,marks,ep.first,ep.second,scale,wet,hot,cx,cy);
+    auto body=JourneySuitArt::body(pose,marks,ep.first,ep.second,scale,wet,hot,cx,cy,&suitArtStats_);
     suitSprite_.set(std::move(body.image));suitSprite_.draw(rect,body.left,body.top,1);
     scorch::View burnView{w,fluidWater,fluidLava,e,j.surfaceActive()?j.surface().contact().in:f.retainedSystems().contact.in,aboard};
     JourneySuitArt::flames(burnView,pose,ep.first,ep.second,scale,[&](int x,int y,int ww,int hh,const char*c,double a){++suitFlames_;rect(x,y,ww,hh,JourneyEnvironment::rgba(startup::rgb(c),a));});
@@ -475,7 +479,7 @@ public:
      auto v=j.surface();const auto&t=v.tool().fire?tool::weapon(v.tool().angle,v.tool().appearance(v.capabilities())):tool::get(v.swing(),v.clock());
      auto grip=eva::grip(pose,ep.first,ep.second,scale);
      auto toolRect=[&](double x,double y,double ww,double hh,RGB c,double a){rect(x,y,ww,hh,uint32_t(c.r)<<24|uint32_t(c.g)<<16|uint32_t(c.b)<<8|uint32_t(a*255));};
-     auto hand=JourneySuitArt::hand(t,pose,ep.first,ep.second,scale,wet,hot,cx,cy);
+     auto hand=JourneySuitArt::hand(t,pose,ep.first,ep.second,scale,wet,hot,cx,cy,&suitArtStats_);
      combat::rgba(hand.data.data(),hand.w,hand.h,jr(grip[0])-24*e.facing,jr(grip[1])-26,e.facing,toolRect);
     }
    }
@@ -586,6 +590,8 @@ public:
    c.batches=rectBatch_.draws;c.quads=rectBatch_.quads;
    auto terrain=terrain_.cacheStats();c.terrainPages=terrain.pages;c.fieldBuilds=terrain.fieldBuilds;c.pageBuilds=terrain.pageBuilds;c.invalidations=terrain.invalidations;
    auto bg=background_.stats();c.mixBuilds=bg.mixBuilds;c.mixHits=bg.mixHits;c.skyBuilds=bg.skyBuilds;c.skyHits=bg.skyHits;
+   //225 Diagnostics (§6.2): bytes de banda, builds/bytes de marco y mezcla; None/0 cuando no hay diagnostics.
+   c.bandBytes=bg.bandBytes;c.frameBuilds225=bg.frameBuilds;c.frameBytes=bg.frameBytes;c.blendBuilds=bg.blendBuilds;c.blendBytes=bg.blendBytes;c.panoramaSpans=bg.panoramaSpans;
    c.hasVegetation=measuredVegetation208;
    if(measuredVegetation208){auto t=visual_.treeIndex207.stats(),p=visual_.plantIndex207.stats();c.treeCandidates=t.candidates;c.treeTotal=t.total;c.plantCandidates=p.candidates;c.plantTotal=p.total;}
    diagnostics_.counters(c);
@@ -622,7 +628,7 @@ inline int journeyEntry(int argc,char**argv){
   window=SDL_CreateWindow(VY_BUILD_TITLE " / Expedicion",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,960,540,SDL_WINDOW_OPENGL|SDL_WINDOW_RESIZABLE|SDL_WINDOW_ALLOW_HIGHDPI);
   if(!window)throw std::runtime_error(SDL_GetError());SDL_SetWindowMinimumSize(window,320,180);context=SDL_GL_CreateContext(window);if(!context)throw std::runtime_error(SDL_GetError());SDL_GL_SetSwapInterval(1);
   {
-   auto levels=JourneyAudio::settingsLevels();JourneyHost host(window,std::move(scene),sound,levels);Uint64 before=SDL_GetPerformanceCounter();int rendered=0;PresentationPacer pacing211;PresentationTicks ticks211;int swap211=frameSwapInterval(host.fpsLimit202());SDL_GL_SetSwapInterval(swap211);double updatePending211=0;
+   auto levels=JourneyAudio::settingsLevels();JourneyHost host(window,std::move(scene),sound,levels);Uint64 before=SDL_GetPerformanceCounter();int rendered=0;uint64_t glErrorCheckFrames222=0;PresentationPacer pacing211;PresentationTicks ticks211;int swap211=frameSwapInterval(host.fpsLimit202());SDL_GL_SetSwapInterval(swap211);double updatePending211=0;
    std::optional<hardware::Report> report;
    if(!hardwarePath.empty())report.emplace(window,"journey_host",frameOption?"deterministic_frame_budget":probeSeconds>0?"render_only_wall_clock_probe":"interactive");
    while(!host.quitting()){
@@ -637,7 +643,8 @@ inline int journeyEntry(int argc,char**argv){
     if(report)updatePending211+=report->elapsed()-updateBegin;
     if(!frameOption&&!pacing211.due(seconds,rate)){SDL_Delay(1);continue;}
     double drawBegin=report?report->elapsed():0;host.draw();
-    if(glGetError()!=GL_NO_ERROR)throw std::runtime_error("Journey OpenGL error");
+    ++glErrorCheckFrames222;
+    if(vy::glFrameCheckDue(glErrorCheckFrames222,report.has_value())&&glGetError()!=GL_NO_ERROR)throw std::runtime_error("Journey OpenGL error");
     double drawEnd=report?report->elapsed():0;auto swapBegin212=host.renderSettings212().adaptive?SDL_GetPerformanceCounter():0;SDL_GL_SwapWindow(window);pacing211.drawn(seconds,rate);
     if(!frameOption)host.presented(double(SDL_GetPerformanceCounter())/double(SDL_GetPerformanceFrequency()),swapBegin212?1000.*double(SDL_GetPerformanceCounter()-swapBegin212)/SDL_GetPerformanceFrequency():-1,probeSeconds==0);
     if(report){report->frame(updatePending211,drawEnd-drawBegin,report->elapsed()-drawEnd);updatePending211=0;}

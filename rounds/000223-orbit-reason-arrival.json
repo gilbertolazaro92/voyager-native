@@ -1,0 +1,51 @@
+{
+  "id": "223",
+  "tag": "ronda-223",
+  "closure": "cierres/RONDA-223.md",
+  "shared_owners": true,
+  "planning_note": "Petición explícita del usuario (2026-12-15), dos síntomas en la carta orbital y en LLEGADA: (1) VIAJAR deshabilitado mostraba siempre 'El viaje guarda antes de partir' aunque la causa real fuera otra (motivo real de bodyTravelReason nunca llegaba a la carta); (2) la pantalla de LLEGADA exigía ESC > EXPERIMENTAL > 'Aceptar llegada guardada'. Fix (1): JourneyPanel::travelReasonText traduce los códigos de bodyTravelReason a texto accionable en español; el aviso de la carta orbital muestra el motivo real cuando la oferta está deshabilitada y por qué (offer disabled + travelWhy), reservando 'El viaje guarda antes de partir.' para oferta habilitada con sesión sucia. Fix (2): en JourneyScene::tick(), fase Arrival sin panel/cargo/systems/confirm/cuerpo pendiente, Enter/A/Espacio (choose) o clic dentro de la tarjeta LLEGADA (x[254,708) y[158,460)) ejecuta, dentro del mismo gesto: checkpoint si dirty (antes sin guardar no se acepta) y AcceptArrival tras la confirmación en disco. Si el checkpoint no queda Saved, no acepta nada (salida explícita con el resultado). Fix adicional: tras checkpoint() el fence de entrada dejaba la sesión sin rearmar y perform(AcceptArrival) era rechazado como InputFenced — imposible aceptar en una sola pulsación sobre sesión sucia; ahora se rearma con neutralInterface() tras Saved. El panel experimental conserva 'Aceptar llegada guardada' (deshabilitado en sucio, como antes); el botón VIAJAR sigue habilitado por reason; el panel ya no muestra 'guarda antes de partir' cuando VIAJAR está deshabilitado por otro motivo. HUD/footer/202 textos sin referencias a Tab muerto (Tab-Back/Tab-X/Tab / Back sustituidos por Esc pausa > EXPERIMENTAL, X / B y M para la carta orbital). Encabezado de fase en journey_controller (mensaje NeedsCheckpoint/AwaitingArrival con instrucciones) y JourneyConsole LLEGADA indica Enter/A. Fuentes 0.223.0.",
+  "changed": "Aviso de VIAJAR deshabilitado con motivo real; Enter/A/Espacio o clic en la tarjeta LLEGADA acepta en la propia pantalla (guarda primero si dirty); panel EXPERIMENTAL conserva su ruta; textos 0.223.0 sin Tab muerto.",
+  "not_tested": "EM250/GMA950 físico, FPS/GPU, i686 físico, paridad física, sonido/mando físicos, campaña web, ejecución del juego, SDL/GL real del Host completo (sin SDL2/xvfb en este host; la lógica de escena es CPU y está cubierta). Ruta de clic en la tarjeta LLEGADA verificada sólo por lectura (el test cubre Enter; el hit-test comparte el mismo rect que el resto de la tarjeta). Disabled-state hostiles reales SDL no ejecutados (CI sólo compila/ejecuta eva220+suit125 SDL).",
+  "risks": "El atajo Enter/A en Arrival ejecuta checkpoint(Fault::None) antes de aceptar; si el guardado falla, la aceptación se rechaza SIN transferir propietarios (disco conserva el último estado durable). checkpoint() publica en disco la sesión sucia aunque la aceptación falle después (nunca bytes locales perdidos; temp limpiado por save()). AcceptArrival conserva la semántica boundary (decode→op→save con token esperado); un fallo al publicar deja Arrival intacta y reintentable. El panel experimental sigue exigiendo sesión limpia para Aceptar (comportamiento conservado). Ningún rechazo publica ni consume la sesión.",
+  "next": "Verificar JOURNEY80/console182 en entorno SDL/GL (rojo pre-existente en este host sigue sin ser regresión); decisión del usuario sobre autoguardar cancel/arrival (NO en esta ronda); P1 restante (§5.1 panorama Journey por capas; §5.3 punto 4 caché de raíces) o solar56App/aves55. Preservar 3 resoluciones/defaults/partidas/F0-fortalezas-oleadas aplazadas.",
+  "changes": [
+    "rounds/000223-orbit-reason-arrival.json",
+    "src/journey_console.hpp",
+    "src/journey_controller.hpp",
+    "src/journey_interior_panels.hpp",
+    "src/journey_panel.hpp",
+    "src/journey_scene.hpp",
+    "src/journey_visual.hpp",
+    "src/build_identity.hpp",
+    "tests/travel223_tests.cpp",
+    "tools/check-travel223.py",
+    "cierres/RONDA-223.md",
+    "reference/active-version.json",
+    "README.md",
+    ".github/workflows/build-release.yml"
+  ],
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "travel223-focused",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-travel223.py",
+          "focused"
+        ],
+        "expect": "TRAVEL223_FOCUSED_PASS",
+        "timeout": 600
+      },
+      {
+        "name": "travel223-cpu",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-travel223.py",
+          "native"
+        ],
+        "expect": "TRAVEL223_NATIVE_PASS",
+        "timeout": 3600
+      }
+    ]
+  }
+}
