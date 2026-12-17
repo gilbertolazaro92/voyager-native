@@ -142,13 +142,28 @@ jobs:
           TAG="${{ inputs.tag }}"
           if [ -z "$TAG" ]; then TAG="${GITHUB_REF_NAME}"; fi
           V="${{ steps.version.outputs.version }}"
-          echo "Creando/actualizando release $TAG (commit $GITHUB_SHA)"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" --clobber dist/*.tar.gz dist/SHA256SUMS.txt
+          echo "Creando/actualizando release $TAG (commit $GITHUB_SHA) con $(gh --version | head -1)"
+          set +e
+          gh release view "$TAG" >/tmp/release-view.log 2>&1
+          view_code=$?
+          echo "gh release view exit=$view_code ($(tail -c 300 /tmp/release-view.log | tr '\n' ' '))"
+          if [ $view_code -eq 0 ]; then
+            echo "El release ya existe; subo assets con --clobber"
+            gh release upload "$TAG" --clobber dist/*.tar.gz dist/SHA256SUMS.txt >/tmp/release-upload.log 2>&1
+            code=$?
+            action=upload
           else
+            echo "El release no existe (o no se pudo ver); lo creo"
             gh release create "$TAG" dist/*.tar.gz dist/SHA256SUMS.txt \
               --target "$GITHUB_SHA" \
               --title "Voyager Native ${V} — jugable i686 y x86_64" \
-              --notes-file release-notes.md
+              --notes-file release-notes.md >/tmp/release-create.log 2>&1
+            code=$?
+            action=create
+          fi
+          set -e
+          if [ $code -ne 0 ]; then
+            echo "::error title=release $TAG falló ($action, exit $code)::$(tail -c 1800 /tmp/release-$action.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
           fi
           gh release view "$TAG"
