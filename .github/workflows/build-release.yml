@@ -32,8 +32,17 @@ jobs:
         run: |
           set -e
           sudo dpkg --add-architecture i386
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
+          # La imagen ubuntu-24.04 precarga repositorios de terceros que no
+          # sirven índices i386; tras añadir la arquitectura, apt-get update
+          # falla con 404 (exit 100). Instalamos sólo desde el archivo oficial
+          # de Ubuntu (noble), que sí publica i386 (multilib parcial).
+          . /etc/os-release
+          printf 'deb http://archive.ubuntu.com/ubuntu %s main restricted universe multiverse\ndeb http://archive.ubuntu.com/ubuntu %s-updates main restricted universe multiverse\ndeb http://security.ubuntu.com/ubuntu %s-security main restricted universe multiverse\n' \
+            "$VERSION_CODENAME" "$VERSION_CODENAME" "$VERSION_CODENAME" > /tmp/ubuntu-archive.list
+          sudo mkdir -p /tmp/no-sources.list.d
+          APT_OPTS=(-o Dir::Etc::SourceList=/tmp/ubuntu-archive.list -o Dir::Etc::SourceParts=/tmp/no-sources.list.d)
+          sudo apt-get update "${APT_OPTS[@]}"
+          sudo apt-get install -y --no-install-recommends "${APT_OPTS[@]}" \
             build-essential g++-multilib pkg-config binutils file \
             zlib1g-dev:i386 zlib1g-dev:amd64 \
             libsdl2-dev:i386 libsdl2-dev:amd64 \
