@@ -1,30 +1,23 @@
 #!/usr/bin/env python3
-"""239: licencia y atribución del árbol 1.8.1 en el port.
+"""239→240: licencia y atribución del audio 1.8.1 en el port.
 
-La revisión del port contra la referencia 1.8.1 muestra que la única pieza
-sustancial de 1.8.x fuera del audio y del tooling es la licencia MIT del
-proyecto y las condiciones/atribuciones de los assets de terceros (CC0 1.0,
-windPass CC-BY 4.0, FluidR3 GM MIT, spessasynth Apache-2.0, FluidR3 fuente
-MIT). Esta ronda incorpora:
+La ronda-240 (AUDIO 1.8.1) incorpora los assets de audio del tag público v1.8.1
+(commit 4605987be79c2310478f4210b800c3429ff92702): 146 clips (120 cues + 5 camas +
+21 tonos), 13 MIDI y voyager-gm.sf3 (FluidR3 GM MIT, trim). Las atribuciones
+obligatorias (windPass CC-BY 4.0 / JC Sounds; FluidR3 GM MIT / Frank Wen;
+dependencias nativas TinySoundFont MIT, TinyMidiLoader Zlib, stb_vorbis dominio
+público, minimp3 MIT) viajan en la distribución.
 
-  LICENSE                                     — MIT, verbatim del tag v1.8.1
-                                                (commit 4605987be79c2310478f4210b800c3429ff92702),
-                                                SHA-256 72d0a85480443253624d1e4a9a8028f182c7ddafea907568a7d11a32516b1e65
-  reference/base181-source235/LICENSE         — misma copia byte-idéntica (snapshot del árbol 1.8.1)
-  reference/base181-source235/docs/AUDIO-CREDITS.md
-                                              — verbatim del tag, SHA-256 6fc00de2290d0ee60ee089b26685537f1a6d9485bbc36b56a9d6a19e9fb5cade
-  README.md                                     — sección «Licencias» (el port NO incluye aún los assets de audio)
+Contratos comprobados (focused): presencia y hash exacto de LICENSE (raíz y snapshot
+base181), verbatim de reference/base181-source235/docs/AUDIO-CREDITS.md, atribución
+windPass (CC-BY 4.0, JC Sounds) tanto en el snapshot como en assets/audio/AUDIO-CREDITS.md
+(la copia que viaja en el tarball), manifest.json con 146 recursos, y sección
+«Licencias» del README afirmando que el audio SÍ está incluido desde la ronda-240.
+No ejecuta el juego; el motor se verifica en CI (build SDL/GL) y headless local.
 
-Contratos comprobados (focused): presencia y hash exacto de los tres ficheros,
-marca MIT y nota de terceros en LICENSE, atribución windPass (CC-BY 4.0, JC
-Sounds) en AUDIO-CREDITS.md, sección «Licencias» en README con la afirmación
-explícita de que el audio no está incluido, y allowlist git de la ronda
-(rounds/000239-license-attribution.json). Sin compilación: no hay código de
-juego nuevo ni modificado. No ejecuta el juego; no valida audio (no portado).
-
-Modos: focused (todos los contratos) y native (alias de focused; existe para
-mantener la invocación uniforme con otras rondas). Baseline: 0b8c26ae71...
-(merge de PR #8 en main; fuentes 0.238.0).
+Modos: focused (todos los contratos) y native (alias de focused).
+Checker superseded por la ronda-240; el histórico de la ronda-239 se conserva en
+rounds/000239-license-attribution.json y cierres/RONDA-239.md.
 """
 from pathlib import Path
 import hashlib,json,subprocess,sys
@@ -32,17 +25,25 @@ R=Path(__file__).resolve().parents[1]
 MODE=sys.argv[1] if len(sys.argv)>1 else 'focused'
 assert MODE in ('focused','native'),MODE
 sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
-plan=json.loads((R/'rounds/000239-license-attribution.json').read_text())
+plan=json.loads((R/'rounds/000240-audio-181.json').read_text())
 allowed=set(plan['changes'])
 head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=R,text=True).strip()
-# La ronda parte de main (merge de PR #8, v0.238.0): HEAD debe descender de origin/main.
+# HEAD debe descender de origin/main (la ronda parte del main publicado).
 if subprocess.run(['git','merge-base','--is-ancestor','origin/main','HEAD'],cwd=R).returncode!=0:
     assert False,f'HEAD {head} no desciende de origin/main'
 dirty=set()
+# git status porcelain with -uall lists whole untracked directories (e.g. assets/audio/);
+# expand them to file leaves so every untracked asset is matched against the allowlist.
+def expand_untracked(name):
+ p=R/name
+ if p.is_dir():
+  return [str(x.relative_to(R)) for x in p.rglob('*') if x.is_file()]
+ return [name]
 for ln in subprocess.check_output(['git','status','--porcelain','-uall'],cwd=R,text=True).splitlines():
+ if not ln: continue
  name=ln[3:]
  if ' -> ' in name: name=name.split(' -> ',1)[1]
- if name: dirty.add(name)
+ if name: dirty.update(expand_untracked(name))
 for name in dirty:
  assert name in allowed,f'cambio local no previsto: {name}'
 LICENSE_SHA='72d0a85480443253624d1e4a9a8028f182c7ddafea907568a7d11a32516b1e65'
@@ -65,8 +66,16 @@ require('windPass' in text and 'CC BY 4.0' in text and 'JC Sounds' in text,
         'AUDIO-CREDITS.md conserva la atribución obligatoria windPass (CC-BY 4.0, JC Sounds)')
 require('146' in text and '13' in text,'AUDIO-CREDITS.md describe los 146 recursos y 13 MIDI del upstream')
 require('## Licencias' in readme,'README tiene la sección «Licencias»')
-require('NO incluye los assets de audio' in readme or 'NO incluye aún los assets de audio' in readme,
-        'README afirma explícitamente que el port no incluye los assets de audio de 1.8.x')
-require('CC-BY 4.0' in readme and 'windPass' in readme,'README remite a la atribución windPass para la futura ronda de audio')
-require(plan['id']=='239','rounds/000239 declara id=239')
-print('LICENSE239_'+MODE.upper()+'_PASS baseline=merge-pr-8')
+require('CC-BY 4.0' in readme and 'windPass' in readme,'README remite a la atribución windPass')
+assets_credits=R/'assets/audio/AUDIO-CREDITS.md'
+require(assets_credits.is_file(),'assets/audio/AUDIO-CREDITS.md presente en la distribución')
+_text=assets_credits.read_text()
+require('windPass' in _text and 'CC BY 4.0' in _text and 'JC Sounds' in _text,
+        'assets/audio/AUDIO-CREDITS.md conserva la atribución obligatoria windPass (CC-BY 4.0)')
+manifest=json.loads((R/'assets/audio/manifest.json').read_text())
+total=sum(len(manifest[k]) for k in ('effects','beds','tones'))
+require(total==146,f'assets/audio/manifest.json lista 146 recursos (tiene {total})')
+readme=(R/'README.md').read_text()
+require('SÍ incluye desde la ronda-240' in readme,'README afirma que el port SÍ incluye el audio de 1.8.x (ronda-240)')
+require(plan['id']=='240','rounds/000240 declara id=240')
+print('LICENSE240_'+MODE.upper()+'_PASS audio=ronda-240')

@@ -8,10 +8,12 @@
 #include "foley_data.hpp"
 #include "lighting_audio_data.hpp"
 #include "wind_audio.hpp"
+#include "recorded_audio.hpp"
 #include <array>
+#include <unordered_set>
 namespace vy::foley {
 constexpr int RATE = 22050;
-inline constexpr size_t CUE_CAPACITY=96; //162 bounded callback indices, checked during main-thread bank warmup.
+inline constexpr size_t CUE_CAPACITY=160; //146 licensed 1.8.1 clips max + slack; checked during main-thread bank warmup.
 constexpr double TAU = 6.283185307179586;
 struct Noise {
   uint32_t s = 16777619;
@@ -92,6 +94,31 @@ struct Sample {
   int family;
   std::vector<float> pcm;
 };
+// Channel map for licensed 1.8.1 clips with no synth twin (see AUDIO-CREDITS):
+// 1 wind · 2 rain/storms · 3 ship · 4 jetpack · 5 footsteps/wildlife ·
+// 6 tools/combat · 7 interface/alerts (documented default). Explicit table, not inference.
+inline int recordedFamily(const std::string &id) {
+  if (id == "windPass")
+    return 1;
+  if (id == "turbine" || id == "room" || id == "warpTravel" || id == "warpArrive" ||
+      id == "unfold" || id == "kitDrop" || id == "kitLatch" || id == "struts" || id == "skids" ||
+      id == "dock" || id == "gearUp" || id == "gearDown" || id == "reentryRumble" ||
+      id.compare(0, 5, "morph") == 0)
+    return 3;
+  if (id == "ignition" || id == "pressure" || id == "kitMotor" || id == "jumpCharge" ||
+      id == "jumpLaunch" || id == "jet" || id == "jetOn" || id == "jetOff" || id == "jetDry")
+    return 4;
+  if (id == "waterSplash" || id == "lavaSplash")
+    return 5;
+  if (id == "caveTap" || id == "cavePlink")
+    return 2;
+  if (id.compare(0, 4, "mine") == 0 || id.compare(0, 5, "robot") == 0 ||
+      id.compare(0, 2, "ac") == 0 || id == "drillBeam" || id == "drillTick" ||
+      id == "reactorBurst" || id == "treeChop" || id == "fallHit" || id == "hazardBurn" ||
+      id == "toolShot" || id == "toolLock" || id == "toolSwitch" || id == "lavaBurn")
+    return 6;
+  return 7; // interface/alerts (documented default for anything unmapped)
+}
 inline const std::vector<Sample> &bank() {
   static const auto all = []() {
     std::vector<Sample> a;
@@ -106,7 +133,25 @@ inline const std::vector<Sample> &bank() {
     for(auto&s:gateSpecs)a.push_back({s.id,s.family,synth(s)});
     for(auto&s:interiorSpecs)a.push_back({s.id,s.family,synth(s)});
     a.push_back({"jet", 4, jetPCM()});
-    a.push_back({"windPass", 1, startup::windSamples()});
+    a.push_back({"windPass", 1, (recorded::enabled() && recorded::find("windPass")) ? std::vector<float>{} : startup::windSamples()});
+    if (recorded::enabled()) {
+      // 1.8.1 licensed asset wins over the synth when available (reference bus semantics).
+      // Note: pcm is copied, not moved — journey_audio/interior/startup also hold refs via find().
+      for (auto &cue : a)
+        if (const auto *pcm = recorded::find(cue.id))
+          cue.pcm = *pcm;
+      // The manifest carries licensed clips with no synth twin (ac*, robot*, mine*
+      // differentiated, morph*, UI tones…). They need a bank slot or index() returns
+      // -1 and play() is a silent no-op. Append them with a documented channel map.
+      std::unordered_set<std::string> present;
+      present.reserve(a.size());
+      for (const auto &cue : a)
+        present.insert(cue.id);
+      for (const auto &e : recorded::manifest())
+        if (present.insert(e.id).second)
+          if (const auto *pcm = recorded::find(e.id))
+            a.push_back({e.id, recordedFamily(e.id), *pcm});
+    }
     if(a.size()>CUE_CAPACITY)throw std::runtime_error("Foley bank exceeds fixed callback capacity");
     return a;
   }();

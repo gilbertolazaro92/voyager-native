@@ -27,6 +27,8 @@
 #include "field_sound.hpp"
 #include "world_view.hpp"
 #include <SDL2/SDL.h>
+#include <cstdlib>
+#include <cstring>
 #define GL_GLEXT_PROTOTYPES
 #include <SDL2/SDL_opengl.h>
 #include "journey_host.hpp"
@@ -1525,6 +1527,15 @@ int voyagerAppEntry(int argc, char **argv, bool returnTitle=false, std::string*f
         throw std::runtime_error(SDL_GetError());
       assets = std::filesystem::path(base) / "../assets";
       SDL_free(base);
+    }
+    // 1.8.1 audio: decode the licensed clips once, on the main thread, before any
+    // audio bank warm-up. Failures are counted by setRoot() and never thrown: the
+    // synth bank stays as fallback (reference's synthFoley path).
+    {
+      const auto recordedStats = vy::recorded::setRoot(assets);
+      if (const char *d = std::getenv("VOYAGER_DIAGNOSTICS"); d && std::strcmp(d, "1") == 0)
+        std::cerr << "VOYAGER_DIAGNOSTICS audio decoded=" << recordedStats.decoded
+                  << " failed=" << recordedStats.failed << " missing=" << recordedStats.missing << '\n';
     }
     App app;
     app.win = window;
