@@ -1,10 +1,11 @@
 name: build-release
 
-# Compila binarios x86_64 e i686 en Ubuntu 24.04 (con multilib) y publica un GitHub Release
-# con los paquetes. No ejecuta el juego: compilar no certifica hardware/FPS/SDL.
-# Ubuntu 24.04 = glibc 2.39 a propósito: el binario exige como máximo GLIBC_2.39 y
-# corre en el objetivo Void glibc 2.41. NO usar ubuntu-latest: pasa a Ubuntu 26.04
-# (noviembre 2026), cuya glibc es más nueva que 2.41 y el binario no ejecutaría en Void.
+# Compila binarios x86_64 e i686 en un contenedor Debian 13 (trixie, glibc 2.41)
+# y publica un GitHub Release con los paquetes. No ejecuta el juego: compilar no
+# certifica hardware/FPS/SDL. Debian 13 = la glibc del objetivo Void glibc 2.41, y
+# publica un userland i386 completo. NO usar ubuntu-latest (Ubuntu 26.04, nov-2026;
+# glibc > 2.41: el binario no ejecutaría en Void) ni ubuntu-24.04 (noble reduce su
+# userland i386). El gate "Verificar glibc máxima exigida" verifica el límite igual.
 on:
   workflow_dispatch:
     inputs:
@@ -22,27 +23,21 @@ permissions:
 
 jobs:
   build-release:
-    # Fijado a glibc 2.39 (Void objetivo: glibc 2.41). Cambiar el pin exige
-    # rehacer el gate "Verificar glibc máxima exigida" de más abajo.
     runs-on: ubuntu-24.04
+    # Debian 13 trixie (glibc 2.41, objetivo Void). buildpack-deps incluye git,
+    # curl y toolchain de build. Como corre como root no se usa sudo.
+    container: buildpack-deps:trixie
     steps:
       - uses: actions/checkout@v4
 
       - name: Dependencias (amd64 + i386)
         run: |
           set -e
-          sudo dpkg --add-architecture i386
-          # La imagen ubuntu-24.04 precarga repositorios de terceros que no
-          # sirven índices i386; tras añadir la arquitectura, apt-get update
-          # falla con 404 (exit 100). Instalamos sólo desde el archivo oficial
-          # de Ubuntu (noble), que sí publica i386 (multilib parcial).
-          . /etc/os-release
-          printf 'deb http://archive.ubuntu.com/ubuntu %s main restricted universe multiverse\ndeb http://archive.ubuntu.com/ubuntu %s-updates main restricted universe multiverse\ndeb http://security.ubuntu.com/ubuntu %s-security main restricted universe multiverse\n' \
-            "$VERSION_CODENAME" "$VERSION_CODENAME" "$VERSION_CODENAME" > /tmp/ubuntu-archive.list
-          sudo mkdir -p /tmp/no-sources.list.d
-          APT_OPTS=(-o Dir::Etc::SourceList=/tmp/ubuntu-archive.list -o Dir::Etc::SourceParts=/tmp/no-sources.list.d)
-          sudo apt-get update "${APT_OPTS[@]}"
-          sudo apt-get install -y --no-install-recommends "${APT_OPTS[@]}" \
+          # Root en el contenedor (sin sudo), o sudo si no lo somos.
+          SUDO=; [ "$(id -u)" -ne 0 ] && SUDO=sudo
+          $SUDO dpkg --add-architecture i386
+          $SUDO apt-get update
+          $SUDO apt-get install -y --no-install-recommends \
             build-essential g++-multilib pkg-config binutils file \
             zlib1g-dev:i386 zlib1g-dev:amd64 \
             libsdl2-dev:i386 libsdl2-dev:amd64 \
@@ -100,7 +95,8 @@ jobs:
               "  x86_64:  libsdl2-2.0-0, libgl1, zlib1g" \
               "  i686:    libsdl2-2.0-0:i386, libgl1:i386, zlib1g:i386" \
               "  En Debian amd64: sudo dpkg --add-architecture i386 && sudo apt update" \
-              "  glibc >= 2.39 (Void glibc 2.41, Debian 13, Ubuntu 24.04+). NO corre en Void musl." \
+              "  Compilado en Debian 13 (glibc 2.41): binario exige como máximo GLIBC_2.41" \
+              "  (verificado en CI); Void glibc 2.41 / Debian 13 OK. NO corre en Void musl." \
               "  Resoluciones internas: 480x272 / 800x450 / 960x540 (IDs 3/5/6)." \
               "" \
               "Estado honesto: compilación verificada en CI (Ubuntu 24.04, multilib, -O2)." \
@@ -131,8 +127,8 @@ jobs:
             echo "Commit indicado por la ejecución de CI (${GITHUB_SHA}); incluye rondas 217–239 (Fase1/EM250 §4.2 traje EVA, §4.3/§6.1 nave/actor Journey, §4.4 invalidación selectiva de terreno, §4.1 EVA/herramienta App, ronda-221: autoguardado antes de viajar a otro cuerpo, botón VIAJAR habilitado, ronda-222: llamas exacta-byte con cell-cache §5.3, buffers reutilizados §6.2, glGetError con cadencia §5.4, ronda-223: VIAJAR deshabilitado con motivo real, Enter/A acepta LLEGADA sin rodeos al panel, ronda-224: contratos JOURNEY80 en verde (JOURNEY80_CPU_PASS) y créditos desconocidos de vuelo no fabricados como 0; ronda-225: exposición solar del App clásico — P02 solar56App, procedencia celestial cacheada desde catalogueOrigin, legado exactamente neutro — y endpoint de diagnósticos de caché del panorama Journey §6.2; ronda-226: aves55 P01, caché de copas/columnas revalidada tras la compactación de plantados (bind por huella de buffer; crown listo al final); ronda-227: Journey §5.1 pasos 1-2, instrumentación y medición local de la recomposición del panorama (contadores de atribución en Stats y VOYAGER_DIAGNOSTICS; ruta de producción intacta); ronda-228: aves55 P01 continuación, auditoría diferencial de consumidores y install() dedicado; ronda-229: autoguardado de tránsito y llegada — CancelTransit y AcceptArrival autoguardan siempre con sesión sucia (patrón VIAJAR ronda-221), botones habilitados y rótulos actualizados; ronda-230: Fase1 §5.1, ruta alternativa del panorama Journey para familia única — tejas GL 1.4 con caché por (semilla,columnas,familia,capa) límite 6, sin recomposición 674×160 ni reconstrucción de spans; A/B byte verificado en Mesa/Xvfb CI (journey_panorama_gl_tests) y PANORAMA230_CPU_PASS checks=131054; biomas mezclados y space>0 intactos; ronda-231: Fase1 §5.2 pasos 1-2, instrumentación del panorama clásico (atribución Same/ShiftOnly/Different, bytes por subida, coste CPU de composición/premultiplicado; contadores siempre activos, cero cambio visual; ronda-232: §5.2 composición circular byte-exacta del panorama clásico (extensión cíclica por capa de la banda; la copia pasa a ser lineal y la extensión se construye sólo cuando cambia banda o ancho interno; resultado byte a byte idéntico incluido premultiplicación; PANORAMA232_CPU_PASS); ronda-233: corpus aves55 1.6.7 versionado + replay cableado en CI (SAILS 64bit checks=24313965, equivalencia byte); ronda-234: corrección del panorama GL por tejas — el fondo del bioma ahora respeta el layout de mundo (letterbox/zoom, glScissor al rectángulo de mundo) y ya no aparece encogido en la esquina superior izquierda; llegada y tránsito muestran un mensaje mínimo con una única acción pulsable (ACEPTAR LLEGADA / CANCELAR TRANSITO, Enter/A o clic) sin abrir el panel ni la hoja EXPERIMENTAL; ronda-235: base conmutada a 1.8.1 (voyager-xdc v1.8.1, tag 4605987b; texts.js idéntico a 1.7.57; sin cambios de simulación ni de formato de guardado; el port NO incorpora aún el audio CC0/CC-BY ni los 13 MIDI de 1.8.1 — requiere ronda propia); ronda-236 y ronda-237 no existen; ronda-238: viaje pantalla completa auto-conducido (flujo ddc/xdc) — el tránsito y la llegada avanzan solos a pantalla completa con el reloj del modelo, la entrada es inerte en esas fases (Esc pausa, F5 solo guarda), el panel y la hoja EXPERIMENTAL nunca se abren ni se proyectan en tránsito/llegada, y la llegada se acepta automáticamente al aterrizar (checkpoint previo si la sesión está sucia); verificado por CPU (JOURNEY80_CPU_PASS tours=6 checks=1350; TRAVEL229/223/221; JOURNEY79_CPU_PASS checks=982) y por CI (SDL/GL Xvfb/Mesa + checker tools/check-travel238.py) — verificación en pantalla, hardware EM250/GMA950, FPS/GPU e i686 físico NO realizados; las rondas 234–239 se publican juntas en esta release (v0.235.0 no llegó a publicarse); ronda-239: atribución de licencia 1.8.1 (LICENSE raíz y snapshot byte-idénticos al tag v1.8.1, AUDIO-CREDITS.md verbatim con windPass CC-BY 4.0, sección «Licencias» en README, checker tools/check-license239.py ejecutado en CI); binario 0.238.1."
             echo ""
             echo "## Estado honesto — leer antes de usar"
-            echo "- Compilación verificada en GitHub Actions (Ubuntu 24.04, multilib, -O2). Gate de CI: los binarios no exigen más de GLIBC_2.41 (ubuntu-latest no se usa a propósito). **No verificado en hardware EM250/GMA950**; sin mediciones FPS/GPU."
-            echo "- Exige glibc del sistema ≥ 2.39 (glibc, NO musl): Void glibc 2.41, Debian 13, Ubuntu 24.04+. Requiere SDL2 y OpenGL en el sistema (ver LEEME.txt de cada tarball). i686 necesita bibliotecas i386 instaladas en sistemas amd64."
+            echo "- Compilación verificada en GitHub Actions (Debian 13 trixie + multilib, -O2). Gate de CI: los binarios no exigen más de GLIBC_2.41. **No verificado en hardware EM250/GMA950**; sin mediciones FPS/GPU."
+            echo "- Proyecto compilado en Debian 13 (glibc 2.41); los binarios exigen símbolos GLIBC como máximo 2.41 (gate de CI). Void glibc 2.41 y Debian 13: OK. glibc, NO musl. Requiere SDL2 y OpenGL en el sistema (ver LEEME.txt de cada tarball). i686 necesita bibliotecas i386 instaladas en sistemas amd64."
             echo "- Paridad visual/SDL y rendimiento físico: no certificados. Mesa/Xvfb no equivale a GMA950."
             echo "- El código fuente es la referencia del repositorio; las licencias de recursos originales no cambian con este paquete."
           } > release-notes.md
