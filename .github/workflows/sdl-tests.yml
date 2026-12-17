@@ -150,6 +150,24 @@ jobs:
           set -e
           g++ -std=c++17 -O2 -ffp-contract=off -I src tests/audio241_tests.cpp -o /tmp/audio241_tests -lz
           /tmp/audio241_tests assets
+      - name: Run audio242 static contracts (round-242)
+        run: |
+          set +e
+          python3 tools/check-audio242.py >/tmp/audio242.log 2>&1
+          code=$?
+          cat /tmp/audio242.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-audio242.py,title=audio242 falló::$(tail -c 1500 /tmp/audio242.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+
+      # Ronda-242: contratos CPU-only del plumb drillBeam/robotBeam (bed de la broca
+      # .36/.9+.28·progreso, lease .19, slots de grano dedicados 16/17; robotBeam wheel .16).
+      - name: Run audio242 CPU contracts (round-242)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src tests/audio242_tests.cpp -o /tmp/audio242_tests -lz
+          /tmp/audio242_tests assets
 
       - name: Run sails_tests (aves55 1.6.7 corpus byte)
         run: |

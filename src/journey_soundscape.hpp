@@ -10,6 +10,7 @@ struct JourneySoundscape {
  struct Commands {
   struct Cue {const char*id;double gain,pan,pitch;};
   std::array<Cue,32>items{};size_t size=0;bool stop=false;double jet=0;bool dry=false;
+  double drill=0,drillRate=1,drillPan=0; //242 1.8.1 drillBeam bed: .36, rate .90+.28·progress, pan al tile
   void play(const char*id,double gain=1,double pan=0,double pitch=1){if(size<items.size())items[size++]={id,gain,pan,pitch};}
   void stopPrecipitation(){stop=true;}
  };
@@ -54,6 +55,8 @@ struct JourneySoundscape {
    //241 Cableado 1.8.1 sobre comportamiento existente (play-form + tone specs en el banco).
    if(ground->cutTree)out.play("treeChop",.22);
    if(ground->plantRemoved)out.play(ground->plantRemoved->item==10?"mineCrystal":"minePlant",.88);
+   if(ground->wheelPulses>0)out.play("robotBeam",.16); // 1.8.1 patrol·138 wheel rover (tone 394 tri .12/.16)
+   if(ground->firing){out.drill=.36;out.drillRate=.90+.28*clamp(ground->drillProgress,0.,1.);out.drillPan=ground->drillPan;} // 1.8.1 scene_game·1289
    if(ground->weaponFired){out.play("toolShot",.16);if(ground->weaponLocked)out.play("toolLock",.065);}
    if(ground->weaponReady)out.play("toolReady",.85); // 1.8.1 screw listo (wasLocked→0)·scene_game 1116
    if(ground->combatWarnings>0)out.play("robotAlert",.12); // wind-up del enemigo (1.8.1 wakeRobot·530)

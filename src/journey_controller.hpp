@@ -33,7 +33,9 @@ public:
   struct MaterialRemoval {int x=0,y=0,item=-1;}; //130 confirmed plant-removal fact, not a reward claim.
   struct GroundFeedback {bool tick=false,boot=false,jump=false,land=false,excavated=false,firing=false;int tile=0,bootTile=0;double elapsed=0;uint64_t generation=0,sequence=0;std::optional<drill::Target>brokenTile;std::optional<size_t>cutTree;std::optional<MaterialRemoval>plantRemoved;JourneyUprootFeedback::Batch uprooted;
   //241 Aditivo (audio): medio, arma, encuentro y caída; nunca serializado.
-  bool lavaEntry=false,inLava=false,inWater=false,weaponFired=false,weaponLocked=false,weaponReady=false;int fallHit=0,combatWarnings=0,combatShots=0,pickupsItem=0,pickupsHeart=0,shieldCue=0,kills=0,hits=0,walls=0;};
+  bool lavaEntry=false,inLava=false,inWater=false,weaponFired=false,weaponLocked=false,weaponReady=false;int fallHit=0,combatWarnings=0,combatShots=0,pickupsItem=0,pickupsHeart=0,shieldCue=0,kills=0,hits=0,walls=0;
+  //242 Aditivo (audio): bed drillBeam (progreso/pan 1.8.1) y pulso del rover de ruedas (robotBeam); nunca serializado.
+  double drillProgress=0,drillPan=0;int wheelPulses=0,dronePulses=0;};
   selene201::Delivery selene;
   beacon199::Delivery beacon;std::string trailHeading;
   watchroom::Events roomEvents;
@@ -216,6 +218,8 @@ public:
     result.ground.fallHit=out.vitals.fallDamage;
     result.ground.shieldCue=out.encounter.shieldCue;
     result.ground.kills=out.encounter.kills;result.ground.hits=out.encounter.hits;result.ground.walls=out.encounter.walls;
+    result.ground.drillProgress=out.tool.progress;result.ground.drillPan=out.tool.pan;
+    result.ground.wheelPulses=out.encounter.wheelPulses;result.ground.dronePulses=out.encounter.dronePulses;
     result.ground.uprooted=uproot_.finish(live_->surface().world(),live_->surface().vegetation(),out.tool.excavated);
     if(out.tool.loot.changed&&out.tool.harvest){
      const auto&t=*out.tool.harvest;if(t.tree)result.ground.cutTree=t.index;

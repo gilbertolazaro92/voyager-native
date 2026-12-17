@@ -64,6 +64,8 @@ struct ToolResult {
  bool floraOwned=false,firing=false,backpackFull=false;
  std::optional<ecology::Target>harvest;ecology::Loot loot;
  std::optional<drill::Target>excavated;int tile=0;
+ //242 Aditivo (audio): progreso y pan del rayo 1.8.1 (bed drillBeam); nunca serializado.
+ double progress=0,pan=0;
 };
 // Original App ordering of ALL mechanical edits is retained. Host feedback and
 // derived renderer invalidation follow the returned facts, never drive stock.
@@ -86,14 +88,14 @@ template<class Yield>ToolResult tool(ToolView v,const ToolInput&i,Yield yield,do
  if(facet)f.reset();
  out.floraOwned=!facet&&f.step(w,v.trees,v.plants,v.forest,v.library,p,i.dt,i.held,i.pointer,i.x,i.y,i.drive,!d.target&&!d.last&&!d.stopped,d.swing);
  if(out.floraOwned){
-  d.clear();out.firing=f.firing;
+  d.clear();out.firing=f.firing;out.progress=f.firing?f.progress:0; // 1.8.1: bed sigue el progreso (trees/plantas también)
   if(f.completed){out.harvest=f.completed;const auto&t=*out.harvest;
    out.loot=t.tree?ecology::chop(v.trees.at(t.index),v.bag,p.onGround,v.random):ecology::collect(v.plants.at(t.index),v.bag);
   }
  }else{
   auto result=d.step(w,p,i.dt,i.held,i.pointer,i.x,i.y,i.drive,[&](int x,int y,int tile){return (!v.ruins||!ruins::fixed(w,*v.ruins,x,y))&&!habitat164::buriedFoot(w,v.habitat,x,y)&&(!v.beacon||!v.crust||!beacon198::foot(w,v.beacon,x,y,*v.crust))&&v.bag.room(minedItem(tile))>=yield(tile);},i.pad,facet,miningFactor);
-  out.firing=d.firing;
-  out.backpackFull=i.held&&d.stopped&&d.ray&&v.bag.room(minedItem(d.ray->tile))<yield(d.ray->tile);
+  out.firing=d.firing;out.progress=d.firing?d.progress:0;
+  if(out.firing&&d.target){double dx=wrapDelta(p.x,(double(d.target->x)+.5)*16,w.width());out.pan=clamp(dx/70,-.45,.45);}
   if(result){out.tile=mineToInventory(w,v.bag,*result,yield(result->tile));
    if(out.tile){
     v.water.frost.terrain(v.water,w,wrapi(result->x,w.cols),result->y);

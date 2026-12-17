@@ -173,15 +173,21 @@ struct Mixer {
   struct Voice {
     int id = -1, rank = 0;
     double pos = 0, speed = 1, amp = 0, left = 1, right = 1, age = 0, fade = -1;
-    bool grain = false, burn = false;
+    bool grain = false, burn = false, drill = false;
   };
-  std::array<Voice, 16> voices{};
+  // 14/15 = jet grain seats; 16/17 = drill (drillBeam bed) grain seats. play() never allocates either.
+  std::array<Voice, 18> voices{};
   std::array<double, CUE_CAPACITY> last{};
   std::array<double, 9> levels{{1, .25, 1, 1, 1, 1, 1, 1, 1}}, target = levels;
   bool open = false, muted = false, command = false, visible = true;
   uint32_t serial = 0;
   double clock = 0, power = 0, lease = 0, nextGrain = 0, offset = 0;
   uint64_t starts = 0, dropped = 0, grains = 0, toneStarts = 0;
+  // 1.8.1 drill beam bed (game.audio.bed("drillBeam",...)): persistent loop while the SIA drill
+  // fires, released on stop; heartbeat lease mirrors the jet so a stalled sim cannot strand a loop.
+  bool drillCommand = false;
+  double drillLevel = 0, drillRate = 1, drillPan = 0, drillLease = 0, nextDrill = 0, drillOffset = 0;
+  uint64_t drillGrains = 0;
   struct Tone {
     double hz = 0, time = 0, duration = 0, volume = 0, phase = 0, fade = -1;
     int family = 6;
@@ -202,6 +208,7 @@ struct Mixer {
         if (t.hz)
           t.fade = 0;
       driveJet(0, false);
+      driveDrill(0, 1, 0);
     }
   }
   bool tone(double hz, double seconds, bool triangle, double volume, bool ui = true,
@@ -236,6 +243,11 @@ struct Mixer {
           t.fade = 0;
       command = false;
       power = lease = offset = 0;
+      drillCommand = false;
+      drillLevel = drillLease = drillOffset = 0;
+      for (auto &v : voices)
+        if (v.id >= 0 && v.drill)
+          v.fade = 0;
     }
     muted = mute;
     for (size_t i = 0; i < 9; ++i)
@@ -259,6 +271,11 @@ struct Mixer {
           t.fade = 0;
       command = false;
       power = lease = offset = 0;
+      drillCommand = false;
+      drillLevel = drillLease = drillOffset = 0;
+      for (auto &v : voices)
+        if (v.id >= 0 && v.drill)
+          v.fade = 0;
       last.fill(-5);
     }
   }
@@ -313,7 +330,8 @@ struct Mixer {
                     0,
                     -1,
                     false,
-                    id == "jetOn"};
+                    id == "jetOn",
+                    false};
     last[k] = clock;
     ++starts;
     ++started[k];
@@ -343,6 +361,27 @@ struct Mixer {
     power = p;
     lease = .19; // heartbeat: a stalled simulation cannot leave a permanent jet loop.
   }
+  // 1.8.1 bed(slot="drillBeam", id="drillBeam", level=.36, rate=.90+.28*progress, pan):
+  // level is fixed by the reference call; rate tracks mining progress in [.9,1.18]; pan
+  // points at the drilled tile. Salt: 0.115 s windows at 0.1 s cadence (same geometry as
+  // the jet) prevent clicks between windows and keep the callback allocation-free.
+  void driveDrill(double level, double rate, double pan) {
+    if (!(level > .002) || !usable(6)) {
+      bool was = drillCommand;
+      drillCommand = false;
+      drillLevel = drillLease = drillOffset = 0;
+      if (was)
+        for (auto &v : voices)
+          if (v.id >= 0 && v.drill)
+            v.fade = 0;
+      return;
+    }
+    drillCommand = true;
+    drillLease = .19;
+    drillLevel = clamp(level, 0., 1.);
+    drillRate = clamp(rate, .45, 1.9);
+    drillPan = clamp(pan, -1., 1.);
+  }
   void sample(double &left, double &right, int rate) {
     double dt = 1. / rate;
     for (size_t i = 0; i < 9; ++i)
@@ -357,6 +396,16 @@ struct Mixer {
             v.fade = 0;
       }
     }
+    if (drillCommand) {
+      drillLease -= dt;
+      if (drillLease <= 0) {
+        drillCommand = false;
+        drillLevel = 0;
+        for (auto &v : voices)
+          if (v.id >= 0 && v.drill)
+            v.fade = 0;
+      }
+    }
     if (command && clock >= nextGrain) {
       int k = index("jet"), seat = voices[14].id < 0 ? 14 : 15;
       double speed = .77 + .42 * power;
@@ -364,10 +413,31 @@ struct Mixer {
         offset = 0;
       voices[seat] = {
           k, 0,  offset * RATE, speed, .58 * power, .7071067811865476, .7071067811865476,
-          0, -1, true,          true};
+          0, -1, true,          true,             false};
       offset += .1 * speed;
       nextGrain = clock + .1;
       ++grains;
+    }
+    if (drillCommand && clock >= nextDrill) {
+      int k = index("drillBeam"), seat = voices[16].id < 0 ? 16 : 17;
+      double dur = 0;
+      if (k >= 0) {
+        const auto &pcm = bank()[size_t(k)].pcm;
+        dur = pcm.empty() ? 0 : double(pcm.size()) / double(RATE);
+      }
+      if (k < 0 || dur <= 0) {
+        drillCommand = false;
+        drillLevel = 0;
+      } else {
+        if (drillOffset + .115 * drillRate >= dur)
+          drillOffset = 0;
+        double angle = (drillPan + 1) * TAU / 8;
+        voices[seat] = {k, 0, drillOffset * RATE, drillRate, drillLevel, std::cos(angle),
+                        std::sin(angle), 0, -1, true, false, true};
+        drillOffset += .1 * drillRate;
+        nextDrill = clock + .1;
+        ++drillGrains;
+      }
     }
     left = right = 0;
     for (auto &v : voices) {

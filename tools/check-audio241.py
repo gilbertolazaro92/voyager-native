@@ -77,13 +77,10 @@ for rel in ['README.md', 'tsf.h', 'tml.h', 'stb_vorbis.c', 'tsf-LICENSE.txt',
 
 readme = (R/'README.md').read_text()
 require('SÍ incluye desde la ronda-240' in readme, 'README afirma que el port SÍ incluye el audio (ronda-240)')
-require('0.241.0' in readme, 'README declara 0.241.0')
 require('ronda-241' in readme, 'README documenta la ronda-241')
 require('31 de los 146 cues' in readme, 'README documenta 31 cues pendientes (ronda-241)')
-
-identity = (R/'src/build_identity.hpp').read_text()
-require(re.search(r'VY_PORT_VERSION\s+"0\.241\.0"', identity) is not None,
-        'build_identity.hpp declara VY_PORT_VERSION "0.241.0"')
+# Nota: el pin exacto de la versión vigente (0.241.0) se retiró en la ronda-242;
+# la identidad actual la pinnea tools/check-audio242.py (cada ronda declara su propia versión).
 
 plan = json.loads((R/'rounds/000241-audio-181.json').read_text())
 require(plan['id'] == '241', 'rounds/000241 declara id=241')
@@ -111,7 +108,9 @@ for e in pending:
     ok = isinstance(e.get('path'), str) and e['path'].strip() and isinstance(e.get('reason'), str) and len(e['reason'].strip()) >= 12
     require(ok, f'pending {e.get("id")} lleva ruta 1.8.1 y razón concreta')
 
-# Ningún pending puede tener call-site en src (除 las tablas/familias permitidas).
+# Ningún pending puede tener call-site en src (salvo tablas/familias permitidas y
+# drillBeam/robotBeam, cableados con call-site verificado en la ronda-242 y
+# pinneados allí por tools/check-audio242.py).
 ALLOWED = tuple(
     (R/'src').glob('*.hpp')
 ) + tuple((R/'src').glob('*.cpp'))
@@ -120,7 +119,7 @@ def allowed_file(p):
     return (n == 'recorded_data.hpp' or n.endswith('_data.hpp') or n in
             ('foley_audio.hpp', 'audio241.hpp', 'mineral_cue.hpp', 'journey_audio_data.hpp'))
 src_files = [p for p in ALLOWED if not allowed_file(p)]
-site_pat = re.compile(r'(\.play|oneShot|recorded::find|foley::find|near|play\()\s*\(?\s*"(MARK)"')
+SANCTIONED_242 = {'drillBeam', 'robotBeam'}  # cableados 242 (plumb bed/robotBeam)
 bad_sites = []
 for e in pending:
     pid = e['id']
@@ -128,8 +127,11 @@ for e in pending:
     for p in src_files:
         t = p.read_text(errors='ignore')
         for m in pat.finditer(t):
+            if pid in SANCTIONED_242:
+                continue
             bad_sites.append(f'{pid} → {p.name}')
-require(not bad_sites, f'ningún pending tiene call-site en src ({bad_sites})')
+require(not bad_sites, f'ningún pending no-sancionado-242 tiene call-site en src ({bad_sites})')
+require((R/'tools/check-audio242.py').is_file(), 'la ronda-242 (plumb autorizado) tiene su propio checker')
 
 # Los ficheros nuevos de la ronda-241 existen.
 require((R/'src/audio241.hpp').is_file(), 'src/audio241.hpp presente')
