@@ -2,6 +2,7 @@
 #include "foley_audio.hpp"
 #include "startup_data.hpp"
 #include "wind_audio.hpp"
+#include "recorded_audio.hpp"
 #include <SDL2/SDL.h>
 #include <array>
 #include <cmath>
@@ -151,7 +152,13 @@ struct IntroAudio {
   bool previewWind() {
     if (!device)
       return false;
-    auto pcm = wind.empty() ? windSamples() : std::vector<float>{};
+    std::vector<float> pcm;
+    if (wind.empty()) {
+      if (const auto *r = recorded::find("windPass"))
+        pcm = *r;
+      else
+        pcm = windSamples();
+    }
     SDL_LockAudioDevice(device);
     bool audible = targetGain[0] > 0 && targetGain[2] > 0;
     if (audible) {

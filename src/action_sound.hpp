@@ -1,15 +1,8 @@
 #pragma once
 #include "sail.hpp"
 #include "ship_access.hpp"
+#include "mineral_cue.hpp"
 namespace vy::sound {
-inline const char *mineralCue(int tile, const std::string &item) {
-  return tile == 14 || item == "iolite"                           ? "mineIolite"
-         : tile == 13 || item == "crystal" || (item == "termoxita" || item == "vesperita") ? "mineCrystal"
-         : tile == 6 || tile == 7                                 ? "mineIce"
-         : tile == 10 || tile == 11 || tile == 12                 ? "mineOre"
-         : item == "dirt"                                         ? "mineSoil"
-                                                                  : "mineStone";
-}
 struct Listener {
   double x = 0, y = 0, h = 0;
 };
