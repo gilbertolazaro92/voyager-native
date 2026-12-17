@@ -35,6 +35,9 @@ jobs:
           set -e
           # Root en el contenedor (sin sudo), o sudo si no lo somos.
           SUDO=; [ "$(id -u)" -ne 0 ] && SUDO=sudo
+          # En contenedores el workspace pertenece a otro UID: git 2.35+ rechaza
+          # operar en él ("dubious ownership") y gh falla al resolver el repo.
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
           $SUDO dpkg --add-architecture i386
           $SUDO apt-get update
           $SUDO apt-get install -y --no-install-recommends \
