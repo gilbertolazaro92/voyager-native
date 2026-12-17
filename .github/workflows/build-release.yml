@@ -38,7 +38,7 @@ jobs:
           $SUDO dpkg --add-architecture i386
           $SUDO apt-get update
           $SUDO apt-get install -y --no-install-recommends \
-            build-essential g++-multilib pkg-config binutils file \
+            build-essential g++-multilib pkg-config binutils file gh \
             zlib1g-dev:i386 zlib1g-dev:amd64 \
             libsdl2-dev:i386 libsdl2-dev:amd64 \
             libgl-dev:i386 libgl-dev:amd64
