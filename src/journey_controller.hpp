@@ -31,12 +31,15 @@ public:
  };
  struct Result {
   struct MaterialRemoval {int x=0,y=0,item=-1;}; //130 confirmed plant-removal fact, not a reward claim.
-  struct GroundFeedback {bool tick=false,boot=false,jump=false,land=false,excavated=false,firing=false;int tile=0,bootTile=0;double elapsed=0;uint64_t generation=0,sequence=0;std::optional<drill::Target>brokenTile;std::optional<size_t>cutTree;std::optional<MaterialRemoval>plantRemoved;JourneyUprootFeedback::Batch uprooted;};
+  struct GroundFeedback {bool tick=false,boot=false,jump=false,land=false,excavated=false,firing=false;int tile=0,bootTile=0;double elapsed=0;uint64_t generation=0,sequence=0;std::optional<drill::Target>brokenTile;std::optional<size_t>cutTree;std::optional<MaterialRemoval>plantRemoved;JourneyUprootFeedback::Batch uprooted;
+  //241 Aditivo (audio): medio, arma, encuentro y caída; nunca serializado.
+  bool lavaEntry=false,inLava=false,inWater=false,weaponFired=false,weaponLocked=false,weaponReady=false;int fallHit=0,combatWarnings=0,combatShots=0,pickupsItem=0,pickupsHeart=0,shieldCue=0,kills=0,hits=0,walls=0;};
   selene201::Delivery selene;
   beacon199::Delivery beacon;std::string trailHeading;
   watchroom::Events roomEvents;
   GroundFeedback ground;
   Code code=Code::NoEffect;bool published=false,durable=false,recovered=false,pageRead=false;int discoveries=0;
+  bool vendKit=false,toolSwitched=false,habitatFound=false; //241 Aditivo (audio): acción aplicada discriminada.
   std::string message;int amount=0;supply::MillResult mill;
  };
  struct View {
@@ -193,7 +196,7 @@ public:
     auto out=live_->stepSurface(i);Result r;r.code=Code::Applied;r.roomEvents=std::move(out.roomEvents);return r;
    }
    if(sample.b){input_.fence();if(active){auto v=live_->surface();if(v.rooms()&&v.rooms()->inside&&([&]{bool lab=v.ruins()->sites[size_t(v.rooms()->inside->site)].kind=="lab";return std::min(std::abs(v.rooms()->inside->x-(lab?145:137)),std::abs(v.rooms()->inside->x-(lab?280:258)))<=25;})())return status(live_->chestChange(1)>=0?Code::Applied:Code::NoEffect);}auto site=active?selene201::near(live_->surface()):selene201::Event::None;auto signal=active?beacon199::near(live_->surface()):beacon199::Event::None;auto relay=active?notes200::relay(live_->surface()):std::string{};bool ok=live_->surfaceContext();Result r;r.code=ok?Code::Applied:Code::NoEffect;if(ok){r.trailHeading=std::move(relay);if(site!=selene201::Event::None)r.selene={site,input_.generation(),++feedbackStep_};}if(ok&&signal!=beacon199::Event::None)r.beacon={signal,input_.generation(),++feedbackStep_};return r;}
-   if(sample.toggle&&active){input_.fence();return status(live_->toggleSurfaceTool()?Code::Applied:Code::NoEffect);}
+   if(sample.toggle&&active){input_.fence();bool ok=live_->toggleSurfaceTool();auto r=status(ok?Code::Applied:Code::NoEffect);if(ok)r.toolSwitched=true;return r;}
    if(sample.a&&(!active||!live_->surface().access().free())){input_.fence();return status(live_->primary()?Code::Applied:Code::NoEffect);}
    if(active&&ship::accessPhase(ship.phase)){
     auto v=live_->surface();auto c=GroundView::from(v);surface::TickInput i;
@@ -206,6 +209,13 @@ public:
     if(i.toolHeld&&v.access().free()&&!(v.encounter().enabled&&v.tool().fire))uproot_.capture(v.vegetation());else uproot_.clear();
     auto known=v.book().data.known.size();auto out=live_->stepSurface(i);Result result;result.code=Code::Applied;
     if(out.seleneEvent!=selene201::Event::None)result.selene={out.seleneEvent,input_.generation(),++feedbackStep_};if(out.beaconEvent!=beacon199::Event::None)result.beacon={out.beaconEvent,input_.generation(),++feedbackStep_};result.roomEvents=std::move(out.roomEvents);result.discoveries=int(live_->surface().book().data.known.size()-known);result.ground={true,out.motion.events.boot,out.motion.events.jump,out.motion.events.land&&out.landAudible,bool(out.tool.excavated),out.tool.firing,out.tool.tile,out.bootTile};result.ground.elapsed=sample.dt;result.ground.generation=input_.generation();result.ground.sequence=++feedbackStep_;result.ground.brokenTile=out.tool.excavated;
+    result.ground.lavaEntry=out.lavaEntry;result.ground.inLava=out.inLava;result.ground.inWater=out.inWater;
+    result.ground.weaponFired=out.fire.fired;result.ground.weaponLocked=out.fire.fired&&out.fire.locked;result.ground.weaponReady=out.fire.unlocked;
+    result.ground.combatWarnings=out.encounter.warnings;result.ground.combatShots=out.encounter.pulses; // foso enemigo (1.8.1 patrol)
+    result.ground.pickupsItem=out.encounter.pickupsItem;result.ground.pickupsHeart=out.encounter.pickupsHeart;
+    result.ground.fallHit=out.vitals.fallDamage;
+    result.ground.shieldCue=out.encounter.shieldCue;
+    result.ground.kills=out.encounter.kills;result.ground.hits=out.encounter.hits;result.ground.walls=out.encounter.walls;
     result.ground.uprooted=uproot_.finish(live_->surface().world(),live_->surface().vegetation(),out.tool.excavated);
     if(out.tool.loot.changed&&out.tool.harvest){
      const auto&t=*out.tool.harvest;if(t.tree)result.ground.cutTree=t.index;
@@ -278,7 +288,7 @@ public:
   }
   if(c.action==Action::HabitatFound){
    input_.fence();Result r;r.code=Code::Refused;r.message="Emplazamiento o kit ya no valido";
-   if(live_->foundHabitat(c.cargoIndex,c.habitatOffset)){dirty_=true;r.code=Code::Applied;r.amount=1;r.message.clear();}return r;
+   if(live_->foundHabitat(c.cargoIndex,c.habitatOffset)){dirty_=true;r.code=Code::Applied;r.amount=1;r.message.clear();r.habitatFound=true;}return r;
   }
   if(c.action==Action::BookRead){
    auto why=live_->bookReason(c.bookId);if(!why.empty())return status(Code::Refused,("Libro: "+why).c_str());
@@ -338,7 +348,7 @@ public:
    case Action::CounterOpen:case Action::CounterClose:if(!live_->counter(c.action==Action::CounterClose?"":c.id))r.code=Code::Refused;break;
    case Action::BuyLot:r.message=live_->buyLot();if(r.message.empty())r.amount=supply::LOT_UNITS;break;
    case Action::BuyMetal:r.amount=live_->buyMetal(c.id);if(!r.amount)r.code=Code::Refused;break;
-   case Action::VendKit:r.message=live_->vendKit();break;
+   case Action::VendKit:r.message=live_->vendKit();r.vendKit=true;break;
    case Action::Recycle:r.amount=live_->recycle(c.id.empty()?"scrap":c.id,c.batch);if(!r.amount)r.code=Code::Refused;break;
    case Action::Upgrade:r.message=live_->upgrade(c.id);break;
    case Action::Liner:r.message=live_->liner(c.id);break;

@@ -2,6 +2,7 @@
 #include "journey_scene.hpp"
 #include "field_sound.hpp"
 #include "action_sound.hpp"
+#include "audio241.hpp"
 namespace vy::expedition {
 //150 Main-thread acoustic projection of accepted owner ticks. Never owns, ticks,
 // writes or retains pointers to a world. All RNG below belongs ONLY to sound.
@@ -21,9 +22,10 @@ struct JourneySoundscape {
   return {sky,std::abs(c.wind)/38,std::max(soon,c.intensity),c.intensity,int(c.kind)};
  }
  sound::Field field;sound::Wildlife wildlife;
+ audio241::HabitatEdges habitat_;audio241::LavaSizzle lava_;audio241::WaterEdge water_;
  bool valid=false,moon=false,full=false;uint32_t seed=0;uint64_t generation=0,sequence=0,steps=0;
  Journey::Phase phase=Journey::Phase::Flight;double clock=-1;
- void reset(){valid=false;wildlife.reset();}
+ void reset(){valid=false;wildlife.reset();habitat_.reset();lava_.reset();water_.reset();}
  Commands observe(const Journey&j,uint64_t gen,const JourneyController::Result::GroundFeedback*ground,double elapsed,bool accepted){
   Commands out;
   if(!accepted||!std::isfinite(elapsed)||elapsed<=0||elapsed>1)return out;
@@ -32,11 +34,11 @@ struct JourneySoundscape {
   if(j.surfaceActive()&&j.surface().interior()){reset();out.stop=true;return out;}
   bool active=j.surfaceActive();double now=ground&&ground->tick&&active?j.surface().clock():s.clock;
   bool prime=!valid||gen!=generation||phase!=j.phase()||seed!=f.world().seed||full!=active;
-  if(prime){field.reset(f.world().seed);wildlife.reset();moon=f.retainedMeta().origin&&catalog::originBody(*f.retainedMeta().origin).kind=="luna";sequence=0;clock=-1;}
+  if(prime){field.reset(f.world().seed);wildlife.reset();habitat_.reset();lava_.reset();water_.reset();moon=f.retainedMeta().origin&&catalog::originBody(*f.retainedMeta().origin).kind=="luna";sequence=0;clock=-1;}
   valid=true;generation=gen;phase=j.phase();seed=f.world().seed;full=active;
   if(ground&&ground->tick){if(ground->generation!=gen||ground->sequence<=sequence)return out;sequence=ground->sequence;}
   if(!prime&&now==clock)return out;clock=now;++steps;
-  if(!active||s.mooredWreck){wildlife.reset();out.stop=true;return out;}
+  if(!active||s.mooredWreck){wildlife.reset();habitat_.reset();lava_.reset();water_.reset();out.stop=true;return out;}
   auto v=j.surface();const auto&e=v.passenger();
   // Only the current owner's actual climate: no particles-as-rain, historical
   // stock/metadata import or independent climate simulation during flight.
@@ -49,6 +51,45 @@ struct JourneySoundscape {
    if(ground->boot)out.play(sound::bootCue(ground->bootTile),.7);
    if(ground->jump)out.play("jump",.7);if(ground->land)out.play("land",.7);
    if(ground->excavated)out.play(sound::mineralCue(ground->tile,Inventory::item(minedItem(ground->tile))?items::catalog[minedItem(ground->tile)].id:""),.8);
+   //241 Cableado 1.8.1 sobre comportamiento existente (play-form + tone specs en el banco).
+   if(ground->cutTree)out.play("treeChop",.22);
+   if(ground->plantRemoved)out.play(ground->plantRemoved->item==10?"mineCrystal":"minePlant",.88);
+   if(ground->weaponFired){out.play("toolShot",.16);if(ground->weaponLocked)out.play("toolLock",.065);}
+   if(ground->weaponReady)out.play("toolReady",.85); // 1.8.1 screw listo (wasLocked→0)·scene_game 1116
+   if(ground->combatWarnings>0)out.play("robotAlert",.12); // wind-up del enemigo (1.8.1 wakeRobot·530)
+   if(ground->combatShots>0)out.play("robotShot",.12); // pulso disparado (1.8.1 patrol·266)
+   if(ground->kills>0)out.play("robotBurst",.85); // enemigo destruido (1.8.1 field_combat·410)
+   if(ground->hits>0)out.play("pursuitServo",.56); // impacto sin derribo (1.8.1 field_combat·370)
+   if(ground->walls>0)out.play("wall",.88); // bólido contra muro (1.8.1 field_combat·285 / patrol·70)
+   if(ground->pickupsItem>0)out.play("pickupItem",.13); // 1.8.1 salvage·535
+   if(ground->pickupsHeart>0)out.play("pickupHeart",.13); // 1.8.1 salvage·745
+   if(ground->fallHit>0)out.play("fallHit",.35); // 1.8.1 scene_game·140 sawtooth
+   switch(ground->shieldCue){ // 1.8.1 suitHitCue (prioridad escudo-roto > suit directo > roce)
+    case 2:out.play("shieldBreak",1);break;
+    case 3:out.play("suitHit",1);break;
+    case 1:out.play("shieldHit",.86);break;
+    default:break;
+   }
+   switch(lava_.step(ground->inLava,elapsed)){
+    case audio241::LavaSizzle::Enter:out.play("lavaSplash",.88,0,.94);out.play("lavaBurn",.86,0,1);break;
+    case audio241::LavaSizzle::Reburn:out.play("lavaBurn",.52,0,lava_.flip?.93:1.07);break;
+    default:break;
+   }
+   switch(water_.step(ground->inWater)){
+    case audio241::WaterEdge::Enter:out.play("waterSplash",.42,0,1.06);break; // gain fija: sin velocidad vertical en el port
+    case audio241::WaterEdge::Exit:out.play("waterSplash",.26,0,1.22);break;
+    default:break;
+   }
+   //241 Hábitat 1.8.1: nearSound(nivel 1.04, alcance 270, caída ^1.25) en los bordes 0.07/0.3/0.64/1.
+   if(const auto*hab=v.habitat()?&*v.habitat():nullptr){
+    unsigned crossed=habitat_.step(hab->t);
+    if(crossed){
+     bool aboard=v.access().aboard();
+     sound::Listener ear{aboard?v.access().x:e.x,aboard?v.access().y:e.y,aboard?0.:e.h};
+     for(size_t i=0;i<audio241::HabitatEdges::kEdges.size();++i)
+      if(crossed&(1u<<i))sound::near(out,v.world(),ear,audio241::HabitatEdges::kEdges[i].id,hab->x,hab->y,1.04,270,1);
+    }
+   }else habitat_.reset();
   }
   return out;
  }

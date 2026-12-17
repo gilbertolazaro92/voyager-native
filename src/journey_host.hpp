@@ -96,7 +96,7 @@ class JourneyHost {
    if(page==Page::Root){switch(choice){case 0:scene_->pause(false);pauseUI_.root();break;case 1:slots202(true);break;case 2:slots202(false);break;case 3:pauseUI_.page=Page::Settings;pauseUI_.selected=0;break;case 4:radar202_.toggle();preferences202();break;case 5:requestQuit();break;case 6:pauseUI_.page=Page::Experimental;pauseUI_.selected=0;break;}return;}
    if(page==Page::Experimental){if(choice==0){scene_->experimental();pauseUI_.root();}else if(choice==1)slots202(false,true);else pauseUI_.root();return;}
    if(page==Page::Settings){if(choice==2)pauseUI_.root();else{pauseUI_.page=choice==0?Page::Audio:Page::Graphics;pauseUI_.selected=0;}return;}
-   if(page==Page::Audio){if(choice==11){pauseUI_.page=Page::Settings;pauseUI_.selected=0;return;}if(choice==0)audio_.toggleMute();else if(choice==10){settings202_.levels=mixDefaults;audio_.levels202(settings202_.levels);}else{auto&v=settings202_.levels.at(choice-1);v=std::clamp(v+(adjust?adjust:1)*5,0,100);audio_.levels202(settings202_.levels);}preferences202();return;}
+   if(page==Page::Audio){if(choice==11){pauseUI_.page=Page::Settings;pauseUI_.selected=0;return;}if(choice==0){if(!audio_.toggleMute())audio_.switchOn();}else if(choice==10){settings202_.levels=mixDefaults;audio_.levels202(settings202_.levels);}else{auto&v=settings202_.levels.at(choice-1);v=std::clamp(v+(adjust?adjust:1)*5,0,100);audio_.levels202(settings202_.levels);}preferences202();return;}
    if(page==Page::Rendering){if(choice==6){pauseUI_.page=Page::Graphics;pauseUI_.selected=5;return;}if(choice==0)renderSettings212_.adjust(adjust?adjust:1);else if(choice==1)renderSettings212_.adaptive=!renderSettings212_.adaptive;else if(choice==4)renderSettings212_={};else if(choice==5){worldTarget212_.retry();return;}else return;renderPreferences212();return;}
    if(page==Page::Effects){if(choice==10){pauseUI_.page=Page::Graphics;pauseUI_.selected=4;return;}if(choice==9)graphics210_.reset();else graphics210_.adjust(choice,adjust?adjust:1,visualQuality_);preferences210();return;}
    if(page==Page::Graphics){int dir=adjust?adjust:1;if(choice==5){pauseUI_.page=Page::Rendering;pauseUI_.selected=0;return;}if(choice==4){pauseUI_.page=Page::Effects;pauseUI_.selected=0;return;}if(choice==3){pauseUI_.page=Page::Settings;pauseUI_.selected=1;return;}if(choice==0){settings202_.quality=(settings202_.quality+dir+6)%6;visualQuality_=settings202_.quality;graphics210_.reset();preferences210();}if(choice==1){settings202_.zoom=std::clamp(settings202_.zoom+5*dir,75,180);scene_->worldZoom(settings202_.zoom);}if(choice==2)settings202_.fps=nextFrameLimit(settings202_.fps,dir);preferences202();return;}
@@ -333,7 +333,7 @@ public:
   bool mute=false; // M belongs to original star map, mute remains in Audio / HUD.
   if(mute&&!muteHeld_&&panel.state.focused&&!panel.releaseRequired)audio_.toggleMute();muteHeld_=mute;
   if(!closing_&&panel.state.focused){auto pt=mouse.present?panel.layout.point(mouse.x,mouse.y):std::optional<std::pair<double,double>>{};
-   if(!panel.visible()&&!audioGesture_&&mouse.left&&pt&&JourneyPanel::hudAudio().contains(pt->first,pt->second)){audioGesture_=true;audio_.toggleMute();scene_->focus(panel.state.focused);}
+   if(!panel.visible()&&!audioGesture_&&mouse.left&&pt&&JourneyPanel::hudAudio().contains(pt->first,pt->second)){audioGesture_=true;{bool wasMuted=audio_.toggleMute();if(!wasMuted)audio_.switchOn();}scene_->focus(panel.state.focused);}
    if(audioGesture_){if(!mouse.left&&!mouse.right)audioGesture_=false;audio_.sync(*scene_,closing_);stepWorkRig(0);return;}
   }
   // Refresh an expiring motor lease only from the host tick, never from draw.
@@ -357,7 +357,7 @@ public:
   if(panel.state.paused){if(!wasPause202_){pauseUI_.root();wasPause202_=true;}pauseFrame202(dt,k,mouse,pad);audio_.sync(*scene_,closing_);return;}wasPause202_=false;
   const bool pausedBefore=scene_->controller().view().paused;
   JourneyScene::Frame f;f.stamp=scene_->panel().stamp;f.dt=dt;f.keys=k;f.mouse=mouse;f.pad=pad;f.text=std::move(textInput_);textInput_.clear();message(scene_->tick(f),dt);syncText();
-  {const auto&j=scene_->controller().journey();if(!scene_->panel().visible()&&(j.phase()==Journey::Phase::Flight||j.phase()==Journey::Phase::Return)){const auto&f=j.phase()==Journey::Phase::Flight?j.flight():j.returning().trajectory();radar202_.update(j.surfaceActive()?j.surface().world():f.world(),f.ship(),dt);}else radar202_.reset();}
+  {const auto&j=scene_->controller().journey();bool read=false;int state=-1;if(!scene_->panel().visible()&&(j.phase()==Journey::Phase::Flight||j.phase()==Journey::Phase::Return)){const auto&f=j.phase()==Journey::Phase::Flight?j.flight():j.returning().trajectory();radar202_.update(j.surfaceActive()?j.surface().world():f.world(),f.ship(),dt);read=radar202_.reading.has_value();state=read?radar202_.reading->state:-1;}else radar202_.reset();audio_.riskObservation(read,state,dt);}
   stepWorkRig(dt);
   automaticSave(dt,neutral(k,mouse,pad),!pausedBefore&&scene_->controller().view().paused);
  }

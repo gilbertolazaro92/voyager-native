@@ -115,7 +115,10 @@ inline int recordedFamily(const std::string &id) {
   if (id.compare(0, 4, "mine") == 0 || id.compare(0, 5, "robot") == 0 ||
       id.compare(0, 2, "ac") == 0 || id == "drillBeam" || id == "drillTick" ||
       id == "reactorBurst" || id == "treeChop" || id == "fallHit" || id == "hazardBurn" ||
-      id == "toolShot" || id == "toolLock" || id == "toolSwitch" || id == "lavaBurn")
+      id == "toolShot" || id == "toolLock" || id == "toolSwitch" || id == "lavaBurn" ||
+      //241 1.8.1 field bus (channel 'field'): combate/traje/herramienta → canal 6.
+      id == "pursuitServo" || id == "wall" || id == "shieldHit" || id == "shieldBreak" ||
+      id == "suitHit" || id == "toolReady" || id == "robotBeam")
     return 6;
   return 7; // interface/alerts (documented default for anything unmapped)
 }
