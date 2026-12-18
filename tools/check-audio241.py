@@ -120,6 +120,7 @@ def allowed_file(p):
             ('foley_audio.hpp', 'audio241.hpp', 'mineral_cue.hpp', 'journey_audio_data.hpp'))
 src_files = [p for p in ALLOWED if not allowed_file(p)]
 SANCTIONED_242 = {'drillBeam', 'robotBeam'}  # cableados 242 (plumb bed/robotBeam)
+SANCTIONED_243 = {'reentryRumble'}  # cableado 243 (reentrada del descenso desde órbita)
 bad_sites = []
 for e in pending:
     pid = e['id']
@@ -127,7 +128,7 @@ for e in pending:
     for p in src_files:
         t = p.read_text(errors='ignore')
         for m in pat.finditer(t):
-            if pid in SANCTIONED_242:
+            if pid in SANCTIONED_242 or pid in SANCTIONED_243:
                 continue
             bad_sites.append(f'{pid} → {p.name}')
 require(not bad_sites, f'ningún pending no-sancionado-242 tiene call-site en src ({bad_sites})')
