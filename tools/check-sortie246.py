@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""246: contratos estáticos de la ronda-246 (motor del sorteo AC-01, CPU puro).
+
+Comprueba, sin ejecutar el juego:
+  * src/sortie_model.hpp existe y define vy::sortie con las constantes verbatim
+    TRACK (400×210, goal 3) y TRACK_RELOAD .82; perfiles nave/satelite/canon;
+    mulberry32 (rngFirst) + legNoise con la dirección origen>destino;
+  * el módulo NO incluye ni referencia SDL/GL/renderizadores ni owners de juego
+    (portal, journey, helm, frontend…): es CPU puro;
+  * ningún archivo de src/ traza el módulo (cero wiring esta ronda) y en src no
+    existe ningún call-site de sortieSounds;
+  * NO hay rastro de fortalezas/F0/oleadas: no aparece blockadePlan/siegeOf/
+    ships/sats/guns ni el campo siege;
+  * usa alcaudon::shipHit/stepShipShield (el daño escala EN el registro AC-01);
+  * tests/sortie246_tests.cpp existe y el workflow ejecuta CPU + estático;
+  * build_identity.hpp sigue en 0.245.0 (sin bump esta ronda);
+  * README documenta la ronda-246 y rounds/000246-motor-sorteo.json declara id=246;
+  * los 25 cues pendientes heredados siguen sin call-site en src (no se tocó audio).
+"""
+import glob, json, re, sys
+from pathlib import Path
+R = Path(__file__).resolve().parents[1]
+fails = []
+
+def require(cond, msg):
+    if cond:
+        print('ok:', msg)
+    else:
+        print('FALLO:', msg); fails.append(msg)
+
+src = (R/'src'/'sortie_model.hpp').read_text(encoding='utf-8')
+require('namespace vy::sortie' in src, 'namespace vy::sortie presente')
+for needle in ['TRACK_W = 400', 'TRACK_H = 210', 'TRACK_GOAL = 3', 'TRACK_RELOAD = .82']:
+    require(needle in src, f'constante verbatim {needle}')
+for needle in ['profile', '"satelite"', '"canon"', '"nave"']:
+    require(needle in src, f'marcador {needle}')
+for needle in ['rngFirst', 'legNoiseBits', 'legNoise', 'rollTicket', 'armForFlight',
+               'flyTick', 'dryFlight', 'restoreFrame', 'snapshot', 'alcaudon::shipHit',
+               'alcaudon::stepShipShield', 'changePhase', 'hyp1']:
+    require(needle in src, f'marcador {needle}')
+
+# --- CPU puro: sin SDL/GL/render/owners ---
+for bad in ['#include <SDL', 'visual_renderer', 'journey_', 'gl_', 'GL_', 'window.hpp',
+            'frontend.hpp', 'main.cpp', '<GL/gl.h>', 'sdl']:
+    require(bad not in src, f'módulo sin referencia prohibida: {bad}')
+
+# --- Cero wiring en src: sólo el módulo puede trazarlo ---
+src_files = [p for p in glob.glob(str(R/'src'/'*.hpp')) + glob.glob(str(R/'src'/'*.cpp'))]
+for p in src_files:
+    if Path(p).name == 'sortie_model.hpp':
+        continue
+    text = Path(p).read_text(encoding='utf-8', errors='ignore')
+    require('sortie_model' not in text, f'{Path(p).name} no traza el módulo (sin wiring)')
+# sortieSounds (contrato JS) sólo puede aparecer en comentarios del propio módulo;
+# ningún otro archivo del port lo menciona.
+for p in src_files:
+    if Path(p).name == 'sortie_model.hpp':
+        continue
+    text = Path(p).read_text(encoding='utf-8', errors='ignore')
+    require('sortieSounds' not in text, f'{Path(p).name} no menciona sortieSounds')
+
+# --- Sin fortalezas/F0/oleadas: ni en el módulo ni en sus llamadas ---
+for bad in ['blockadePlan', 'siegeOf(', '"ships"', '"sats"', '"guns"', '"fortress"', '"F0"']:
+    require(bad not in src, f'módulo sin rastro de fortaleza: {bad}')
+
+# --- Versión sin bump esta ronda ---
+identity = (R/'src'/'build_identity.hpp').read_text()
+require(re.search(r'VY_PORT_VERSION\s+"0\.245\.0"', identity) is not None,
+        'build_identity.hpp sigue en 0.245.0 (sin bump esta ronda)')
+require('"1.8.1"' in identity, 'VY_BASE_VERSION sigue en 1.8.1')
+
+# --- Test CPU existe y CI lo ejecuta (CPU + estático con -O2 -ffp-contract=off) ---
+test_text = (R/'tests'/'sortie246_tests.cpp').read_text(encoding='utf-8')
+require('SORTIE246_CPU_PASS' in test_text, 'tests/sortie246_tests.cpp imprime SORTIE246_CPU_PASS')
+wf = (R/'.github/workflows/sdl-tests.yml').read_text()
+require('sortie246_tests.cpp' in wf, 'workflow ejecuta tests/sortie246_tests.cpp')
+require('check-sortie246.py' in wf, 'workflow ejecuta tools/check-sortie246.py')
+require('-ffp-contract=off' in wf, 'workflow compila el test con -ffp-contract=off')
+
+# --- README + plan de ronda ---
+readme = (R/'README.md').read_text()
+require('ronda-246' in readme.lower(), 'README documenta la ronda-246')
+plan = json.loads((R/'rounds'/'000246-motor-sorteo.json').read_text())
+require(str(plan.get('id')) == '246', 'rounds/000246-motor-sorteo.json declara id=246')
+
+# --- Los 25 cues pendientes heredados siguen sin call-site en src ---
+plan243 = json.loads((R/'rounds'/'000243-audio-portal-181.json').read_text())
+pending = [p['id'] for p in plan243['pending']]
+# morph_sequence.hpp lleva el bus.play("morphLock", SKIP_LEVEL) intencional del skip 1.8.1
+# (ronda-245; módulo inerte). El resto de pending sigue exigido SIN call-site.
+allowed_names = {'recorded_data.hpp', 'audio241.hpp', 'foley_audio.hpp', 'journey_audio_data.hpp',
+                 'mineral_cue.hpp', 'flora_columns.hpp', 'inventory_data.hpp', 'morph_sequence.hpp'}
+game_src = [Path(p) for p in src_files
+            if Path(p).name not in allowed_names and not Path(p).name.endswith('_data.hpp')]
+precise = lambda pid: re.compile(r'(\.play|oneShot|recorded::find|foley::find)\(\s*"' + re.escape(pid) + r'"')
+for pid in pending:
+    hit = any(precise(pid).search(p.read_text(encoding='utf-8', errors='ignore')) for p in game_src)
+    require(not hit, f'pending {pid} sigue sin call-site en src')
+
+if fails:
+    print('SORTIE246_STATIC_FAIL ' + str(len(fails)))
+    sys.exit(1)
+print('SORTIE246_STATIC_PASS contracts verified (motor CPU puro; cero wiring; sin fortalezas)')
+sys.exit(0)

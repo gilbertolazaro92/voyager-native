@@ -234,6 +234,23 @@ jobs:
             echo "::error file=tools/check-alcaudon245.py,title=alcaudon245 falló::$(tail -c 1500 /tmp/alcaudon245.log | tr '\n' ' ' | tr '%' '_')"
             exit $code
           fi
+      # Ronda-246: motor del sorteo AC-01 CPU puro (vuelos, contacto 25%,
+      # flyTick completo, restore tolerante). Sin wiring, sin GL, sin bump.
+      - name: Run sortie246 CPU contracts (round-246)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src tests/sortie246_tests.cpp -o /tmp/sortie246_tests
+          /tmp/sortie246_tests
+      - name: Run sortie246 static contracts (round-246)
+        run: |
+          set +e
+          python3 tools/check-sortie246.py >/tmp/sortie246.log 2>&1
+          code=$?
+          cat /tmp/sortie246.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-sortie246.py,title=sortie246 falló::$(tail -c 1500 /tmp/sortie246.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
       - name: Run portal243_sdl_tests (round-243, portal título↔expedición)
         env:
           SDL_VIDEODRIVER: x11
