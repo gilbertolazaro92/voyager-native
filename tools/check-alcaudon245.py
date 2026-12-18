@@ -127,15 +127,25 @@ need("a.delay = SHIELD_DELAY" in model, "shipHit must set delay = SHIELD_DELAY")
 need('std::min(n, a.shield)' in model, "shipHit must absorb with shield first")
 need("inline void stepShipShield(Record& a, double dt)" in model, "stepShipShield(Record&,double) missing")
 need("a.shield + (dt - waiting) * SHIELD_RATE" in model, "stepShipShield regen formula differs")
+# ronda-246: sortie_model.hpp es el port 1:1 de flight_model.js, que upstream
+# TAMBIÉN llama a shipHit/stepShipShield. El módulo es CPU puro y no tiene
+# wiring: el único productor restante de call sites autorizados es ese módulo.
+SORTIE_ENGINE = "sortie_model.hpp"
 def call_sites(name):
     return [p.name for p in repo_src
-            if p.name != "alcaudon_model.hpp"
+            if p.name != "alcaudon_model.hpp" and p.name != SORTIE_ENGINE
             and re.search(rf"\b{name}\s*\(\s*[^)]*\)", p.read_text(encoding="utf-8", errors="replace"))]
 
 need(not call_sites("shipHit"),
-     f"shipHit has unexpected call sites (upstream: none): {call_sites('shipHit')}")
+     f"shipHit has unexpected call sites besides the round-246 sortie engine: {call_sites('shipHit')}")
 need(not call_sites("stepShipShield"),
-     f"stepShipShield has unexpected call sites (upstream: combat only): {call_sites('stepShipShield')}")
+     f"stepShipShield has unexpected call sites besides the round-246 sortie engine: {call_sites('stepShipShield')}")
+# La sanción de la ronda-246 exige que el wiring siga a cero: ningún otro
+# productor puede incluir sortie_model.hpp.
+sortie_users = [p.name for p in repo_src
+                if p.name != SORTIE_ENGINE
+                and "sortie_model.hpp" in p.read_text(encoding="utf-8", errors="replace")]
+need(not sortie_users, f"sortie_model.hpp wired into production sources: {sortie_users}")
 
 # ---------- Persistencia: clave aditiva, legado tolerado ----------
 need('"alcaudon"' in yard_archive, "yard archive does not write the alcaudon slot")
@@ -212,10 +222,12 @@ need(not morph_users, f"morph_sequence.hpp is wired into production sources (rou
 # wiring/playing them would be a new cue. Only data manifests may mention them.
 AUDIO_DATA_MANIFESTS = {"recorded_data.hpp", "interior_audio_data.hpp"}
 for forbidden in ["acRay", "acSeeker", "acIncoming"]:
+    # idem: sortie_model.hpp (ronda-246) es el port 1:1 del motor que dispara
+    # esos cues; no es wiring. El resto sigue prohibido.
     hits = [p.name for p in repo_src
-            if p.name not in AUDIO_DATA_MANIFESTS
+            if p.name not in AUDIO_DATA_MANIFESTS and p.name != SORTIE_ENGINE
             and forbidden in p.read_text(encoding="utf-8", errors="replace")]
-    need(not hits, f"round-245 must not wire combat audio ({forbidden}): {hits}")
+    need(not hits, f"rounds must not wire combat audio ({forbidden}): {hits}")
 
 # ---------- Versión (release v0.245.0) ----------
 identity = read("src/build_identity.hpp")
