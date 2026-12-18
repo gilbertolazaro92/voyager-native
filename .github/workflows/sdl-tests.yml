@@ -173,6 +173,17 @@ jobs:
         run: |
           g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/sails_tests.cpp -o sails233_tests -lz
           if ! ./sails233_tests; then echo "::error::sails_tests failed"; exit 1; fi
+      - name: Run grotto243 CPU contracts (round-243)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src tests/grotto243_tests.cpp -o /tmp/grotto243_tests -lz
+          /tmp/grotto243_tests
+      - name: Run grotto243_save_tests (round-243, envoltorio v43)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src tests/grotto243_save_tests.cpp -o /tmp/grotto243_save_tests -lz
+          /tmp/grotto243_save_tests
+
       - name: Run suit125_sdl_tests (regression)
         env:
           SDL_VIDEODRIVER: x11

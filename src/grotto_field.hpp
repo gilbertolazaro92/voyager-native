@@ -117,7 +117,10 @@ struct Planner {
   inline int wrapCol(int x) const {
     return (x % w + w) % w;
   }
-  inline uint8_t tileAt(int x, int y) const { return e.planet.world.at(x, y); }
+  // 1.8.1 lee el terreno VIVO; en prepareFresh el mundo vivo es `edited`
+  // (el natural con heat/iolite/ruins ya instalados). En las pruebas y en el
+  // harness diferencial `edited` es una copia del natural.
+  inline uint8_t tileAt(int x, int y) const { return e.edited.at(x, y); }
   inline double dx(double x, double y) const { return wrapD(x, y, double(w) * TILE_); }
   inline int idOf(int col, int row) const { return row * w + wrapCol(col); }
 

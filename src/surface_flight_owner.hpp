@@ -25,7 +25,7 @@ class SurfaceFlight {
   std::string raw,name;World world;SaveMeta meta;Player player;surface::Habitat habitat;surface::Systems systems;
   explicit Surface(const std::string&bytes):raw(bytes){
    auto record=parsePrototype(bytes);
-   if(record.version<24||record.version>42||!record.meta.access||!record.meta.inventory||!record.meta.cargoHold)throw std::runtime_error("Surface flight requires complete native24to42");
+   if(record.version<24||record.version>43||!record.meta.access||!record.meta.inventory||!record.meta.cargoHold)throw std::runtime_error("Surface flight requires complete native24to43");
    auto staged=surface::restore(record);name=staged.natural.name;world=std::move(staged.world);meta=std::move(staged.meta);player=staged.player;habitat=std::move(staged.habitat);systems=std::move(staged.systems);
   }
  };

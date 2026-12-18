@@ -2,6 +2,7 @@
 #include "surface_state.hpp"
 #include "beacon_surface.hpp"
 #include "catalog_surface_game.hpp"
+#include "grotto_field.hpp"
 //117 Shared CPU recipe lifted verbatim from App::newGame116. Fresh games ONLY;
 // no loader, legacy activation, runtime tick or restored terrain enters here.
 namespace vy::surface {
@@ -68,6 +69,32 @@ inline FreshGame prepareFresh(const Config&config,const std::optional<catalog::O
   if(exteriors)meta.beacon=beacon198::generate(planet,next,*origin,landing,*meta.heat,*meta.iolite,*meta.geodes,*meta.ruins,*meta.water);
   if(exteriors)meta.fieldNotes=notes200::generate(next,*origin,*meta.ruins,meta.beacon,ship::foot(next,landing));
   if(exteriors&&selene201::eligible(*origin)){meta.selene=selene201::canonical(planet,*origin);selene201::install(next,*meta.selene);}
+  // 1.8.1 visitGrotto: una sola vez por cuerpo nativo, tras el agua restaurada y
+  // antes de serializar. El labio built queda escrito en `next` (STONE); el
+  // registro viaja en meta.grotto (wrapper v43) y jamas se replantea en carga.
+  if(options.type=="garden"||options.type=="frozen"||options.type=="scorched"){
+    grotto::Env gEnv(planet,next);
+    gEnv.crust=planet.world.surface;
+    gEnv.spawnX=next.spawnX;gEnv.shipX=landing;gEnv.doorFoot=ship::foot(next,landing);
+    if(meta.water)gEnv.water=&*meta.water;
+    std::vector<double> veins;
+    if(meta.heat)for(const auto&v:meta.heat->veins)veins.push_back((v.tx+.5)*TILE);
+    if(meta.iolite)for(const auto&v:meta.iolite->veins)veins.push_back((v.tx+.5)*TILE);
+    if(!veins.empty())gEnv.veins=&veins;
+    if(meta.ruins){std::vector<double> rx,rd,rc;for(const auto&site:meta.ruins->sites){rx.push_back(site.x);rd.push_back(site.doorX);if(site.clueX)rc.push_back(*site.clueX);}if(!rx.empty())gEnv.ruinsX=&rx;if(!rd.empty())gEnv.ruinsDoor=&rd;if(!rc.empty())gEnv.ruinsClue=&rc;}
+    std::vector<double> fauna;for(const auto&g:meta.prairie->groups)fauna.push_back(g.site.x);if(!fauna.empty())gEnv.faunaX=&fauna;
+    std::vector<double> robots;for(const auto&r:meta.combat->robots)if(!r.cave)robots.push_back(r.base);if(!robots.empty())gEnv.robotsX=&robots;
+    double habX=0,postBase=0,siteX=0,siteHab=0;
+    if(meta.habitat){habX=meta.habitat->x;gEnv.habX=&habX;}
+    if(meta.combat&&meta.combat->post){postBase=meta.combat->post->base;gEnv.postBase=&postBase;}
+    if(meta.selene){siteX=meta.selene->x;gEnv.siteX=&siteX;siteHab=meta.selene->habX;gEnv.siteHab=&siteHab;}
+    std::array<double,2> beaconKeep{};bool hasBeacon=false;
+    if(meta.beacon){beaconKeep={meta.beacon->site.x,double(meta.beacon->site.lead)};hasBeacon=true;}
+    if(hasBeacon)gEnv.beaconKeep=&beaconKeep;
+    auto planned=grotto::plan(gEnv);
+    if(planned.createdWater){if(meta.water)throw std::runtime_error("Grotto water without native water peer");meta.water=std::move(*planned.createdWater);}
+    if(planned.record)meta.grotto=std::move(*planned.record);
+  }
   return {std::move(planet),std::move(next),eva,{},std::move(meta)};
 }
 // All existing systems are materialized before capture, just as App installation.
