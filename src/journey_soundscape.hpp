@@ -3,6 +3,7 @@
 #include "field_sound.hpp"
 #include "action_sound.hpp"
 #include "audio241.hpp"
+#include "grotto_field.hpp"
 namespace vy::expedition {
 //150 Main-thread acoustic projection of accepted owner ticks. Never owns, ticks,
 // writes or retains pointers to a world. All RNG below belongs ONLY to sound.
@@ -93,6 +94,33 @@ struct JourneySoundscape {
       if(crossed&(1u<<i))sound::near(out,v.world(),ear,audio241::HabitatEdges::kEdges[i].id,hab->x,hab->y,1.04,270,1);
     }
    }else habitat_.reset();
+   //243 Gruta 1.8.1 (grotto_drip.js hearDrips): sólo con la "cueva del faro de casco"
+   // (chest bajo el crust NATURAL, nunca dentro de un tile sólido), una vez por tick
+   // aceptado, y sólo formaciones Drip en fase 0 a <236 px horizontales (wrapDelta).
+   // Húmedo→cavePlink (.9) / seco→caveTap (.65), alcance 236, pitch 0.91+(v%13)*0.014.
+   if(const auto*g=v.grotto()?&*v.grotto():nullptr){
+    const auto&e=v.passenger();const World&w=v.world();
+    if(v.access().free()&&!g->beds.empty()){
+     const auto&crust=v.crust();
+     double chest=e.y-e.h*.55;
+     int col=wrapi(int(std::floor(e.x/TILE)),w.cols);
+     double floorY=size_t(col)<crust.size()?crust[size_t(col)]:w.surfaceAt(e.x);
+     bool inSolid=w.at(int(std::floor(e.x/TILE)),int(std::floor(chest/TILE)))!=0;
+     if(!inSolid&&chest>=floorY+2){
+      sound::Listener ear{e.x,e.y,e.h};
+      const auto&flow=v.water();
+      for(const auto&q:g->forms){
+       if(q.kind!=grotto::Drip)continue;
+       if(grotto::dripPhase(q,g->t)!=0)continue;
+       if(std::abs(wrapDelta(e.x,(q.x+.5)*TILE,w.width()))>=236)continue;
+       auto f=grotto::dripFrame(w,&flow,q,g->t);
+       if(!f)continue;
+       bool wet=f->wet>0;
+       sound::near(out,w,ear,wet?"cavePlink":"caveTap",f->x,f->y,wet?.9:.65,236,0.91+(q.v%13)*0.014);
+      }
+     }
+    }
+   }
   }
   return out;
  }

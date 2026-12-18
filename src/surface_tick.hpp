@@ -41,6 +41,7 @@ template<class ClimateAt>TickResult advance(State&s,const TickInput&i,ClimateAt 
  if(s.roomGate.modal||(i.gateEnabled&&gateEligible(s))){auto e=roomGateStep(s,i.dt,i.gateInput);out.gateActive=true;out.roomEvents=std::move(e.audio);return out;}
  auto b=s.body();b.capabilities=caps;
  s.clock+=i.dt;s.played+=i.dt;if(s.habitat)s.habitat->t=habitat164::progress(s.habitat->t,i.dt);
+ if(s.grotto&&!s.grotto->beds.empty())s.grotto->t=(s.grotto->t+1)%1440; //1.8.1 scene_game·933 (worldVisible, spaceBlend<1)
  if(s.rescue.phase){
   out.recovering=true;out.recovery=rescue(b,i.dt);
   if(out.recovery.restored){s.habitatVisit.reset();if(s.rooms)s.rooms->inside.reset();interruptRoom(s);s.cameraX=wrap(s.player.x-i.width/2,s.world.width());s.cameraY=s.player.y-i.followY;}
