@@ -11,6 +11,7 @@
 #include "transfer_ui.hpp"
 #include "world_generation.hpp"
 #include "title_game.hpp"
+#include "portal_transition.hpp"
 namespace vy::startup {
 struct Frontend {
   PresentationPreferences presentation;
@@ -25,6 +26,12 @@ struct Frontend {
   bool fullNew=false;
   int fullSlot=-1;
   std::string fullToken,fullLaunch; // request path only; no live world across SDL teardown
+  // ---- 243 · ExpeditionPortal (1.8.1 src/game/portal.js) — título↔expedición ----
+  portal::Portal portal;
+  Canvas portalOutside{480, 270};          // snapshot del lienzo fuera (CPU raster)
+  std::vector<unsigned char> portalOverlay; // RGBA 480x270 re-cortado cada frame
+  GLuint portalTex = 0, portalRimTex = 0;  // 512^2 POT (GL texture completeness)
+  double portalLastTs = -1;
   template<class App>void openFull(App&a,bool create){
     try{fullGame.open(a.config);fullNew=create;fullToken.clear();fullSlot=-1;
       int initial=create?fullGame.firstEmpty():fullGame.latest();
@@ -661,7 +668,12 @@ struct Frontend {
       a.syncView();
       a.blockGameInput = true;
       sessionActive = true;
-      change(Page::Game);
+      if (!diagnostic) {
+        Canvas outside = render(); // el lienzo que el jugador veia (menu)
+        change(Page::Game);
+        portalBegin(true, std::move(outside)); // iris de entrada (1.8.1 enterExpedition)
+      } else
+        change(Page::Game);
       a.message(std::string("PORT ")+build::version+" / "+(nav.es()?"ESCENA JUGABLE PARCIAL":"PARTIAL PLAYABLE SCENE"));
     } catch (const std::exception &e) {
       pending = e.what();
@@ -961,8 +973,7 @@ struct Frontend {
         if (a.settings)
           closeSettings(a);
         a.settings = a.help = a.paused = false;
-        refreshSaves();
-        change(Page::Title);
+        portalBegin(false, title(true)); // cierre hacia el titulo con el portal (1.8.1 leaveExpedition)
       }
       return true;
     }
@@ -1298,6 +1309,102 @@ struct Frontend {
     }
     return c;
   }
+  bool portalActive() const { return portal.active; }
+  // Comienzo del portal. `outside` debe ser el raster del lienzo visible ANTES de cambiar
+  // de pagina (enterGame pasa el menu; F10 pasa title(true)). 1.8.1 cross(): commit() es
+  // sincrona; el iris es solo presentacion.
+  void portalBegin(bool inward, Canvas outside) {
+    portal.begin(presentation.reducedTitle);
+    portal.inward = inward;
+    portalOutside = std::move(outside);
+    portalOverlay.assign(size_t(480) * 270 * 4, 0);
+    portalLastTs = -1;
+    if (!portalRimTex) { // marco de acero: se rasteriza una sola vez (port de paintSteel)
+      auto rim = portal::paintSteel();
+      std::vector<unsigned char> pot(size_t(512) * 512 * 4, 0);
+      for (int y = 0; y < portal::kFrameH; ++y)
+        std::copy(rim.begin() + size_t(y) * portal::kFrameW * 4,
+                  rim.begin() + size_t(y + 1) * portal::kFrameW * 4,
+                  pot.begin() + size_t(y) * 512 * 4);
+      glGenTextures(1, &portalRimTex);
+      glBindTexture(GL_TEXTURE_2D, portalRimTex);
+      glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+      glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+      glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+      glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+      glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 512, 512, 0, GL_RGBA, GL_UNSIGNED_BYTE, pot.data());
+    }
+    if (!portalTex) {
+      glGenTextures(1, &portalTex);
+      glBindTexture(GL_TEXTURE_2D, portalTex);
+      glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+      glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+      glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+      glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+      glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 512, 512, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+    }
+  }
+  // Reloj del portal en render(): dt real del frame, acotado; la verja de audio suena una vez
+  // al cruzar el punto medio (1.8.1 update()). Al completar, el portal de salida publica el
+  // titulo (la entrada ya estaba comprometida al empezar).
+  void portalTick(double now) {
+    if (!portal.active) { portalLastTs = -1; return; }
+    double dt = portalLastTs < 0 ? 0 : now - portalLastTs;
+    portalLastTs = now;
+    if (!std::isfinite(dt) || dt < 0) dt = 0;
+    if (dt > .1) dt = .1;
+    portal.tickFrame();
+    bool keep = portal.update(dt, [this] { return audio.play("portalLatch", .24); });
+    if (!keep) {
+      std::cout << "PORTAL_243 transition=" << (portal.inward ? "inward" : "outward")
+                << " reduced=" << (portal.reduced ? 1 : 0) << " frames=" << portal.frames
+                << " sound=" << portal.sound << '\n';
+      if (!portal.inward) {
+        refreshSaves();
+        change(Page::Title);
+      }
+    }
+  }
+  // Dibuja la cubierta SOBRE el mundo ya compuesto en el backbuffer (1.8.1 drawPortal):
+  // fuera opaco salvo el triangulo interior, marco de acero escalado k=r/196.
+  void drawPortal(Painter &ink) {
+    const double t = portal.inward ? portal.t() : 1.0 - portal.t();
+    ink.end();
+    if (t >= 1.0) return; // dentro solo: el mundo ya esta en el backbuffer (1.8.1 t>=1)
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    if (t < 1.0) { // cutout: fuera opaco, hueco triangular transparente
+      const auto &src = portalOutside.r.data;
+      const size_t n = size_t(480) * 270;
+      std::copy(src.begin(), src.end(), portalOverlay.begin());
+      const double hole = portal::holeTriangle(480, 270, t).r; // radio exterior del hueco
+      const double hh = hole * (portal::kBore + .010);
+      const double yTop = 135.0 - hh, yBot = 135.0 + hh / 2.0;
+      const int y0 = std::max(0, int(std::floor(yTop))), y1 = std::min(269, int(std::ceil(yBot)));
+      for (size_t i = 0; i < n; ++i) portalOverlay[i * 4 + 3] = 255; // fuera siempre opaco
+      for (int y = y0; y <= y1; ++y) {
+        const double py = y + .5;
+        if (py < yTop || py > yBot) continue;
+        const double s = (py - yTop) / (yBot - yTop);
+        const double xL = 240.0 - portal::kRoot3 * hh / 2.0 * s, xR = 240.0 + portal::kRoot3 * hh / 2.0 * s;
+        const int x0 = std::max(0, int(std::floor(xL))), x1 = std::min(479, int(std::ceil(xR)));
+        for (int x = x0; x <= x1; ++x) {
+          if (x + .5 >= xL && x + .5 <= xR) portalOverlay[(size_t(y) * 480 + x) * 4 + 3] = 0;
+        }
+      }
+      glBindTexture(GL_TEXTURE_2D, portalTex);
+      glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 480, 270, GL_RGBA, GL_UNSIGNED_BYTE, portalOverlay.data());
+      ink.textureQuad(portalTex, 512, 512, 0, 0, 480, 270, 0, 0, 480, 270);
+    }
+    if (t > 0.0) { // marco de acero (static art) escalado por k
+      const double k = portal::holeRadius(480, 270, t) / portal::kRadius;
+      if (k > .001)
+        ink.textureQuad(portalRimTex, 512, 512, 0, 0, portal::kFrameW, portal::kFrameH,
+                        240.0 - portal::kCenterX * k, 135.0 - portal::kCenterY * k,
+                        portal::kFrameW * k, portal::kFrameH * k);
+    }
+  }
+
   void drawCanvas(Painter &ink, const Canvas &c) {
     ink.end();
     ink.selectTexture(texture);
@@ -1318,6 +1425,12 @@ struct Frontend {
     if (texture)
       glDeleteTextures(1, &texture);
     texture = 0;
+    if (portalTex)
+      glDeleteTextures(1, &portalTex);
+    portalTex = 0;
+    if (portalRimTex)
+      glDeleteTextures(1, &portalRimTex);
+    portalRimTex = 0;
   }
 };
 } // namespace vy::startup

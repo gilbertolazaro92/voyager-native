@@ -39,6 +39,7 @@ jobs:
           g++ -std=c++17 -O0 -g0 -ffp-contract=off -I src $(pkg-config --cflags sdl2) tests/eva220_sdl_tests.cpp -o /tmp/eva220_sdl_tests $(pkg-config --libs sdl2 gl) -lz
           g++ -std=c++17 -O0 -g0 -ffp-contract=off $(pkg-config --cflags sdl2) tests/suit125_sdl_tests.cpp -o /tmp/suit125_sdl_tests $(pkg-config --libs sdl2 gl) -lz
           g++ -std=c++17 -O2 -ffp-contract=off -I src $(pkg-config --cflags sdl2) tests/journey_panorama_gl_tests.cpp -o /tmp/journey_panorama_gl_tests $(pkg-config --libs sdl2 gl) -lz
+          g++ -std=c++17 -O0 -g0 -ffp-contract=off -I src $(pkg-config --cflags sdl2) tests/portal243_sdl_tests.cpp -o /tmp/portal243_sdl_tests $(pkg-config --libs sdl2 gl) -lz
 
       # Los logs de paso no son descargables vía API en este host (EOF); si un test
       # falla, la última línea relevante se publica como anotación ::error:: legible.
@@ -183,6 +184,28 @@ jobs:
           set -e
           g++ -std=c++17 -O2 -ffp-contract=off -I src tests/grotto243_save_tests.cpp -o /tmp/grotto243_save_tests -lz
           /tmp/grotto243_save_tests
+      - name: Run portal243 CPU contracts (round-243)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src tests/portal243_tests.cpp -o /tmp/portal243_tests -lz
+          /tmp/portal243_tests
+      - name: Run portal243_sdl_tests (round-243, portal título↔expedición)
+        env:
+          SDL_VIDEODRIVER: x11
+          SDL_AUDIODRIVER: dummy
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          MESA_GL_VERSION_OVERRIDE: "1.4"
+          MESA_SHADER_CACHE_DISABLE: "true"
+        # scratch dir must not pre-exist; the test creates it
+        run: |
+          set +e
+          xvfb-run -a /tmp/portal243_sdl_tests /tmp/portal243-scratch-"$GITHUB_RUN_ID" >/tmp/portal243.log 2>&1
+          code=$?
+          cat /tmp/portal243.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tests/portal243_sdl_tests.cpp,title=portal243_sdl_tests falló::$(tail -c 1200 /tmp/portal243.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
 
       - name: Run suit125_sdl_tests (regression)
         env:
