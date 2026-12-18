@@ -19,6 +19,8 @@ struct TickResult {
  selene201::Event seleneEvent=selene201::Event::None;
  beacon199::Event beaconEvent=beacon199::Event::None;
  bool gateActive=false;bool recovering=false,toolUsed=false,lavaEntry=false,motionWet=false,landAudible=false,freeMotion=false;
+ //241 Aditivo (audio): estado de medios tras el tick; no participa en la simulación.
+ bool inLava=false,inWater=false;
  int bootTile=0;ToolResult tool;RescueResult recovery;EncounterResult encounter;FireResult fire;VitalsResult vitals;
  watchroom::Events roomEvents;
  ship::Passenger motion;std::vector<size_t>grown;
@@ -56,7 +58,10 @@ template<class ClimateAt>TickResult advance(State&s,const TickInput&i,ClimateAt 
   s.trail.stamp(s.world,s.player.x,s.player.y,s.player.facing,s.player.events.side);
   int row=int(std::floor((s.player.y+.08)/TILE));for(int off:{4,0,-5}){out.bootTile=s.world.at(int(std::floor((s.player.x+off*s.player.facing)/TILE)),row);if(out.bootTile)break;}
  }
- out.lavaEntry=thermal(b,i.dt,s.drillRun.swing);
+ Medium hitOrFloat{};
+ out.lavaEntry=thermal(b,i.dt,s.drillRun.swing,&hitOrFloat);
+ out.inLava=!b.access.aboard()&&s.thermalContact.in;
+ out.inWater=!b.access.aboard()&&hitOrFloat.water>0;
  if(s.encounter.enabled){out.encounter=encounters(b,i.dt,i.aim.view);out.fire=fire(b,i.dt,i.fireHeld,i.aim,s.padFireAim);}
  out.vitals=finishVitals(b,i.dt);
  s.cameraX+=wrapDelta(s.cameraX+i.width/2,s.player.x,s.world.width())*(1-std::exp(-7*i.dt));s.cameraX=wrap(s.cameraX,s.world.width());

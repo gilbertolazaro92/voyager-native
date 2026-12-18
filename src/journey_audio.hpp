@@ -1,5 +1,6 @@
 #pragma once
 #include "journey_scene.hpp"
+#include "audio241.hpp"
 #include "journey_audio_data.hpp"
 #include "foley_audio.hpp"
 #include "action_sound.hpp"
@@ -109,7 +110,8 @@ public:
  struct Options {bool enabled=true,muted=false;int volume=100;};
  selene201::Receiver seleneReceiver_;
  beacon199::Receiver beaconReceiver_;uint64_t beaconTones_=0;double beaconHz_=0;
- struct Stats {bool available,muted,world;int volume;uint64_t frames,dropped;std::array<uint64_t,audio84::COUNT>started;double left,right,lease;uint64_t groundStarts=0,pageTurns=0,logEntries=0;music134::Theme musicTheme=music134::None;uint64_t musicLanes=0,musicNotes=0,musicDropped=0;double musicGain=0,musicPeak=0;uint64_t servos=0,lampTones=0,materialTones=0;double servoGain=0,servoPan=0,lampHz=0;bool servoDeploy=false;std::array<uint64_t,foley::CUE_CAPACITY>soundscapeStarts{};std::array<uint64_t,foley::CUE_CAPACITY>roomStarts{};double roomGain=0,roomLease=0;uint64_t roomFrames=0,roomObservations=0;uint64_t soundscapeSteps=0,jetGrains=0;double jetPower=0,jetLease=0;uint64_t beaconTones=0;double beaconHz=0;};
+ audio241::RiskDwell risk_;
+ struct Stats {bool available,muted,world;int volume;uint64_t frames,dropped;std::array<uint64_t,audio84::COUNT>started;double left,right,lease;uint64_t groundStarts=0,pageTurns=0,logEntries=0;music134::Theme musicTheme=music134::None;uint64_t musicLanes=0,musicNotes=0,musicDropped=0;double musicGain=0,musicPeak=0;uint64_t servos=0,lampTones=0,materialTones=0;double servoGain=0,servoPan=0,lampHz=0;bool servoDeploy=false;std::array<uint64_t,foley::CUE_CAPACITY>soundscapeStarts{};std::array<uint64_t,foley::CUE_CAPACITY>roomStarts{};double roomGain=0,roomLease=0;uint64_t roomFrames=0,roomObservations=0;uint64_t soundscapeSteps=0,jetGrains=0,drillGrains=0;double jetPower=0,jetLease=0,drillLevel=0,drillLease=0;uint64_t beaconTones=0;double beaconHz=0;};
  JourneyAudio()=default;JourneyAudio(const JourneyAudio&)=delete;JourneyAudio&operator=(const JourneyAudio&)=delete;
  ~JourneyAudio(){if(device_)SDL_CloseAudioDevice(device_);}
  void init(Options options,const std::array<int,9>&levels){
@@ -122,7 +124,7 @@ public:
   if(SDL_InitSubSystem(SDL_INIT_AUDIO))return;SDL_AudioSpec want{},got{};want.freq=foley::RATE;want.format=AUDIO_F32SYS;want.channels=2;want.samples=512;want.callback=callback;want.userdata=this;device_=SDL_OpenAudioDevice(nullptr,0,&want,&got,0);
   if(device_)SDL_PauseAudioDevice(device_,0); // device failure is non-fatal, never a failed save
  }
- Stats stats(){lock();Stats out{device_!=0,mixer_.muted,mixer_.world,int(mixer_.master*100+.5),mixer_.frames,mixer_.dropped,mixer_.started,mixer_.motorLeft,mixer_.motorRight,mixer_.lease,ground_.starts,pages_,logs_};out.musicTheme=music_.sequencer.current<0?music134::None:music_.sequencer.lanes[music_.sequencer.current].theme;out.musicLanes=music_.sequencer.serial;out.musicNotes=music_.started;out.musicDropped=music_.dropped+music_.sequencer.droppedLanes;for(auto&lane:music_.sequencer.lanes)if(lane.used)out.musicGain+=lane.volume(music_.now);out.musicPeak=music_.peak;out.servos=servos_;out.lampTones=lampTones_;out.servoGain=servoGain_;out.servoPan=servoPan_;out.servoDeploy=servoDeploy_;out.lampHz=lampHz_;out.materialTones=materialTones_;out.roomGain=room_.gain;out.roomLease=room_.lease;out.roomFrames=room_.frames;out.roomObservations=interior_.steps;out.roomStarts=roomStarts_;out.soundscapeStarts=soundscapeStarts_;out.soundscapeSteps=soundscape_.steps;out.jetPower=ground_.power;out.jetLease=ground_.lease;out.jetGrains=ground_.grains;out.beaconTones=beaconTones_;out.beaconHz=beaconHz_;unlock();return out;}
+ Stats stats(){lock();Stats out{device_!=0,mixer_.muted,mixer_.world,int(mixer_.master*100+.5),mixer_.frames,mixer_.dropped,mixer_.started,mixer_.motorLeft,mixer_.motorRight,mixer_.lease,ground_.starts,pages_,logs_};out.musicTheme=music_.sequencer.current<0?music134::None:music_.sequencer.lanes[music_.sequencer.current].theme;out.musicLanes=music_.sequencer.serial;out.musicNotes=music_.started;out.musicDropped=music_.dropped+music_.sequencer.droppedLanes;for(auto&lane:music_.sequencer.lanes)if(lane.used)out.musicGain+=lane.volume(music_.now);out.musicPeak=music_.peak;out.servos=servos_;out.lampTones=lampTones_;out.servoGain=servoGain_;out.servoPan=servoPan_;out.servoDeploy=servoDeploy_;out.lampHz=lampHz_;out.materialTones=materialTones_;out.roomGain=room_.gain;out.roomLease=room_.lease;out.roomFrames=room_.frames;out.roomObservations=interior_.steps;out.roomStarts=roomStarts_;out.soundscapeStarts=soundscapeStarts_;out.soundscapeSteps=soundscape_.steps;out.jetPower=ground_.power;out.jetLease=ground_.lease;out.jetGrains=ground_.grains;out.drillGrains=ground_.drillGrains;out.drillLevel=ground_.drillLevel;out.drillLease=ground_.drillLease;out.beaconTones=beaconTones_;out.beaconHz=beaconHz_;unlock();return out;}
  // Main-thread commands only, admitted through the same synchronized world gate.
  void play(const char*cue,double gain,double pan){
   lock();if(device_&&mixer_.world){auto before=ground_.starts;ground_.play(cue,gain,pan);if(ground_.starts!=before){++servos_;servoGain_=gain;servoPan_=pan;servoDeploy_=std::strcmp(cue,"lampDeploy")==0;}}unlock();
@@ -136,9 +138,19 @@ public:
  void materialArrivals(size_t count){
   auto c=materialCue();lock();if(device_&&mixer_.world)for(size_t i=0;i<std::min(size_t(24),count);++i)if(ground_.tone(c.hz,c.seconds,c.triangle,c.volume,c.ui))++materialTones_;unlock();
  }
- void toggleMute(){lock();mixer_.muted=!mixer_.muted;mixer_.clear();ground_=foley::Mixer{};music_.clear();room_.clear();unlock();observer_.reset();soundscape_.reset();interior_.reset();}
+ bool toggleMute(){lock();mixer_.muted=!mixer_.muted;bool nowMuted=mixer_.muted;mixer_.clear();ground_=foley::Mixer{};music_.clear();room_.clear();unlock();observer_.reset();soundscape_.reset();interior_.reset();return nowMuted;}
+ void switchOn(){lock();if(device_&&mixer_.focused&&!mixer_.muted&&mixer_.master>0&&mixer_.levels[0]>0&&mixer_.levels[7]>0){bool open=ground_.open;ground_.open=true;ground_.play("switchOn",.59);ground_.open=open;}unlock();}
  void levels202(const std::array<int,9>&levels){lock();for(size_t i=0;i<9;++i)mixer_.levels[i]=std::clamp(levels[i],0,100)/100.;unlock();}
  void silence(){lock();mixer_.clear();ground_=foley::Mixer{};music_.clear();room_.clear();unlock();observer_.reset();soundscape_.reset();interior_.reset();previousWorld_=false;}
+ //241 Riesgo de aterrizaje (1.8.1 RiskChime): dwell de 0.26 s sobre el estado
+ // entero del radar; cadencia y canal (6=herramientas) intactos.
+ void riskObservation(bool valid,int state,double dt){
+  if(!std::isfinite(dt)||dt<=0)dt=1./120;
+  int ev=risk_.step(valid,valid?state:-1,dt);
+  lock();
+  if(device_&&mixer_.focused&&!mixer_.muted&&mixer_.master>0&&mixer_.levels[0]>0&&mixer_.levels[6]>0&&(ev==audio241::RiskDwell::Risk||ev==audio241::RiskDwell::Calm)){bool open=ground_.open;ground_.open=true;ground_.play(ev==audio241::RiskDwell::Risk?"radarRisk":"radarSafe",.8);ground_.open=open;}
+  unlock();
+ }
  void sync(const JourneyScene&scene,bool closing=false,const JourneyScene::Outcome*outcome=nullptr,double elapsed=0){
   auto p=scene.panel();auto v=p.state;
   bool audible=v.focused,active=audible&&!v.paused&&!v.blocked&&!closing&&!p.confirming&&!p.panelFocus&&!p.library.open&&!p.gear.open&&!p.atlas.open()&&!p.orbitMap.open()&&!p.cargoOpen&&p.modal.empty()&&!p.releaseRequired;
@@ -178,7 +190,7 @@ public:
   if(outcome&&outcome->result.code==JourneyController::Code::Reloaded)roomEventValid_=false;
   if(!audible||!active&&previousWorld_||generation_&&generation_!=v.generation){mixer_.clear();ground_=foley::Mixer{};music_.clear();transitWas_=false;arrivalWas_=false;}
   {const auto phase=scene.controller().journey().phase();bool transitNow=phase==Journey::Phase::Transit,arrivalNow=phase==Journey::Phase::Arrival;
-   if(transitNow!=transitWas_){if(transitNow){if(active&&device_&&!mixer_.muted&&mixer_.master>0&&mixer_.levels[0]>0){bool open=ground_.open;ground_.open=true;ground_.play("warpTravel",.78);ground_.open=open;}}transitWas_=transitNow;}
+   if(transitNow!=transitWas_){if(transitNow){if(active&&device_&&!mixer_.muted&&mixer_.master>0&&mixer_.levels[0]>0){bool open=ground_.open;ground_.open=true;ground_.play("warpTravel",.78);ground_.play("jumpLaunch",.16);ground_.open=open;}}transitWas_=transitNow;}
    if(arrivalNow!=arrivalWas_){if(arrivalNow){if(active&&device_&&!mixer_.muted&&mixer_.master>0&&mixer_.levels[0]>0){bool open=ground_.open;ground_.open=true;ground_.play("warpArrive",.78);ground_.open=open;}}arrivalWas_=arrivalNow;}}
   bool musicGate=active&&device_&&!mixer_.muted&&mixer_.master>0&&mixer_.levels[0]>0&&mixer_.levels[1]>0;
   if(!musicGate){music_.clear();music181_.stop(.22);}else if(selection.theme!=music134::None&&(music181_.select(int(selection.theme),3.0),music181_.serving()))music_.clear();else{if(selection.theme==music134::None)music181_.stop(.1);music_.select(selection.theme,selection.seed);}
@@ -202,10 +214,20 @@ public:
    if(ambient.stop)ground_.clearFamily(2);
    for(size_t i=0;i<ambient.size;++i){auto&c=ambient.items[i];if(ground_.play(c.id,c.gain,c.pan,c.pitch)){int k=foley::index(c.id);if(k>=0)++soundscapeStarts_[size_t(k)];}}
    ground_.driveJet(ambient.jet,ambient.dry);
+   ground_.driveDrill(ambient.drill,ambient.drillRate,ambient.drillPan); //242 1.8.1 drillBeam bed (.36, .90+.28·progreso, pan al tile)
   }
   if(outcome&&audible&&device_&&!v.paused&&!v.blocked){
    if(outcome->result.pageRead){bool open=ground_.open;ground_.open=true;auto count=ground_.starts;ground_.play("pageTurn",.64);pages_+=ground_.starts-count;ground_.open=open;}
    if(active&&outcome->result.discoveries){auto count=ground_.starts;ground_.play("logEntry",.68);logs_+=ground_.starts-count;}
+  }
+  if(outcome&&device_&&!closing&&!mixer_.muted&&!v.blocked){
+   auto oneShot=[&](const char*cue,double gain,bool world){
+    if(world&&(!audible||v.paused))return;
+    bool open=ground_.open;ground_.open=true;ground_.play(cue,gain);ground_.open=open;};
+   if(outcome->result.toolSwitched)oneShot("toolSwitch",.12,true);
+   if(outcome->result.habitatFound&&outcome->result.code==JourneyController::Code::Applied)oneShot("bayCraft",.2,false); // 1.8.1 supply_ui·227 ui/ui
+   if(outcome->result.vendKit&&outcome->result.code==JourneyController::Code::Applied)oneShot("kitMotor",.86,false); // panel ORBE: world-mix cerrado, voice temporal como returnLatch
+   if(outcome->result.mill.ore>=0)oneShot("orePress",.74,false); // 1.8.1 mill_art.js·press (sólo si hay recibo-ore)
   }
   if(outcome){using Code=JourneyController::Code;auto code=outcome->result.code;
    if(outcome->result.recovered){

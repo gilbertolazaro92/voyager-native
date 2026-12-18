@@ -130,6 +130,45 @@ jobs:
           g++ -std=c++17 -O2 -ffp-contract=off -I src tests/audio240_tests.cpp -o /tmp/audio240_tests -lz
           /tmp/audio240_tests assets
 
+      # Ronda-241: contratos estáticos del audio 1.8.1 cableado (manifiesto/provenance/SF3/MIDI/
+      # créditos, README 0.241.0, y el inventario de pending == 31 cues sin call-site).
+      - name: Run audio241 static contracts (round-241)
+        run: |
+          set +e
+          python3 tools/check-audio241.py >/tmp/audio241.log 2>&1
+          code=$?
+          cat /tmp/audio241.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-audio241.py,title=audio241 falló::$(tail -c 1500 /tmp/audio241.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+
+      # Ronda-241: contratos CPU-only del cableado (decode 146/146, bank foley completo,
+      # canales 1.8.1 field bus, máquinas de borde de hábitat/radarRisk/lava/agua). Sin SDL/GL.
+      - name: Run audio241 CPU contracts (round-241)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src tests/audio241_tests.cpp -o /tmp/audio241_tests -lz
+          /tmp/audio241_tests assets
+      - name: Run audio242 static contracts (round-242)
+        run: |
+          set +e
+          python3 tools/check-audio242.py >/tmp/audio242.log 2>&1
+          code=$?
+          cat /tmp/audio242.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-audio242.py,title=audio242 falló::$(tail -c 1500 /tmp/audio242.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+
+      # Ronda-242: contratos CPU-only del plumb drillBeam/robotBeam (bed de la broca
+      # .36/.9+.28·progreso, lease .19, slots de grano dedicados 16/17; robotBeam wheel .16).
+      - name: Run audio242 CPU contracts (round-242)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src tests/audio242_tests.cpp -o /tmp/audio242_tests -lz
+          /tmp/audio242_tests assets
+
       - name: Run sails_tests (aves55 1.6.7 corpus byte)
         run: |
           g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/sails_tests.cpp -o sails233_tests -lz

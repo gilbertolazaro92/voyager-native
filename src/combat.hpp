@@ -246,6 +246,8 @@ struct Field {
   std::vector<Loot> loot;
   // Transient observer events, not saved; rendering never advances these.
   int shots = 0, warnings = 0, pulses = 0, walls = 0, hits = 0, kills = 0, pickups = 0;
+  //241 Aditivo (audio): recogidas por clase para el soundscape (no se persisten).
+  int pickupsHeart = 0, pickupsItem = 0;
   int patrolWarnings = 0, dronePulses = 0, wheelPulses = 0;
   double suitHit = 0;
   void clear() {
@@ -436,6 +438,7 @@ struct Field {
         q.n -= got;
       }
       pickups++;
+      if (q.kind == "heart") ++pickupsHeart; else ++pickupsItem;
       if (!q.n)
         loot.erase(loot.begin() + i);
     }
