@@ -1,0 +1,212 @@
+{
+ "id": "241",
+ "tag": "ronda-241 (audio 1.8.1; sin tag ni release)",
+ "closure": "merge a main vía PR. La ronda cablea el audio de referencia 1.8.1 a comportamientos verificables del port (sin tocar simulación, textos ni guardado) y documenta el resto como pendientes con id + ruta 1.8.1 + razón. Tag/release NO autorizados.",
+ "shared_owners": true,
+ "planning_note": "Orden del usuario: auditar/cablear los call-sites de audio 1.8.1 en el port, sólo sonido sobre comportamiento existente, sin sustituir tonos nativos por grabados, sin tocar simulación/textos/guardado; los sistemas Alondra/AC-01/morph/tablero/fortaleza/portal/gruta/reentrada no se portan. Delegación expresa de 4 preguntas respondida: «Elige tú el más conveniente». Decisiones aplicadas: Q1 tone-form — los tonos UI/sintéticos (uiTick/uiOpen/uiConfirm/uiCancel/beaconPing/jumpCharge/…) NO se cablean; Mixer::tone sin fallback; beacon 760/490 nativo intacto. Q2 ui_kit — kitMotor .86 (vendKit/panel ORBE, voice corto), switchOn .59 (unmute), toolSwitch .12 (toolSwitched), bayCraft .2 (habitatFound), toolReady .85 (weaponReady), orePress .74 (mill con receipt.ore>=0). Q3 drill_beam — drillBeam y robotBeam pending. Q4 lava_water — lavaSplash/lavaBurn y waterSplash cableados con máquinas de estado puras (src/audio241.hpp) con plumb aditivo mínimo. Fall gains fijos. Resultado: 31 cues documentados pendientes (abajo, con id + ruta 1.8.1 + razón concreta) y 115 cableados; ninguna ruta 1.8.1 sin cablear queda sin registrar. Cava honesta: el port sólo registra una arista ya existente (no inventa hilos); el outcome de combate no expone wheelPulses/dronePulses separados (robotBeam documentado); la reserva/Emergency de combustible ya vivía en audio84::Observer (Dry/Reserve) — la duplicación en el soundscape se revirtió; la navegación de tránsito (jumpLaunch/warpTravel/warpArrive) sigue en journey_audio. Rigs: el working tree lleva rondas 217–240 sin commit (HEAD=snapshot 0.216.0); 241 commit sólo con sus ficheros.",
+ "changed": "Cableado de audio 1.8.1 en el port (115/146 cues con call-site verificable): (1) src/audio241.hpp nuevo — máquinas de borde puras (HabitatEdges 0.07/0.3/0.64/1 struts/unfold/pressure/habReady; RiskDwell 0.26 s radarRisk/radarSafe; LavaSizzle Enter/Reburn 0.65 s con pitch alterno lavaSplash/lavaBurn; WaterEdge Enter/Exit waterSplash), sin dependencias de juego. (2) src/journey_soundscape.hpp — flota/veterano; waterSplash Enter/Exit; lavaSplash+lavaBurn Enter y re-quemados; hábitat cableado por near() con caída 270/1.04/^1.25 (1.8.1 nearSound limpieza) ; flora/encuentro/combate/loot/shields (treeChop, minePlant/mineCrystal, toolShot/toolLock/toolReady, robotAlert/robotShot/robotBurst, pursuitServo, wall, pickupItem/pickupHeart, fallHit, shieldBreak/suitHit/shieldHit). (3) src/journey_audio.hpp — orePress .74 (mill receipt ore>=0), oneShot helpers, radarRisk/radarSafe por RiskDwell (0.26 s, rdSafe→riesgo / vuelta→safe), switchOn .59 en unmute (journey_host), toolSwitch .12, bayCraft/kitMotor voice=false. (4) src/foley_audio.hpp — recordedFamily: field bus 1.8.1 canal 6 (pursuitServo, wall, shieldHit, shieldBreak, suitHit, toolReady, robotBeam). (5) src/build_identity.hpp 0.240.0→0.241.0. (6) tests/audio241_tests.cpp (CPU-only: bank 146, canales 1.8.1, máquinas de borde, RiskDwell, LavaSizzle, WaterEdge) y tools/check-audio241.py; CI .github/workflows/sdl-tests.yml con contratos 241. README: 0.241.0 + nota honesta 49→31 pendientes.",
+ "not_tested": "Sin ejecución de juego interactivo (headless). Verificación: checker tools/check-audio241.py (manifiesto 120/5/21=146, provenance 146 SHA-256, SF3/13 MIDI, créditos windPass+«Nota del port nativo», vendor, README 241, pending==31 por id y 0 call-sites en pending); fixture CPU-only tests/audio241_tests.cpp (AUDIO241_CPU_PASS: decode 146/146, bank foley size=146 ≤ CUE_CAPACITY, canales 1.8.1, tablas mineralCue heredadas intactas, máquinas de borde hábitat/radarRisk/lava/agua). smoke 1.8.1: el pcg soundscape no se ejecuta en CI; los pesos de escena (pickup/TreeChop/…) no tienen tests interactivos. Los 31 cues pendientes del manifest quedan fuera de ejecución por definición (sin call-site). Sin cobertura SDL/GL local; el motor MIDI/TSF no se ejerce aquí. Compilación local con gcc-12.2.0: -fsyntax-only desencadena ICE (action_sound.hpp, Memory{}); compilación normal OK (RC=0 con workaround local no persistido); CI usa ubuntu-latest (g++ ≥ 13): se confirma en CI.",
+ "risks": "Funcional: gains fijos (fallHit .35; lava/water Enter/Exit fijos; shieldCue prioridad rotura>traje>roce; re-quemado cada 0.65 s con alterno .93/1.07 — approximación a 1.8.1 flip). El cue orePress depende de mill.ore>=0 (receipt) — sin receipt no suena (correcto 1.8.1). El cue radarSafe puede sonar en vuelta rdSafe (1.8.1: sólo si venía de estado riesgo; port: dwell-estable ambos sentidos — documentado como aproximación). radarRisk/radarSafe gating por levels[6] (canal 6) — coherente con canales 1.8.1. Los clips licenciados que se cablean (p. ej. kitMotor/orePress) ya tenían call-site o dependían de canal; ninguno sustituye un tono nativo. Riesgo legal residual: idéntico a 240 (windPass CC-BY 4.0 atribución en AUDIO-CREDITS; SF3 MIT; 31 pendientes conservan términos). Riesgo de conteo: «31 pendientes (auditoría por call-sites)» es la cifra cerrada; menciones literales en tablas (recorded_data/foley_family/interior lists) no son call-sites y no se cablean. Riesgo ICE gcc-12 sólo en -fsyntax-only; CI compila normal con g++≥13. El working tree arrastra rondas 217–240 sin commit (snapshot base 0.216.0) — 241 commit sólo con sus ficheros.",
+ "next": "Cablear los 31 cues pendientes (requiere portar los sistemas AC-01/Alondra, morph, tablero de salida/abordaje, portal, gruta, reentrada, o decisiones de timbre/estado para radio-UI/carta/ponencia; ninguno debe cablearse sin ese trabajo previo o visto bueno). Medir coste de mix/play en hardware. Verificar en CI verde (gcc actual). Tag/release sólo con orden expresa.",
+ "changes": [
+  ".github/workflows/sdl-tests.yml",
+  "README.md",
+  "rounds/000241-audio-181.json",
+  "src/audio241.hpp",
+  "src/build_identity.hpp",
+  "src/foley_audio.hpp",
+  "src/journey_audio.hpp",
+  "src/journey_soundscape.hpp",
+  "tests/audio241_tests.cpp",
+  "tools/check-audio241.py"
+ ],
+ "tests": {
+  "enfocadas": [
+   {
+    "name": "audio241-static",
+    "argv": [
+     "{python}",
+     "{root}/tools/check-audio241.py"
+    ],
+    "expect": "AUDIO241_STATIC_PASS",
+    "timeout": 300
+   },
+   {
+    "name": "audio241-cpu",
+    "argv": [
+     "{bash}",
+     "-lc",
+     "g++ -std=c++17 -O2 -ffp-contract=off -I {root}/src {root}/tests/audio241_tests.cpp -o /tmp/audio241_tests -lz && /tmp/audio241_tests {root}/assets"
+    ],
+    "expect": "AUDIO241_CPU_PASS",
+    "timeout": 600
+   },
+   {
+    "name": "audio240-static-regression",
+    "argv": [
+     "{python}",
+     "{root}/tools/check-audio240.py"
+    ],
+    "expect": "AUDIO240_STATIC_PASS",
+    "timeout": 300
+   }
+  ]
+ },
+ "pending": [
+  {
+   "id": "acImpact",
+   "path": "game/encounter_score.js:41 (sortieSounds)",
+   "reason": "AC-01/Alondra: el encuentro aéreo sortieSounds no tiene sistema en el port (sólo el encuentro de superficie de robots); el cue queda en el banco sin call-site. AC-01 está fuera de alcance."
+  },
+  {
+   "id": "acIncoming",
+   "path": "game/encounter_score.js:36 (sortieSounds)",
+   "reason": "AC-01/Alondra: aviso de bolt enemigo del encuentro aéreo; mismo sistema no portado que acRay/acSeeker/acImpact."
+  },
+  {
+   "id": "acRay",
+   "path": "game/encounter_score.js:30 (sortieSounds)",
+   "reason": "AC-01/Alondra: láser del encuentro aéreo (frame_scene); sistema no portado (fuera de alcance AC-01/Alondra)."
+  },
+  {
+   "id": "acSeeker",
+   "path": "game/encounter_score.js:32 (sortieSounds)",
+   "reason": "AC-01/Alondra: misil seeker del encuentro aéreo; sistema no portado (fuera de alcance AC-01/Alondra)."
+  },
+  {
+   "id": "beaconPing",
+   "path": "game/ice_beacon.js:253 · game/scene_game.js:899",
+   "reason": "Lejos de afirmar que esté cableado: el port reproduce el tono nativo 760/490 (beacon tones, journey_audio) en los momentos B-03 y 525 en probeOn; ronda-241 mantiene el timbre nativo por decisión delegada (Q1 tone-form): no se sustituyen tonos nativos por grabados ni se añade fallback Mixer::tone. El asset recorded queda sin call-site."
+  },
+  {
+   "id": "boardApproach",
+   "path": "game/flight_route.js:474",
+   "reason": "Tablero de salida de la nave (flight-route board): dispara con boardTime>1 al salir. El port no tiene pantalla de tablero ni ese instante de salida; sin call-site; sistema no portado."
+  },
+  {
+   "id": "boardClamp",
+   "path": "game/encounter_score.js:7 (boardingBeat) · game/flight_route.js:474",
+   "reason": "Secuencia del tablero de abordaje (boardingBeat/flight_route); el port no tiene el tablero; sin call-site; sistema no portado."
+  },
+  {
+   "id": "boardTransfer",
+   "path": "game/encounter_score.js:8 (boardingBeat)",
+   "reason": "Secuencia del tablero de abordaje (boardingBeat); sistema no portado; sin call-site en el port."
+  },
+  {
+   "id": "chartStamp",
+   "path": "game/jump_drive.js:174 · game/scene_game.js:936,1661,1664",
+   "reason": "Carta estelar nueva (jump fresh / local leg fresh / interstellar newEdge / primer touchdown landfall===1). El port no tiene noción de «carta nueva» ni «primer aterrizaje» ni clave de guardado para ello; cablearlo inventaría estado de carta (prohibido: sólo sonido sobre comportamiento existente, sin tocar guardado)."
+  },
+  {
+   "id": "cavePlink",
+   "path": "game/grotto_drip.js:88",
+   "reason": "Goteo de agua en la gruta (interior de cueva); las grutas no están portadas (scope 241: no portar gruta); sin call-site."
+  },
+  {
+   "id": "caveTap",
+   "path": "game/grotto_drip.js:88",
+   "reason": "Goteo seco en la gruta; las grutas no están portadas (scope 241: no portar gruta); sin call-site."
+  },
+  {
+   "id": "drillBeam",
+   "path": "game/scene_game.js:1147,1280,1289",
+   "reason": "Rayo continuo SIA (bed loopeado con release al soltar y ganancia por progreso, .90+.28). El port no tiene ese loop de rayo ni API bed()/release() para la broca; decisión Q3 delegada: drillBeam pending."
+  },
+  {
+   "id": "drillTick",
+   "path": "— (sin call-site en 1.8.1)",
+   "reason": "1.8.1 no dispara drillTick en ningún punto del árbol (sólo listas en core/audio.js, core/foley_bank.js, core/mixer.js); no hay call-site que portar; asset en el banco sin referencias."
+  },
+  {
+   "id": "hazardBurn",
+   "path": "— (sin call-site en 1.8.1)",
+   "reason": "1.8.1 no dispara hazardBurn en ningún punto del árbol (sólo listas en core/*); no hay call-site que portar; asset en el banco sin referencias."
+  },
+  {
+   "id": "jumpCharge",
+   "path": "game/jump_drive.js:127",
+   "reason": "Blip de carga (tone 180 sine .32, cue jumpCharge) al confirmar la salida warp; decisión Q1 delegada: los tonos sintetizados no se cablean ni se sustituyen por grabados; el port dispara warpTravel al iniciar el tránsito. Sin comportamiento nativo «carga previa» distinto; pending."
+  },
+  {
+   "id": "manifestSeal",
+   "path": "game/encounter_score.js:5,9 (boardingBeat)",
+   "reason": "Sello del manifiesto en la secuencia de abordaje (0.38/1 fracs); tablero de salida no portado; sin call-site en el port."
+  },
+  {
+   "id": "mineOre",
+   "path": "— (retirado del tree de juego 1.8.1)",
+   "reason": "1.8.1 diferenció el minado por material (changelog 1.8.0: per-material mining): ningún punto del árbol dispara mineOre ni el port (tiles 10/11/12 → mineCopper/mineIron/mineGold); el asset queda en el banco con la spec histórica intacta."
+  },
+  {
+   "id": "morphDrum",
+   "path": "game/encounter_score.js:19 (morphBeat)",
+   "reason": "Secuencia mecánica de la transformación Alondra↔Alcaudón; el sistema morph no está portado (scope 241); sin call-site."
+  },
+  {
+   "id": "morphFold",
+   "path": "game/flight_scene.js:35,291",
+   "reason": "Último cue de la transformación morph; sistema morph no portado (scope 241); sin call-site."
+  },
+  {
+   "id": "morphLock",
+   "path": "game/encounter_score.js:21 (morphBeat) · game/flight_scene.js:191",
+   "reason": "Bloqueo mecánico del morph; sistema morph no portado (scope 241); sin call-site."
+  },
+  {
+   "id": "morphRail",
+   "path": "game/encounter_score.js:20 (morphBeat)",
+   "reason": "Secuencia mecánica del morph (raíles); sistema morph no portado (scope 241); sin call-site."
+  },
+  {
+   "id": "morphSeal",
+   "path": "game/flight_scene.js:262",
+   "reason": "Sello de la transformación morph; sistema morph no portado (scope 241); sin call-site."
+  },
+  {
+   "id": "morphWings",
+   "path": "game/encounter_score.js:18 (morphBeat)",
+   "reason": "Apertura de alas del morph; sistema morph no portado (scope 241); sin call-site."
+  },
+  {
+   "id": "portalLatch",
+   "path": "game/portal.js:81",
+   "reason": "Portal de la portada (reveal a mitad del viaje; click → latch); el port no reproduce ese portal ni surte momento equivalente auditado; sistema fuera de alcance (portal); sin call-site."
+  },
+  {
+   "id": "reactorBurst",
+   "path": "game/encounter_score.js:38 (sortieSounds)",
+   "reason": "Baja de AC-01 con pan por spark en el encuentro aéreo; el encuentro AC-01 no está portado; las bajas de robots de superficie disparan robotBurst (cableado); sin call-site para reactorBurst."
+  },
+  {
+   "id": "reentryRumble",
+   "path": "game/scene_game.js:1012",
+   "reason": "Rugido sawtooth por la reentrada atmosférica (nivel reentrada, aleatorio 52–78); la reentrada no está portada (scope 241: no portar reentrada); sin call-site."
+  },
+  {
+   "id": "robotBeam",
+   "path": "game/patrol.js:138 (fire, wheel rover)",
+   "reason": "Rayo del rover broca (wheel branch, tone 394 tri .12). El port diferencia f.wheelPulses/f.dronePulses (src/combat.hpp+patrol_logic.hpp) pero el outcome sólo agrega `pulses` y el controller no los expone; decisión Q3 delegada: robotBeam pending; cablearlo exigiría exponer wheelPulses en src/journey_controller.hpp (plumb de outcome), cambio fuera de «sólo sonido sobre comportamiento existente» sin visto bueno."
+  },
+  {
+   "id": "uiCancel",
+   "path": "game/scene_game.js:896,928,1988",
+   "reason": "Tonos de UI (cancelar/volver); decisión Q1 delegada: los tonos UI sintetizados no se cablean ni se sustituyen por grabados; pending."
+  },
+  {
+   "id": "uiConfirm",
+   "path": "game/scene_game.js:694,1403,896",
+   "reason": "Tonos de UI (confirmar/aceptar); decisión Q1 delegada: los tonos UI sintetizados no se cablean ni se sustituyen por grabados; pending."
+  },
+  {
+   "id": "uiOpen",
+   "path": "game/scene_game.js:776,1508",
+   "reason": "Tonos de UI (abrir panel); decisión Q1 delegada: los tonos UI sintetizados no se cablean ni se sustituyen por grabados; pending."
+  },
+  {
+   "id": "uiTick",
+   "path": "game/headlamp.js:36",
+   "reason": "Tonos de UI (interruptor headlamp .11 gain); decisión Q1 delegada: los tonos UI sintetizados no se cablean ni se sustituyen por grabados; el port no modela headlamp con ese cue; pending."
+  }
+ ]
+}

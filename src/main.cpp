@@ -777,6 +777,12 @@ struct App {
     return true;
   }
   void routeEvent(const SDL_Event &e) {
+    if (front.portalActive() &&
+        !(e.type == SDL_QUIT ||
+          (e.type == SDL_KEYDOWN &&
+           (e.key.keysym.sym == SDLK_F11 ||
+            (e.key.keysym.sym == SDLK_q && (e.key.keysym.mod & KMOD_CTRL))))))
+      return; // portal activo: los eventos no atraviesan la cubierta (1.8.1 cover)
     if(e.type==SDL_WINDOWEVENT){if(e.window.event==SDL_WINDOWEVENT_FOCUS_LOST||e.window.event==SDL_WINDOWEVENT_MINIMIZED)front.audio.setVisible(false);else if(e.window.event==SDL_WINDOWEVENT_FOCUS_GAINED||e.window.event==SDL_WINDOWEVENT_RESTORED)front.audio.setVisible(true);}
 
     if(catalogEvent(e))return;
@@ -1331,6 +1337,7 @@ struct App {
     front.render215.presented(swapMs,config.fps,allow&&front.nav.page==startup::Page::Game&&front.nav.visible&&running&&!rescue.phase&&!environmentOnly&&!settings&&!paused&&!help&&!packUI.open&&!bookUI.open&&!returnUI.open&&!catalogConsole.open);
   }
   void render(double fps) {
+    front.portalTick(std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count());
     auto&rp=front.render215;rp.drawMs=-1;
     std::optional<std::chrono::steady_clock::time_point> drawBegin215;
     if(rp.settings.adaptive)drawBegin215=std::chrono::steady_clock::now();
@@ -1350,6 +1357,12 @@ struct App {
       drawWorld();ink.end();pass.finish();rp.info=ink.world215.info();
       // Compositor changes texture binding outside Painter; discard its batch cache.
       if(scaled){glViewport(0,0,rw,rh);ink.mode=-1;ink.boundTexture=0;}
+    }
+    if (front.portalActive()) { // cubierta 1.8.1: fuera opaco, triangulo vivo, acero
+      front.drawPortal(ink);
+      ink.end();
+      if(drawBegin215)rp.drawMs=1000.*std::chrono::duration<double>(std::chrono::steady_clock::now()-*drawBegin215).count();
+      return;
     }
     if (environmentOnly) {
       ink.end();

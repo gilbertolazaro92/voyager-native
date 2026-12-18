@@ -39,6 +39,7 @@ jobs:
           g++ -std=c++17 -O0 -g0 -ffp-contract=off -I src $(pkg-config --cflags sdl2) tests/eva220_sdl_tests.cpp -o /tmp/eva220_sdl_tests $(pkg-config --libs sdl2 gl) -lz
           g++ -std=c++17 -O0 -g0 -ffp-contract=off $(pkg-config --cflags sdl2) tests/suit125_sdl_tests.cpp -o /tmp/suit125_sdl_tests $(pkg-config --libs sdl2 gl) -lz
           g++ -std=c++17 -O2 -ffp-contract=off -I src $(pkg-config --cflags sdl2) tests/journey_panorama_gl_tests.cpp -o /tmp/journey_panorama_gl_tests $(pkg-config --libs sdl2 gl) -lz
+          g++ -std=c++17 -O0 -g0 -ffp-contract=off -I src $(pkg-config --cflags sdl2) tests/portal243_sdl_tests.cpp -o /tmp/portal243_sdl_tests $(pkg-config --libs sdl2 gl) -lz
 
       # Los logs de paso no son descargables vía API en este host (EOF); si un test
       # falla, la última línea relevante se publica como anotación ::error:: legible.
@@ -130,10 +131,127 @@ jobs:
           g++ -std=c++17 -O2 -ffp-contract=off -I src tests/audio240_tests.cpp -o /tmp/audio240_tests -lz
           /tmp/audio240_tests assets
 
+      # Ronda-241: contratos estáticos del audio 1.8.1 cableado (manifiesto/provenance/SF3/MIDI/
+      # créditos, README 0.241.0, y el inventario de pending == 31 cues sin call-site).
+      - name: Run audio241 static contracts (round-241)
+        run: |
+          set +e
+          python3 tools/check-audio241.py >/tmp/audio241.log 2>&1
+          code=$?
+          cat /tmp/audio241.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-audio241.py,title=audio241 falló::$(tail -c 1500 /tmp/audio241.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+
+      # Ronda-241: contratos CPU-only del cableado (decode 146/146, bank foley completo,
+      # canales 1.8.1 field bus, máquinas de borde de hábitat/radarRisk/lava/agua). Sin SDL/GL.
+      - name: Run audio241 CPU contracts (round-241)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src tests/audio241_tests.cpp -o /tmp/audio241_tests -lz
+          /tmp/audio241_tests assets
+      - name: Run audio242 static contracts (round-242)
+        run: |
+          set +e
+          python3 tools/check-audio242.py >/tmp/audio242.log 2>&1
+          code=$?
+          cat /tmp/audio242.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-audio242.py,title=audio242 falló::$(tail -c 1500 /tmp/audio242.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+
+      # Ronda-242: contratos CPU-only del plumb drillBeam/robotBeam (bed de la broca
+      # .36/.9+.28·progreso, lease .19, slots de grano dedicados 16/17; robotBeam wheel .16).
+      - name: Run audio242 CPU contracts (round-242)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src tests/audio242_tests.cpp -o /tmp/audio242_tests -lz
+          /tmp/audio242_tests assets
+
       - name: Run sails_tests (aves55 1.6.7 corpus byte)
         run: |
           g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/sails_tests.cpp -o sails233_tests -lz
           if ! ./sails233_tests; then echo "::error::sails_tests failed"; exit 1; fi
+      - name: Run grotto243 CPU contracts (round-243)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src tests/grotto243_tests.cpp -o /tmp/grotto243_tests -lz
+          /tmp/grotto243_tests
+      - name: Run grotto243_save_tests (round-243, envoltorio v43)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src tests/grotto243_save_tests.cpp -o /tmp/grotto243_save_tests -lz
+          /tmp/grotto243_save_tests
+      - name: Run portal243 CPU contracts (round-243)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src tests/portal243_tests.cpp -o /tmp/portal243_tests -lz
+          /tmp/portal243_tests
+      - name: Run audio243 static contracts (round-243)
+        run: |
+          set +e
+          python3 tools/check-audio243.py >/tmp/audio243.log 2>&1
+          code=$?
+          cat /tmp/audio243.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-audio243.py,title=audio243 falló::$(tail -c 1500 /tmp/audio243.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+      # Ronda-244: visor NOVEDADES 1.8.x (contenido verbatim 1.8.1/1.8.0 desde
+      # changelog.js, saneado documentado). CPU puro; sin SDL/GL, sin ejecución del juego.
+      - name: Run changelog244 CPU contracts (round-244)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src tests/changelog244_tests.cpp -o /tmp/changelog244_tests -lz
+          /tmp/changelog244_tests
+      - name: Run changelog244 static contracts (round-244)
+        run: |
+          set +e
+          python3 tools/check-changelog244.py >/tmp/changelog244.log 2>&1
+          code=$?
+          cat /tmp/changelog244.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-changelog244.py,title=changelog244 falló::$(tail -c 1500 /tmp/changelog244.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+      # Ronda-245: módulo AC-01/Alcaudón (comprable en M-01 página shrike, instalable
+      # en cabina Alondra) + secuencia morph Alondra↔Alcaudón como módulo CPU puro.
+      # CPU puro; sin SDL/GL, sin sortie, sin cablear cues morph (rounds 246+).
+      - name: Run alcaudon245 CPU contracts (round-245)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src tests/alcaudon245_tests.cpp -o /tmp/alcaudon245_tests -lz
+          /tmp/alcaudon245_tests
+      - name: Run alcaudon245 static contracts (round-245)
+        run: |
+          set +e
+          python3 tools/check-alcaudon245.py >/tmp/alcaudon245.log 2>&1
+          code=$?
+          cat /tmp/alcaudon245.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-alcaudon245.py,title=alcaudon245 falló::$(tail -c 1500 /tmp/alcaudon245.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+      - name: Run portal243_sdl_tests (round-243, portal título↔expedición)
+        env:
+          SDL_VIDEODRIVER: x11
+          SDL_AUDIODRIVER: dummy
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          MESA_GL_VERSION_OVERRIDE: "1.4"
+          MESA_SHADER_CACHE_DISABLE: "true"
+        # scratch dir must not pre-exist; the test creates it
+        run: |
+          set +e
+          xvfb-run -a /tmp/portal243_sdl_tests /tmp/portal243-scratch-"$GITHUB_RUN_ID" >/tmp/portal243.log 2>&1
+          code=$?
+          cat /tmp/portal243.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tests/portal243_sdl_tests.cpp,title=portal243_sdl_tests falló::$(tail -c 1200 /tmp/portal243.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+
       - name: Run suit125_sdl_tests (regression)
         env:
           SDL_VIDEODRIVER: x11

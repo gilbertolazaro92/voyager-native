@@ -64,6 +64,8 @@ struct ToolResult {
  bool floraOwned=false,firing=false,backpackFull=false;
  std::optional<ecology::Target>harvest;ecology::Loot loot;
  std::optional<drill::Target>excavated;int tile=0;
+ //242 Aditivo (audio): progreso y pan del rayo 1.8.1 (bed drillBeam); nunca serializado.
+ double progress=0,pan=0;
 };
 // Original App ordering of ALL mechanical edits is retained. Host feedback and
 // derived renderer invalidation follow the returned facts, never drive stock.
@@ -86,14 +88,14 @@ template<class Yield>ToolResult tool(ToolView v,const ToolInput&i,Yield yield,do
  if(facet)f.reset();
  out.floraOwned=!facet&&f.step(w,v.trees,v.plants,v.forest,v.library,p,i.dt,i.held,i.pointer,i.x,i.y,i.drive,!d.target&&!d.last&&!d.stopped,d.swing);
  if(out.floraOwned){
-  d.clear();out.firing=f.firing;
+  d.clear();out.firing=f.firing;out.progress=f.firing?f.progress:0; // 1.8.1: bed sigue el progreso (trees/plantas también)
   if(f.completed){out.harvest=f.completed;const auto&t=*out.harvest;
    out.loot=t.tree?ecology::chop(v.trees.at(t.index),v.bag,p.onGround,v.random):ecology::collect(v.plants.at(t.index),v.bag);
   }
  }else{
   auto result=d.step(w,p,i.dt,i.held,i.pointer,i.x,i.y,i.drive,[&](int x,int y,int tile){return (!v.ruins||!ruins::fixed(w,*v.ruins,x,y))&&!habitat164::buriedFoot(w,v.habitat,x,y)&&(!v.beacon||!v.crust||!beacon198::foot(w,v.beacon,x,y,*v.crust))&&v.bag.room(minedItem(tile))>=yield(tile);},i.pad,facet,miningFactor);
-  out.firing=d.firing;
-  out.backpackFull=i.held&&d.stopped&&d.ray&&v.bag.room(minedItem(d.ray->tile))<yield(d.ray->tile);
+  out.firing=d.firing;out.progress=d.firing?d.progress:0;
+  if(out.firing&&d.target){double dx=wrapDelta(p.x,(double(d.target->x)+.5)*16,w.width());out.pan=clamp(dx/70,-.45,.45);}
   if(result){out.tile=mineToInventory(w,v.bag,*result,yield(result->tile));
    if(out.tile){
     v.water.frost.terrain(v.water,w,wrapi(result->x,w.cols),result->y);
@@ -104,13 +106,15 @@ template<class Yield>ToolResult tool(ToolView v,const ToolInput&i,Yield yield,do
  }
  return out;
 }
-inline bool thermal(Body b,double dt,double swing){
+inline bool thermal(Body b,double dt,double swing,Medium* outMedium=nullptr){
  tick(dt);if(!std::isfinite(swing)||swing<0||swing>1)throw std::runtime_error("Invalid surface tool pose");
  water::stepLiquids(b.world,b.water,b.lava);b.water.frost.step(b.water,b.world,&b.player,b.access.aboard());b.water.frost.sync(b.water,b.world);
  auto medium=water::sampleLiquids(b.world,b.water,b.lava,b.player,b.access.aboard());
  bool entry=b.contact.step(b.vital,medium,dt,b.access.aboard());
  auto pose=scorch::pose(b.player,medium,b.access.free()?swing:0);auto rig=eva::plates(pose,.8*b.player.evaScale);
- scorch::step(b.marks,b.lava,b.player,dt,medium.hot?&rig:nullptr,b.access.aboard());return entry;
+ scorch::step(b.marks,b.lava,b.player,dt,medium.hot?&rig:nullptr,b.access.aboard());
+ if(outMedium)*outMedium=medium;
+ return entry;
 }
 //098 Same current profile drives the real App weapon path, not a parallel tool.
 inline bool weapon(Body b,double dt,bool held){tick(dt,true);return b.combat.unit.step(dt,held,b.capabilities);}
@@ -153,14 +157,22 @@ inline void viewport(const combat::PatrolView&v){
 struct EncounterResult {
  int warnings=0,pulses=0,patrolWarnings=0,dronePulses=0,wheelPulses=0,kills=0,hits=0,walls=0,pickups=0;
  double oldShield=0;bool suitHit=false;
+ //241 Aditivo (audio): recogidas por clase, disparo enemigo y daño al traje (prioridad 1.8.1).
+ int pickupsHeart=0,pickupsItem=0,shieldCue=0; // shieldCue: 0 ninguno, 1 shieldHit, 2 shieldBreak, 3 suitHit
 };
 inline EncounterResult encounters(Body b,double dt,const combat::PatrolView&view){
  tick(dt);viewport(view);auto&f=b.combat;EncounterResult out;if(!f.enabled)return out;
- out={f.warnings,f.pulses,f.patrolWarnings,f.dronePulses,f.wheelPulses,f.kills,f.hits,f.walls,f.pickups,f.shield.value,false};
+ const double shBefore=f.shield.value,hpBefore=b.vital.health;
+ out={f.warnings,f.pulses,f.patrolWarnings,f.dronePulses,f.wheelPulses,f.kills,f.hits,f.walls,f.pickups,f.shield.value,false,f.pickupsHeart,f.pickupsItem,0};
  f.step(b.world,b.player,b.vital,b.bag,dt,b.access.free(),view,ship::foot(b.world,b.access.x));
  out.warnings=f.warnings-out.warnings;out.pulses=f.pulses-out.pulses;out.patrolWarnings=f.patrolWarnings-out.patrolWarnings;
  out.dronePulses=f.dronePulses-out.dronePulses;out.wheelPulses=f.wheelPulses-out.wheelPulses;
  out.kills=f.kills-out.kills;out.hits=f.hits-out.hits;out.walls=f.walls-out.walls;out.pickups=f.pickups-out.pickups;out.suitHit=f.suitHit!=0;
+ out.pickupsHeart=f.pickupsHeart-out.pickupsHeart;out.pickupsItem=f.pickupsItem-out.pickupsItem;
+ //241 1.8.1 suitHitCue: shieldBreak (escudo agotado) > suitHit (daño directo) > shieldHit (roce).
+ if(shBefore>0&&f.shield.value<=0&&b.vital.health==hpBefore)out.shieldCue=2;
+ else if(b.vital.health<hpBefore)out.shieldCue=3;
+ else if(f.shield.value<shBefore)out.shieldCue=1;
  return out;
 }
 struct FireAim {eva::Point hand{},tip{};};

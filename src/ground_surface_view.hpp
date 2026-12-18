@@ -8,6 +8,7 @@ class GroundSurfaceView {
   GroundSurfaceView(const surface::State&s,suit::Capabilities c):s_(s),caps_(c){}
  public:
   const std::optional<selene201::Record>&selene()const{return s_.selene;}
+  const std::optional<grotto::Record>&grotto()const{return s_.grotto;}
   const std::optional<notes200::Record>&fieldNotes()const{return s_.fieldNotes;}
   bool beaconLogOpen()const{return s_.beaconLogOpen;}
   const std::optional<beacon198::Record>&beacon()const{return s_.beacon;}

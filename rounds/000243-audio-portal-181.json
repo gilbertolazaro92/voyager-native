@@ -1,0 +1,181 @@
+{
+  "id": "243",
+  "tag": "ronda-243 (gruta + reentrada 1.8.1 · portal ExpeditionPortal 1.8.1; sin tag ni release)",
+  "closure": "cierre de ronda-243 sobre la línea arena/901cef20-voyager-native; sin merge a main, sin tag ni release (requieren orden expresa). Versión sigue en 0.242.0.",
+  "shared_owners": true,
+  "planning_note": "Orden del usuario (ronda-243): «gruta + portal + reentrada» — la ronda cubre la gruta 1.8.1 (grotto_drip.js hearDrips), la reentrada de audio (reentry.hpp reentryRumble) y el portal ExpeditionPortal 1.8.1 (título↔expedición). Decisiones de alcance (respuestas del usuario): (1) El portal es el port COMPLETO del ExpeditionPortal 1.8.1 (iris triangular de acero, 1s normal / .15s con reducedTitle, commit síncrono antes del iris como cross(), portalLatch una vez en el punto medio, sound sent/muted); no un latch mínimo. (2) Commit del mundo SINCRONO al comenzar el iris (1.8.1 llama commit() antes de elapsed=0); la nota interna previa que decía 'commit en el punto medio' era una lectura errónea de portal.js y queda corregida aquí. (3) Entrada cubre la ruta in-app Play/Slots→Game (enterGame→change(Page::Game)); la ruta fullLaunch/APP_TO_JOURNEY (--journey-resume) NO está cubierta por el iris. (4) Salida (reentrada al título): F10 / pausa “TITLE / AUTO” hace autosave y abre el iris de salida (1.8.1 leaveExpedition); refreshSaves + change(Page::Title) al completar el iris. (5) OUTSIDE del iris de entrada = snapshot CPU del lienzo visible (Play/Slots), OUTSIDE del iris de salida = title(true) congelado. (6) reducedTitle es la preferencia nativa de movimiento reducido aplicada al portal. (7) Sin ruta direct/snapshot-failure (still+direct→crossfade): los rasters CPU no pueden fallar aquí; el iris siempre se dibuja. (8) El audio de mundo NO se silencia durante el portal (desviación menor de 1.8.1 cross(), que hace setWorld(false)); el título ya silencia el mundo al completarse. (9) Input tragado en routeEvent mientras el portal está activo (quit/F11/Ctrl+Q escapan). (10) classic186 actualizado al título diferido (reducedTitle durante TITLE/AUTO). La gruta y el v43 envoltorio (rounds 079d972f/8ec264e) y hearDrips (79d972f) ya estaban en verde CI (50230875585, 50233460533); el portal llegó con CI en 50237621479.",
+  "changed": "(1) src/portal_transition.hpp — CPU puro: geometría del hueco equilátero (portalGeometry: max=(max(h,√3w/2+h/2)+6)/.774, r=max·p·(.055+.945p)), triángulo del hueco (hole=r·(BORE+.010), apice arriba), reloj Portal (duración 1s / .15s reduced; latch portalLatch UNA vez en elapsed≥duration/2 con reintento solo en la ventana del cruce; sound sent/muted; frames; finished), rasterizer scanline propio y paintSteel() carga par literal de portal_art.js (silueta #17242b, chamfers .991/.973/.952/.849/.833/.819/.798, 72 estrías, 3 juntas con óxido (rust 5 tonos), 7 cabezas de remache, 2 marcas de ensamblado, LCG 1664525/1013904223). Arte sellado con FNV-1a 0x1504d4d33bb653a1 (tests/portal243_tests.cpp). (2) src/frontend.hpp — Frontend: portalBegin/portalTick/drawPortal (cutout alfa por filas sobre snapshot, marco de acero en textura 512² POT escalado k=r/196 centrado (240,135), textura del snapshot reutilizada por frames NEAREST); enterGame hace snapshot del menú visible y abre el iris de entrada tras change(Page::Game); F10 hace autosave y abre el iris de salida (page permanece Game hasta completar el iris; refreshSaves+change(Page::Title) al final); PORTAL_243 en stdout (transition/reduced/frames/sound); portalTex/portalRimTex liberados en destroy(). (3) src/main.cpp — portalTick() en render() (dt real acotado .1), rama Game: cubierta sobre el mundo compuesto (sin HUD durante el portal), y routeEvent traga eventos mientras el portal está activo. (4) tests/portal243_tests.cpp (CPU: geometría/reloj/latch/arte sellado) y tests/portal243_sdl_tests.cpp (GL real: enterGame→iris→salida F10→título, GL 1.4 limpio frame a frame). (5) CI: build+run de ambos en xvfb/Mesa 1.4 + tools/check-audio243.py. (6) tests/classic186_sdl_tests.cpp — TITLE/AUTO espera el título diferido (reducedTitle). (7) README 0.242.0 con la nota ronda-243 (29→25 pendientes). La simulación, textos y guardado no cambian.",
+  "not_tested": "Sin hardware EM250 ni play interactivo; GL verificado sólo en CI (xvfb + Mesa software GL 1.4) y por overlay CPU de referencia en local (misma geometría/arte: /tmp/portal_preview). Sin cobertura del iris sobre --journey-resume (fuera de alcance). Rim sin AA (scanline), NEAREST como imageSmoothingEnabled=false de 1.8.1; el anillo a escalas altas muestra bordes duros por diseño. Los 25 cues restantes siguen sin call-site (documentados en este fichero). El portal de salida no corre en saves cargados antes del cierre F10 (mismo flujo: autosave→iris→título).",
+  "risks": "Salida desde pausa→TITLE/AUTO mantiene la página Game durante el iris: si el jugador cierra la ventana en ese instante, el autosave ya está en disco (hecho antes del iris). Latch silenciado si el canal UI está muteado (sound=muted), reintento limitado al punto medio como 1.8.1. Riesgo de latencia de subida de textura (512²) en el primer frame del portal; irrelevante para 1s de animación. Ninguna ruta de simulación afectada.",
+  "next": "Ronda-244: tablero de salida/abordaje; ronda-245 encuentro aéreo AC-01; ronda-246 morph Alondra↔Alcaudón; ronda-247 Alondra tránsito/llegada (paridad gráfica). Tag/release sólo con orden expresa.",
+  "changes": 9,
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "audio243-static",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-audio243.py"
+        ],
+        "expect": "AUDIO243_STATIC_PASS",
+        "timeout": 300
+      },
+      {
+        "name": "portal243-cpu",
+        "argv": [
+          "{bash}",
+          "-lc",
+          "g++ -std=c++17 -O2 -ffp-contract=off -I {root}/src {root}/tests/portal243_tests.cpp -o /tmp/portal243_tests -lz && /tmp/portal243_tests"
+        ],
+        "expect": "PORTAL243_CPU_PASS",
+        "timeout": 600
+      },
+      {
+        "name": "grotto243-cpu",
+        "argv": [
+          "{bash}",
+          "-lc",
+          "g++ -std=c++17 -O2 -ffp-contract=off -I {root}/src {root}/tests/grotto243_tests.cpp -o /tmp/grotto243_tests -lz && /tmp/grotto243_tests"
+        ],
+        "expect": "GROTTO243_CPU_PASS",
+        "timeout": 600
+      },
+      {
+        "name": "audio242-static-regression",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-audio242.py"
+        ],
+        "expect": "AUDIO242_STATIC_PASS",
+        "timeout": 300
+      }
+    ]
+  },
+  "pending": [
+    {
+      "id": "acImpact",
+      "path": "game/encounter_score.js:41 (sortieSounds)",
+      "reason": "AC-01/Alondra: el encuentro aéreo sortieSounds no tiene sistema en el port (sólo el encuentro de superficie de robots); el cue queda en el banco sin call-site. AC-01 está fuera de alcance."
+    },
+    {
+      "id": "acIncoming",
+      "path": "game/encounter_score.js:36 (sortieSounds)",
+      "reason": "AC-01/Alondra: aviso de bolt enemigo del encuentro aéreo; mismo sistema no portado que acRay/acSeeker/acImpact."
+    },
+    {
+      "id": "acRay",
+      "path": "game/encounter_score.js:30 (sortieSounds)",
+      "reason": "AC-01/Alondra: láser del encuentro aéreo (frame_scene); sistema no portado (fuera de alcance AC-01/Alondra)."
+    },
+    {
+      "id": "acSeeker",
+      "path": "game/encounter_score.js:32 (sortieSounds)",
+      "reason": "AC-01/Alondra: misil seeker del encuentro aéreo; sistema no portado (fuera de alcance AC-01/Alondra)."
+    },
+    {
+      "id": "beaconPing",
+      "path": "game/ice_beacon.js:253 · game/scene_game.js:899",
+      "reason": "Lejos de afirmar que esté cableado: el port reproduce el tono nativo 760/490 (beacon tones, journey_audio) en los momentos B-03 y 525 en probeOn; ronda-241 mantiene el timbre nativo por decisión delegada (Q1 tone-form): no se sustituyen tonos nativos por grabados ni se añade fallback Mixer::tone. El asset recorded queda sin call-site."
+    },
+    {
+      "id": "boardApproach",
+      "path": "game/flight_route.js:474",
+      "reason": "Tablero de salida de la nave (flight-route board): dispara con boardTime>1 al salir. El port no tiene pantalla de tablero ni ese instante de salida; sin call-site; sistema no portado."
+    },
+    {
+      "id": "boardClamp",
+      "path": "game/encounter_score.js:7 (boardingBeat) · game/flight_route.js:474",
+      "reason": "Secuencia del tablero de abordaje (boardingBeat/flight_route); el port no tiene el tablero; sin call-site; sistema no portado."
+    },
+    {
+      "id": "boardTransfer",
+      "path": "game/encounter_score.js:8 (boardingBeat)",
+      "reason": "Secuencia del tablero de abordaje (boardingBeat); sistema no portado; sin call-site en el port."
+    },
+    {
+      "id": "chartStamp",
+      "path": "game/jump_drive.js:174 · game/scene_game.js:936,1661,1664",
+      "reason": "Carta estelar nueva (jump fresh / local leg fresh / interstellar newEdge / primer touchdown landfall===1). El port no tiene noción de «carta nueva» ni «primer aterrizaje» ni clave de guardado para ello; cablearlo inventaría estado de carta (prohibido: sólo sonido sobre comportamiento existente, sin tocar guardado)."
+    },
+    {
+      "id": "drillTick",
+      "path": "— (sin call-site en 1.8.1)",
+      "reason": "1.8.1 no dispara drillTick en ningún punto del árbol (sólo listas en core/audio.js, core/foley_bank.js, core/mixer.js); no hay call-site que portar; asset en el banco sin referencias."
+    },
+    {
+      "id": "hazardBurn",
+      "path": "— (sin call-site en 1.8.1)",
+      "reason": "1.8.1 no dispara hazardBurn en ningún punto del árbol (sólo listas en core/*); no hay call-site que portar; asset en el banco sin referencias."
+    },
+    {
+      "id": "jumpCharge",
+      "path": "game/jump_drive.js:127",
+      "reason": "Blip de carga (tone 180 sine .32, cue jumpCharge) al confirmar la salida warp; decisión Q1 delegada: los tonos sintetizados no se cablean ni se sustituyen por grabados; el port dispara warpTravel al iniciar el tránsito. Sin comportamiento nativo «carga previa» distinto; pending."
+    },
+    {
+      "id": "manifestSeal",
+      "path": "game/encounter_score.js:5,9 (boardingBeat)",
+      "reason": "Sello del manifiesto en la secuencia de abordaje (0.38/1 fracs); tablero de salida no portado; sin call-site en el port."
+    },
+    {
+      "id": "mineOre",
+      "path": "— (retirado del tree de juego 1.8.1)",
+      "reason": "1.8.1 diferenció el minado por material (changelog 1.8.0: per-material mining): ningún punto del árbol dispara mineOre ni el port (tiles 10/11/12 → mineCopper/mineIron/mineGold); el asset queda en el banco con la spec histórica intacta."
+    },
+    {
+      "id": "morphDrum",
+      "path": "game/encounter_score.js:19 (morphBeat)",
+      "reason": "Secuencia mecánica de la transformación Alondra↔Alcaudón; el sistema morph no está portado (scope 241); sin call-site."
+    },
+    {
+      "id": "morphFold",
+      "path": "game/flight_scene.js:35,291",
+      "reason": "Último cue de la transformación morph; sistema morph no portado (scope 241); sin call-site."
+    },
+    {
+      "id": "morphLock",
+      "path": "game/encounter_score.js:21 (morphBeat) · game/flight_scene.js:191",
+      "reason": "Bloqueo mecánico del morph; sistema morph no portado (scope 241); sin call-site."
+    },
+    {
+      "id": "morphRail",
+      "path": "game/encounter_score.js:20 (morphBeat)",
+      "reason": "Secuencia mecánica del morph (raíles); sistema morph no portado (scope 241); sin call-site."
+    },
+    {
+      "id": "morphSeal",
+      "path": "game/flight_scene.js:262",
+      "reason": "Sello de la transformación morph; sistema morph no portado (scope 241); sin call-site."
+    },
+    {
+      "id": "morphWings",
+      "path": "game/encounter_score.js:18 (morphBeat)",
+      "reason": "Apertura de alas del morph; sistema morph no portado (scope 241); sin call-site."
+    },
+    {
+      "id": "reactorBurst",
+      "path": "game/encounter_score.js:38 (sortieSounds)",
+      "reason": "Baja de AC-01 con pan por spark en el encuentro aéreo; el encuentro AC-01 no está portado; las bajas de robots de superficie disparan robotBurst (cableado); sin call-site para reactorBurst."
+    },
+    {
+      "id": "uiCancel",
+      "path": "game/scene_game.js:896,928,1988",
+      "reason": "Tonos de UI (cancelar/volver); decisión Q1 delegada: los tonos UI sintetizados no se cablean ni se sustituyen por grabados; pending."
+    },
+    {
+      "id": "uiConfirm",
+      "path": "game/scene_game.js:694,1403,896",
+      "reason": "Tonos de UI (confirmar/aceptar); decisión Q1 delegada: los tonos UI sintetizados no se cablean ni se sustituyen por grabados; pending."
+    },
+    {
+      "id": "uiOpen",
+      "path": "game/scene_game.js:776,1508",
+      "reason": "Tonos de UI (abrir panel); decisión Q1 delegada: los tonos UI sintetizados no se cablean ni se sustituyen por grabados; pending."
+    },
+    {
+      "id": "uiTick",
+      "path": "game/headlamp.js:36",
+      "reason": "Tonos de UI (interruptor headlamp .11 gain); decisión Q1 delegada: los tonos UI sintetizados no se cablean ni se sustituyen por grabados; el port no modela headlamp con ese cue; pending."
+    }
+  ]
+}

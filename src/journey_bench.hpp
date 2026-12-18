@@ -38,13 +38,22 @@ struct JourneyBench {
   }else if(d.view==V::Mill){
    plate(x,y,W,H,0x192d36ff,0x93bbaaff);fill(x+2,y+2,3,H-4,0xe5af71ff);label("RECICLADORA / RC-08",x+10,y+9,W-20);art([&](auto&c){services140::millInk(c,x+41,y+70,d.millTime);});label("8 UNIDADES POR LOTE",x+80,y+30,W-91);label("TERMOXITA 50% / IOLITA 50%",x+80,y+44,W-91,0xcda4ddff);label("TIERRA: "+std::to_string(d.soil)+"  PIEDRA: "+std::to_string(d.stone),x+80,y+59,W-91,MINT);label(d.notice.empty()?d.reason:d.notice,x+11,y+82,W-22,WARM);label("LIBRES: "+std::to_string(d.freeSoil)+" TIERRA / "+std::to_string(d.freeStone)+" PIEDRA",x+11,y+96,W-22,DIM);
   }else{
-   plate(x,y,W,H,0x14242eff);fill(x+2,y+2,W-4,20,0x1c323aff);fill(x+3,y+3,3,17,d.view==V::Core?WARM:MINT);label(d.view==V::Core?"M-01":"SISTEMAS",x+10,y+9,120);
-   auto tab=L::target(d.view,"page:reactor");plate(tab.x,tab.y,tab.w,tab.h,0x34504eff);label("RI-01",tab.x+10,tab.y+5,42);tab=L::target(d.view,"page:shrike");plate(tab.x,tab.y,tab.w,tab.h,0x12242cff);label("AC PEND.",tab.x+8,tab.y+5,tab.w-16,DIM);
+   const bool shrike=d.view==V::Shrike;
+   plate(x,y,W,H,0x14242eff);fill(x+2,y+2,W-4,20,0x1c323aff);fill(x+3,y+3,3,17,(d.view==V::Core||shrike)?WARM:MINT);label((d.view==V::Core||shrike)?"M-01":"SISTEMAS",x+10,y+9,120);
+   auto tabR=L::target(d.view,"page:reactor");plate(tabR.x,tabR.y,tabR.w,tabR.h,shrike?0x12242cff:0x34504eff);label("RI-01",tabR.x+10,tabR.y+5,42);auto tabS=L::target(d.view,"page:shrike");plate(tabS.x,tabS.y,tabS.w,tabS.h,shrike?0x34504eff:0x12242cff);label("AC-01",tabS.x+14,tabS.y+5,tabS.w-28,shrike?PAPER:DIM);
    if(d.view==V::SystemsPower){
     double top=y+25,bot=y+H-59,lx=x+110,rx=x+W-11;plate(x+8,top,91,90);art([&](auto&c){services140::reactorCoil(c,x+53,top+41,1.38,true);});label("INSTALADO",x+12,bot-12,84,DIM);label("NUCLEO RI-01",lx,top+1,rx-lx);
     auto score=JourneyVisual::codepoints(std::to_string(d.reserve.charge)+"/100");double cursor=lx;for(auto ch:score){if(auto*g=JourneyText::original(ch))for(int i=0;i<g->count;++i){auto a=startup::uiSpans[g->offset+i];fill(cursor+2*a.x,top+20+2*a.y,2*a.w,2,d.reserve.warning.empty()?MINT:WARM);}cursor+=12;}
     label(d.detail,lx,top+39,rx-lx,DIM);double span=rx-lx-12;for(int i=0;i<5;++i){double left=lx+std::floor(i*span/5)+i*3,ww=std::floor((i+1)*span/5)-std::floor(i*span/5);fill(left,bot-25,ww,10,EDGE);fill(left+1,bot-24,ww-2,8,DEEP);int part=d.reserve.segments[i];if(part)fill(left+1,bot-24,std::max(1.,std::floor((ww-2)*part/20.+.5)),8,d.reserve.warning.empty()?0x6eaa9eff:0xce905dff);}
     label("BANDAS: "+std::to_string(d.reserve.jumps)+" / 5",lx,bot-10,rx-lx);fill(x+8,y+H-54,W-16,13,DEEP);label("TERMOXITA LIBRE",x+20,y+H-51,W-60,DIM);right(std::to_string(d.freeTX),rx,y+H-51);label(d.notice.empty()?d.reason:d.notice,x+10,y+H-36,W-20,DIM);
+   }else if(shrike){
+    //165 Página AC-01 del shipyard de M-01. Sin motor de combate todavía: muestra
+    // el estado real del módulo (emitido/acoplado o precio/requisitos), nada más.
+    plate(x+8,y+27,100,72);
+    fill(x+22,y+46,72,30,0x273c48ff);fill(x+16,y+34,20,54,0x6a8189ff);fill(x+80,y+34,20,54,0x6a8189ff);fill(x+34,y+30,48,6,0xe3a56fff);fill(x+44,y+86,28,8,0xa8dceaff);fill(x+35,y+48,4,16,0xd3e0c9ff);fill(x+77,y+48,4,16,0xd3e0c9ff);
+    label("AC / 01",x+34,y+97,60,DIM);double lx=x+119,rx=x+W-12;label("AC-01",lx,y+31,rx-lx,WARM);fill(lx,y+44,rx-lx,1,EDGE);
+    if(d.ac.installed){label("ACOPLADO A ALONDRA",lx,y+54,rx-lx,MINT);label("CASCA "+std::to_string(int(d.ac.hull))+" / CUPULA "+std::to_string(int(d.ac.shield)),lx,y+72,rx-lx);label("LASER "+std::to_string(d.ac.laser)+" / MISILES "+std::to_string(d.ac.missiles),lx,y+88,rx-lx,DIM);}else if(d.ac.issued){label("MODULO EN MOCHILA",lx,y+54,rx-lx,WARM);label("En la cabina elige Instalar",lx,y+73,rx-lx);label("Incluye 18 laser / 3 misiles",lx,y+89,rx-lx,DIM);}else{label("MONTAJE: VACIO",lx,y+54,rx-lx,WARM);label("20 CR / 6 Fe / 4 Cu",lx,y+73,rx-lx);label("Instala en cabina (pack EVA)",lx,y+89,rx-lx,DIM);}
+    label(d.notice.empty()?d.reason:d.notice,x+10,y+H-48,W-20,WARM);
    }else{
     plate(x+8,y+27,100,72);art([&](auto&c){services140::reactorCoil(c,x+58,y+59,1.48,false);});label("RI / 01",x+34,y+86,60,DIM);double lx=x+119,rx=x+W-12;label("NUCLEO RI-01",lx,y+31,rx-lx,WARM);fill(lx,y+44,rx-lx,1,EDGE);
     if(d.view==V::Core){label("IOLITA LIBRE",lx,y+53,130,DIM);right(std::to_string(d.freeIO)+" / 30",rx,y+53);label("CREDITOS",lx,y+68,120,DIM);right(std::to_string(d.credits)+" / 20",rx,y+68);label("Instala solo en cabina",lx,y+87,rx-lx);}

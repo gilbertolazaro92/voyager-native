@@ -2,6 +2,7 @@
 #include "yard_visit.hpp"
 #include "yard_economy.hpp"
 #include "cargo_command.hpp"
+#include "alcaudon_model.hpp"
 // Ordinary mechanical yard owner069. No public mutable Visit, modal or context injection.
 namespace vy::yard {
 class Session; //070 transaction coordinator; no new public mutable access.
@@ -66,6 +67,20 @@ public:
   auto next=state_;next.eva=std::move(r.eva);next.core=r.core;
   if(!next.eva.valid()||next.eva.slots.size()!=16||next.core.charge<0||next.core.charge>reactor::CAPACITY||(!next.core.installed&&next.core.charge))throw std::runtime_error("Invalid staged station reactor");
   publish(std::move(next));return {n,"",true};
+ }
+ // La página del shipyard alterna RI-01 / AC-01 como las pestañas de la web;
+ // sólo en modal shipyard y con page_ ya abierto por step().
+ bool shipyardPage(bool shrike){if(modal_!="shipyard")return false;page_=shrike?"shrike":"reactor";return true;}
+ std::string buyAlcaudon(){auto s=staged();auto why=supply::buyAlcaudon(s);if(why.empty())publish(std::move(s));return why;}
+ std::string alcaudonReason(int index)const{
+  if(!modal_.empty())return "service";
+  return alcaudon::installReason(state_.eva,reactor::Cabin{visit_.aboard(),false,false,visit_.shipPhase()},state_.alcaudon,index);
+ }
+ std::string alcaudonChange(int index){
+  auto why=alcaudonReason(index);if(!why.empty())return why;
+  auto s=state_;auto cabin=reactor::Cabin{visit_.aboard(),false,false,visit_.shipPhase()};
+  why=alcaudon::installAlcaudon(s.eva,s.alcaudon,cabin,index);if(!why.empty())return why; // sólo por carrera imposible
+  publish(std::move(s));return "";
  }
  std::string vendKit(){auto s=staged();auto why=supply::vendKit(s);if(why.empty())publish(std::move(s));return why;}
  int recycle(const std::string&id="scrap",const std::string&batch="all"){auto s=staged();int n=supply::recycle(s,id,batch);if(n)publish(std::move(s));return n;}

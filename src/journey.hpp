@@ -200,6 +200,11 @@ public:
  std::string liner(const std::string&id){atStation();return station_->liner(id);}
  supply::MillResult mill(const catalog::J&want={}){atStation();return station_->mill(want);}
  std::string buyCore(){atStation();return station_->buyCore();}
+ bool shipyardPage(bool shrike){atStation();return station_->shipyardPage(shrike);}
+ std::string buyAlcaudon(){atStation();return station_->buyAlcaudon();}
+ //165 AC-01: espejo de installReason/reactorChange para la cabina Alondra.
+ std::string alcaudonReason(int index)const{if(bodyLeg_)return "phase";if(return_)return return_->alcaudonReason(index);atStation();return station_->alcaudonReason(index);}
+ cargo::Change alcaudonChange(int index){if(bodyLeg_)return {0,"phase",false};if(return_)return return_->alcaudonChange(index);atStation();return station_->alcaudonChange(index);}
 };
 //118 All allocations, canonical environment loads and carry reconciliation precede
 // pointer/map publication. No public arbitrary world, stock or orbit setter.

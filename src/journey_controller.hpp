@@ -21,7 +21,7 @@ public:
  enum class Recovery {KeepLocal,DiscardLocal};
  enum class Action {Jump,BeginReturn,BeginTransit,CancelTransit,AcceptArrival,AcceptDeparture,DockAgain,
                     ClosePanel,ExchangeOpen,ExchangeClose,EnvironmentOpen,EnvironmentClose,
-                    VendKit,Recycle,Upgrade,Liner,Mill,BuyCore,CargoSend,CargoWithdraw,CargoMatch,CargoFavoriteEva,CargoFavoriteHold,SystemsOpen,SystemsClose,ReactorInstall,ReactorRecharge,RecoveryNext,RecoveryCollect,ActivateInitialSurface,BookRead,CounterOpen,CounterClose,BuyLot,BuyMetal,RecoverySelect,HabitatFound,GateAnswer,ChestOpen,ChestClose,ChestTake,LockerOpen,LockerClose,LockerTake,LockerPut,LockerFavorite,LockerFavoriteEva,NameOpen,NameClose,NameApply,BeaconLogClose};
+                    VendKit,Recycle,Upgrade,Liner,Mill,BuyCore,CargoSend,CargoWithdraw,CargoMatch,CargoFavoriteEva,CargoFavoriteHold,SystemsOpen,SystemsClose,ReactorInstall,ReactorRecharge,RecoveryNext,RecoveryCollect,ActivateInitialSurface,BookRead,CounterOpen,CounterClose,BuyLot,BuyMetal,RecoverySelect,HabitatFound,GateAnswer,ChestOpen,ChestClose,ChestTake,LockerOpen,LockerClose,LockerTake,LockerPut,LockerFavorite,LockerFavoriteEva,NameOpen,NameClose,NameApply,BeaconLogClose,AlcaudonInstall,BuyAlcaudon,ShipyardPage};
  using Fault=JourneyRepository::Fault;
  struct Command {
   std::string habitatText; //167 bounded typed name only, never generic paths/JSON.
@@ -31,12 +31,17 @@ public:
  };
  struct Result {
   struct MaterialRemoval {int x=0,y=0,item=-1;}; //130 confirmed plant-removal fact, not a reward claim.
-  struct GroundFeedback {bool tick=false,boot=false,jump=false,land=false,excavated=false,firing=false;int tile=0,bootTile=0;double elapsed=0;uint64_t generation=0,sequence=0;std::optional<drill::Target>brokenTile;std::optional<size_t>cutTree;std::optional<MaterialRemoval>plantRemoved;JourneyUprootFeedback::Batch uprooted;};
+  struct GroundFeedback {bool tick=false,boot=false,jump=false,land=false,excavated=false,firing=false;int tile=0,bootTile=0;double elapsed=0;uint64_t generation=0,sequence=0;std::optional<drill::Target>brokenTile;std::optional<size_t>cutTree;std::optional<MaterialRemoval>plantRemoved;JourneyUprootFeedback::Batch uprooted;
+  //241 Aditivo (audio): medio, arma, encuentro y caída; nunca serializado.
+  bool lavaEntry=false,inLava=false,inWater=false,weaponFired=false,weaponLocked=false,weaponReady=false;int fallHit=0,combatWarnings=0,combatShots=0,pickupsItem=0,pickupsHeart=0,shieldCue=0,kills=0,hits=0,walls=0;
+  //242 Aditivo (audio): bed drillBeam (progreso/pan 1.8.1) y pulso del rover de ruedas (robotBeam); nunca serializado.
+  double drillProgress=0,drillPan=0;int wheelPulses=0,dronePulses=0;};
   selene201::Delivery selene;
   beacon199::Delivery beacon;std::string trailHeading;
   watchroom::Events roomEvents;
   GroundFeedback ground;
   Code code=Code::NoEffect;bool published=false,durable=false,recovered=false,pageRead=false;int discoveries=0;
+  bool vendKit=false,toolSwitched=false,habitatFound=false; //241 Aditivo (audio): acción aplicada discriminada.
   std::string message;int amount=0;supply::MillResult mill;
  };
  struct View {
@@ -72,7 +77,7 @@ private:
   if(a==Action::ActivateInitialSurface)return p==Journey::Phase::Flight;
   if(a==Action::RecoveryNext||a==Action::RecoveryCollect||a==Action::RecoverySelect)return p==Journey::Phase::Return||p==Journey::Phase::Flight;
   if(cargoAction(a))return p==Journey::Phase::Flight||p==Journey::Phase::Station||p==Journey::Phase::Return;
-  if(a==Action::SystemsOpen||a==Action::SystemsClose||a==Action::ReactorInstall||a==Action::ReactorRecharge)return p==Journey::Phase::Station||p==Journey::Phase::Return;
+  if(a==Action::SystemsOpen||a==Action::SystemsClose||a==Action::ReactorInstall||a==Action::ReactorRecharge||a==Action::AlcaudonInstall)return p==Journey::Phase::Station||p==Journey::Phase::Return;
   if(a==Action::Jump)return p==Journey::Phase::Return;
   if(a==Action::BeginTransit)return p==Journey::Phase::Flight||p==Journey::Phase::Return;
   if(a==Action::CancelTransit)return p==Journey::Phase::Transit;
@@ -193,7 +198,7 @@ public:
     auto out=live_->stepSurface(i);Result r;r.code=Code::Applied;r.roomEvents=std::move(out.roomEvents);return r;
    }
    if(sample.b){input_.fence();if(active){auto v=live_->surface();if(v.rooms()&&v.rooms()->inside&&([&]{bool lab=v.ruins()->sites[size_t(v.rooms()->inside->site)].kind=="lab";return std::min(std::abs(v.rooms()->inside->x-(lab?145:137)),std::abs(v.rooms()->inside->x-(lab?280:258)))<=25;})())return status(live_->chestChange(1)>=0?Code::Applied:Code::NoEffect);}auto site=active?selene201::near(live_->surface()):selene201::Event::None;auto signal=active?beacon199::near(live_->surface()):beacon199::Event::None;auto relay=active?notes200::relay(live_->surface()):std::string{};bool ok=live_->surfaceContext();Result r;r.code=ok?Code::Applied:Code::NoEffect;if(ok){r.trailHeading=std::move(relay);if(site!=selene201::Event::None)r.selene={site,input_.generation(),++feedbackStep_};}if(ok&&signal!=beacon199::Event::None)r.beacon={signal,input_.generation(),++feedbackStep_};return r;}
-   if(sample.toggle&&active){input_.fence();return status(live_->toggleSurfaceTool()?Code::Applied:Code::NoEffect);}
+   if(sample.toggle&&active){input_.fence();bool ok=live_->toggleSurfaceTool();auto r=status(ok?Code::Applied:Code::NoEffect);if(ok)r.toolSwitched=true;return r;}
    if(sample.a&&(!active||!live_->surface().access().free())){input_.fence();return status(live_->primary()?Code::Applied:Code::NoEffect);}
    if(active&&ship::accessPhase(ship.phase)){
     auto v=live_->surface();auto c=GroundView::from(v);surface::TickInput i;
@@ -206,6 +211,15 @@ public:
     if(i.toolHeld&&v.access().free()&&!(v.encounter().enabled&&v.tool().fire))uproot_.capture(v.vegetation());else uproot_.clear();
     auto known=v.book().data.known.size();auto out=live_->stepSurface(i);Result result;result.code=Code::Applied;
     if(out.seleneEvent!=selene201::Event::None)result.selene={out.seleneEvent,input_.generation(),++feedbackStep_};if(out.beaconEvent!=beacon199::Event::None)result.beacon={out.beaconEvent,input_.generation(),++feedbackStep_};result.roomEvents=std::move(out.roomEvents);result.discoveries=int(live_->surface().book().data.known.size()-known);result.ground={true,out.motion.events.boot,out.motion.events.jump,out.motion.events.land&&out.landAudible,bool(out.tool.excavated),out.tool.firing,out.tool.tile,out.bootTile};result.ground.elapsed=sample.dt;result.ground.generation=input_.generation();result.ground.sequence=++feedbackStep_;result.ground.brokenTile=out.tool.excavated;
+    result.ground.lavaEntry=out.lavaEntry;result.ground.inLava=out.inLava;result.ground.inWater=out.inWater;
+    result.ground.weaponFired=out.fire.fired;result.ground.weaponLocked=out.fire.fired&&out.fire.locked;result.ground.weaponReady=out.fire.unlocked;
+    result.ground.combatWarnings=out.encounter.warnings;result.ground.combatShots=out.encounter.pulses; // foso enemigo (1.8.1 patrol)
+    result.ground.pickupsItem=out.encounter.pickupsItem;result.ground.pickupsHeart=out.encounter.pickupsHeart;
+    result.ground.fallHit=out.vitals.fallDamage;
+    result.ground.shieldCue=out.encounter.shieldCue;
+    result.ground.kills=out.encounter.kills;result.ground.hits=out.encounter.hits;result.ground.walls=out.encounter.walls;
+    result.ground.drillProgress=out.tool.progress;result.ground.drillPan=out.tool.pan;
+    result.ground.wheelPulses=out.encounter.wheelPulses;result.ground.dronePulses=out.encounter.dronePulses;
     result.ground.uprooted=uproot_.finish(live_->surface().world(),live_->surface().vegetation(),out.tool.excavated);
     if(out.tool.loot.changed&&out.tool.harvest){
      const auto&t=*out.tool.harvest;if(t.tree)result.ground.cutTree=t.index;
@@ -234,7 +248,7 @@ public:
    case Action::LockerOpen:case Action::LockerClose:case Action::LockerTake:case Action::LockerPut:case Action::LockerFavorite:case Action::LockerFavoriteEva:
    case Action::HabitatFound:case Action::GateAnswer:case Action::ChestOpen:case Action::ChestClose:case Action::ChestTake:
    case Action::BookRead:case Action::ActivateInitialSurface:case Action::RecoveryNext:case Action::RecoveryCollect:case Action::RecoverySelect:
-   case Action::SystemsOpen:case Action::SystemsClose:case Action::ReactorInstall:case Action::ReactorRecharge:
+   case Action::SystemsOpen:case Action::SystemsClose:case Action::ReactorInstall:case Action::ReactorRecharge:case Action::AlcaudonInstall:case Action::BuyAlcaudon:case Action::ShipyardPage:
    case Action::VendKit:case Action::Recycle:case Action::Upgrade:case Action::Liner:case Action::Mill:case Action::BuyCore:case Action::CounterOpen:case Action::CounterClose:case Action::BuyLot:case Action::BuyMetal:break;
    default:return status(Code::Refused,"Unknown journey action");
   }
@@ -242,6 +256,8 @@ public:
   if(c.action==Action::HabitatFound&&(!std::isfinite(c.habitatOffset)||std::abs(c.habitatOffset)>174||c.cargoIndex<0||c.cargoIndex>=16))return status(Code::Refused,"Invalid habitat command");
   if(c.action==Action::BookRead&&!Inventory::item(c.bookId))return status(Code::Refused,"Invalid field book entry");
   if(c.action==Action::ReactorInstall&&(c.cargoIndex<0||c.cargoIndex>=16))return status(Code::Refused,"Invalid reactor slot");
+  if(c.action==Action::AlcaudonInstall&&(c.cargoIndex<0||c.cargoIndex>=16))return status(Code::Refused,"Invalid AC-01 slot");
+  if(c.action==Action::ShipyardPage&&(c.cargoIndex<0||c.cargoIndex>1))return status(Code::Refused,"Invalid shipyard page");
   if(blocked_)return status(Code::Refused,"Storage recovery required before gameplay");
   if(!input_.command(c.generation,c.serial))return status(Code::InputFenced);
   if(!suitable(c.action))return status(Code::Refused,"Action does not belong to the current journey phase");
@@ -278,7 +294,7 @@ public:
   }
   if(c.action==Action::HabitatFound){
    input_.fence();Result r;r.code=Code::Refused;r.message="Emplazamiento o kit ya no valido";
-   if(live_->foundHabitat(c.cargoIndex,c.habitatOffset)){dirty_=true;r.code=Code::Applied;r.amount=1;r.message.clear();}return r;
+   if(live_->foundHabitat(c.cargoIndex,c.habitatOffset)){dirty_=true;r.code=Code::Applied;r.amount=1;r.message.clear();r.habitatFound=true;}return r;
   }
   if(c.action==Action::BookRead){
    auto why=live_->bookReason(c.bookId);if(!why.empty())return status(Code::Refused,("Libro: "+why).c_str());
@@ -315,6 +331,25 @@ public:
    if(changed.changed)dirty_=true;else{r.code=Code::NoEffect;r.message.clear();}
    return r;
   }
+  if(c.action==Action::AlcaudonInstall){
+   auto why=live_->alcaudonReason(c.cargoIndex);
+   if(!why.empty())return status(Code::Refused,("AC-01: "+why).c_str());
+   input_.fence();Result r;r.code=Code::Applied;r.message="AC-01 acoplado; 18 laser / 3 misiles";
+   auto applied=live_->alcaudonChange(c.cargoIndex);r.amount=applied.n;if(!applied.changed){r.code=Code::NoEffect;r.message.clear();}
+   dirty_=true;return r;
+  }
+  if(c.action==Action::BuyAlcaudon||c.action==Action::ShipyardPage){
+   input_.fence();Result r;r.code=Code::Applied;
+   if(c.action==Action::ShipyardPage){
+    if(!live_->shipyardPage(c.cargoIndex==1))r.code=Code::Refused;
+    else r.message=c.cargoIndex==1?"Pestaña AC-01":"Pestaña RI-01";
+   }else{
+    r.message=live_->buyAlcaudon();
+    if(!r.message.empty())r.code=Code::Refused;
+   }
+   if(r.code==Code::Applied)dirty_=true;
+   return r;
+  }
   if(c.action==Action::SystemsOpen||c.action==Action::SystemsClose||c.action==Action::ReactorInstall||c.action==Action::ReactorRecharge){
    const bool card=c.action==Action::SystemsOpen||c.action==Action::SystemsClose;
    auto why=card?live_->systemsReason(c.action==Action::SystemsOpen):c.action==Action::ReactorInstall?live_->installReason(c.cargoIndex):live_->chargeQuote().why;
@@ -338,7 +373,7 @@ public:
    case Action::CounterOpen:case Action::CounterClose:if(!live_->counter(c.action==Action::CounterClose?"":c.id))r.code=Code::Refused;break;
    case Action::BuyLot:r.message=live_->buyLot();if(r.message.empty())r.amount=supply::LOT_UNITS;break;
    case Action::BuyMetal:r.amount=live_->buyMetal(c.id);if(!r.amount)r.code=Code::Refused;break;
-   case Action::VendKit:r.message=live_->vendKit();break;
+   case Action::VendKit:r.message=live_->vendKit();r.vendKit=true;break;
    case Action::Recycle:r.amount=live_->recycle(c.id.empty()?"scrap":c.id,c.batch);if(!r.amount)r.code=Code::Refused;break;
    case Action::Upgrade:r.message=live_->upgrade(c.id);break;
    case Action::Liner:r.message=live_->liner(c.id);break;

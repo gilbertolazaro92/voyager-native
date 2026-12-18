@@ -1,5 +1,6 @@
 #pragma once
 #include "yard_workshop.hpp"
+#include "alcaudon_model.hpp"
 #include "yard_region.hpp"
 #include "screw_unit.hpp"
 #include "surface_state.hpp"
@@ -175,6 +176,17 @@ private:
   epochAvailable();auto candidate=std::make_unique<Frame>(*live_);candidate->yard.state_.core.charge-=cost;
   return {{cost,"",true},prepareResources(std::move(candidate))};
  }
+ //165 Igual que prepareReturnedReactor pero sin lado "recarga": sólo intenta instalar.
+ ReturnedChange prepareReturnedAlcaudon(int index,const Departure*receipt)const{
+  if(!settled_||!receipt)return {{0,"settled",false},{}};
+  auto why=alcaudon::installReason(live_->yard.state_.eva,reactor::Cabin{true,false,false,"landed"},live_->yard.state_.alcaudon,index);
+  if(!why.empty())return {{0,std::move(why),false},{}};
+  epochAvailable();
+  auto eva=live_->yard.state_.eva;auto mod=live_->yard.state_.alcaudon;
+  why=alcaudon::installAlcaudon(eva,mod,reactor::Cabin{true,false,false,"landed"},index);if(!why.empty())return {{0,std::move(why),false},{}};
+  auto candidate=std::make_unique<Frame>(*live_);candidate->yard.state_.eva=std::move(eva);candidate->yard.state_.alcaudon=mod;
+  return {{1,"",true},prepareResources(std::move(candidate))};
+ }
  ReturnedChange prepareReturnedReactor(bool install,int index,const Departure*receipt)const{
   if(!settled_||!receipt)return {{0,"settled",false},{}};
   reactor::State r;r.core=live_->yard.state_.core;r.eva=live_->yard.state_.eva;
@@ -207,6 +219,18 @@ public:
  std::string liner(const std::string&id){return transact([&](Frame&f){return f.yard.liner(id);});}
  supply::MillResult mill(const J&want={}){return transact([&](Frame&f){return f.yard.mill(want);});}
  std::string buyCore(){return transact([](Frame&f){return f.yard.buyCore();});}
+ bool shipyardPage(bool shrike){return live_->yard.shipyardPage(shrike);}
+ std::string buyAlcaudon(){return transact([](Frame&f){return f.yard.buyAlcaudon();});}
+ //165 Instalación AC-01 en cabina; mismo patrón que reactorChangeOwned (transacción
+ // cerrada sobre candidate). No hay "recarga" de AC-01.
+ std::string alcaudonReason(int index)const{return live_->yard.alcaudonReason(index);}
+ cargo::Change alcaudonChangeOwned(int index,std::unique_ptr<const Departure>*receipt){
+  if(settled_&&(!receipt||!*receipt))return {0,"settled",false};
+  auto why=live_->yard.alcaudonReason(index);if(!why.empty())return {0,std::move(why),false};
+  epochAvailable();auto candidate=std::make_unique<Frame>(*live_);why=candidate->yard.alcaudonChange(index);if(!why.empty())return {0,std::move(why),false};
+  publishResources(std::move(candidate),receipt);return {1,"",true};
+ }
+ cargo::Change alcaudonChange(int index){return alcaudonChangeOwned(index,nullptr);}
  std::unique_ptr<const Departure> takeDeparture(){
   if(settled_||!live_->departed||live_->yard.visit().stage!="hold"||!live_->yard.modal().empty())return {};
   std::unique_ptr<const Departure>out(new Departure(*live_));settled_=true;return out;

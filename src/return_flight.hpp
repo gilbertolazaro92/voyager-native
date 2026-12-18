@@ -1,5 +1,6 @@
 #pragma once
 #include "station_archive.hpp"
+#include "alcaudon_model.hpp"
 #include "surface_tick.hpp"
 #include "habitat_interior.hpp"
 #include "beacon_flight_weather.hpp"
@@ -334,6 +335,17 @@ public:
   if(systemsOpen_)return "service";
   if(!cabinReady())return "return-cabin";
   return reactor::installReason(reactorState(),index);
+ }
+ alcaudon::Reading alcaudonReading()const{return alcaudon::reading(resources().state().alcaudon);}
+ std::string alcaudonReason(int index)const{
+  if(systemsOpen_)return "service";
+  if(!cabinReady())return "return-cabin";
+  reactor::Cabin cabin{cabinReady(),false,outbound()||!arrived(),trajectory_->ship().phase};
+  return alcaudon::installReason(evaStock(),cabin,resources().state().alcaudon,index);
+ }
+ cargo::Change alcaudonChange(int index){
+  auto why=alcaudonReason(index);if(!why.empty())return {0,std::move(why),false};
+  return resourceChange([&](StationExpedition&s){return s.prepareReturnedAlcaudon(index);});
  }
  reactor::ChargeQuote chargeQuote()const{
   auto r=reactorState();

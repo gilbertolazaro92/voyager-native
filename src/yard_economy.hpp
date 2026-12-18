@@ -1,6 +1,7 @@
 #pragma once
 #include "workshop.hpp"
 #include "reactor.hpp"
+#include "alcaudon_model.hpp"
 // Original1.7.50 exchange table; existing transactional economics/mill retained.
 // Named items map to stable native IDs, never original JS object order.
 namespace vy::supply {
@@ -10,7 +11,7 @@ struct State {
  Inventory eva{16},cargo{32};workshop::Record work;workshop::Stats stats;
  double health=17,shield=23,jetFuel=31,shieldRechargeDelay=4;
  bool toolAvailable=true;std::vector<int>fitRequests; // boundary requests, not tool simulation
- double millCount=0;Context ctx;reactor::Record core;parts::Sources storage;
+ double millCount=0;Context ctx;reactor::Record core;parts::Sources storage;alcaudon::Record alcaudon;
 };
 inline bool atFixture(const State&s,const char*room,const char*target){return s.ctx.walk&&s.ctx.node==room&&s.ctx.near==target;}
 inline bool atOrbe(const State&s){return atFixture(s,"A-01","drum");}
@@ -74,4 +75,13 @@ inline Mix millQuote(const Inventory&inv,const J&want={}){int d=reactor::spendab
 struct MillResult {std::string error;int ore=-1,soil=0,stone=0;};
 inline MillResult millTrade(State&s,const J&want={}){if(!s.ctx.walk||s.ctx.near!="millHopper")return {"station",-1,0,0};auto q=millQuote(s.eva,want);if(!q.ready)return {"short",-1,0,0};auto serial=millSerial(s.millCount);int ore=millRoll(s.ctx.seed,serial);auto next=s.eva;if(reactor::removeFree(next,6,q.soil)!=q.soil||reactor::removeFree(next,7,q.stone)!=q.stone||next.add(ore,1,true)!=1)return {"space",-1,0,0};s.eva=std::move(next);s.millCount=millSerial(double(serial)+1);s.ctx.millTime=.95;return {"",ore,q.soil,q.stone};}
 inline std::string buyCore(State&s){reactor::State r;r.core=s.core;r.eva=s.eva;r.cargo=s.cargo;r.credits=s.work.credits;r.storage=s.storage;r.service={s.ctx.kind,s.ctx.page,s.ctx.node,s.ctx.near,s.ctx.walk};auto why=reactor::buyCore(r);if(why.empty()){s.eva=std::move(r.eva);s.work.credits=r.credits;}return why;}
+//165 1.8.1 alcaudon_model.js buyAlcaudon: shipyard + página shrike, M-01/coreCradle,
+// sin modal, sin viaje. Débito atómico sobre una copia candidata; favorite=true igual
+// que la web, para que el lote no se venda al moler chatarra por accidente.
+inline std::string buyAlcaudon(State&s){
+ if(s.ctx.kind!="shipyard"||s.ctx.page!="shrike"||!s.ctx.walk||s.ctx.node!="M-01"||s.ctx.near!="coreCradle"||blocked(s))return "acAtBench";
+ auto q=alcaudon::alcaudonQuote(s.eva,&s.cargo,s.work.credits,s.alcaudon.issued,s.alcaudon.installed,s.storage);
+ if(!q.why.empty())return q.why;
+ s.eva=std::move(*q.stock);s.work.credits-=alcaudon::CREDITS;s.alcaudon.issued=true;return "";
+}
 } // namespace vy::supply

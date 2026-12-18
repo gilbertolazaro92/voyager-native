@@ -6,6 +6,7 @@
 #include "beacon_record.hpp"
 #include "field_notes.hpp"
 #include "selene_record.hpp"
+#include "grotto_record.hpp"
 #include "habitat_visit.hpp"
 #include "habitat_locker.hpp"
 #include "habitat_name.hpp"
@@ -211,6 +212,7 @@ inline void saveConfig(const Config &c) {
 // continuation. v12 natural relief stamp. v11 finite boot marks. v8 access; v9 generated flora; v10
 // planted trees with exact growth time.
 struct SaveMeta {
+  std::optional<vy::grotto::Record> grotto; // v43 gruta ledger (1.8.1 visit blob); wrapper only.
   std::optional<selene201::Record> selene;
   std::optional<notes200::Record> fieldNotes;
   std::optional<beacon198::Record> beacon;
@@ -251,6 +253,7 @@ struct SaveMeta {
 };
 struct SaveRecord {
   int version = 1, cols = 0, rows = 0;
+  int grottoLayout = 0; //43 wraps native3..42, never another43.
   int seleneLayout = 0; //42 wraps31..41, never another42.
   int notesLayout = 0; //41 wraps exactly31..40, never another41.
   int beaconLayout = 0; //39 wraps complete31..38 once.
@@ -290,24 +293,30 @@ inline void validateBeacon(const SaveMeta&m,const std::vector<size_t>&broken={})
 }
 inline void validateNotes(const SaveMeta&m){if(!m.fieldNotes)return;if(!m.origin||!m.ruins)throw std::runtime_error("Field notes need origin and exteriors");auto base=regenerate(m.identity);notes200::validate(*m.fieldNotes,base.world,*m.origin,*m.ruins,m.beacon);}
 inline void validateSelene(const SaveMeta&m){if(!m.selene)return;if(!m.origin||!m.ruins||!m.geodes||!m.iolite||!m.heat)throw std::runtime_error("Selene needs complete origin/geology");auto base=regenerate(m.identity);selene201::validate(*m.selene,base,*m.origin);if(m.habitat&&selene201::reserve(base.world,*m.selene,m.habitat->x,73))throw std::runtime_error("N01 overlaps Selene reserve");}
-inline SaveRecord parsePrototype(const std::string &raw) {
+inline void validateGrotto(const SaveMeta&m){if(!m.grotto)return;auto base=regenerate(m.identity);grotto201::validate(*m.grotto,base);}
+inline SaveRecord parsePrototype(const std::string &raw, const std::optional<vy::grotto::Record> *rim = nullptr) {
   if (raw.size() > 4 * 1024 * 1024)
     throw std::runtime_error("Save too large");
+  if(raw.rfind("VOYAGER-NATIVE-PROTOTYPE 43\n",0)==0){
+    auto end=raw.find("\nNATIVE_BYTES ");if(end==std::string::npos)throw std::runtime_error("Missing grotto payload");auto line=raw.find('\n',end+1);if(line==std::string::npos)throw std::runtime_error("Missing grotto bytes");std::string tag;size_t bytes;uint64_t checksum;std::istringstream h(raw.substr(end+1,line-end-1));
+    if(!(h>>tag>>bytes>>checksum)||tag!="NATIVE_BYTES"||!bytes||bytes!=raw.size()-line-1)throw std::runtime_error("Invalid grotto size");h>>std::ws;if(!h.eof())throw std::runtime_error("Trailing grotto header");auto inner=raw.substr(line+1);std::istringstream ih(inner);int version=0;ih>>tag>>version;
+    if(!ih||tag!="VOYAGER-NATIVE-PROTOTYPE"||version<3||version>42||saveChecksum(raw.substr(0,end)+"\n"+inner)!=checksum)throw std::runtime_error("Invalid grotto inner/checksum");std::istringstream ext(raw.substr(28,end-28));std::optional<vy::grotto::Record> grotto=grotto201::read(ext);ext>>std::ws;if(!ext.eof())throw std::runtime_error("Trailing grotto fields");auto r=parsePrototype(inner,&grotto);r.meta.grotto=std::move(grotto);validateGrotto(r.meta);r.grottoLayout=r.version;r.version=43;return r;
+  }
   if(raw.rfind("VOYAGER-NATIVE-PROTOTYPE 42\n",0)==0){
     auto end=raw.find("\nNATIVE_BYTES ");if(end==std::string::npos)throw std::runtime_error("Missing Selene payload");auto line=raw.find('\n',end+1);if(line==std::string::npos)throw std::runtime_error("Missing Selene bytes");std::string tag;size_t bytes;uint64_t checksum;std::istringstream h(raw.substr(end+1,line-end-1));
     if(!(h>>tag>>bytes>>checksum)||tag!="NATIVE_BYTES"||!bytes||bytes!=raw.size()-line-1)throw std::runtime_error("Invalid Selene size");h>>std::ws;if(!h.eof())throw std::runtime_error("Trailing Selene header");auto inner=raw.substr(line+1);std::istringstream ih(inner);int version=0;ih>>tag>>version;
-    if(!ih||tag!="VOYAGER-NATIVE-PROTOTYPE"||version<31||version>41||saveChecksum(raw.substr(0,end)+"\n"+inner)!=checksum)throw std::runtime_error("Invalid Selene inner/checksum");auto r=parsePrototype(inner);std::istringstream ext(raw.substr(28,end-28));r.meta.selene=selene201::read(ext,r.meta.identity.options.seed);ext>>std::ws;if(!ext.eof())throw std::runtime_error("Trailing Selene fields");validateSelene(r.meta);r.seleneLayout=r.version;r.version=42;return r;
+    if(!ih||tag!="VOYAGER-NATIVE-PROTOTYPE"||version<31||version>41||saveChecksum(raw.substr(0,end)+"\n"+inner)!=checksum)throw std::runtime_error("Invalid Selene inner/checksum");auto r=parsePrototype(inner,rim);std::istringstream ext(raw.substr(28,end-28));r.meta.selene=selene201::read(ext,r.meta.identity.options.seed);ext>>std::ws;if(!ext.eof())throw std::runtime_error("Trailing Selene fields");validateSelene(r.meta);r.seleneLayout=r.version;r.version=42;return r;
   }
   if(raw.rfind("VOYAGER-NATIVE-PROTOTYPE 41\n",0)==0){
     auto end=raw.find("\nNATIVE_BYTES ");if(end==std::string::npos)throw std::runtime_error("Missing field notes payload");auto line=raw.find('\n',end+1);if(line==std::string::npos)throw std::runtime_error("Missing field notes bytes");std::string tag;size_t bytes;uint64_t checksum;std::istringstream h(raw.substr(end+1,line-end-1));
     if(!(h>>tag>>bytes>>checksum)||tag!="NATIVE_BYTES"||!bytes||bytes!=raw.size()-line-1)throw std::runtime_error("Invalid field notes size");h>>std::ws;if(!h.eof())throw std::runtime_error("Trailing field notes header");auto inner=raw.substr(line+1);std::istringstream ih(inner);int version=0;ih>>tag>>version;
-    if(!ih||tag!="VOYAGER-NATIVE-PROTOTYPE"||version<31||version>40||saveChecksum(raw.substr(0,end)+"\n"+inner)!=checksum)throw std::runtime_error("Invalid field notes inner/checksum");auto r=parsePrototype(inner);std::istringstream ext(raw.substr(28,end-28));r.meta.fieldNotes=notes200::read(ext);ext>>std::ws;if(!ext.eof())throw std::runtime_error("Trailing field notes rows");validateNotes(r.meta);r.notesLayout=r.version;r.version=41;return r;
+    if(!ih||tag!="VOYAGER-NATIVE-PROTOTYPE"||version<31||version>40||saveChecksum(raw.substr(0,end)+"\n"+inner)!=checksum)throw std::runtime_error("Invalid field notes inner/checksum");auto r=parsePrototype(inner,rim);std::istringstream ext(raw.substr(28,end-28));r.meta.fieldNotes=notes200::read(ext);ext>>std::ws;if(!ext.eof())throw std::runtime_error("Trailing field notes rows");validateNotes(r.meta);r.notesLayout=r.version;r.version=41;return r;
   }
   if(raw.rfind("VOYAGER-NATIVE-PROTOTYPE 39\n",0)==0||raw.rfind("VOYAGER-NATIVE-PROTOTYPE 40\n",0)==0){
     bool signals=raw.rfind("VOYAGER-NATIVE-PROTOTYPE 40\n",0)==0;
     auto end=raw.find("\nNATIVE_BYTES ");if(end==std::string::npos)throw std::runtime_error("Missing B03 payload");auto line=raw.find('\n',end+1);if(line==std::string::npos)throw std::runtime_error("Missing B03 bytes");std::string tag;size_t bytes;uint64_t checksum;std::istringstream h(raw.substr(end+1,line-end-1));
     if(!(h>>tag>>bytes>>checksum)||tag!="NATIVE_BYTES"||!bytes||bytes!=raw.size()-line-1)throw std::runtime_error("Invalid B03 size");h>>std::ws;if(!h.eof())throw std::runtime_error("Trailing B03 header");auto inner=raw.substr(line+1);std::istringstream ih(inner);int version=0;ih>>tag>>version;
-    if(!ih||tag!="VOYAGER-NATIVE-PROTOTYPE"||version<31||version>38||saveChecksum(raw.substr(0,end)+"\n"+inner)!=checksum)throw std::runtime_error("Invalid B03 inner/checksum");auto r=parsePrototype(inner);std::istringstream ext(raw.substr(28,end-28));auto rec=beacon198::read(ext,r.cols,r.rows,signals);ext>>std::ws;if(!ext.eof())throw std::runtime_error("Trailing B03 fields");
+    if(!ih||tag!="VOYAGER-NATIVE-PROTOTYPE"||version<31||version>38||saveChecksum(raw.substr(0,end)+"\n"+inner)!=checksum)throw std::runtime_error("Invalid B03 inner/checksum");auto r=parsePrototype(inner,rim);std::istringstream ext(raw.substr(28,end-28));auto rec=beacon198::read(ext,r.cols,r.rows,signals);ext>>std::ws;if(!ext.eof())throw std::runtime_error("Trailing B03 fields");
     if(!r.meta.origin||!r.meta.ruins)throw std::runtime_error("B03 missing origin");rec.site=beacon198::canonical(rec,regenerate(r.meta.identity),*r.meta.origin,*r.meta.ruins);r.meta.beacon=std::move(rec);validateBeacon(r.meta,r.broken);r.beaconLayout=r.version;r.version=signals?40:39;return r;
   }
   if(raw.rfind("VOYAGER-NATIVE-PROTOTYPE 38\n",0)==0){
@@ -315,7 +324,7 @@ inline SaveRecord parsePrototype(const std::string &raw) {
     if(!(ext>>tag>>rev>>std::quoted(name))||tag!="HABNAME38"||rev!=1||!habitat167::canonical(name))throw std::runtime_error("Invalid name row");ext>>std::ws;if(!ext.eof())throw std::runtime_error("Trailing name fields");
     auto line=raw.find('\n',end+1);if(line==std::string::npos)throw std::runtime_error("Missing name bytes");std::istringstream head(raw.substr(end+1,line-end-1));size_t bytes;uint64_t checksum;
     if(!(head>>tag>>bytes>>checksum)||tag!="NATIVE_BYTES"||!bytes||bytes!=raw.size()-line-1)throw std::runtime_error("Invalid name size");head>>std::ws;if(!head.eof())throw std::runtime_error("Trailing name header");auto inner=raw.substr(line+1);
-    if((inner.rfind("VOYAGER-NATIVE-PROTOTYPE 35\n",0)!=0&&inner.rfind("VOYAGER-NATIVE-PROTOTYPE 36\n",0)!=0&&inner.rfind("VOYAGER-NATIVE-PROTOTYPE 37\n",0)!=0)||saveChecksum(raw.substr(0,end)+"\n"+inner)!=checksum)throw std::runtime_error("Invalid name inner/checksum");auto r=parsePrototype(inner);r.meta.habitatName=std::move(name);validateHabitatName(r.meta);r.habitatNameLayout=r.version;r.version=38;return r;
+    if((inner.rfind("VOYAGER-NATIVE-PROTOTYPE 35\n",0)!=0&&inner.rfind("VOYAGER-NATIVE-PROTOTYPE 36\n",0)!=0&&inner.rfind("VOYAGER-NATIVE-PROTOTYPE 37\n",0)!=0)||saveChecksum(raw.substr(0,end)+"\n"+inner)!=checksum)throw std::runtime_error("Invalid name inner/checksum");auto r=parsePrototype(inner,rim);r.meta.habitatName=std::move(name);validateHabitatName(r.meta);r.habitatNameLayout=r.version;r.version=38;return r;
   }
   if(raw.rfind("VOYAGER-NATIVE-PROTOTYPE 37\n",0)==0){
     auto end=raw.find("\nNATIVE_BYTES ");if(end==std::string::npos)throw std::runtime_error("Missing locker payload");
@@ -326,7 +335,7 @@ inline SaveRecord parsePrototype(const std::string &raw) {
     auto line=raw.find('\n',end+1);if(line==std::string::npos)throw std::runtime_error("Missing locker bytes");std::istringstream head(raw.substr(end+1,line-end-1));size_t bytes;uint64_t checksum;
     if(!(head>>tag>>bytes>>checksum)||tag!="NATIVE_BYTES"||!bytes||bytes!=raw.size()-line-1)throw std::runtime_error("Invalid locker size");head>>std::ws;if(!head.eof())throw std::runtime_error("Trailing locker header");
     auto inner=raw.substr(line+1);if((inner.rfind("VOYAGER-NATIVE-PROTOTYPE 35\n",0)!=0&&inner.rfind("VOYAGER-NATIVE-PROTOTYPE 36\n",0)!=0)||saveChecksum(raw.substr(0,end)+"\n"+inner)!=checksum)throw std::runtime_error("Invalid locker inner/checksum");
-    auto r=parsePrototype(inner);r.meta.habitatLocker=std::move(locker);validateHabitatLocker(r.meta);r.habitatLockerLayout=r.version;r.version=37;return r;
+    auto r=parsePrototype(inner,rim);r.meta.habitatLocker=std::move(locker);validateHabitatLocker(r.meta);r.habitatLockerLayout=r.version;r.version=37;return r;
   }
   if(raw.rfind("VOYAGER-NATIVE-PROTOTYPE 36\n",0)==0){
     auto end=raw.find("\nNATIVE_BYTES ");if(end==std::string::npos)throw std::runtime_error("Missing habitat visit payload");
@@ -335,7 +344,7 @@ inline SaveRecord parsePrototype(const std::string &raw) {
     auto line=raw.find('\n',end+1);if(line==std::string::npos)throw std::runtime_error("Missing habitat visit bytes");std::istringstream head(raw.substr(end+1,line-end-1));size_t bytes;uint64_t checksum;
     if(!(head>>tag>>bytes>>checksum)||tag!="NATIVE_BYTES"||!bytes||bytes!=raw.size()-line-1)throw std::runtime_error("Invalid habitat visit payload size");head>>std::ws;if(!head.eof())throw std::runtime_error("Trailing habitat visit header");
     auto inner=raw.substr(line+1);if(inner.rfind("VOYAGER-NATIVE-PROTOTYPE 35\n",0)!=0||saveChecksum(raw.substr(0,end)+"\n"+inner)!=checksum)throw std::runtime_error("Invalid habitat visit inner/checksum");
-    auto r=parsePrototype(inner);r.meta.habitatVisit=a;validateHabitatVisit(r.meta);r.habitatVisitLayout=true;r.version=36;return r;
+    auto r=parsePrototype(inner,rim);r.meta.habitatVisit=a;validateHabitatVisit(r.meta);r.habitatVisitLayout=true;r.version=36;return r;
   }
   if(raw.rfind("VOYAGER-NATIVE-PROTOTYPE 35\n",0)==0){
     auto end=raw.find("\nNATIVE_BYTES ");if(end==std::string::npos)throw std::runtime_error("Missing habitat payload");
@@ -345,7 +354,7 @@ inline SaveRecord parsePrototype(const std::string &raw) {
     if(!(head>>tag>>bytes>>checksum)||tag!="NATIVE_BYTES"||!bytes||bytes!=raw.size()-line-1)throw std::runtime_error("Invalid habitat payload size");head>>std::ws;if(!head.eof())throw std::runtime_error("Trailing habitat payload header");
     auto inner=raw.substr(line+1);std::istringstream layoutHead(inner);int layout;if(!(layoutHead>>tag>>layout)||tag!="VOYAGER-NATIVE-PROTOTYPE"||layout<25||layout>34)throw std::runtime_error("Invalid habitat inner layout");
     if(saveChecksum(raw.substr(0,end)+"\n"+inner)!=checksum)throw std::runtime_error("Habitat checksum mismatch");
-    auto r=parsePrototype(inner);habitat164::validate(h,r.meta.origin,r.cols*TILE,r.rows*TILE);r.habitatLayout=r.version;r.version=35;r.meta.habitat=std::move(h);return r;
+    auto r=parsePrototype(inner,rim);habitat164::validate(h,r.meta.origin,r.cols*TILE,r.rows*TILE);r.habitatLayout=r.version;r.version=35;r.meta.habitat=std::move(h);return r;
   }
   if(raw.rfind("VOYAGER-NATIVE-PROTOTYPE 34\n",0)==0){
     auto end=raw.find("\nNATIVE_BYTES ");if(end==std::string::npos)throw std::runtime_error("Missing portable payload");
@@ -359,7 +368,7 @@ inline SaveRecord parsePrototype(const std::string &raw) {
     auto inner=raw.substr(line+1);std::istringstream head(inner);int layout;if(!(head>>tag>>layout)||tag!="VOYAGER-NATIVE-PROTOTYPE"||layout<25||layout>33)throw std::runtime_error("Invalid nested Native layout");
     // Cover ALL outer fields as well as the inner ledger; CRC is not authenticity.
     if(saveChecksum(raw.substr(0,end)+"\n"+inner)!=checksum)throw std::runtime_error("Portable checksum mismatch");
-    auto r=parsePrototype(inner);r.nativeLayout=r.version;r.version=34;r.meta.credits=credits;
+    auto r=parsePrototype(inner,rim);r.nativeLayout=r.version;r.version=34;r.meta.credits=credits;
     if(cash){if(!r.meta.rooms)throw std::runtime_error("L07 without rooms");r.meta.rooms->cash=std::move(cash);}
     rooms::validateCash(r.meta.credits,r.meta.rooms?&*r.meta.rooms:nullptr,r.meta.ruins?&*r.meta.ruins:nullptr,r.meta.origin?std::optional<uint32_t>{catalog::originBody(*r.meta.origin).seed}:std::nullopt);return r;
   }
@@ -566,6 +575,7 @@ inline SaveRecord parsePrototype(const std::string &raw) {
     if(r.meta.geodes)vesper::install(candidate,*r.meta.geodes);
     if(r.meta.ruins)ruins::install(candidate,*r.meta.ruins);
     if(r.meta.selene)selene201::install(candidate,*r.meta.selene);
+    {const std::optional<vy::grotto::Record>*useR=(r.meta.grotto?&r.meta.grotto:rim);if(useR&&*useR&&(*useR)->lips.size()&&(*useR)->lips[0].built&&!vy::grotto::installRim(candidate,**useR))throw std::runtime_error("Grotto rim mismatch before water read");}
     for (auto k : r.broken) {
       if (!candidate.tiles[k] || candidate.tiles[k] == 9)
         throw std::runtime_error("Invalid water terrain edit");
@@ -688,7 +698,11 @@ inline SaveRecord readPrototype(const std::filesystem::path &path) {
   return parsePrototype(raw);
 }
 inline std::string serializePrototype(const World &w, const Player &p, const int *bag,
-                                      const SaveMeta *metadata = nullptr) {
+                                      const SaveMeta *metadata = nullptr,
+                                      const std::optional<vy::grotto::Record> *rim = nullptr) {
+  if(metadata&&metadata->grotto){
+    validateGrotto(*metadata);auto old=*metadata;old.grotto.reset();auto inner=serializePrototype(w,p,bag,&old,&metadata->grotto);auto base=parsePrototype(inner,&metadata->grotto);if(base.version<3||base.version>42)throw std::runtime_error("Grotto needs native3..42");std::ostringstream head;head<<std::setprecision(17)<<"VOYAGER-NATIVE-PROTOTYPE 43\n";grotto201::write(head,*metadata->grotto,w.seed);auto prefix=head.str();auto out=prefix+"NATIVE_BYTES "+std::to_string(inner.size())+" "+std::to_string(saveChecksum(prefix+inner))+"\n"+inner;if(out.size()>4*1024*1024)throw std::runtime_error("Grotto size limit");return out;
+  }
   if(metadata&&metadata->selene){
     validateSelene(*metadata);auto old=*metadata;old.selene.reset();auto natural=regenerate(metadata->identity);auto under=natural.world;heat::install(under,*metadata->heat);io::install(under,*metadata->iolite);vesper::install(under,*metadata->geodes);ruins::install(under,*metadata->ruins);const auto&q=*metadata->selene;auto index=size_t(q.ty)*w.cols+q.tx;
     if(!under.tiles.at(index)||under.tiles.at(index)==9||(w.tiles.at(index)!=0&&w.tiles.at(index)!=13))throw std::runtime_error("Invalid Selene vein backing");auto normalized=w;if(normalized.tiles.at(index))normalized.tiles[index]=under.tiles.at(index); // Only an intact forced cell: never refill a mined cell.
@@ -789,6 +803,7 @@ inline std::string serializePrototype(const World &w, const Player &p, const int
     ruins::validate(*m.ruins,regenerate(m.identity),*m.origin,*m.surfaceShipX,*m.heat,*m.iolite,*m.geodes);ruins::install(expected,*m.ruins);
     for(const auto&q:m.ruins->sites)for(auto p:q.cut)if(w.at(p[0],p[1]))throw std::runtime_error("Exterior cut was refilled");
   }
+  {const std::optional<vy::grotto::Record>*use=(metadata&&metadata->grotto)?&metadata->grotto:rim;if(use&&*use&&(*use)->lips.size()&&(*use)->lips[0].built){if(!vy::grotto::installRim(expected,**use))throw std::runtime_error("Grotto rim mismatch with native base");}}
   if(metadata&&metadata->meadow){
     const auto&m=*metadata;if(!m.iolite||!m.origin||!m.heat||!m.surfaceShipX||!m.combat)throw std::runtime_error("Meadow needs complete native28 owner");
     meadow::validate(*m.meadow,regenerate(m.identity),*m.origin,*m.surfaceShipX,*m.heat,*m.iolite);
@@ -982,7 +997,7 @@ inline std::string serializePrototype(const World &w, const Player &p, const int
     out << "CHECKSUM " << saveChecksum(body) << '\n';
   }
   auto payload = out.str();
-  (void)parsePrototype(payload);
+  (void)parsePrototype(payload, rim);
   if (!metadata || !metadata->access)
     if (occupied(w, p.x, p.y, p.w, p.h))
       throw std::runtime_error("Cannot save EVA inside terrain");
@@ -994,6 +1009,7 @@ inline void savePrototype(const std::filesystem::path &path, const World &w, con
 }
 inline void applyPrototype(SaveRecord r, World &w, Player &p, int *bag,
                            SaveMeta *metadata = nullptr) {
+  if(r.version==43){if(!metadata||!r.meta.grotto||r.grottoLayout<3||r.grottoLayout>42)throw std::runtime_error("Invalid typed grotto owner");validateGrotto(r.meta);r.version=r.grottoLayout;}else if(r.meta.grotto||r.grottoLayout)throw std::runtime_error("Unexpected grotto extension");
   if(r.version==42){if(!metadata||!r.meta.selene||r.seleneLayout<31||r.seleneLayout>41)throw std::runtime_error("Invalid typed Selene owner");validateSelene(r.meta);r.version=r.seleneLayout;}else if(r.meta.selene||r.seleneLayout)throw std::runtime_error("Unexpected Selene extension");
   if(r.version==41){if(!metadata||!r.meta.fieldNotes||r.notesLayout<31||r.notesLayout>40)throw std::runtime_error("Invalid typed field notes owner");validateNotes(r.meta);r.version=r.notesLayout;}else if(r.meta.fieldNotes||r.notesLayout)throw std::runtime_error("Unexpected field notes extension");
   if(r.version==39||r.version==40){if(!metadata||!r.meta.beacon||r.meta.beacon->signals!=(r.version==40)||r.beaconLayout<31||r.beaconLayout>38)throw std::runtime_error("Invalid typed B03 owner");validateBeacon(r.meta,r.broken);r.version=r.beaconLayout;}
@@ -1073,6 +1089,7 @@ inline void applyPrototype(SaveRecord r, World &w, Player &p, int *bag,
     if(r.meta.geodes)vesper::install(candidate,*r.meta.geodes);
     if(r.meta.ruins)ruins::install(candidate,*r.meta.ruins);
     if(r.meta.selene)selene201::install(candidate,*r.meta.selene);
+    if(r.meta.grotto&&r.meta.grotto->lips.size()&&r.meta.grotto->lips[0].built&&!vy::grotto::installRim(candidate,*r.meta.grotto))throw std::runtime_error("Grotto rim mismatch on load");
   for (auto n : r.broken) {
     if (n >= candidate.tiles.size() || candidate.tiles[n] == 0 || candidate.tiles[n] == 9)
       throw std::runtime_error("Invalid changed tile");
