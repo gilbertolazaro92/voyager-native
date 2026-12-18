@@ -22,7 +22,7 @@ Qué cambió (esta rama, commits posteriores a 9f8fb6a):
 
 Verificación honesta:
 - Local (este host): CHANGELOG244_CPU_PASS (10 líneas/es-en, raster determinista); CHANGELOG244_STATIC_PASS; CHANGELOG244 gate de workflow (yaml válido); AUDIO243_STATIC_PASS / AUDIO242_STATIC_PASS / AUDIO241_STATIC_PASS sin cambios (la ronda no toca audio); PORTAL243_CPU_PASS y audio240 CPU verdes de rondas previas siguen aplicables. Sin compilación GL local (este host carece de Mesa/SDL runtime): el visor no se ha PULSAdo en pantalla aquí.
-- CI: la run de este commit (pendiente de ejecución al empujar) es el árbitro: build SDL/GL + suites existentes (el riesgo de rotura está en `frontend.hpp`/`startup_state.hpp`; el build de CI los compila con las cabeceras GL reales; la suite `classic186_sdl_tests` valida el título diferido; `portal243_sdl_tests` valida el ciclo portal).
+- CI (GitHub Actions, ubuntu-latest + xvfb + Mesa software GL 1.4): **50247819621 verde, 24/24 pasos** (commit 08b1603; build SDL/GL con cabeceras GL reales, eva220, travel238, license239, audio240/241/242/243 estáticos y CPU, sails, grotto243 CPU+save, portal243 CPU, **changelog244 CPU + static**, portal243_sdl_tests — el ciclo título↔expedición — y suit125). El cambio es aditivo de UI: ningún paso previo cambió de veredicto.
 
 Desviaciones documentadas (sin cambios invisibles):
 - El campo `next` del plan 243 proponía tablero para esta ronda: pospuesto por delegación explícita del usuario («Elige tú la más estable»); ver §Por qué.
