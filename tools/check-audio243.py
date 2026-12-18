@@ -86,7 +86,10 @@ src_files = [p for p in glob.glob(str(R/'src'/'*.hpp')) + glob.glob(str(R/'src'/
              if Path(p).name not in allowed_names and not Path(p).name.endswith('_data.hpp')]
 precise = lambda pid: re.compile(r'(\.play|oneShot|recorded::find|foley::find)\(\s*"' + re.escape(pid) + r'"')
 anyref = lambda pid: re.compile(r'"' + re.escape(pid) + r'"')
-for pid in sorted(p243_ids):
+# La ronda-245 porta la secuencia morph como módulo CPU puro sin wiring de juego:
+# morphLock lleva un bus.play literal dentro de morph_sequence.hpp (skip); intencional,
+# pineado por tools/check-alcaudon245.py (ningún fichero de producción incluye el módulo).
+for pid in sorted(p243_ids - {'morphLock'}):
     hit_src = any(precise(pid).search(Path(p).read_text(errors='ignore')) for p in src_files)
     require(not hit_src, f'pending {pid} sigue sin call-site en src')
 for pid in sorted(wired):

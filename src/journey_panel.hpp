@@ -11,6 +11,7 @@
 #include "journey_pack_layout.hpp"
 #include "journey_trade_layout.hpp"
 #include "journey_bench_data.hpp"
+#include "alcaudon_model.hpp"
 #include "journey_book.hpp"
 #include "journey_destination_scope.hpp"
 #include "journey_service_panel.hpp"
@@ -350,6 +351,9 @@ struct JourneyPanel {
     if((out.state.phase==Journey::Phase::Station||out.state.phase==Journey::Phase::Return)&&!cargoHold&&v.slots[out.cargoSlot]&&v.slots[out.cargoSlot].id==reactor::CORE_ITEM){
      auto why=journey.installReason(int(out.cargoSlot));cargoCommand("Instalar RI-01 (consume 1)",Controller::Action::ReactorInstall,why.empty()?"":"ver aviso");if(!why.empty())out.cargoPermission=engineering148::text(why);
     }
+    if((out.state.phase==Journey::Phase::Station||out.state.phase==Journey::Phase::Return)&&!cargoHold&&v.slots[out.cargoSlot]&&v.slots[out.cargoSlot].id==alcaudon::AC_ITEM){
+     auto why=journey.alcaudonReason(int(out.cargoSlot));cargoCommand("Instalar AC-01 (consume 1)",Controller::Action::AlcaudonInstall,why.empty()?"":"ver aviso");if(!why.empty())out.cargoPermission=engineering148::text(why);
+    }
     add(Kind::CargoTab,cargoHold?"ALONDRA":"EVA",ui);
     if(cargoHold)add(Kind::CargoPage,std::to_string(out.cargoSlot/16+1)+" / 2 >",ui);
     add(Kind::CargoAmount,"Pila",ui);out.buttons.back().cargoQty=64;
@@ -361,7 +365,10 @@ struct JourneyPanel {
      for(size_t k=0;k<d.rows.size();++k){add(Kind::BenchRow,d.rows[k].title,ui);out.buttons.back().cargoIndex=int(k);out.buttons.back().id=d.rows[k].id;}
      command(d.view==V::Modules?"PROTECCION AMBIENTAL":"MEJORAS DEL TRAJE",d.view==V::Modules?Controller::Action::EnvironmentOpen:Controller::Action::EnvironmentClose,true);
      command("SALIR",Controller::Action::ClosePanel,true);const auto&q=d.rows[d.selected];command(q.price?"INSTALAR "+std::to_string(q.price)+" CR":"MAXIMO",d.view==V::Modules?Controller::Action::Upgrade:Controller::Action::Liner,d.confirm,q.id);
-    }else if(d.view==V::Core){command("VOLVER",Controller::Action::ClosePanel,true);command("ADQUIRIR",Controller::Action::BuyCore,d.confirm);}
+    }else if(d.view==V::Core||d.view==V::Shrike){command("VOLVER",Controller::Action::ClosePanel,true);
+     if(d.view==V::Core)command("ADQUIRIR",Controller::Action::BuyCore,d.confirm);
+     else command("ADQUIRIR AC-01",Controller::Action::BuyAlcaudon,d.confirm);
+     command(d.view==V::Shrike?"VER RI-01":"VER AC-01",Controller::Action::ShipyardPage,true);out.buttons.back().cargoIndex=d.view==V::Shrike?0:1;}
     else if(d.view==V::SystemsEmpty||d.view==V::SystemsPower){command("VOLVER",Controller::Action::SystemsClose,true);if(d.view==V::SystemsPower)command("RECARGAR +"+std::to_string(d.load),Controller::Action::ReactorRecharge,d.confirm);}
     else{
      add(Kind::BenchAdjust,"-",ui&&d.less&&!d.receipt);out.buttons.back().soil=d.soil-1;add(Kind::BenchAdjust,"+",ui&&d.more&&!d.receipt);out.buttons.back().soil=d.soil+1;
@@ -521,7 +528,7 @@ struct JourneyPanel {
     if(b.kind==Kind::Checkpoint)r=L::system(0);else if(b.kind==Kind::Reload)r=L::system(1);else if(b.kind==Kind::AskDiscard)r=L::system(2);else if(b.kind==Kind::Pause||b.kind==Kind::Resume)r=L::system(3);
     else if(b.kind==Kind::BenchRow)r=L::row(out.bench.view,size_t(b.cargoIndex));else if(b.kind==Kind::BenchNextBatch)r=L::target(out.bench.view,"press");else if(b.kind==Kind::BenchAdjust)r=L::target(out.bench.view,b.soil<out.bench.soil?"less":"more");
     else if(b.kind==Kind::Game){std::string key;
-     switch(b.action){case Controller::Action::ClosePanel:case Controller::Action::SystemsClose:key="back";break;case Controller::Action::EnvironmentOpen:case Controller::Action::EnvironmentClose:key="section";break;case Controller::Action::Upgrade:case Controller::Action::Liner:key="fit";break;case Controller::Action::BuyCore:key="buyCore";break;case Controller::Action::ReactorRecharge:key="charge";break;case Controller::Action::Mill:key="press";break;default:break;}r=L::target(out.bench.view,key);
+     switch(b.action){case Controller::Action::ClosePanel:case Controller::Action::SystemsClose:key="back";break;case Controller::Action::EnvironmentOpen:case Controller::Action::EnvironmentClose:key="section";break;case Controller::Action::Upgrade:case Controller::Action::Liner:key="fit";break;case Controller::Action::BuyCore:key="buyCore";break;case Controller::Action::BuyAlcaudon:key="buyShrike";break;case Controller::Action::ShipyardPage:key=b.cargoIndex==0?"page:reactor":"page:shrike";break;case Controller::Action::ReactorRecharge:key="charge";break;case Controller::Action::Mill:key="press";break;default:break;}r=L::target(out.bench.view,key);
     }
     out.layout.targets[i]={r.x*2,r.y*2,r.w*2,r.h*2};
    }

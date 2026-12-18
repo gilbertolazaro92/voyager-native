@@ -26,6 +26,15 @@ inline std::string text(const std::string&key,bool en=false){
  if(key=="corePick")return en?"Select the core in the EVA pack.":"Selecciona el núcleo en la mochila.";
  if(key=="coreUnmark")return en?"Unmark the core before installation.":"Desmarca el núcleo antes de instalar.";
  if(key=="coreReceived")return en?"RI-01 received. Install in the cabin.":"RI-01 entregado. Instala en cabina.";
+ if(key=="acFitted")return en?"Alcaudon is already installed.":"Alcaudón ya está instalado.";
+ if(key=="acIssued")return en?"Part already issued. Check storage.":"Pieza ya entregada. Revisa tus almacenes.";
+ if(key=="acShort")return en?"Not enough credits or free metals.":"Saldo o metales libres insuficientes.";
+ if(key=="acFull")return en?"Free one slot in your pack.":"Falta un hueco en la mochila.";
+ if(key=="acAtBench")return en?"Approach the M-01 workbench.":"Acércate al banco de M-01.";
+ if(key=="acCabin")return en?"Install in Alondra's cabin.":"Instala en la cabina de Alondra.";
+ if(key=="acSelect")return en?"Select the module in your pack.":"Elige el módulo en tu mochila.";
+ if(key=="acUnstar")return en?"Unstar the module first.":"Desmarca el módulo favorito.";
+ if(key=="acReceived")return en?"Received. Install aboard Alondra.":"Recibido. Instala a bordo de Alondra.";
  return key;
 }
 }

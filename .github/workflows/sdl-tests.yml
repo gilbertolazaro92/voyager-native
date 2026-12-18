@@ -216,6 +216,24 @@ jobs:
             echo "::error file=tools/check-changelog244.py,title=changelog244 falló::$(tail -c 1500 /tmp/changelog244.log | tr '\n' ' ' | tr '%' '_')"
             exit $code
           fi
+      # Ronda-245: módulo AC-01/Alcaudón (comprable en M-01 página shrike, instalable
+      # en cabina Alondra) + secuencia morph Alondra↔Alcaudón como módulo CPU puro.
+      # CPU puro; sin SDL/GL, sin sortie, sin cablear cues morph (rounds 246+).
+      - name: Run alcaudon245 CPU contracts (round-245)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src tests/alcaudon245_tests.cpp -o /tmp/alcaudon245_tests -lz
+          /tmp/alcaudon245_tests
+      - name: Run alcaudon245 static contracts (round-245)
+        run: |
+          set +e
+          python3 tools/check-alcaudon245.py >/tmp/alcaudon245.log 2>&1
+          code=$?
+          cat /tmp/alcaudon245.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-alcaudon245.py,title=alcaudon245 falló::$(tail -c 1500 /tmp/alcaudon245.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
       - name: Run portal243_sdl_tests (round-243, portal título↔expedición)
         env:
           SDL_VIDEODRIVER: x11

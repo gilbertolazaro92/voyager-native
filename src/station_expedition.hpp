@@ -27,6 +27,9 @@ class StationExpedition {
  auto prepareReturnedReactor(bool install,int index)const{
   return session_->prepareReturnedReactor(install,index,held_.get());
  }
+ auto prepareReturnedAlcaudon(int index)const{
+  return session_->prepareReturnedAlcaudon(index,held_.get());
+ }
  auto prepareReturnedSurface(const surface::State&s)const{
   return session_->prepareReturnedSurface(s,held_.get());
  }
@@ -117,5 +120,10 @@ public:
  std::string liner(const std::string&id){visiting();return session_->liner(id);}
  supply::MillResult mill(const catalog::J&want={}){visiting();return session_->mill(want);}
  std::string buyCore(){visiting();return session_->buyCore();}
+ //165 AC-01: misma ceremonia que el RI-01 pero sin "recarga".
+ bool shipyardPage(bool shrike){visiting();return session_->shipyardPage(shrike);}
+ std::string buyAlcaudon(){visiting();return session_->buyAlcaudon();}
+ std::string alcaudonReason(int index)const{if(holding())return "service";return session_->alcaudonReason(index);}
+ cargo::Change alcaudonChange(int index){return session_->alcaudonChangeOwned(index,holding()?&held_:nullptr);}
 };
 } // namespace vy::expedition

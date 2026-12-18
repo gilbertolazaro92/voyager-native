@@ -26,7 +26,7 @@ class Handoff {
   auto&sources=st.get(u"sources");need(sources.get(u"body").is(r.meta.origin->body.c_str()));
   // These codecs have no account/equipment/reactor/remote-store owner. Only the
   // representable base state can enter; never launder extra caller-supplied stock.
-  auto work=workshop::Record{};work.credits=r.meta.credits.value_or(0);need(equal(w,workshop::json(work))&&equal(st.get(u"core"),reactor::json(reactor::Record{}))&&st.get(u"millCount").number==0);
+  auto work=workshop::Record{};work.credits=r.meta.credits.value_or(0);need(equal(w,workshop::json(work))&&equal(st.get(u"core"),reactor::json(reactor::Record{}))&&equal(st.get(u"alcaudon"),alcaudon::json(alcaudon::Record{}))&&st.get(u"millCount").number==0);
   auto label="native-system-seed:"+std::to_string(r.meta.origin->systemSeed);
   need(sources.get(u"star").is(label.c_str())&&!sources.get(u"habitation").boolean&&sources.get(u"progress").keys.empty()&&sources.get(u"distant").keys.empty());
   need(equal(sources.get(u"locker").get(u"slots"),inv(Inventory(8))));

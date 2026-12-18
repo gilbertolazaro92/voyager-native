@@ -110,7 +110,8 @@ for e in pending:
 
 # Ningún pending puede tener call-site en src (salvo tablas/familias permitidas y
 # drillBeam/robotBeam, cableados con call-site verificado en la ronda-242 y
-# pinneados allí por tools/check-audio242.py).
+# pinneados allí por tools/check-audio242.py; morphLock (ronda-245, módulo morph
+# inerte sin wiring de juego) pineado por tools/check-alcaudon245.py).
 ALLOWED = tuple(
     (R/'src').glob('*.hpp')
 ) + tuple((R/'src').glob('*.cpp'))
@@ -121,6 +122,7 @@ def allowed_file(p):
 src_files = [p for p in ALLOWED if not allowed_file(p)]
 SANCTIONED_242 = {'drillBeam', 'robotBeam'}  # cableados 242 (plumb bed/robotBeam)
 SANCTIONED_243 = {'reentryRumble', 'portalLatch'}  # cableados 243 (reentrada descenso orbital; latch del portal ExpeditionPortal título↔expedición)
+SANCTIONED_245 = {'morphLock'}  # 245: bus.play literal sólo en el módulo morph inerte (morph_sequence.hpp); sin wiring de juego, pineado por tools/check-alcaudon245.py
 bad_sites = []
 for e in pending:
     pid = e['id']
@@ -128,10 +130,10 @@ for e in pending:
     for p in src_files:
         t = p.read_text(errors='ignore')
         for m in pat.finditer(t):
-            if pid in SANCTIONED_242 or pid in SANCTIONED_243:
+            if pid in SANCTIONED_242 or pid in SANCTIONED_243 or pid in SANCTIONED_245:
                 continue
             bad_sites.append(f'{pid} → {p.name}')
-require(not bad_sites, f'ningún pending no-sancionado-242 tiene call-site en src ({bad_sites})')
+require(not bad_sites, f'ningún pending no-sancionado-242/243/245 tiene call-site en src ({bad_sites})')
 require((R/'tools/check-audio242.py').is_file(), 'la ronda-242 (plumb autorizado) tiene su propio checker')
 
 # Los ficheros nuevos de la ronda-241 existen.

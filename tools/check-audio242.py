@@ -105,10 +105,14 @@ bad_sites = []
 # La ronda-243 cablea reentryRumble (reentrada del descenso desde órbita) y
 # portalLatch (latch del ExpeditionPortal título↔expedición): su presencia con
 # call-site es intencional y no viola este contrato histórico.
+# La ronda-245 porta la secuencia morph como módulo CPU puro sin wiring de juego:
+# morphLock lleva un bus.play literal dentro de morph_sequence.hpp (skip); intencional,
+# pineado por tools/check-alcaudon245.py (ningún fichero de producción incluye el módulo).
 EXPECTED_PENDING = [pid for pid in EXPECTED_PENDING if pid not in ('reentryRumble', 'portalLatch')]
+EXPECTED_PENDING = [pid for pid in EXPECTED_PENDING if pid not in ('morphLock',)]
 for e in pending:
     pid = e['id']
-    if pid in ('reentryRumble', 'portalLatch'):
+    if pid in ('reentryRumble', 'portalLatch', 'morphLock'):
         continue
     pat = re.compile(r'(\.play|oneShot|recorded::find|foley::find)\(\s*"' + re.escape(pid) + r'"')
     for p in src_files:

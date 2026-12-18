@@ -1,0 +1,62 @@
+{
+  "id": "245",
+  "tag": "ronda-245 (módulo AC-01 Alcaudón + secuencia morph; sin tag ni release)",
+  "closure": "Cierre de ronda-245 sobre la línea arena/901cef20-voyager-native; sin merge a main, sin tag ni release (requieren orden expresa). Versión sigue en 0.242.0. Arc AC-01 multi-ronda: esta ronda entrega SOLO el módulo comprable/instalable (página AC-01 del taller M-01 + botón Instalar en cabina) y la secuencia morph como módulo CPU puro verificado por tests. El combate aéreo/asedio/abordaje/salida de sorteo (rounds 246+) NO están incluidos; el trigger «brief→morph→fly» NO existe aún en el port y la secuencia morph no se cablea a nada: se integra cuando exista el sortie.",
+  "shared_owners": false,
+  "planning_note": "Orden del usuario 2026-12-19 (selector ask_user): opción ac01 «AC-01/Alcaudón — módulo + morph (rondas grandes)»; escopo delegado: primera tajada = módulo instalable (compra en M-01 página shrike del shipyard + Instalar en cabina Alondra desde el pack EVA, consumiendo items::catalog[0] «shrikeModule») + secuencia morph Alondra↔Alcaudón. Port 1.8.1 fidelity (tag v1.8.1, commit 4605987be79c2310478f4210b800c3429ff92702, referencia /tmp/v181src/voyager-xdc-1.8.1 src/game/alcaudon_model.js + flight_scene.js/flight_rig.js/encounter_score.js; las constantes AC: créditos 20, hierro 6, cobre 4, hull 100, shield 50, láser 90, misiles 12, primera instalación 18 láser / 3 misiles, delay escudo 5 s, regeneración 10/s). La web 1.8.1 define shipHit como «entrada de daño del futuro combate; ningún viaje la llama»; se porta igual de inerte por ahora. Morph: RIG_TIME 3.6 s, skip permitido con rigSeen y age>0.25, cue sheet [0.25 morphWings .82 .14][0.50 morphDrum .72 -0.10][0.75 morphRail .84 .08][0.885 morphLock .88 0] verbatim de encounter_score.js (1.8.1), más morphSeal al confirmar brief (flight_scene.js changePhase(f,\"morph\")) y morphFold al plegar; en el port no hay sortie todavía ⇒ módulo CPU puro con tests, SIN wiring ni fake trigger (la faithfulness prohíbe inventar que el clic de Instalar despliegue el Alcaudón). El tallado de la promesa upstream «En la cabina de Alondra elige Instalar» (campo desc_es/en de items::catalog[0] ya existente) queda satisfecha en esta ronda.",
+  "changed": "(1) src/alcaudon_model.hpp — NUEVO: namespace vy::alcaudon; constantes AC e ids (AC_ITEM=0 shrikeModule, IRON=13, COPPER=12); Record {v=1, issued=false, installed=false, hull=100, shield=50, delay=0, laser=0, missiles=0}; record(raw) tolerante (installed ⇒ laser/missiles según semántica 1.8.1; agotados también válidos — jamás regala la dotación) y json(Record) simétrico; shipHit (escudo absorbe primero, hull después, delay=5) y stepShipShield (consume delay, regenera 10/s, clamp 50) verbatim de alcaudon_model.js 1.8.1; alcaudonQuote/alcaudonReason (acFitted/acIssued/acShort/acFull/acAtBench/acCabin/acSelect/acUnstar/acReceived vía engineering148). (2) supply::State (yard_economy.hpp) gana alcaudon::Record alcaudon (default) y buyAlcaudon() (espejo de buyCore: shipyard + page==\"shrike\" + walk + M-01/coreCradle + no blocked; débito atómico 20CR/6Fe/4Cu sobre UNA copia candidata de EVA+créditos; añade shrikeModule con favorite=true, igual que la web 1.8.1). (3) yard_session/WorkshopVisit/Session/StationExpedition/ReturnFlight/Journey: shipyardPage(bool shrike) (sólo en modal shipyard; página reactor|shrike, espejo de environment() para workbench), alcaudonReason(index)/alcaudonChange(index) de cabina (espejo del camino RI-01 incl. prepareReturnedAlcaudon para el retorno landed), buyAlcaudon() transaccional; honorarios y ctx intactos. (4) Persistencia: yard_archive state() escribe «alcaudon» siempre y acepta su ausencia (guardados previos cargan con Record por defecto ⇒ «no comprado», semántica correcta); expedition_handoff exige default alcaudon en fresh handoffs como con el RI-01; estacionario/return paths publican sobre un único candidato (sin doble owner). (5) Bench: nuevo View::Shrike (rect = Core); targets back/buyShrike; project() proyecta page==\"shrike\" ⇒ Shrike (credits/fe-cu libres/issued/installed/laser/missiles); panel dibujado (placa AC-01 con alas primitivas, pestañas RI-01/AC-01 resaltan según página activa, etiqueta «AC-01» sustituye «AC PEND.»); botones VOLVER/ADQUIRIR + conmutador «VER RI-01/VER AC-01» en ambas páginas. (6) UI cabina: panel Cargo añade «Instalar AC-01 (consume 1)» cuando el hueco es shrikeModule en fase Station/Return sin hold — mismo patrón que «Instalar RI-01». (7) engineering148 gana las claves ac* verbatim saneadas. (8) src/morph_sequence.hpp — NUEVO módulo CPU puro: RIG_TIME=3.6, skipAllowed(rigSeen,age), deliverControls→fly (semántica changePhase), morphBeat(bus,prev,next,duration) con el cue sheet verbatim de 1.8.1 y bit de cruce por umbral; SIN call sites (el sortie es ronda 246+). (9) tests/alcaudon245_tests.cpp — ALCAUDON245_CPU_PASS (modelo, shipHit/stepShipShield, buy/install/refusals en owners reales, roundtrip archive + legacy sin clave, view Shrike + targets, morph: orden/fracción de cues, skip, determinismo). (10) tools/check-alcaudon245.py — ALCAUDON245_STATIC_PASS (verbatim AC constants/bitácora cue sheet vs fuentes 1.8.1 locales en /tmp/v181src si están, y contratos de cableado). (11) CI: paso «Run alcaudon245 CPU contracts (round-245)». (12) README con nota ronda-245; versión INTACTA en 0.242.0.",
+  "not_tested": "Sin hardware EM250 ni prueba interactiva; raster/GL verificados sólo por Canvas CPU y por CI (build SDL/GL + suites existentes). La página AC-01 del taller M-01 no se ha pulsado en xvfb por este host (sin GL local). i686 sin multilib. La secuencia morph NO se ejecuta en el juego (sin sortie); sólo se audita como máquina de estados CPU.",
+  "risks": "Guardados previos a ronda-245 cargan con alcaudon por defecto (no comprado): correcto y documentado; new save escribe la clave nueva. El botón Instalar AC-01 aparece sólo para id==shrikeModule en Station/Return. La pestaña AC-01 activa desplaza el índice de botones del bench (commit 0x20373f…): documento classic186 con supuestos sobre 2 botones del shipyard queda desactualizado (revisado: classic186 no cubre bench). Riesgo de CI: SDL-only tests (front-end) no están en el workflow; el estatuto CPU+static es el verificable localmente. Riesgo residual: bajo-medio. morphLock lleva un bus.play literal en el módulo morph inerte (skip, morph_sequence.hpp): los checkers 241/242/243 lo sancionan explícitamente como cableado-245; tools/check-alcaudon245.py verifica que ninguna fuente de producción incluye morph_sequence.hpp (sin wiring de juego).",
+  "next": "Ronda-246+ (con orden expresa): sorteo M-02 (flight_route.js makeContact/issueTicket; encounter_score boardingBeat; morphSeal→morph→fly wiring real sobre el módulo 245), asedio blockade.js, abordaje tablero/salida; Tag/release sólo con orden expresa.",
+  "changes": 21,
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "alcaudon245-static",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-alcaudon245.py"
+        ],
+        "expect": "ALCAUDON245_STATIC_PASS",
+        "timeout": 300
+      },
+      {
+        "name": "alcaudon245-cpu",
+        "argv": [
+          "{bash}",
+          "-lc",
+          "CPATH=/tmp/zlib-clean g++ -std=c++17 -O2 -ffp-contract=off -I {root}/src {root}/tests/alcaudon245_tests.cpp -o /tmp/alcaudon245_tests -lz && /tmp/alcaudon245_tests"
+        ],
+        "expect": "ALCAUDON245_CPU_PASS",
+        "timeout": 900
+      },
+      {
+        "name": "audio243-static-regression",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-audio243.py"
+        ],
+        "expect": "AUDIO243_STATIC_PASS",
+        "timeout": 300
+      },
+      {
+        "name": "audio241-static-regression",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-audio241.py"
+        ],
+        "expect": "AUDIO241_STATIC_PASS",
+        "timeout": 300
+      },
+      {
+        "name": "audio242-static-regression",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-audio242.py"
+        ],
+        "expect": "AUDIO242_STATIC_PASS",
+        "timeout": 300
+      }
+    ]
+  }
+}

@@ -21,7 +21,7 @@ public:
  enum class Recovery {KeepLocal,DiscardLocal};
  enum class Action {Jump,BeginReturn,BeginTransit,CancelTransit,AcceptArrival,AcceptDeparture,DockAgain,
                     ClosePanel,ExchangeOpen,ExchangeClose,EnvironmentOpen,EnvironmentClose,
-                    VendKit,Recycle,Upgrade,Liner,Mill,BuyCore,CargoSend,CargoWithdraw,CargoMatch,CargoFavoriteEva,CargoFavoriteHold,SystemsOpen,SystemsClose,ReactorInstall,ReactorRecharge,RecoveryNext,RecoveryCollect,ActivateInitialSurface,BookRead,CounterOpen,CounterClose,BuyLot,BuyMetal,RecoverySelect,HabitatFound,GateAnswer,ChestOpen,ChestClose,ChestTake,LockerOpen,LockerClose,LockerTake,LockerPut,LockerFavorite,LockerFavoriteEva,NameOpen,NameClose,NameApply,BeaconLogClose};
+                    VendKit,Recycle,Upgrade,Liner,Mill,BuyCore,CargoSend,CargoWithdraw,CargoMatch,CargoFavoriteEva,CargoFavoriteHold,SystemsOpen,SystemsClose,ReactorInstall,ReactorRecharge,RecoveryNext,RecoveryCollect,ActivateInitialSurface,BookRead,CounterOpen,CounterClose,BuyLot,BuyMetal,RecoverySelect,HabitatFound,GateAnswer,ChestOpen,ChestClose,ChestTake,LockerOpen,LockerClose,LockerTake,LockerPut,LockerFavorite,LockerFavoriteEva,NameOpen,NameClose,NameApply,BeaconLogClose,AlcaudonInstall,BuyAlcaudon,ShipyardPage};
  using Fault=JourneyRepository::Fault;
  struct Command {
   std::string habitatText; //167 bounded typed name only, never generic paths/JSON.
@@ -77,7 +77,7 @@ private:
   if(a==Action::ActivateInitialSurface)return p==Journey::Phase::Flight;
   if(a==Action::RecoveryNext||a==Action::RecoveryCollect||a==Action::RecoverySelect)return p==Journey::Phase::Return||p==Journey::Phase::Flight;
   if(cargoAction(a))return p==Journey::Phase::Flight||p==Journey::Phase::Station||p==Journey::Phase::Return;
-  if(a==Action::SystemsOpen||a==Action::SystemsClose||a==Action::ReactorInstall||a==Action::ReactorRecharge)return p==Journey::Phase::Station||p==Journey::Phase::Return;
+  if(a==Action::SystemsOpen||a==Action::SystemsClose||a==Action::ReactorInstall||a==Action::ReactorRecharge||a==Action::AlcaudonInstall)return p==Journey::Phase::Station||p==Journey::Phase::Return;
   if(a==Action::Jump)return p==Journey::Phase::Return;
   if(a==Action::BeginTransit)return p==Journey::Phase::Flight||p==Journey::Phase::Return;
   if(a==Action::CancelTransit)return p==Journey::Phase::Transit;
@@ -248,7 +248,7 @@ public:
    case Action::LockerOpen:case Action::LockerClose:case Action::LockerTake:case Action::LockerPut:case Action::LockerFavorite:case Action::LockerFavoriteEva:
    case Action::HabitatFound:case Action::GateAnswer:case Action::ChestOpen:case Action::ChestClose:case Action::ChestTake:
    case Action::BookRead:case Action::ActivateInitialSurface:case Action::RecoveryNext:case Action::RecoveryCollect:case Action::RecoverySelect:
-   case Action::SystemsOpen:case Action::SystemsClose:case Action::ReactorInstall:case Action::ReactorRecharge:
+   case Action::SystemsOpen:case Action::SystemsClose:case Action::ReactorInstall:case Action::ReactorRecharge:case Action::AlcaudonInstall:case Action::BuyAlcaudon:case Action::ShipyardPage:
    case Action::VendKit:case Action::Recycle:case Action::Upgrade:case Action::Liner:case Action::Mill:case Action::BuyCore:case Action::CounterOpen:case Action::CounterClose:case Action::BuyLot:case Action::BuyMetal:break;
    default:return status(Code::Refused,"Unknown journey action");
   }
@@ -256,6 +256,8 @@ public:
   if(c.action==Action::HabitatFound&&(!std::isfinite(c.habitatOffset)||std::abs(c.habitatOffset)>174||c.cargoIndex<0||c.cargoIndex>=16))return status(Code::Refused,"Invalid habitat command");
   if(c.action==Action::BookRead&&!Inventory::item(c.bookId))return status(Code::Refused,"Invalid field book entry");
   if(c.action==Action::ReactorInstall&&(c.cargoIndex<0||c.cargoIndex>=16))return status(Code::Refused,"Invalid reactor slot");
+  if(c.action==Action::AlcaudonInstall&&(c.cargoIndex<0||c.cargoIndex>=16))return status(Code::Refused,"Invalid AC-01 slot");
+  if(c.action==Action::ShipyardPage&&(c.cargoIndex<0||c.cargoIndex>1))return status(Code::Refused,"Invalid shipyard page");
   if(blocked_)return status(Code::Refused,"Storage recovery required before gameplay");
   if(!input_.command(c.generation,c.serial))return status(Code::InputFenced);
   if(!suitable(c.action))return status(Code::Refused,"Action does not belong to the current journey phase");
@@ -327,6 +329,25 @@ public:
    r.message=c.action==Action::CargoFavoriteEva||c.action==Action::CargoFavoriteHold?"Proteccion de pila actualizada":"Transferencia de carga aplicada";
    auto changed=live_->cargoChange(op,c.cargoIndex,c.cargoQty);r.amount=changed.n;
    if(changed.changed)dirty_=true;else{r.code=Code::NoEffect;r.message.clear();}
+   return r;
+  }
+  if(c.action==Action::AlcaudonInstall){
+   auto why=live_->alcaudonReason(c.cargoIndex);
+   if(!why.empty())return status(Code::Refused,("AC-01: "+why).c_str());
+   input_.fence();Result r;r.code=Code::Applied;r.message="AC-01 acoplado; 18 laser / 3 misiles";
+   auto applied=live_->alcaudonChange(c.cargoIndex);r.amount=applied.n;if(!applied.changed){r.code=Code::NoEffect;r.message.clear();}
+   dirty_=true;return r;
+  }
+  if(c.action==Action::BuyAlcaudon||c.action==Action::ShipyardPage){
+   input_.fence();Result r;r.code=Code::Applied;
+   if(c.action==Action::ShipyardPage){
+    if(!live_->shipyardPage(c.cargoIndex==1))r.code=Code::Refused;
+    else r.message=c.cargoIndex==1?"Pestaña AC-01":"Pestaña RI-01";
+   }else{
+    r.message=live_->buyAlcaudon();
+    if(!r.message.empty())r.code=Code::Refused;
+   }
+   if(r.code==Code::Applied)dirty_=true;
    return r;
   }
   if(c.action==Action::SystemsOpen||c.action==Action::SystemsClose||c.action==Action::ReactorInstall||c.action==Action::ReactorRecharge){
