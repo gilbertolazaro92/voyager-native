@@ -127,25 +127,28 @@ need("a.delay = SHIELD_DELAY" in model, "shipHit must set delay = SHIELD_DELAY")
 need('std::min(n, a.shield)' in model, "shipHit must absorb with shield first")
 need("inline void stepShipShield(Record& a, double dt)" in model, "stepShipShield(Record&,double) missing")
 need("a.shield + (dt - waiting) * SHIELD_RATE" in model, "stepShipShield regen formula differs")
-# ronda-246: sortie_model.hpp es el port 1:1 de flight_model.js, que upstream
-# TAMBIÉN llama a shipHit/stepShipShield. El módulo es CPU puro y no tiene
-# wiring: el único productor restante de call sites autorizados es ese módulo.
-SORTIE_ENGINE = "sortie_model.hpp"
+# ronda-246/247: sortie_model.hpp es el port 1:1 de flight_model.js, que upstream
+# TAMBIÉN llama a shipHit/stepShipShield. sortie_settlement.hpp (ronda-247) es el
+# port 1:1 del libro de cuentas (boarding_ledger.js / flight_route.js): tampoco
+# tiene wiring y solo referencia al motor por #include. Los módulos son CPU puro:
+# ningún otro productor puede invocar esos símbolos ni referenciar los módulos.
+SORTIE_ENGINES = {"sortie_model.hpp", "sortie_settlement.hpp"}
 def call_sites(name):
     return [p.name for p in repo_src
-            if p.name != "alcaudon_model.hpp" and p.name != SORTIE_ENGINE
+            if p.name != "alcaudon_model.hpp" and p.name not in SORTIE_ENGINES
             and re.search(rf"\b{name}\s*\(\s*[^)]*\)", p.read_text(encoding="utf-8", errors="replace"))]
 
 need(not call_sites("shipHit"),
      f"shipHit has unexpected call sites besides the round-246 sortie engine: {call_sites('shipHit')}")
 need(not call_sites("stepShipShield"),
      f"stepShipShield has unexpected call sites besides the round-246 sortie engine: {call_sites('stepShipShield')}")
-# La sanción de la ronda-246 exige que el wiring siga a cero: ningún otro
-# productor puede incluir sortie_model.hpp.
+# Las sanciones de la ronda-246/247 exigen que el wiring siga a cero: ningún
+# otro productor puede referenciar los módulos del motor ni el libro de cuentas.
 sortie_users = [p.name for p in repo_src
-                if p.name != SORTIE_ENGINE
-                and "sortie_model.hpp" in p.read_text(encoding="utf-8", errors="replace")]
-need(not sortie_users, f"sortie_model.hpp wired into production sources: {sortie_users}")
+                if p.name not in SORTIE_ENGINES
+                and ("sortie_model.hpp" in p.read_text(encoding="utf-8", errors="replace")
+                     or "sortie_settlement.hpp" in p.read_text(encoding="utf-8", errors="replace"))]
+need(not sortie_users, f"módulos del sorteo AC-01 wired into production sources: {sortie_users}")
 
 # ---------- Persistencia: clave aditiva, legado tolerado ----------
 need('"alcaudon"' in yard_archive, "yard archive does not write the alcaudon slot")
@@ -223,9 +226,9 @@ need(not morph_users, f"morph_sequence.hpp is wired into production sources (rou
 AUDIO_DATA_MANIFESTS = {"recorded_data.hpp", "interior_audio_data.hpp"}
 for forbidden in ["acRay", "acSeeker", "acIncoming"]:
     # idem: sortie_model.hpp (ronda-246) es el port 1:1 del motor que dispara
-    # esos cues; no es wiring. El resto sigue prohibido.
+    # esos cues; sortie_settlement.hpp (ronda-247) tampoco los usa. No es wiring.
     hits = [p.name for p in repo_src
-            if p.name not in AUDIO_DATA_MANIFESTS and p.name != SORTIE_ENGINE
+            if p.name not in AUDIO_DATA_MANIFESTS and p.name not in SORTIE_ENGINES
             and forbidden in p.read_text(encoding="utf-8", errors="replace")]
     need(not hits, f"rounds must not wire combat audio ({forbidden}): {hits}")
 

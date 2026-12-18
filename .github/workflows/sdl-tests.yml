@@ -251,6 +251,24 @@ jobs:
             echo "::error file=tools/check-sortie246.py,title=sortie246 falló::$(tail -c 1500 /tmp/sortie246.log | tr '\n' ' ' | tr '%' '_')"
             exit $code
           fi
+      # Ronda-247: libro de cuentas de la liquidación AC-01 CPU puro (shareLoot,
+      # settleLeg/beginBoarding transaccionales con checkpoint inyectado,
+      # readReceipt, unloadSalvage). Sin wiring, sin GL, sin bump.
+      - name: Run sortie247 CPU contracts (round-247)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src tests/sortie247_tests.cpp -o /tmp/sortie247_tests
+          /tmp/sortie247_tests
+      - name: Run sortie247 static contracts (round-247)
+        run: |
+          set +e
+          python3 tools/check-sortie247.py >/tmp/sortie247.log 2>&1
+          code=$?
+          cat /tmp/sortie247.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-sortie247.py,title=sortie247 falló::$(tail -c 1500 /tmp/sortie247.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
       - name: Run portal243_sdl_tests (round-243, portal título↔expedición)
         env:
           SDL_VIDEODRIVER: x11

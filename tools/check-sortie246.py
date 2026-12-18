@@ -44,17 +44,20 @@ for bad in ['#include <SDL', 'visual_renderer', 'journey_', 'gl_', 'GL_', 'windo
             'frontend.hpp', 'main.cpp', '<GL/gl.h>', 'sdl']:
     require(bad not in src, f'módulo sin referencia prohibida: {bad}')
 
-# --- Cero wiring en src: sólo el módulo puede trazarlo ---
+# --- Cero wiring en src: sólo los módulos del motor pueden trazarlo ---
+# (ronda-247: sortie_settlement.hpp es el segundo módulo sancionado del motor;
+# ningún OTRO archivo lo referencia tampoco — ver check-sortie247.py)
+ENGINE_MODULES = {'sortie_model.hpp', 'sortie_settlement.hpp'}
 src_files = [p for p in glob.glob(str(R/'src'/'*.hpp')) + glob.glob(str(R/'src'/'*.cpp'))]
 for p in src_files:
-    if Path(p).name == 'sortie_model.hpp':
+    if Path(p).name in ENGINE_MODULES:
         continue
     text = Path(p).read_text(encoding='utf-8', errors='ignore')
     require('sortie_model' not in text, f'{Path(p).name} no traza el módulo (sin wiring)')
 # sortieSounds (contrato JS) sólo puede aparecer en comentarios del propio módulo;
 # ningún otro archivo del port lo menciona.
 for p in src_files:
-    if Path(p).name == 'sortie_model.hpp':
+    if Path(p).name in ENGINE_MODULES:
         continue
     text = Path(p).read_text(encoding='utf-8', errors='ignore')
     require('sortieSounds' not in text, f'{Path(p).name} no menciona sortieSounds')
