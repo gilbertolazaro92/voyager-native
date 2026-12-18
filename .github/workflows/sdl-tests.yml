@@ -199,6 +199,23 @@ jobs:
             echo "::error file=tools/check-audio243.py,title=audio243 falló::$(tail -c 1500 /tmp/audio243.log | tr '\n' ' ' | tr '%' '_')"
             exit $code
           fi
+      # Ronda-244: visor NOVEDADES 1.8.x (contenido verbatim 1.8.1/1.8.0 desde
+      # changelog.js, saneado documentado). CPU puro; sin SDL/GL, sin ejecución del juego.
+      - name: Run changelog244 CPU contracts (round-244)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src tests/changelog244_tests.cpp -o /tmp/changelog244_tests -lz
+          /tmp/changelog244_tests
+      - name: Run changelog244 static contracts (round-244)
+        run: |
+          set +e
+          python3 tools/check-changelog244.py >/tmp/changelog244.log 2>&1
+          code=$?
+          cat /tmp/changelog244.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-changelog244.py,title=changelog244 falló::$(tail -c 1500 /tmp/changelog244.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
       - name: Run portal243_sdl_tests (round-243, portal título↔expedición)
         env:
           SDL_VIDEODRIVER: x11

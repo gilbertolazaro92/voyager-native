@@ -18,6 +18,7 @@ struct Frontend {
   bool openingPad = false; // Last deliberate input; transient legend only.
   Canvas cachedFilmMenu{480, 270};
   std::string cachedFilmMenuKey;
+  int changelogScroll = 0; // ronda-244: visor NOVEDADES 1.8.x (Créditos → NOVEDADES)
   Navigation nav;
   SaveRepository saves;
   bool sessionActive = false, saving = false, deleting = false;
@@ -628,6 +629,8 @@ struct Frontend {
     else
       SDL_StopTextInput();
     nav.index = index;
+    if (p == Page::Changelog)
+      changelogScroll = 0;
     holding = 0;
     nav.hold = 0;
     std::cout << "FRONTEND=" << pageName(p) << '\n';
@@ -878,6 +881,8 @@ struct Frontend {
         holding = 0;
         audio.set(!nav.opening.muted, 0, true);
       } else if (i == 2)
+        change(Page::Changelog);
+      else if (i == 3)
         change(Page::Title, 5);
       else {
         nav.returnPage = Page::Credits;
@@ -886,7 +891,9 @@ struct Frontend {
       }
       return;
     }
-    if (page == Page::Pending)
+    if (page == Page::Changelog)
+      change(Page::Credits, 2);
+    else if (page == Page::Pending)
       change(nav.returnPage, nav.returnPage == Page::Slots ? selectedSlot : 0);
     else
       change(Page::Title);
@@ -897,6 +904,7 @@ struct Frontend {
     case Page::FullConfirm:return {76+174*i,206,154,24};
     case Page::Seed:return SecondaryUI::seed(i);
     case Page::Controls:return SecondaryUI::controlsBack;
+    case Page::Changelog:return SecondaryUI::controlsBack;
     case Page::Choose:
       return i == 2 ? OpeningUI::cabin(480,270,false).sound : OpeningUI::cabin(480,270,false).keys[i];
     case Page::Ready:
@@ -1095,6 +1103,30 @@ struct Frontend {
       if(catalogDraft)cycleCatalogBody(delta);else typeDraft=wrapi(typeDraft+delta,7);
       return true;
     }
+    if (nav.page == Page::Changelog && key) {
+      if (k == SDLK_UP || k == SDLK_LEFT || k == SDLK_w || k == SDLK_a) {
+        changelogScroll = std::max(0, changelogScroll - 1);
+        return true;
+      }
+      if (k == SDLK_DOWN || k == SDLK_RIGHT || k == SDLK_s || k == SDLK_d) {
+        changelogScroll = std::min(64, changelogScroll + 1);
+        return true;
+      }
+      if (k == SDLK_PAGEUP) { changelogScroll = std::max(0, changelogScroll - 10); return true; }
+      if (k == SDLK_PAGEDOWN) { changelogScroll = std::min(64, changelogScroll + 10); return true; }
+    }
+    if (nav.page == Page::Changelog && pad) {
+      if (b == SDL_CONTROLLER_BUTTON_DPAD_UP || b == SDL_CONTROLLER_BUTTON_DPAD_LEFT) {
+        changelogScroll = std::max(0, changelogScroll - 1);
+        return true;
+      }
+      if (b == SDL_CONTROLLER_BUTTON_DPAD_DOWN || b == SDL_CONTROLLER_BUTTON_DPAD_RIGHT) {
+        changelogScroll = std::min(64, changelogScroll + 1);
+        return true;
+      }
+      if (b == SDL_CONTROLLER_BUTTON_LEFTSHOULDER) { changelogScroll = std::max(0, changelogScroll - 10); return true; }
+      if (b == SDL_CONTROLLER_BUTTON_RIGHTSHOULDER) { changelogScroll = std::min(64, changelogScroll + 10); return true; }
+    }
     if (k == SDLK_UP || k == SDLK_LEFT || k == SDLK_w || k == SDLK_a ||
         b == SDL_CONTROLLER_BUTTON_DPAD_UP || b == SDL_CONTROLLER_BUTTON_DPAD_LEFT) {
       move(-1);
@@ -1131,6 +1163,8 @@ struct Frontend {
         change(Page::Title);
       else if (nav.page == Page::Credits)
         change(Page::Title, 5);
+      else if (nav.page == Page::Changelog)
+        change(Page::Credits, 2);
       else if (nav.page == Page::Slots)
         leaveSlots();
       else if (nav.page == Page::Confirm)
@@ -1284,6 +1318,8 @@ struct Frontend {
     }
     if (nav.page == Page::Credits)
       return SecondaryUI::credits(es,nav.index);
+    else if (nav.page == Page::Changelog)
+      return SecondaryUI::changelog(es,changelogScroll);
     else if (nav.page == Page::Controls)
       return SecondaryUI::controls(es);
     else {

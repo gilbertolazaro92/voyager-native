@@ -1,0 +1,44 @@
+{
+  "id": "244",
+  "tag": "ronda-244 (visor NOVEDADES 1.8.x en Créditos; sin tag ni release)",
+  "closure": "Cierre de ronda-244 sobre la línea arena/901cef20-voyager-native; sin merge a main, sin tag ni release (requieren orden expresa). Versión sigue en 0.242.0.",
+  "shared_owners": false,
+  "planning_note": "Orden del usuario 2026-12-18: «Continúa con la siguiente ronda de implementaciones» y al pedir la elección delegó: «Elige tú la más recomendable para la estabilidad». Elección: el visor «Novedades 1.8.x» accesible desde Créditos — bloque aditivo sin tocar simulación, guardado, rutas GL ni textos existentes; plumb UI puro verificable por CPU + CI. Desviación documentada: el campo `next` del plan 243 proponía «tablero de salida/abordaje» como ronda-244; se pospone porque es un sistema de juego nuevo (pantalla + instante de salida), no el cambio más estable disponible. El tablero sigue en la cola como candidato con orden expresa. También pospuestos: encuentro aéreo AC-01 (ronda-245) y morph Alondra↔Alcaudón (ronda-246) — ambos exigen decisiones de alcance (nuevos sistemas de juego). Alcance decidido: (1) Solo los bloques 1.8.1 y 1.8.0 del changelog oficial 1.8.1 (referencia/base181-source235/src/game/changelog.js, tag v1.8.1, commit 4605987be79c2310478f4210b800c3429ff92702): son los dos únicos bloques de la serie 1.8.x y describen justo el audio que el port incorpora; el historial 0.1.0…1.7.57 describe la app web/móvil y no se copia (el port es PARCIAL y no debe reivindicarlo). (2) Verbatim es/en con saneo MÍNIMO, documentado y verificado: ↔ (U+2194)→<->, − (U+2212)→-, &→and solo en nombres EN (uiGlyphs del juego no las incluye y glyph() devuelve nullptr → tofu). (3) Acceso desde Créditos (NOVEDADES 1.8.x), la página «about» del port; el menú raíz (consola horneada de 7 filas) NO cambia. (4) Scroll con FLECHAS/WASD/PGUP/PGDN y DPAD/incluye LB/RB en mando; ESC/B/clic en el botón «ESC: Volver» regresa a Créditos conservando el foco en NOVEDADES (index 2). (5) El port no añade contenido propio dentro de las entradas; la nota del port va aparte, al final, marcada «PORT:». (6) changelog_data.hpp es CPU puro; el render usa la misma pipeline Canvas startup que controles/créditos. La simulación, textos y guardado no cambian. Versión 0.242.0 intacta (sin bump). 000243/pendientes 25 NO se tocan.",
+  "changed": "(1) src/changelog_data.hpp — NUEVO: bloques 1.8.1/1.8.0 verbatim (es/en) del changelog 1.8.1 con el saneo documentado de 3 reemplazos; lines(es/en) construye intro + entradas + nota PORT:; entries()/lineCount() para contratos. (2) src/secondary_ui.hpp — SecondaryUI::changelog(es, scroll) (plato completo, líneas envueltas con C::words a 440 px, 20 visibles, stride 10, contador «Lineas X-Y de N», pie con atajos); credits() gana botón «NOVEDADES 1.8.x» (ids contact/resume/news/back, 4 botones; creditsFrame 164→170, credit(i) compactado a 24 px). (3) src/startup_state.hpp — enum Page::Changelog, pageName «changelog», Navigation::count(): Credits 3→4, Changelog=1. (4) src/frontend.hpp — page==Page::Changelog: rect (botón Volver), render dispatch (SecondaryUI::changelog con changelogScroll), activate i==0→Credits(2); Créditos: i==2→Changelog, i==3→Title(5); event(): FLECHAS/WASD/PGUP/PGDN y DPAD/LB/RB hacen scroll (clamp 0..64) con retorno anticipado antes del move() genérico; back ESC/BACKSPACE→Credits(2); change() pone changelogScroll=0 al entrar; miembro changelogScroll. (5) tests/changelog244_tests.cpp — CHANGELOG244_CPU_PASS (estructura, orden, fechas, nota PORT: única, ausencia de ↔/−/&, determinismo byte del raster es/en, scroll clamp, render no vacío >400 px). (6) tools/check-changelog244.py — contrato estático: verbatim saneado de los 4 bloques es/en vs changelog.js (aplicar el mismo mapa), cableado CI, plan/cierre presentes, pendientes 243 intactos. (7) CI: paso «Run changelog244 CPU contracts (round-244)». (8) README con nota ronda-244; active-version.json SIN tocar (su campo priority sigue describiendo release v0.238.0; no se reescribe sin orden expresa).",
+  "not_tested": "Sin hardware EM250 ni prueba interactiva. Raster/GL del nuevo botón verificados sólo por Canvas CPU (tests/changelog244_tests.cpp) y por CI (build SDL/GL + suites existentes); el visor no se ha pulsado en xvfb por este host (sin GL local). i686 sin multilib.",
+  "risks": "El botón «news» desplaza los índices de Créditos (antes: 0 contacto, 1 repetir, 2 ESC Volver; ahora 0/1/2=news/3=back): cualquier documento que asuma 2 botones (p. ej. classic186) queda obsoleto y debe revisarse. El canvas del visor envuelve a 440 px con la fuente 5x7: las líneas pueden diferir del ancho real de la web (aceptable; port parcial). Scroll clamp 64 líneas internas; si el contenido crece, subir el clamp con las entradas. Riesgo residual: bajo.",
+  "next": "Ronda-245 (con orden expresa): tablero de salida/abordaje (flight_route.js, boardApproach/boardClamp/boardTransfer/manifestSeal); o encuentro aéreo AC-01 (sortieSounds) según prioridad del usuario. El visor NOVEDADES queda en Créditos; ampliación futura (historial completo 0.1.0) sólo con orden expresa. Tag/release sólo con orden expresa.",
+  "changes": 8,
+  "tests": {
+    "enfocadas": [
+      {
+        "name": "changelog244-static",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-changelog244.py"
+        ],
+        "expect": "CHANGELOG244_STATIC_PASS",
+        "timeout": 300
+      },
+      {
+        "name": "changelog244-cpu",
+        "argv": [
+          "{bash}",
+          "-lc",
+          "g++ -std=c++17 -O2 -ffp-contract=off -I {root}/src {root}/tests/changelog244_tests.cpp -o /tmp/changelog244_tests -lz && /tmp/changelog244_tests"
+        ],
+        "expect": "CHANGELOG244_CPU_PASS",
+        "timeout": 600
+      },
+      {
+        "name": "audio243-static-regression",
+        "argv": [
+          "{python}",
+          "{root}/tools/check-audio243.py"
+        ],
+        "expect": "AUDIO243_STATIC_PASS",
+        "timeout": 300
+      }
+    ]
+  }
+}
