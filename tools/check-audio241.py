@@ -120,7 +120,7 @@ def allowed_file(p):
             ('foley_audio.hpp', 'audio241.hpp', 'mineral_cue.hpp', 'journey_audio_data.hpp'))
 src_files = [p for p in ALLOWED if not allowed_file(p)]
 SANCTIONED_242 = {'drillBeam', 'robotBeam'}  # cableados 242 (plumb bed/robotBeam)
-SANCTIONED_243 = {'reentryRumble'}  # cableado 243 (reentrada del descenso desde órbita)
+SANCTIONED_243 = {'reentryRumble', 'portalLatch'}  # cableados 243 (reentrada descenso orbital; latch del portal ExpeditionPortal título↔expedición)
 bad_sites = []
 for e in pending:
     pid = e['id']

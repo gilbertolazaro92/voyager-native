@@ -102,12 +102,13 @@ allowed_names = {'recorded_data.hpp', 'audio241.hpp', 'foley_audio.hpp', 'journe
 src_files = [p for p in glob.glob(str(R/'src'/'*.hpp')) + glob.glob(str(R/'src'/'*.cpp'))
              if Path(p).name not in allowed_names and not Path(p).name.endswith('_data.hpp')]
 bad_sites = []
-# La ronda-243 cablea reentryRumble (reentrada del descenso desde órbita):
-# su presencia con call-site es intencional y no viola este contrato histórico.
-EXPECTED_PENDING = [pid for pid in EXPECTED_PENDING if pid != 'reentryRumble']
+# La ronda-243 cablea reentryRumble (reentrada del descenso desde órbita) y
+# portalLatch (latch del ExpeditionPortal título↔expedición): su presencia con
+# call-site es intencional y no viola este contrato histórico.
+EXPECTED_PENDING = [pid for pid in EXPECTED_PENDING if pid not in ('reentryRumble', 'portalLatch')]
 for e in pending:
     pid = e['id']
-    if pid == 'reentryRumble':
+    if pid in ('reentryRumble', 'portalLatch'):
         continue
     pat = re.compile(r'(\.play|oneShot|recorded::find|foley::find)\(\s*"' + re.escape(pid) + r'"')
     for p in src_files:
