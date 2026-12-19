@@ -1,6 +1,6 @@
 # Invalidación selectiva híbrida del atril de terreno — Fase1 / EM250 §4.4
 
-> Contrato técnico de la implementación indicada. Estado global y pendientes vigentes: reporte consolidado (corte216, mantenimiento documental posterior). Listas históricas de QA: Git `ronda-219:reference/TERRAIN-219.md`.
+> Contrato técnico de la implementación indicada. Estado global y pendientes vigentes: `reference/active-version.json` y el último manifiesto de `rounds/` (la narrativa vive en el historial Git). Listas históricas de QA: Git `ronda-219:reference/TERRAIN-219.md`.
 
 ## Consumidores reales y reglas conservadas
 
@@ -24,6 +24,6 @@ Cero tablas persistentes: el conjunto sucio vive en la pila/el heap durante `pre
 
 ## Evidencia y alcance vigente
 
-Oráculo byte a byte contra HEAD 0.218.0 (d76f383) con namespace renombrado: `qa-external/qa219/oracles/reference219-terrain.hpp`, procedencia en `oracle-provenance.json`. Runner: `tools/check-terrain219.py` (focused/native/san). Prueba: `tests/terrain219_tests.cpp` (frames composados byte-iguales al oráculo en: construcción, wrap circular, cámara negativa, calidades 0/5, túnel minado de 12 tiles, tiles aislados en bordes de página y sello, diff masivo >64 tiles, cambio de crust/bioma/original, 24 cámaras exploratorias con atril acotado). Contadores: tras el túnel minado, la implementación selectiva rehornea menos páginas que el oráculo global (medido: 21 vs 88) y el frame es idéntico byte a byte.
+Oráculo byte a byte contra HEAD 0.218.0 (d76f383) con namespace renombrado: `qa-external/qa219/oracles/reference219-terrain.hpp`, procedencia en `oracle-provenance.json`. Runner: `tools/check-terrain219.py`*(retirado en la ronda-252; historial en Git)* (focused/native/san). Prueba: `tests/terrain219_tests.cpp` (frames composados byte-iguales al oráculo en: construcción, wrap circular, cámara negativa, calidades 0/5, túnel minado de 12 tiles, tiles aislados en bordes de página y sello, diff masivo >64 tiles, cambio de crust/bioma/original, 24 cámaras exploratorias con atril acotado). Contadores: tras el túnel minado, la implementación selectiva rehornea menos páginas que el oráculo global (medido: 21 vs 88) y el frame es idéntico byte a byte.
 
-No certificado: EM250/GMA950 físico, FPS/GPU, SDL/GL ni paridad visual, i686, musl. `tools/check-terrain122.py` no compila en este host (ICE de gcc-12 en `src/action_sound.hpp`, ajeno al cambio y reproducible en HEAD); la regresión de minado queda cubierta por `tests/terrain219_tests.cpp`. No repite cierres ni runners pre-cierre.
+No certificado: EM250/GMA950 físico, FPS/GPU, SDL/GL ni paridad visual, i686, musl. `tools/check-terrain122.py`*(retirado en la ronda-252; historial en Git)* no compila en este host (ICE de gcc-12 en `src/action_sound.hpp`, ajeno al cambio y reproducible en HEAD); la regresión de minado queda cubierta por `tests/terrain219_tests.cpp`. No repite cierres ni runners pre-cierre.

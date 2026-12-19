@@ -2,7 +2,7 @@
 """243: contratos estáticos de la ronda-243 (gruta + reentrada + ExpeditionPortal 1.8.1).
 
 Comprueba, sin ejecutar el juego:
-  * README.md declara 0.242.0 (histórico de la ronda; release v0.245.0) y documenta los 25 cues pendientes restantes;
+  * README.md declara la versión vigente 0.245.0 (0.242.0, histórico de la ronda, nunca se publicó) y documenta los 25 cues pendientes restantes;
   * src/build_identity.hpp está en VY_PORT_VERSION "0.245.0" (la ronda-243 se hizo en 0.242.0; release v0.245.0);
   * rounds/000243-audio-portal-181.json declara id=243 y lista EXACTAMENTE los 25 cues
     pendientes heredados de la ronda-242 menos los 4 cableados esta ronda
@@ -33,7 +33,7 @@ def require(cond, msg):
         print('FALLO:', msg); fails.append(msg)
 
 readme = (R/'README.md').read_text()
-require('0.242.0' in readme, 'README declara 0.242.0')
+require('0.245.0' in readme, 'README declara la versión vigente 0.245.0 (0.242.0, histórico de la ronda, nunca se publicó)')
 require('ronda-243' in readme.lower(), 'README documenta la ronda-243')
 require('25 de los 146 cues' in readme or '25 pendientes' in readme, 'README documenta 25 cues pendientes (ronda-243)')
 
@@ -77,7 +77,7 @@ for marker in ('front.portalTick(', 'front.drawPortal(ink)', 'front.portalActive
 require('PORTAL243_CPU_PASS' in (R/'tests/portal243_tests.cpp').read_text(), 'tests/portal243_tests.cpp imprime PORTAL243_CPU_PASS')
 require('0x1504d4d33bb653a1' in (R/'tests/portal243_tests.cpp').read_text(), 'tests/portal243_tests.cpp sella el arte de acero (FNV-1a)')
 require('PORTAL243_SDL_PASS' in (R/'tests/portal243_sdl_tests.cpp').read_text(), 'tests/portal243_sdl_tests.cpp imprime PORTAL243_SDL_PASS')
-require((R/'cierres/RONDA-243.md').is_file(), 'cierres/RONDA-243.md presente')
+require((R/'rounds/000243-audio-portal-181.json').is_file(), 'rounds/000243-audio-portal-181.json presente')
 
 # --- Ningún pending restante tiene call-site en src; los 4 cableados sí ---
 allowed_names = {'recorded_data.hpp', 'audio241.hpp', 'foley_audio.hpp', 'journey_audio_data.hpp',

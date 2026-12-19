@@ -1,6 +1,6 @@
 # Ventana local del traje EVA217 — Fase1 / EM250 §4.2
 
-> Contrato técnico de la implementación indicada. Estado global y pendientes vigentes: reporte consolidado (ESTADO-216 hasta el mantenimiento documental posterior). Las listas de QA y pendientes originales se consultan en Git `ronda-217:reference/SUIT-TINT-217.md`; no son instrucciones de ejecución sobre HEAD.
+> Contrato técnico de la implementación indicada. Estado global y pendientes vigentes: `reference/active-version.json` y el último manifiesto de `rounds/` (la narrativa vive en el historial Git). Las listas de QA y pendientes originales se consultan en Git `ronda-217:reference/SUIT-TINT-217.md`; no son instrucciones de ejecución sobre HEAD.
 
 ## Consumidores reales y reglas conservadas
 
@@ -18,6 +18,6 @@ Contadores optativos: `JourneySuitArt::Stats` (`scaledCalls`, `handBuilds`, `tin
 
 ## Evidencia y alcance vigente
 
-Oráculo byte a byte contra HEAD (0.216.0) con namespace renombrado: `qa-external/qa217/oracles/reference217-suit.hpp` y `qa-external/qa217/oracle-provenance.json`. Runner: `tools/check-suit217.py` (modos `focused`, `native`, `i686`, `san`; el oráculo CPU no usa GL). Pruebas: `tests/suit217_tests.cpp` (dirigido + 1500 casos fuzz + contadores + bench opcional).
+Oráculo byte a byte contra HEAD (0.216.0) con namespace renombrado: `qa-external/qa217/oracles/reference217-suit.hpp` y `qa-external/qa217/oracle-provenance.json`. Runner: `tools/check-suit217.py`*(retirado en la ronda-252; historial en Git)* (modos `focused`, `native`, `i686`, `san`; el oráculo CPU no usa GL). Pruebas: `tests/suit217_tests.cpp` (dirigido + 1500 casos fuzz + contadores + bench opcional).
 
-No certificado en esta ronda: EM250/GMA950 físico, FPS/GPU, SDL/GL, i686 si el host no lo permite, Mesa como rendimiento, audio/mando físicos ni campaña Web. No se repiten cierres ni runners pre-cierre sobre HEAD. No reemplaza el reporte consolidado ni abre217 nueva fases por sí mismo.
+No certificado en esta ronda: EM250/GMA950 físico, FPS/GPU, SDL/GL, i686 si el host no lo permite, Mesa como rendimiento, audio/mando físicos ni campaña Web. No se repiten cierres ni runners pre-cierre sobre HEAD. No reemplaza `reference/active-version.json`.

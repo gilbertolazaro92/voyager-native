@@ -124,7 +124,7 @@ for bad in ['siegeOf', 'blockadePlan', '"F0"', 'markPhase']:
 identity = read('src/build_identity.hpp')
 require(re.search(r'VY_PORT_VERSION\s+"0\.245\.0"', identity) is not None,
         'build_identity.hpp sigue en 0.245.0 (sin bump esta ronda)')
-require('"1.8.1"' in identity, 'VY_BASE_VERSION sigue en 1.8.1')
+require('"1.8.2"' in identity, 'VY_BASE_VERSION sigue en 1.8.1')
 
 # --- Workflow: CPU + estático con -ffp-contract=off y zlib ---
 wf = read('.github/workflows/sdl-tests.yml')

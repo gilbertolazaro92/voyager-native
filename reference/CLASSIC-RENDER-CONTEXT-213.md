@@ -1,6 +1,6 @@
 # Contextos de dibujo de la ruta clásica — ronda213
 
-> Contrato técnico de la implementación indicada, conservado por sus reglas e invariantes. Estado global y pendientes vigentes: [reporte216](../ESTADO-IMPLEMENTACION-Y-CONTINUIDAD-216.md). Las listas de QA y pendientes originales se consultan en Git `ronda-216:reference/CLASSIC-RENDER-CONTEXT-213.md`, no son instrucciones de ejecución sobre HEAD.
+> Contrato técnico de la implementación indicada, conservado por sus reglas e invariantes. El estado global vigente vive en `reference/active-version.json` y el último manifiesto de `rounds/`; la narrativa histórica está en el historial Git (`ronda-*`). Las listas de QA y pendientes originales se consultan en Git `ronda-216:reference/CLASSIC-RENDER-CONTEXT-213.md`, no son instrucciones de ejecución sobre HEAD.
 
 ## Integración52/53 real, sin nuevos controles
 `SceneArt`, consumidor deAppclásico, usa `ClassicFloraView` y `ClassicSkyRows` de `classic_render_context.hpp`. La integración213 no cambió main.cpp, App/State, owners, formatos, economía, simulación, controles, arte, preferencias, presets ni resoluciones. Es un bloque de optimización de las rutas efectivamente utilizadas, no una API sin consumidor. No introduce selectorSDL: OpenGL sigue vigente.
@@ -19,4 +19,4 @@ Sólo guarda el gradiente opaco. Ancho de emisión, cameraY, atmósfera, número
 
 ## Evidencia y alcance vigente
 
-Evidencia histórica de esta implementación: `cierres/RONDA-213.md` y QA preservada cuando esté disponible. El contrato no sustituye los resultados ejecutados ni certifica hardware físico. No repetir cierres ni sus runners pre-cierre sobre el árbol actual. Estado acumulado hasta216 y exclusiones: reporte principal.
+Evidencia histórica de esta implementación: el cierre de ronda correspondiente y QA preservada cuando esté disponible (ver historial Git). El contrato no sustituye los resultados ejecutados ni certifica hardware físico.

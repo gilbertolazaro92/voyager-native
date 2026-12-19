@@ -199,7 +199,7 @@ jobs:
             echo "::error file=tools/check-audio243.py,title=audio243 falló::$(tail -c 1500 /tmp/audio243.log | tr '\n' ' ' | tr '%' '_')"
             exit $code
           fi
-      # Ronda-244: visor NOVEDADES 1.8.x (contenido verbatim 1.8.1/1.8.0 desde
+      # Ronda-244: visor NOVEDADES 1.8.x (contenido verbatim 1.8.2/1.8.1/1.8.0 desde
       # changelog.js, saneado documentado). CPU puro; sin SDL/GL, sin ejecución del juego.
       - name: Run changelog244 CPU contracts (round-244)
         run: |
