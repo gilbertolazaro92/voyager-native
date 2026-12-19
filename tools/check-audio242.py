@@ -110,9 +110,14 @@ bad_sites = []
 # pineado por tools/check-alcaudon245.py (ningún fichero de producción incluye el módulo).
 EXPECTED_PENDING = [pid for pid in EXPECTED_PENDING if pid not in ('reentryRumble', 'portalLatch')]
 EXPECTED_PENDING = [pid for pid in EXPECTED_PENDING if pid not in ('morphLock',)]
+# ronda-251: encuentro del asalto/abordaje cableado (encounter_score.hpp + controlador),
+# pineado por tools/check-sortie251.py.
+WIRED_251 = ('acRay','acSeeker','acIncoming','reactorBurst','acImpact',
+             'boardApproach','boardClamp','boardTransfer','manifestSeal')
+EXPECTED_PENDING = [pid for pid in EXPECTED_PENDING if pid not in WIRED_251]
 for e in pending:
     pid = e['id']
-    if pid in ('reentryRumble', 'portalLatch', 'morphLock'):
+    if pid in ('reentryRumble', 'portalLatch', 'morphLock') or pid in WIRED_251:
         continue
     pat = re.compile(r'(\.play|oneShot|recorded::find|foley::find)\(\s*"' + re.escape(pid) + r'"')
     for p in src_files:

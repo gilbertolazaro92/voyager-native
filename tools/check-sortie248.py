@@ -57,7 +57,9 @@ for bad in ['#include <SDL', 'visual_renderer', 'journey_', 'gl_', 'GL_', 'windo
 
 # --- Wiring dirigido: sólo el perímetro incluye los módulos del motor/libro ---
 SORTIE_MODULES = ('sortie_model.hpp', 'sortie_settlement.hpp')
-BLESSED = {'sortie_model.hpp', 'sortie_settlement.hpp', 'flight_fields.hpp'}
+# ronda-251: encounter_score.hpp (port de encounter_score.js, hoja CPU pura)
+# #incluye sortie_model.hpp dirigido; sólo el perímetro lo referencia.
+BLESSED = {'sortie_model.hpp', 'sortie_settlement.hpp', 'flight_fields.hpp', 'encounter_score.hpp'}
 src_files = [Path(p) for p in glob.glob(str(R/'src'/'*.hpp')) + glob.glob(str(R/'src'/'*.cpp'))]
 for p in src_files:
     if p.name in BLESSED:
@@ -131,6 +133,12 @@ require(str(plan.get('id')) == '248', 'rounds/000248-sorteo-wiring.json declara 
 # --- Los 25 cues pendientes heredados siguen sin call-site en src ---
 plan243 = json.loads((R/'rounds'/'000243-audio-portal-181.json').read_text())
 pending = [p['id'] for p in plan243['pending']]
+#251 cableó 9 de los 25 (encounter_score portado + outcome→foley): acRay,
+#acSeeker, acIncoming, reactorBurst, acImpact, boardApproach, boardClamp,
+#boardTransfer, manifestSeal. Los 16 restantes siguen exigidos SIN call-site.
+WIRED_251 = {'acRay','acSeeker','acIncoming','reactorBurst','acImpact',
+             'boardApproach','boardClamp','boardTransfer','manifestSeal'}
+pending = [p for p in pending if p not in WIRED_251]
 allowed_names = {'recorded_data.hpp', 'audio241.hpp', 'foley_audio.hpp', 'journey_audio_data.hpp',
                  'mineral_cue.hpp', 'flora_columns.hpp', 'inventory_data.hpp', 'morph_sequence.hpp'}
 game_src = [p for p in src_files

@@ -88,6 +88,12 @@ require(str(plan.get('id')) == '247', 'rounds/000247-liquidacion-sorteo.json dec
 # --- Los 25 cues pendientes heredados siguen sin call-site en src ---
 plan243 = json.loads((R/'rounds'/'000243-audio-portal-181.json').read_text())
 pending = [p['id'] for p in plan243['pending']]
+#251 cableó 9 de los 25 (encounter_score portado + outcome→foley): acRay,
+#acSeeker, acIncoming, reactorBurst, acImpact, boardApproach, boardClamp,
+#boardTransfer, manifestSeal. Los 16 restantes siguen exigidos SIN call-site.
+WIRED_251 = {'acRay','acSeeker','acIncoming','reactorBurst','acImpact',
+             'boardApproach','boardClamp','boardTransfer','manifestSeal'}
+pending = [p for p in pending if p not in WIRED_251]
 # morph_sequence.hpp lleva el bus.play("morphLock", SKIP_LEVEL) intencional del skip 1.8.1
 # (ronda-245; módulo inerte). El resto de pending sigue exigido SIN call-site.
 allowed_names = {'recorded_data.hpp', 'audio241.hpp', 'foley_audio.hpp', 'journey_audio_data.hpp',

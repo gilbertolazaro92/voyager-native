@@ -134,7 +134,9 @@ need("a.shield + (dt - waiting) * SHIELD_RATE" in model, "stepShipShield regen f
 # ningún otro productor puede invocar esos símbolos ni referenciar los módulos.
 # ronda-248: flight_fields.hpp (CPU puro, perímetro de persistencia del sorteo)
 # es el único productor ajeno autorizado a referenciar los módulos del motor.
-SORTIE_ENGINES = {"sortie_model.hpp", "sortie_settlement.hpp", "flight_fields.hpp"}
+# ronda-251: encounter_score.hpp es el port verbatim de encounter_score.js
+# (hoja CPU pura; sólo referencia el motor dirigido) — perímetro sancionado.
+SORTIE_ENGINES = {"sortie_model.hpp", "sortie_settlement.hpp", "flight_fields.hpp", "encounter_score.hpp"}
 def call_sites(name):
     return [p.name for p in repo_src
             if p.name != "alcaudon_model.hpp" and p.name not in SORTIE_ENGINES
@@ -229,8 +231,12 @@ AUDIO_DATA_MANIFESTS = {"recorded_data.hpp", "interior_audio_data.hpp"}
 for forbidden in ["acRay", "acSeeker", "acIncoming"]:
     # idem: sortie_model.hpp (ronda-246) es el port 1:1 del motor que dispara
     # esos cues; sortie_settlement.hpp (ronda-247) tampoco los usa. No es wiring.
+    # ronda-251: el encuentro se cablea de verdad (port encounter_score.js); estos
+    # ficheros SON el cableado sancionado del asalto/abordaje — no es ruido 245.
+    sanctioned = {"encounter_score.hpp", "journey_controller.hpp", "journey_audio.hpp"}
     hits = [p.name for p in repo_src
             if p.name not in AUDIO_DATA_MANIFESTS and p.name not in SORTIE_ENGINES
+            and p.name not in sanctioned
             and forbidden in p.read_text(encoding="utf-8", errors="replace")]
     need(not hits, f"rounds must not wire combat audio ({forbidden}): {hits}")
 
