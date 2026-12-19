@@ -21,7 +21,7 @@ public:
  enum class Recovery {KeepLocal,DiscardLocal};
  enum class Action {Jump,BeginReturn,BeginTransit,CancelTransit,AcceptArrival,AcceptDeparture,DockAgain,
                     ClosePanel,ExchangeOpen,ExchangeClose,EnvironmentOpen,EnvironmentClose,
-                    VendKit,Recycle,Upgrade,Liner,Mill,BuyCore,CargoSend,CargoWithdraw,CargoMatch,CargoFavoriteEva,CargoFavoriteHold,SystemsOpen,SystemsClose,ReactorInstall,ReactorRecharge,RecoveryNext,RecoveryCollect,ActivateInitialSurface,BookRead,CounterOpen,CounterClose,BuyLot,BuyMetal,RecoverySelect,HabitatFound,GateAnswer,ChestOpen,ChestClose,ChestTake,LockerOpen,LockerClose,LockerTake,LockerPut,LockerFavorite,LockerFavoriteEva,NameOpen,NameClose,NameApply,BeaconLogClose,AlcaudonInstall,BuyAlcaudon,ShipyardPage};
+                    VendKit,Recycle,Upgrade,Liner,Mill,BuyCore,CargoSend,CargoWithdraw,CargoMatch,CargoFavoriteEva,CargoFavoriteHold,SystemsOpen,SystemsClose,ReactorInstall,ReactorRecharge,RecoveryNext,RecoveryCollect,ActivateInitialSurface,BookRead,CounterOpen,CounterClose,BuyLot,BuyMetal,RecoverySelect,HabitatFound,GateAnswer,ChestOpen,ChestClose,ChestTake,LockerOpen,LockerClose,LockerTake,LockerPut,LockerFavorite,LockerFavoriteEva,NameOpen,NameClose,NameApply,BeaconLogClose,AlcaudonInstall,BuyAlcaudon,ShipyardPage,AlcaudonContact,SettleLeg,BeginBoarding};
  using Fault=JourneyRepository::Fault;
  struct Command {
   std::string habitatText; //167 bounded typed name only, never generic paths/JSON.
@@ -64,6 +64,10 @@ private:
  }
  static Result status(Code code,const char*message=""){Result r;r.code=code;r.message=message;return r;}
  static bool boundary(Action a){return a==Action::Jump||a==Action::BeginReturn||a==Action::BeginTransit||a==Action::CancelTransit||a==Action::AcceptArrival||a==Action::AcceptDeparture||a==Action::DockAgain;}
+ //248/249: la acción de liquidación/abordaje es la frontera transaccional del libro
+ //(inyecta checkpoint propio sobre JourneyRepository::save, rollback verbatim si
+ //falla). NO es un boundary clásico: no pre-guarda; el libro es el checkpoint.
+ static bool settlementAction(Action a){return a==Action::SettleLeg||a==Action::BeginBoarding;}
  static bool cargoAction(Action a){return a==Action::CargoSend||a==Action::CargoWithdraw||a==Action::CargoMatch||a==Action::CargoFavoriteEva||a==Action::CargoFavoriteHold;}
  bool suitable(Action a)const{
   const auto p=live_->phase();
@@ -82,6 +86,7 @@ private:
   if(a==Action::BeginTransit)return p==Journey::Phase::Flight||p==Journey::Phase::Return;
   if(a==Action::CancelTransit)return p==Journey::Phase::Transit;
   if(a==Action::AcceptArrival)return p==Journey::Phase::Arrival;
+  if(a==Action::AlcaudonContact||settlementAction(a))return p==Journey::Phase::Flight||p==Journey::Phase::Return||p==Journey::Phase::Transit;
   return p==Journey::Phase::Station;
  }
  Result transition(const Command&c,Fault fault){
@@ -230,8 +235,15 @@ public:
    if(sample.b)live_->context();else if(sample.a)live_->primary();
    live_->stepFlight(sample.dt,sample.x,sample.y);
   }else if(phase==Journey::Phase::Transit){
-   live_->stepTransit(sample.dt);
-   if(live_->phase()==Journey::Phase::Arrival){input_.fence();return status(Code::NeedsCheckpoint);}
+   //250 El warp a pantalla completa pasa a ser un combate real durante el
+   //trayecto pagado: la escena dispara el asalto en el .55 (como la clave
+   //flight_route.js), el piloto vuela con los MISMOS ejes/disparo del vuelo
+   //(x/y + primary=láser, contexto=misil) y el reloj del trayecto se congela
+   //mientras el asalto no esté liquidado (settleLeg/beginBoarding reanudan).
+   const vy::sortie::Command cmd{sample.x,sample.y,sample.a,sample.b};
+   const bool sortie=live_->sortieTick(sample.dt,cmd);
+   live_->stepTransit(sample.dt,/*suspended=*/sortie);
+   if(!sortie&&live_->phase()==Journey::Phase::Arrival){input_.fence();return status(Code::NeedsCheckpoint);}
   }else{
    Result r;r.code=Code::Applied;r.message=live_->stepStation(sample.dt,sample.x,sample.a,sample.b);return r;
   }
@@ -249,6 +261,7 @@ public:
    case Action::HabitatFound:case Action::GateAnswer:case Action::ChestOpen:case Action::ChestClose:case Action::ChestTake:
    case Action::BookRead:case Action::ActivateInitialSurface:case Action::RecoveryNext:case Action::RecoveryCollect:case Action::RecoverySelect:
    case Action::SystemsOpen:case Action::SystemsClose:case Action::ReactorInstall:case Action::ReactorRecharge:case Action::AlcaudonInstall:case Action::BuyAlcaudon:case Action::ShipyardPage:
+   case Action::AlcaudonContact:case Action::SettleLeg:case Action::BeginBoarding:
    case Action::VendKit:case Action::Recycle:case Action::Upgrade:case Action::Liner:case Action::Mill:case Action::BuyCore:case Action::CounterOpen:case Action::CounterClose:case Action::BuyLot:case Action::BuyMetal:break;
    default:return status(Code::Refused,"Unknown journey action");
   }
@@ -258,6 +271,8 @@ public:
   if(c.action==Action::ReactorInstall&&(c.cargoIndex<0||c.cargoIndex>=16))return status(Code::Refused,"Invalid reactor slot");
   if(c.action==Action::AlcaudonInstall&&(c.cargoIndex<0||c.cargoIndex>=16))return status(Code::Refused,"Invalid AC-01 slot");
   if(c.action==Action::ShipyardPage&&(c.cargoIndex<0||c.cargoIndex>1))return status(Code::Refused,"Invalid shipyard page");
+  if(c.action==Action::SettleLeg&&c.id!="won"&&c.id!="retired"&&c.id!="lost"&&c.id!="boarded")
+   return status(Code::Refused,"Invalid settlement outcome");
   if(blocked_)return status(Code::Refused,"Storage recovery required before gameplay");
   if(!input_.command(c.generation,c.serial))return status(Code::InputFenced);
   if(!suitable(c.action))return status(Code::Refused,"Action does not belong to the current journey phase");
@@ -359,6 +374,32 @@ public:
    if(card)changed=live_->systems(c.action==Action::SystemsOpen);
    else{auto applied=live_->reactorChange(c.action==Action::ReactorInstall,c.cargoIndex);changed=applied.changed;r.amount=applied.n;}
    if(changed)dirty_=true;else{r.code=Code::NoEffect;r.message.clear();}return r;
+  }
+  //249 Trayecto pagado del sorteo: armar el contacto, liquidar o abordar. Sin GL,
+  //sin cues: el recorrido llega por el controlador (y por el harness headless).
+  //Contact es in-memory (lo arma la escena real en .55 en 1.8.1); settle/board son
+  //la frontera transaccional (checkpoint ligado al repositorio, rollback verbatim).
+  if(c.action==Action::AlcaudonContact&&live_->modal()=="systems")return status(Code::Refused,"Close systems before arming the sortie contact");
+  if(c.action==Action::AlcaudonContact){
+   if(live_->modal()=="beaconLog"||live_->modal()=="chest"||live_->modal()=="locker"||live_->modal()=="name")return status(Code::Refused,"Close interface before arming the sortie contact");
+   const bool before=bool(live_->legAir());
+   live_->makeContact(); // no-op verbatim si no hay contacto por asumir
+   const bool after=bool(live_->legAir());
+   if(!before&&after){input_.fence();dirty_=true;return status(Code::Applied,"Contacto real armado");}
+   if(before)return status(Code::NoEffect,"El contacto ya está armado");
+   return status(Code::Refused,"El contacto no puede armarse: trayecto pacífico, ya liquidado o sin Alcaudón instalado");
+  }
+  if(settlementAction(c.action)&&live_->modal()=="systems")return status(Code::Refused,"Close systems before settling the paid leg");
+  if(settlementAction(c.action)){
+   if(live_->modal()=="beaconLog"||live_->modal()=="chest"||live_->modal()=="locker"||live_->modal()=="name")return status(Code::Refused,"Close interface before settling the paid leg");
+   input_.fence(); // contrato con los boundaries: el fallo de frontera exige recuperación explícita
+   try{
+    auto written = c.action==Action::SettleLeg
+      ? JourneyTransaction::settleLegInto(live_,repository_,token_,c.id,/*reduceMotion=*/false,fault)
+      : JourneyTransaction::beginBoardingInto(live_,repository_,token_,fault);
+    if(!written.published){Result r;r.code=Code::Refused;r.message=std::move(written.warning);return r;}
+    return published(std::move(written));
+   }catch(...){blocked_=true;throw;}
   }
   if(boundary(c.action)&&live_->modal()=="systems")return status(Code::Refused,"Close systems before changing station phase");
   if(boundary(c.action))return transition(c,fault);

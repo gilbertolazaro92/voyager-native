@@ -39,6 +39,7 @@
 // 2^53-1 (9007199254740991) y clampCount lo acota a [0, kMaxCount].
 #include <map>
 #include <functional>
+#include <string>
 #include <stdexcept>
 #include <cstring>
 #include "sortie_model.hpp"
@@ -61,6 +62,7 @@ struct FlightLog {
   int64_t pending = 0;          // chatarra pendiente (nunca se convierte en metal)
   int64_t pendingIron = 0;      // hierro pendiente
   int64_t pendingCopper = 0;    // cobre pendiente
+  std::string lastPort;         // nombre del último puerto sabido; "" si no consta
 };
 inline int64_t heldSalvage(const FlightLog& log) {
   return clampCount(log.pending) + clampCount(log.pendingIron) + clampCount(log.pendingCopper);
@@ -219,7 +221,13 @@ inline LedgerVerdict settleLeg(vy::sortie::Sortie& f, LegBook& book, Inventory& 
     book.settled = settledBefore; book.t = tBefore;
     throw;
   }
-  if (checkpoint && checkpoint()) return LedgerVerdict::Applied;
+  bool ok = false;
+  try { ok = checkpoint && checkpoint(); } catch (...) {
+    inv = invBefore; hold = holdBefore; book.log = logBefore;
+    book.settled = settledBefore; book.t = tBefore;
+    throw;   // el checkpoint que lanza también revierte íntegro (contrato)
+  }
+  if (ok) return LedgerVerdict::Applied;
   inv = invBefore; hold = holdBefore; book.log = logBefore;
   book.settled = settledBefore; book.t = tBefore;
   return LedgerVerdict::CheckpointFailed;
@@ -254,7 +262,14 @@ inline LedgerVerdict beginBoarding(vy::sortie::Sortie& f, LegBook& book, Invento
     outReceipt = Boarding{};
     throw;
   }
-  if (checkpoint && checkpoint()) return LedgerVerdict::Applied;
+  bool ok = false;
+  try { ok = checkpoint && checkpoint(); } catch (...) {
+    inv = invBefore; hold = holdBefore;
+    f.phase = phaseBefore; f.age = ageBefore;
+    outReceipt = Boarding{};
+    throw;   // el checkpoint que lanza también revierte íntegro (contrato)
+  }
+  if (ok) return LedgerVerdict::Applied;
   inv = invBefore; hold = holdBefore;
   f.phase = phaseBefore; f.age = ageBefore;
   outReceipt = Boarding{};

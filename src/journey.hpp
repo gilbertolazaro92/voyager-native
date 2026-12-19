@@ -2,6 +2,7 @@
 #include "return_flight.hpp"
 #include "surface_new_game.hpp"
 #include "jump_quote.hpp"
+#include "flight_fields.hpp"
 #include "journey_recovery_index.hpp"
 
 namespace vy::expedition {
@@ -17,8 +18,17 @@ class Journey {
  //118 Parked full Native environments are inert, stock-empty. Only flight_ (or
  // existing station/return resource owner) is spendable. Pending arrival is private.
  std::map<std::string,std::string>parked_;
- struct BodyLeg {std::string destination;double elapsed=0;std::unique_ptr<SurfaceFlight>next;std::unique_ptr<ReturnFlight>paid;std::map<std::string,std::string>parked;};
+ struct BodyLeg {std::string destination;double elapsed=0;std::unique_ptr<SurfaceFlight>next;std::unique_ptr<ReturnFlight>paid;std::map<std::string,std::string>parked;
+ //248 Ticket del sorteo AC-01 (viaje.ticket) y asalto en curso (s.air). Ausentes
+ // en trayectos pacíficos (sin módulo instalado o cuerpos no naturales).
+ std::optional<fields::Ticket>ticket;
+ std::unique_ptr<vy::sortie::Sortie>air;
+ std::optional<vy::ledger::Boarding>board;};
  std::unique_ptr<BodyLeg>bodyLeg_;
+ //248 Libro de cuentas del sorteo (flightLog): serial y chatarra pendiente.
+ vy::ledger::FlightLog flightLog_;
+ //248 Resolución del bastimento del trayecto pagado (acuerda expedición+dueño).
+ surface::State*legExpedition();
  //153 Other stars contain ONLY inert environments, never resource owners.
  bool crossed_=false;uint32_t galaxySeed_=0;
  using Worlds=std::map<std::string,std::string>;
@@ -32,7 +42,15 @@ class Journey {
  static std::string parkedNative(const SurfaceFlight&source);
  static void validateParked(const std::string&raw,uint32_t seed,const std::string&id,const std::optional<catalog::StellarOrigin>&stellar={});
  std::unique_ptr<BodyLeg>prepareBody(const std::string&destination)const;
-
+ //248 flight_route.js issueTicket: pierna elegible ⇒ serial+1 y ticket
+ // {v:1, star, from, to, serial, contact, formation, settled:""}. El checkpoint
+ // real es el guardado transaccional del propietario (JourneyTransaction opera
+ // sobre candidatura y publica atómicamente): si falla, la candidatura se
+ // descarta y flightLog_ conserva el serial anterior (rollback estructural).
+ void issueTicket(const std::string&destination);
+ //248 flightLog.lastPort = estrella del puerto al atracar (kind=estacion);
+ // se llama sólo en los caminos que stagean una estación en acceptArrival.
+ void markDocked();
  Journey()=default;
  void flying()const{if(!flight_||bodyLeg_)throw std::runtime_error("Journey is not in surface/flight state");}
  void travelling()const{if(!transit_)throw std::runtime_error("Journey has no local transit");}
@@ -62,6 +80,28 @@ public:
  const YardTransit&transit()const{travelling();return *transit_;}
  const StationExpedition&station()const{atStation();return *station_;}
  const ReturnFlight&returning()const{if(!return_)throw std::runtime_error("No return owner");return *return_;}
+ //248 Vistas de sólo lectura del libro del sorteo (flightLog y leg).
+ const vy::ledger::FlightLog&flightLog()const{return flightLog_;}
+ const fields::Ticket*legTicket()const{return bodyLeg_?bodyLeg_->ticket?&*bodyLeg_->ticket:nullptr:nullptr;}
+ const vy::sortie::Sortie*legAir()const{return bodyLeg_?bodyLeg_->air.get():nullptr;}
+ const vy::ledger::Boarding*legBoard()const{return bodyLeg_&&bodyLeg_->board?&*bodyLeg_->board:nullptr;}
+ //248 Liquidación del trayecto pagado (flight_route.js settleLeg/beginBoarding)
+ // y armado del contacto (makeContact). settleLeg/beginBoarding reciben el
+ // checkpoint INYECTADO (mismo contrato que vy::ledger): quien llama decide la
+ // durabilidad — JourneyTransaction lo liga a JourneyRepository::save (rollback
+ // verbatim: si publica false o lanza, el libro revierte inv/bodega/log/settled).
+ // makeContact NO guarda (verbatim); la escena de vuelo lo dispara en .55.
+ vy::ledger::LedgerVerdict settleLeg(const std::string&outcome,bool reduceMotion,const std::function<bool()>&checkpoint);
+ vy::ledger::LedgerVerdict beginBoarding(const std::function<bool()>&checkpoint,vy::ledger::Boarding&receipt);
+ void syncPaidLegBack();
+ void makeContact();
+ //250 El trayecto pagado y el asalto se conducen DESDE EL CONTROLLER: el
+ // contacto se arma solo en el .55 del trayecto (señal flight_route.js); la
+ // alarma/transformación avanzan por reloj nativo; el fuego consume la
+ // dotación del gemelo pagado. Devuelve true mientras el asalto exista (sin
+ // liquidar): quien llama debe pasar `suspended=true` a stepTransit ese tick
+ // — el reloj del trayecto no avanza bajo fuego, ni siquiera en result/boarding.
+ bool sortieTick(double dt,const vy::sortie::Command&cmd);
  // Read-only dispatch for consumers of either the first or a repeat passage.
  struct Passage {std::string from,to;double elapsed,duration,fuel,jet;bool arrived;};
  bool naturalPassage()const{return bool(bodyLeg_);}
@@ -162,11 +202,11 @@ public:
    if(sys.yard&&destination==sys.yard->id){
     if(!return_->anchoredHere()){if(!crossed_||!p->stellar)throw std::runtime_error("Regional arrival requires a completed stellar crossing");auto m=regions_.find(p->stellar->star);if(m!=regions_.end()&&m->second.visits==std::numeric_limits<uint64_t>::max())throw std::runtime_error("Regional visit counter exhausted");}
     return_->beginOutbound(destination);return;}
-   auto next=prepareBody(destination);bodyLeg_.swap(next);return;
+   auto next=prepareBody(destination);bodyLeg_.swap(next);issueTicket(destination);return;
   }
   flying();auto presence=flight_->orbit();auto system=presence?catalog::originSystem(presence->systemSeed,presence->stellar):catalog::System{};
   if(system.yard&&destination==system.yard->id){auto next=YardTransit::depart(flight_,destination);transit_.swap(next);return;}
-  auto next=prepareBody(destination);bodyLeg_.swap(next);
+  auto next=prepareBody(destination);bodyLeg_.swap(next);issueTicket(destination);
  }
  bool stepTransit(double dt,bool suspended=false){if(bodyLeg_){if(!std::isfinite(dt)||dt<=0||dt>1)throw std::runtime_error("Invalid natural transit tick");if(suspended||bodyLeg_->elapsed>=YardTransit::DURATION)return false;bodyLeg_->elapsed=std::min(YardTransit::DURATION,bodyLeg_->elapsed+dt);return bodyLeg_->elapsed>=YardTransit::DURATION;}if(repeatPassage())return return_->stepOutbound(dt,suspended);travelling();return transit_->step(dt,suspended);}
  bool cancelTransit(){
@@ -269,8 +309,143 @@ inline std::unique_ptr<Journey::BodyLeg>Journey::prepareBody(const std::string&d
   paid->surface_=std::move(next->ground_);ReturnFlight::current(*paid->surface_,*paid->departure_,*paid->trajectory_);paid->syncPhysical();
   paid->surfaceActive_=true;paid->elapsed_=ReturnFlight::DURATION;leg->paid.swap(paid);
  }else{inert=parkedNative(*flight_);leg->next.swap(next);}
- validateParked(inert,presence.systemSeed,presence.body,presence.stellar);
- leg->parked.erase(destination);leg->parked[presence.body]=std::move(inert);return leg;
+validateParked(inert,presence.systemSeed,presence.body,presence.stellar);
+leg->parked.erase(destination);leg->parked[presence.body]=std::move(inert);return leg;
+}
+//248 issueTicket (flight_route.js, tag v1.8.1): leg elegible ⇒ serial+1, la
+//señal de legNoise (mulberry32 del origen>destino) decide contacto (<0.25) y
+//// formación (floor(señal·4096)%3). El Alcaudón instalado viaja en el
+//propietario suspendido (return_) o en el envío pagado (leg->paid); sin él el
+//trayecto es pacífico y no emite ticket, como upstream. El serial NUNCA se
+//reutiliza (cancelar un trayecto no lo devuelve): la misma ranura no permite
+//volver a tirar la misma ruta.
+inline void Journey::issueTicket(const std::string&destination){
+ if(!bodyLeg_)return; // defensivo: sólo se llama con un leg recién swapeado
+ const SurfaceFlight*source=return_?&return_->trajectory():flight_.get();
+ if(!source)return; // trayecto pacífico
+ auto origin=source->retainedMeta().origin;if(!origin)return;
+ bool ac=bodyLeg_->paid&&bodyLeg_->paid->resources().state().alcaudon.installed;
+ if(!ac&&return_)ac=return_->resources().state().alcaudon.installed; // mismo registro, propietario suspendido
+ auto system=catalog::originSystem(origin->systemSeed,origin->stellar);
+ auto from=system.find(origin->body),to=system.find(destination);
+ if(!ac||!from||!to||!vy::sortie::naturalBody(from->kind)||!vy::sortie::naturalBody(to->kind)||from->id==to->id)return;
+ if(flightLog_.serial==std::numeric_limits<uint32_t>::max())return; // ranura agotada: trayecto pacífico, jamás wrap
+ uint32_t serial=flightLog_.serial+1;
+ double signal=vy::sortie::legNoise(origin->systemSeed,serial,origin->body,destination);
+ fields::Ticket ticket;ticket.v=1;ticket.star=origin->stellar?fields::starId(origin->stellar->star):std::string("G00");
+ ticket.from=origin->body;ticket.to=destination;ticket.serial=serial;
+ ticket.contact=signal<0.25;ticket.formation=int(std::floor(signal*4096.0))%3;ticket.settled.clear();
+ bodyLeg_->ticket=std::move(ticket);flightLog_.serial=serial;
+}
+//248 Liquidación del trayecto (flight_route.js settleLeg/beginBoarding verbatim,
+//sin asedio): el libro (LegBook) se construye desde el estado vivo y SÓLO se
+//devuelve al propietario cuando el checkpoint INYECTADO publica true. Si
+//devuelve false o lanza, vy::ledger revierte inv/bodega/log/settled/t íntegros y
+//el propietario queda como estaba — rollback estructural por copia, como upstream.
+//El inventario/bodega del trayecto pagado viven en leg->paid->surface_ (la
+//materialización del envío); un trayecto natural no tiene bastimento AC y no
+//puede liquidar (pacífico).
+//248 El entorno del bastimento pagado NO sobrevive al roundtrip del archivo:
+// legJson sólo persiste {destination,elapsed,ticket,air} y prepareBody
+// re-stagia el gemelo copiando el propietario suspendido, mientras que
+// ReturnFlight::current() re-proyecta inventario/bodega/AC desde el Session
+// (la autoridad persistente del Session: eva/cargo/alcaudon viajan en el
+// sobre de la estación). Sin esta publicación de vuelta, el botín descargado
+// y el desgaste del AC morirían en el primer guardado posterior a liquidar.
+// Al aplicarse (y SÓLO al aplicarse) la liquidación/abordaje publicamos el
+// estado post-compromiso en AMBOS bastimentos —el suspendido (fuente de
+// re-staging al decodificar) y el gemelo (el que se hace vivo en
+// acceptArrival y persiste el Session destino)— en Session Y en su proyección
+// sobre surface_, para que decodificar y re-proyectar sean idempotentes. Un
+// checkpoint fallido NO publica nada.
+inline void Journey::syncPaidLegBack(){
+ if(!bodyLeg_||!bodyLeg_->paid||!return_)return;
+ const auto&twin=*bodyLeg_->paid->surface_;
+ const alcaudon::Record ac=bodyLeg_->paid->alcaudonMut();
+ auto syncOne=[&](ReturnFlight&r){
+  auto&exp=*r.departure_;
+  // (1) La autoridad persistida: el Session visit (se codifica en el sobre de
+  //     la estación). Sin esto, el primer guardado post-liquidación revierte
+  //     el botín al reconstruir el recibo (settledReceipt) desde el Session.
+  auto&live=const_cast<std::remove_const_t<std::remove_reference_t<decltype(exp.session().yard().state())>>&>(exp.session().yard().state());
+  live.eva=twin.inventory;live.cargo=twin.cargoHold;live.alcaudon=ac;
+  // (2) El recibo en vivo (Departure): lo lee current() y los paneles de
+  //     carga actuales; se reconstruye del Session al decodificar (1).
+  auto&receipt=const_cast<std::remove_const_t<std::remove_reference_t<decltype(exp.resources().state())>>&>(exp.resources().state());
+  receipt.eva=twin.inventory;receipt.cargo=twin.cargoHold;receipt.alcaudon=ac;
+ };
+ syncOne(*return_);syncOne(*bodyLeg_->paid);
+ ReturnFlight::current(*return_->surface_,*return_->departure_,*return_->trajectory_);
+ ReturnFlight::current(*bodyLeg_->paid->surface_,*bodyLeg_->paid->departure_,*bodyLeg_->paid->trajectory_);
+}
+inline surface::State*Journey::legExpedition(){
+ return bodyLeg_&&bodyLeg_->paid?bodyLeg_->paid->surface_.get():nullptr;
+}
+inline vy::ledger::LedgerVerdict Journey::settleLeg(const std::string&outcome,bool reduceMotion,const std::function<bool()>&checkpoint){
+ if(!bodyLeg_||!bodyLeg_->ticket||!bodyLeg_->air)return vy::ledger::LedgerVerdict::Refused;
+ auto*expedition=legExpedition();if(!expedition)return vy::ledger::LedgerVerdict::Refused;
+ vy::ledger::LegBook book;
+ book.contact=bodyLeg_->ticket->contact;book.settled=bodyLeg_->ticket->settled;book.t=bodyLeg_->elapsed;book.log=flightLog_;
+ const vy::ledger::Boarding*board=bodyLeg_->board?&*bodyLeg_->board:nullptr;
+ auto verdict=vy::ledger::settleLeg(*bodyLeg_->air,book,expedition->inventory,expedition->cargoHold,outcome,board,reduceMotion,checkpoint);
+ if(verdict!=vy::ledger::LedgerVerdict::Applied)return verdict; // libro revirtió; propietario intacto
+ syncPaidLegBack(); // botín/desgaste del gemelo quedan en el bastimento persistido
+ flightLog_=std::move(book.log);bodyLeg_->elapsed=book.t;bodyLeg_->ticket->settled=std::move(book.settled);
+ bodyLeg_->air.reset();bodyLeg_->board.reset(); // s.air=null tras liquidar (el recibo ya no hace falta)
+ return verdict;
+}
+inline vy::ledger::LedgerVerdict Journey::beginBoarding(const std::function<bool()>&checkpoint,vy::ledger::Boarding&receipt){
+ receipt=vy::ledger::Boarding{};
+ if(!bodyLeg_||!bodyLeg_->ticket||!bodyLeg_->air)return vy::ledger::LedgerVerdict::Refused;
+ auto*expedition=legExpedition();if(!expedition)return vy::ledger::LedgerVerdict::Refused;
+ vy::ledger::LegBook book;
+ book.contact=bodyLeg_->ticket->contact;book.settled=bodyLeg_->ticket->settled;book.t=bodyLeg_->elapsed;book.log=flightLog_;
+ auto verdict=vy::ledger::beginBoarding(*bodyLeg_->air,book,expedition->inventory,expedition->cargoHold,checkpoint,receipt);
+ if(verdict!=vy::ledger::LedgerVerdict::Applied)return verdict;
+ syncPaidLegBack(); // el reparto del banco queda en el bastimento persistido
+ bodyLeg_->board=receipt; // recibo {pack,hold} anotado en el leg (v=boarding)
+ return verdict;
+}
+//248 makeContact (flight_route.js): arma el asalto real en el .55 del
+//trayecto. sim=false, stock AC del bastimento pagado, formación del ticket,
+//fase alert. NO guarda (la escena de vuelo decide cuándo llamarlo).
+inline void Journey::makeContact(){
+ if(!bodyLeg_||!bodyLeg_->ticket||!bodyLeg_->ticket->contact||!bodyLeg_->ticket->settled.empty()||bodyLeg_->air)return;
+ if(!bodyLeg_->paid)return; // sin bastimento AC no hay asalto
+ auto f=vy::sortie::newSortie();
+ vy::sortie::armForFlight(f,&bodyLeg_->paid->alcaudonMut(),bodyLeg_->ticket->formation);
+ bodyLeg_->air=std::make_unique<vy::sortie::Sortie>(std::move(f));
+}
+//250 Máquina del asalto durante el trayecto pagado. Sin combate si el ticket
+//es pacífico; el .55 lo arma (la escena dispara el contacto, como upstream);
+//alert→morph→fly por reloj ALERT_SECONDS/MORPH_SECONDS; fly deriva en
+//flyTick (que en result concluye won|lost). boarding acumula age para que
+//settleLeg("boarded") llegue a su ventana. Mientras haya asalto, devuelve
+//true (la pierna se congela); sin asalto, false.
+inline bool Journey::sortieTick(double dt,const vy::sortie::Command&cmd){
+ if(!bodyLeg_)return false;
+ if(!bodyLeg_->air&&bodyLeg_->ticket&&bodyLeg_->ticket->contact&&bodyLeg_->ticket->settled.empty()
+    &&bodyLeg_->elapsed>=vy::sortie::FLIGHT_CONTACT_AT*YardTransit::DURATION){
+  makeContact(); // el .55 arma el asalto (in-memory; no guarda: igual que en la escena real).
+                 // Sin bastimento AC, makeContact rehúsa en silencio y la pierna corre.
+  if(bodyLeg_->air)return true; // el frame que ARMA sólo arma; la alarma empieza el siguiente tick
+ }
+ auto*f=bodyLeg_->air.get();
+ if(!f)return false;
+ if(!std::isfinite(dt)||dt<=0)return true; // asalto vivo: la pierna sigue congelada
+ if(f->phase=="alert"){f->age+=dt;if(f->age>=vy::sortie::ALERT_SECONDS)vy::sortie::changePhase(*f,"morph");return true;}
+ if(f->phase=="morph"){f->age+=dt;if(f->age>=vy::sortie::MORPH_SECONDS)vy::sortie::changePhase(*f,"fly");return true;}
+ if(f->phase=="boarding"){f->age+=dt;return true;} // la ventana de abordaje madura a reloj propio
+ if(f->phase!="fly")return true;                  // hold/result: nada que avanzar aquí
+ vy::sortie::flyTick(*f,bodyLeg_->paid->alcaudonMut(),dt,cmd);
+ return true;
+}
+//248 lastPort (scene_game.js: se anota al atracar en una estación): estrella
+//del puerto actual; G00 en el sistema local. Sólo caminos que stagean estación.
+inline void Journey::markDocked(){
+ if(!station_)return;
+ const SurfaceFlight&history=station_->retainedSurfaceHistory();auto meta=history.retainedMeta();auto origin=meta.origin;
+ flightLog_.lastPort=origin&&origin->stellar?fields::starId(origin->stellar->star):std::string("G00");
 }
 } // namespace vy::expedition
 
