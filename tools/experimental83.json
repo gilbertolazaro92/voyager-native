@@ -1,7 +1,0 @@
-{
-  "round": "83",
-  "version": "0.83.0",
-  "validation": "qa/validation83-i686/results.json",
-  "binary": "qa/validation83-i686/voyager83",
-  "readme": "reference/EXPERIMENTAL-083-LEEME.md"
-}

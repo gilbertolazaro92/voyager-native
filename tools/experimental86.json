@@ -1,9 +1,0 @@
-{
-  "round": "86",
-  "version": "0.86.0",
-  "validation": "qa/validation86-i686/results.json",
-  "binary": "qa/validation86-i686/voyager86",
-  "readme": "reference/EXPERIMENTAL-086-LEEME.md",
-  "manager_launcher": true,
-  "exchange_demo": true
-}

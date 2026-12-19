@@ -123,6 +123,7 @@ src_files = [p for p in ALLOWED if not allowed_file(p)]
 SANCTIONED_242 = {'drillBeam', 'robotBeam'}  # cableados 242 (plumb bed/robotBeam)
 SANCTIONED_243 = {'reentryRumble', 'portalLatch'}  # cableados 243 (reentrada descenso orbital; latch del portal ExpeditionPortal título↔expedición)
 SANCTIONED_245 = {'morphLock'}  # 245: bus.play literal sólo en el módulo morph inerte (morph_sequence.hpp); sin wiring de juego, pineado por tools/check-alcaudon245.py
+SANCTIONED_251 = {'acRay','acSeeker','acIncoming','reactorBurst','acImpact','boardApproach','boardClamp','boardTransfer','manifestSeal'}  # 251: encuentro del asalto/abordaje cableado (encounter_score.hpp + controlador), pineado por tools/check-sortie251.py
 bad_sites = []
 for e in pending:
     pid = e['id']
@@ -130,7 +131,7 @@ for e in pending:
     for p in src_files:
         t = p.read_text(errors='ignore')
         for m in pat.finditer(t):
-            if pid in SANCTIONED_242 or pid in SANCTIONED_243 or pid in SANCTIONED_245:
+            if pid in SANCTIONED_242 or pid in SANCTIONED_243 or pid in SANCTIONED_245 or pid in SANCTIONED_251:
                 continue
             bad_sites.append(f'{pid} → {p.name}')
 require(not bad_sites, f'ningún pending no-sancionado-242/243/245 tiene call-site en src ({bad_sites})')

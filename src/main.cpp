@@ -912,8 +912,8 @@ struct App {
       if(result.harvest){const auto&target=*result.harvest;const auto&loot=result.loot;
         if(loot.changed){if(target.tree){front.audio.tone(180,.12,false,.22,false,6);front.audio.tone(120,.16,false,.18,false,6);}else front.audio.tone(520,.06,true,.14,false,6);}
         syncBag();
-        if(!loot.changed)message("TALA: NECESITAS PISAR SUELO / STAND ON GROUND");
-        else if(!(loot.wood+loot.seeds+loot.fiber+loot.crystal))message("SIN BOTIN: MOCHILA LLENA / NO LOOT: BACKPACK FULL");
+        if(loot.blocked)message("SIN BOTIN: MOCHILA LLENA / NO LOOT: BACKPACK FULL");
+        else if(!loot.changed)message("TALA: NECESITAS PISAR SUELO / STAND ON GROUND");
         else message("RECOGIDO / COLLECTED: "+std::to_string(loot.wood)+" MADERA, "+std::to_string(loot.seeds)+" SEMILLAS, "+std::to_string(loot.fiber)+" FIBRA, "+std::to_string(loot.crystal)+" CRISTAL");
       }
     }else{

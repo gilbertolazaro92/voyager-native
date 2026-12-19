@@ -4,18 +4,11 @@
 #include <chrono>
 namespace vy {
 constexpr int MANUAL_SLOTS = 3, NATIVE_AUTO_SLOT = 3;
-inline int recentSlot(const std::array<int64_t, 4> &stamps) {
-  int best = -1;
-  int64_t ts = -1;
-  for (int i = 0; i < 4; i++)
-    if (stamps[i] >= 0 && stamps[i] > ts) {
-      ts = stamps[i];
-      best = i;
-    }
-  return best;
-}
-inline int64_t nextSaveStamp(int64_t now, int64_t previous) {
-  return std::max(now, previous + 1);
+// 1.8.2 · timeValue/orderValue (saves.js): un reloj futuro o inválido es un dato
+// corrupto para ordenar, no una fecha. La selección nunca lo propaga ni se deja ganar
+// por él; el registro original no se modifica.
+inline int64_t saveTimeValue(int64_t value, int64_t now) {
+  return (value >= 0 && value <= now) ? value : 0;
 }
 inline int64_t utcMilliseconds() {
   return std::chrono::duration_cast<std::chrono::milliseconds>(
@@ -29,6 +22,7 @@ struct SlotInfo {
   uint32_t seed = 12345;
   int version = 0;
   int64_t timestamp = -1;
+  int64_t saveOrder = 0;
   double x = 0, y = 0, played = 0;
   size_t changes = 0;
   std::vector<uint8_t> thumb;
@@ -97,6 +91,7 @@ struct SaveRepository {
         s.changes = r.broken.size();
         s.thumb = std::move(r.meta.thumb);
         s.timestamp = r.meta.timestamp;
+        s.saveOrder = r.meta.saveOrder;
         if (r.version == 1) {
           auto t = std::filesystem::last_write_time(path(i));
           auto system = std::chrono::system_clock::now() +
@@ -137,6 +132,7 @@ struct SaveRepository {
           s.played = r.meta.played;
           s.changes = r.broken.size();
           s.thumb = std::move(r.meta.thumb);
+          s.saveOrder = r.meta.saveOrder;
         }
       }
     } catch (const std::exception &e) {
@@ -150,21 +146,39 @@ struct SaveRepository {
     }
   }
   int newest() const {
-    std::array<int64_t, 4> stamps{};
-    for (int i = 0; i < 4; i++)
-      stamps[i] = slots[i].valid ? slots[i].timestamp : -1;
-    int best = recentSlot(stamps);
-    int64_t ts = best < 0 ? 0 : slots[best].timestamp;
-    for (int i = 0; i < 3; i++)
-      if (slots[4 + i].valid && imports[i].played > ts) {
-        best = 4 + i;
-        ts = imports[i].played;
+    // 1.8.2 «Continuar»: candidatos compatibles solamente. El ts de una importada
+    // es su reloj de escritura en este banco (played); played==0 no hereda el
+    // orden del archivo de origen. Empates completos conservan la prioridad
+    // histórica de ranura (local > automático > importada).
+    const int64_t now = utcMilliseconds();
+    int best = -1;
+    int64_t bestTs = -1, bestOrder = -1;
+    auto offer = [&](int index, int64_t rawTs, int64_t order, bool imported) {
+      int64_t ts = saveTimeValue(rawTs, now);
+      if (imported && ts == 0)
+        order = 0;
+      if (best < 0 || ts > bestTs || (ts == bestTs && order > bestOrder)) {
+        best = index;
+        bestTs = ts;
+        bestOrder = order;
       }
-    if (best < 0)
-      for (int i = 4; i < 7; i++)
-        if (slots[i].valid)
-          return i;
+    };
+    for (int i = 0; i < 4; i++)
+      if (slots[i].valid)
+        offer(i, slots[i].timestamp, slots[i].saveOrder, false);
+    for (int i = 4; i < 7; i++)
+      if (slots[i].valid)
+        offer(i, imports[i - 4].played, slots[i].saveOrder, true);
     return best;
+  }
+  // 1.8.2 · saveOrder sólo desempata escrituras en el mismo milisegundo y no
+  // hereda relojes futuros de ninguna otra partida.
+  int64_t nextOrder() const {
+    int64_t max = 0;
+    for (int i = 0; i < 7; i++)
+      if (slots[i].valid && slots[i].saveOrder > max)
+        max = slots[i].saveOrder;
+    return max < 9007199254740991ll ? max + 1 : 9007199254740991ll;
   }
   void commitImports(const std::array<BankEntry, 3> &rows, const std::string &expected) {
     if (!bankError.empty())
@@ -243,8 +257,8 @@ struct SaveRepository {
       throw std::runtime_error("Invalid autosave preserved: remove it explicitly first");
     if (slots[index].present && !automatic && !overwrite)
       throw std::runtime_error("Overwrite confirmation required");
-    int latest = newest();
-    meta.timestamp = nextSaveStamp(utcMilliseconds(), latest < 0 ? 0 : slots[latest].timestamp);
+    meta.timestamp = utcMilliseconds(); // 1.8.2: el reloj real siempre manda; un reloj futuro no se copia
+    meta.saveOrder = nextOrder();
     auto raw = serializePrototype(world, player, bag, &meta);
     if (index >= 4) {
       auto rows = imports;

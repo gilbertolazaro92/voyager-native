@@ -58,65 +58,161 @@ inline void install(const State &s, std::vector<generation::Tree> &trees,
 struct Loot {
   bool changed = false;
   int wood = 0, seeds = 0, fiber = 0, crystal = 0;
+  // 1.8.2 · changed=false también cuando la operación se rechazó por bolsa
+  // llena (antes changed=true con botín cero y el objeto igualmente retirado).
+  bool blocked = false;
 };
-// Exact original harvesting capacity semantics: the object is removed even if
-// the bag is full; tree seeds are rolled only when at least one wood unit fits.
+inline int dropItem(const std::string &drop) {
+  return drop == "fiber" ? 9 : drop == "crystal" ? 10 : -1;
+}
+// 1.8.2 · floraPlan: la flora que perdería su apoyo al excavar la celda y el
+// botín que soltaría (árboles siempre 2 de madera; plantas sólo las que
+// sueltan algo). Los índices de árbol/planta siempre se consultan antes de
+// cualquier mutación, como en la versión original.
+struct FloraPlan {
+  int x = 0, y = 0;              // celda (x envuelto)
+  std::vector<size_t> trees, plants; // índices de árbol/planta a retirar
+  std::vector<Drop> drops;       // botín conjunto de la celda
+};
+inline FloraPlan floraPlan(const World &w, std::vector<generation::Tree> &trees,
+                           std::vector<generation::Plant> &plants, int tx, int ty,
+                           FloraSpatialIndex *treeIndex = nullptr,
+                           FloraSpatialIndex *plantIndex = nullptr) {
+  if (treeIndex && plantIndex == treeIndex)
+    throw std::runtime_error("Flora indices must be distinct");
+  tx = wrapi(tx, w.cols);
+  FloraPlan plan;
+  plan.x = tx;
+  plan.y = ty;
+  // Complete both fallible queries before changing vegetation or inventory.
+  const auto *treeCandidates =
+      treeIndex ? treeIndex->tryCandidates(trees, w.width(), tx * TILE, TILE) : nullptr;
+  const auto *plantCandidates =
+      plantIndex ? plantIndex->tryCandidates(plants, w.width(), tx * TILE, TILE) : nullptr;
+  auto tree = [&](size_t i) {
+    auto &t = trees[i];
+    if (!t.cut && int(std::floor(t.x / TILE)) == tx && int(std::floor(t.y / TILE)) == ty) {
+      plan.trees.push_back(i);
+      plan.drops.push_back({8, 2});
+    }
+  };
+  if (treeCandidates)
+    for (size_t i : *treeCandidates)
+      tree(i);
+  else
+    for (size_t i = 0; i < trees.size(); ++i)
+      tree(i);
+  auto plant = [&](size_t i) {
+    auto &p = plants[i];
+    if (!p.cut && int(std::floor(p.x / TILE)) == tx && int(std::floor(p.y / TILE)) == ty) {
+      plan.plants.push_back(i);
+      int id = dropItem(p.drop);
+      if (id >= 0)
+        plan.drops.push_back({id, 1});
+    }
+  };
+  if (plantCandidates)
+    for (size_t i : *plantCandidates)
+      plant(i);
+  else
+    for (size_t i = 0; i < plants.size(); ++i)
+      plant(i);
+  return plan;
+}
+// Efectos de una flora cuyo botín ya ha sido entregado (applyFloraPlan).
+inline Loot applyFloraPlan(const FloraPlan &plan, std::vector<generation::Tree> &trees,
+                           std::vector<generation::Plant> &plants) {
+  Loot out;
+  for (size_t i : plan.trees) {
+    auto &t = trees[i];
+    if (t.cut)
+      continue;
+    t.cut = 1;
+    out.changed = true;
+    out.wood += 2;
+  }
+  for (size_t i : plan.plants) {
+    auto &p = plants[i];
+    if (p.cut)
+      continue;
+    p.cut = 1;
+    out.changed = true;
+    int id = dropItem(p.drop);
+    if (id == 9)
+      out.fiber += 1;
+    else if (id == 10)
+      out.crystal += 1;
+  }
+  return out;
+}
+// 1.8.2 · La tala es irreversible: la madera y las semillas deben caber
+// juntas. Con el saco lleno no se corta nada ni se consumen semillas.
 inline Loot chop(generation::Tree &t, Inventory &bag, bool grounded, Rng &random) {
   if (t.cut || !grounded)
     return {};
+  int wood = t.kind == "cactus" || t.kind == "seco" || t.kind == "muerto" ? 1 : 2;
+  // No consumas el azar de las semillas si ni siquiera cabe la madera.
+  if (bag.room(8) < wood) {
+    Loot out;
+    out.blocked = true;
+    return out;
+  }
+  int seeds = random.next() < .65 ? 1 + (t.blocks >= 5) : 0;
+  std::vector<Drop> drops{{8, wood}};
+  if (seeds)
+    drops.push_back({11, seeds});
+  if (!bag.addAll(drops)) {
+    Loot out;
+    out.blocked = true;
+    return out;
+  }
   Loot out;
   out.changed = true;
-  if (bag.room(8) > 0) {
-    int wood = t.kind == "cactus" || t.kind == "seco" || t.kind == "muerto" ? 1 : 2;
-    out.wood = bag.add(8, wood);
-    int seeds = random.next() < .65 ? 1 + (t.blocks >= 5) : 0;
-    out.seeds = bag.add(11, seeds);
-  }
+  out.wood = wood;
+  out.seeds = seeds;
   t.cut = 1;
   return out;
 }
+// 1.8.2 recogerPlanta · la mata sólo se retira si su botín cabe entero.
 inline Loot collect(generation::Plant &p, Inventory &bag) {
   if (p.cut || p.drop.empty())
     return {};
+  int id = dropItem(p.drop);
+  if (id < 0)
+    return {};
+  if (!bag.addAll({{id, 1}})) {
+    Loot out;
+    out.blocked = true;
+    return out;
+  }
   Loot out;
   out.changed = true;
-  if (p.drop == "fiber")
-    out.fiber = bag.add(9, 1);
-  else if (p.drop == "crystal")
-    out.crystal = bag.add(10, 1);
+  if (id == 9)
+    out.fiber = 1;
+  else
+    out.crystal = 1;
   p.cut = 1;
   return out;
 }
+// 1.8.2 · derribarSinSuelo: toda la celda se reserva como un único lote
+// (floraPlan) antes de tocar nada; si no cabe, no se retira ningún apoyo.
+// Con `prepared`/`dropsReserved` el lote (incluido el del tile) ya fue
+// reservado por el llamador y añadidas sus unidades; sólo falta retirar.
 inline Loot undermine(const World &w, std::vector<generation::Tree> &trees,
                       std::vector<generation::Plant> &plants, Inventory &bag, int tx, int ty,
-                      FloraSpatialIndex*treeIndex=nullptr,FloraSpatialIndex*plantIndex=nullptr) {
-  Loot out;
-  tx = wrapi(tx, w.cols);
-  if(treeIndex&&treeIndex==plantIndex)throw std::runtime_error("Flora indices must be distinct");
-  // Complete both fallible queries before changing vegetation or inventory.
-  const auto*treeCandidates=treeIndex?treeIndex->tryCandidates(trees,w.width(),tx*TILE,TILE):nullptr;
-  const auto*plantCandidates=plantIndex?plantIndex->tryCandidates(plants,w.width(),tx*TILE,TILE):nullptr;
-  auto tree=[&](size_t i){auto&t=trees[i];
-    if (!t.cut && int(std::floor(t.x / TILE)) == tx && int(std::floor(t.y / TILE)) == ty) {
-      t.cut = 1;
-      out.changed = true;
-      out.wood += bag.add(8, 2);
-    }
-  };
-  if(treeCandidates)for(size_t i:*treeCandidates)tree(i);
-  else for(size_t i=0;i<trees.size();++i)tree(i);
-  auto plant=[&](size_t i){auto&p=plants[i];
-    if (!p.cut && int(std::floor(p.x / TILE)) == tx && int(std::floor(p.y / TILE)) == ty) {
-      auto n = collect(p, bag);
-      if (p.drop.empty())
-        p.cut = 1;
-      out.changed = true;
-      out.fiber += n.fiber;
-      out.crystal += n.crystal;
-    }
-  };
-  if(plantCandidates)for(size_t i:*plantCandidates)plant(i);
-  else for(size_t i=0;i<plants.size();++i)plant(i);
-  return out;
+                      FloraSpatialIndex*treeIndex=nullptr,FloraSpatialIndex*plantIndex=nullptr,
+                      const FloraPlan*prepared=nullptr,bool dropsReserved=false) {
+  FloraPlan owned;
+  if (!prepared) {
+    owned = floraPlan(w, trees, plants, tx, ty, treeIndex, plantIndex);
+    prepared = &owned;
+  } else if (treeIndex || plantIndex)
+    throw std::runtime_error("Prepared flora plan needs no indices");
+  if (!dropsReserved && !bag.addAll(prepared->drops)) {
+    Loot out;
+    out.blocked = true;
+    return out;
+  }
+  return applyFloraPlan(*prepared, trees, plants);
 }
 } // namespace vy::ecology

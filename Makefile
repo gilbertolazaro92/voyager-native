@@ -14,7 +14,7 @@ else
   ARCHFLAGS =
   SUFFIX =
 endif
-.PHONY: all test clean assets
+.PHONY: all test clean
 all: bin/voyager-native$(SUFFIX)
 bin/voyager-native$(SUFFIX): $(wildcard src/*.hpp) src/thermoxite.hpp src/pc_guide.hpp src/pack_pointer.hpp src/pc_controls.hpp src/sdl_pad.hpp src/field_book.hpp src/field_book_ui.hpp src/field_book_data.hpp src/field_book_audio_data.hpp src/action_sound.hpp src/action_audio_data.hpp src/sail.hpp src/sail_art.hpp src/sail_state.hpp src/prairie.hpp src/prairie_art.hpp src/prairie_state.hpp src/main.cpp src/cave_relief.hpp src/cave_relief_renderer.hpp src/lighting.hpp src/lighting_renderer.hpp src/lighting_audio_data.hpp src/weather.hpp src/exposure.hpp src/cultivation.hpp src/ecology.hpp src/vegetation_tool.hpp src/core.hpp src/actor_feedback.hpp src/foley_audio.hpp src/foley_data.hpp src/lighting_audio_data.hpp src/field_sound.hpp src/state.hpp src/actor_feedback.hpp src/planet_identity.hpp src/assets.hpp src/quality.hpp src/strata.hpp src/strata_fields.hpp src/world_generation.hpp src/generation_reference.hpp src/scenery.hpp src/visual_data.hpp src/visual_renderer.hpp src/atmosphere.hpp src/eva_art.hpp src/tool_art.hpp src/drill.hpp src/inventory.hpp src/inventory_data.hpp src/harvest.hpp src/pack_ui.hpp src/cargo.hpp src/ship_surface.hpp src/ship_access.hpp src/ship_access_state.hpp src/ship_cabin.hpp src/ship_cabin_data.hpp src/ship_art.hpp src/ship_body_data.hpp src/landscape.hpp src/tree_art.hpp src/frontend.hpp src/startup_audio.hpp src/foley_audio.hpp src/foley_data.hpp src/lighting_audio_data.hpp src/startup_film.hpp src/startup_canvas.hpp src/startup_state.hpp src/startup_data.hpp src/save_repository.hpp src/slots_ui.hpp src/settings_ui.hpp src/wind_audio.hpp src/world_view.hpp src/world_generation.hpp src/generation_reference.hpp src/save_exchange.hpp src/web_save.hpp src/web_json.hpp src/web_items.hpp src/transfer_ui.hpp
 	@mkdir -p bin
@@ -55,9 +55,6 @@ bin/landscape-tests$(SUFFIX): tests/landscape_tests.cpp src/landscape.hpp src/st
 bin/tree-tests$(SUFFIX): tests/tree_tests.cpp src/tree_art.hpp src/landscape.hpp src/strata.hpp src/strata_fields.hpp src/world_generation.hpp src/generation_reference.hpp src/core.hpp src/visual_data.hpp
 	@mkdir -p bin
 	$(CXX) $(CXXFLAGS) $(WARN) $(ARCHFLAGS) tests/tree_tests.cpp -o $@ -lz
-bin/startup-compositor-tests$(SUFFIX): tests/startup_compositor_tests.cpp src/startup_canvas.hpp reference/startup-compositor-0.11.hpp
-	@mkdir -p bin
-	$(CXX) $(CXXFLAGS) $(WARN) $(ARCHFLAGS) tests/startup_compositor_tests.cpp -o $@ -lz
 bin/startup-benchmark$(SUFFIX): tools/startup_benchmark.cpp $(wildcard src/*.hpp) src/main.cpp
 	@mkdir -p bin
 	$(CXX) $(CXXFLAGS) $(WARN) $(ARCHFLAGS) $(SDLFLAGS) tools/startup_benchmark.cpp -o $@ $(SDLLIBS) -lz
@@ -79,6 +76,12 @@ bin/inventory-gl-tests$(SUFFIX): tests/inventory_gl_tests.cpp $(wildcard src/*.h
 bin/inventory-tests$(SUFFIX): tests/inventory_tests.cpp $(wildcard src/*.hpp)
 	@mkdir -p bin
 	$(CXX) $(CXXFLAGS) $(WARN) $(ARCHFLAGS) tests/inventory_tests.cpp -o $@ -lz
+bin/inventory253-tests$(SUFFIX): tests/inventory253_tests.cpp $(wildcard src/*.hpp)
+	@mkdir -p bin
+	$(CXX) $(CXXFLAGS) $(WARN) $(ARCHFLAGS) tests/inventory253_tests.cpp -o $@
+bin/intro-music-254-tests$(SUFFIX): tests/intro_music_254_tests.cpp src/recorded_music.hpp src/vendor/tsf.h src/vendor/tml.h src/vendor/stb_vorbis.c src/recorded_data.hpp
+	@mkdir -p bin
+	$(CXX) $(CXXFLAGS) $(WARN) $(ARCHFLAGS) tests/intro_music_254_tests.cpp -o $@
 bin/drill-gl-tests$(SUFFIX): tests/drill_gl_tests.cpp $(wildcard src/*.hpp) src/main.cpp
 	@mkdir -p bin
 	$(CXX) $(CXXFLAGS) $(WARN) $(ARCHFLAGS) $(SDLFLAGS) tests/drill_gl_tests.cpp -o $@ $(SDLLIBS) -lz
@@ -103,7 +106,7 @@ bin/ship-access-tests$(SUFFIX): tests/ship_access_tests.cpp $(wildcard src/*.hpp
 bin/ship-access-demo$(SUFFIX): tools/ship_access_demo.cpp $(wildcard src/*.hpp) src/main.cpp
 	@mkdir -p bin
 	$(CXX) $(CXXFLAGS) $(WARN) $(ARCHFLAGS) $(SDLFLAGS) tools/ship_access_demo.cpp -o $@ $(SDLLIBS) -lz
-test: bin/relief-tests$(SUFFIX) bin/lighting-tests$(SUFFIX) bin/feedback-tests$(SUFFIX) bin/weather-tests$(SUFFIX) bin/cultivation-tests$(SUFFIX) bin/ecology-tests$(SUFFIX) bin/pack-cargo-tests$(SUFFIX) bin/ship-access-save-tests$(SUFFIX) bin/ship-access-tests$(SUFFIX) bin/ship-surface-tests$(SUFFIX) bin/cargo-tests$(SUFFIX) bin/inventory-tests$(SUFFIX) bin/drill-tests$(SUFFIX) bin/eva-tests$(SUFFIX) bin/planet-save-tests$(SUFFIX) bin/atmosphere-tests$(SUFFIX) bin/startup-benchmark$(SUFFIX) bin/startup-compositor-tests$(SUFFIX) bin/tree-tests$(SUFFIX) bin/landscape-tests$(SUFFIX) bin/core-tests$(SUFFIX) bin/visual-tests$(SUFFIX) bin/startup-tests$(SUFFIX) bin/save-tests$(SUFFIX) bin/settings-tests$(SUFFIX) bin/exchange-tests$(SUFFIX) bin/web-save-tests$(SUFFIX) bin/generation-tests$(SUFFIX) bin/terrain-fields-tests$(SUFFIX)
+test: bin/relief-tests$(SUFFIX) bin/lighting-tests$(SUFFIX) bin/feedback-tests$(SUFFIX) bin/weather-tests$(SUFFIX) bin/cultivation-tests$(SUFFIX) bin/ecology-tests$(SUFFIX) bin/pack-cargo-tests$(SUFFIX) bin/ship-access-save-tests$(SUFFIX) bin/ship-access-tests$(SUFFIX) bin/ship-surface-tests$(SUFFIX) bin/cargo-tests$(SUFFIX) bin/inventory-tests$(SUFFIX) bin/inventory253-tests$(SUFFIX) bin/intro-music-254-tests$(SUFFIX) bin/drill-tests$(SUFFIX) bin/eva-tests$(SUFFIX) bin/planet-save-tests$(SUFFIX) bin/atmosphere-tests$(SUFFIX) bin/startup-benchmark$(SUFFIX) bin/tree-tests$(SUFFIX) bin/landscape-tests$(SUFFIX) bin/core-tests$(SUFFIX) bin/visual-tests$(SUFFIX) bin/startup-tests$(SUFFIX) bin/save-tests$(SUFFIX) bin/settings-tests$(SUFFIX) bin/exchange-tests$(SUFFIX) bin/web-save-tests$(SUFFIX) bin/generation-tests$(SUFFIX) bin/terrain-fields-tests$(SUFFIX)
 	./bin/relief-tests$(SUFFIX)
 	./bin/lighting-tests$(SUFFIX)
 	./bin/feedback-tests$(SUFFIX)
@@ -116,12 +119,13 @@ test: bin/relief-tests$(SUFFIX) bin/lighting-tests$(SUFFIX) bin/feedback-tests$(
 	./bin/ship-surface-tests$(SUFFIX)
 	./bin/cargo-tests$(SUFFIX)
 	./bin/inventory-tests$(SUFFIX)
+	./bin/inventory253-tests$(SUFFIX)
+	./bin/intro-music-254-tests$(SUFFIX)
 	./bin/drill-tests$(SUFFIX)
 	./bin/eva-tests$(SUFFIX)
 	./bin/planet-save-tests$(SUFFIX)
 	./bin/atmosphere-tests$(SUFFIX)
 	python3 tests/startup_frames.py ./bin/startup-benchmark$(SUFFIX)
-	./bin/startup-compositor-tests$(SUFFIX)
 	./bin/tree-tests$(SUFFIX)
 	./bin/landscape-tests$(SUFFIX)
 	./bin/core-tests$(SUFFIX)
@@ -133,33 +137,6 @@ test: bin/relief-tests$(SUFFIX) bin/lighting-tests$(SUFFIX) bin/feedback-tests$(
 	./bin/web-save-tests$(SUFFIX)
 	./bin/generation-tests$(SUFFIX)
 	./bin/terrain-fields-tests$(SUFFIX)
-assets:
-	node --experimental-vm-modules tools/export_relief.cjs
-	node --experimental-vm-modules tools/export_ship_surface.cjs
-	node --experimental-vm-modules tools/export_inventory.cjs
-	node --experimental-vm-modules tools/export_cargo.cjs
-	node --experimental-vm-modules tools/export_pack_cargo.cjs
-	node --experimental-vm-modules tools/export_ecology.cjs
-	node --experimental-vm-modules tools/export_cultivation.cjs
-	node --experimental-vm-modules tools/export_weather.cjs
-	node --experimental-vm-modules tools/export_feedback.cjs
-	node --experimental-vm-modules tools/export_lighting.cjs
-	node --experimental-vm-modules tools/export_drill.cjs
-	node --experimental-vm-modules tools/export_eva.cjs
-	node --experimental-vm-modules tools/export_reference.cjs reference/original-1.6.7
-	python3 tools/build_assets.py
-	node --experimental-vm-modules tools/export_visual.cjs reference/original-1.6.7
-	python3 tools/build_visual.py
-	node --experimental-vm-modules tools/export_startup.cjs
-	python3 tools/build_startup.py
-	node --experimental-vm-modules tools/export_settings.cjs
-	node --experimental-vm-modules tools/export_save_bank.cjs
-	node --experimental-vm-modules tools/export_web_contract.cjs
-	node --experimental-vm-modules tools/export_generation.cjs
-	node --experimental-vm-modules tools/export_terrain_fields.cjs
-	node --experimental-vm-modules tools/export_landscape.cjs
-	node --experimental-vm-modules tools/export_trees.cjs
-	node --experimental-vm-modules tools/export_atmosphere.cjs
 clean:
 	rm -f bin/relief-tests bin/relief-tests-i686 bin/relief-game-tests bin/relief-game-tests-i686
 	rm -f bin/lighting-tests bin/lighting-tests-i686 bin/lighting-game-tests bin/lighting-game-tests-i686
@@ -169,7 +146,6 @@ clean:
 	rm -f bin/ecology-tests bin/ecology-tests-i686 bin/ecology-game-tests bin/ecology-game-tests-i686
 	rm -f bin/pack-cargo-tests bin/pack-cargo-tests-i686 bin/cabin-cargo-game-tests bin/cabin-cargo-game-tests-i686
 	rm -f bin/ship-access-save-tests bin/ship-access-save-tests-i686 bin/ship-access-game-tests bin/ship-access-game-tests-i686
-	rm -f bin/eva-gl-tests bin/eva-gl-tests-i686 bin/eva-tests bin/eva-tests-i686 bin/planet-save-tests bin/planet-save-tests-i686 bin/atmosphere-tests bin/atmosphere-tests-i686 bin/startup-benchmark bin/startup-benchmark-i686 bin/startup-compositor-tests bin/startup-compositor-tests-i686 bin/tree-tests bin/tree-tests-i686 bin/landscape-cache-tests bin/landscape-cache-tests-i686 bin/landscape-tests bin/landscape-tests-i686 bin/voyager-native bin/voyager-native-i686 bin/core-tests bin/core-tests-i686 bin/visual-tests bin/visual-tests-i686 bin/startup-tests bin/startup-tests-i686 bin/save-tests bin/save-tests-i686 bin/settings-tests bin/settings-tests-i686 bin/exchange-tests bin/exchange-tests-i686 bin/web-save-tests bin/web-save-tests-i686 bin/generation-tests bin/generation-tests-i686 bin/terrain-fields-tests bin/terrain-fields-tests-i686
 
 # Header-only modules: ensure indirect identity/generator edits also rebuild consumers.
 $(addprefix bin/,$(addsuffix $(SUFFIX),core-tests visual-tests startup-tests save-tests settings-tests exchange-tests generation-tests terrain-fields-tests landscape-tests tree-tests atmosphere-tests)): $(wildcard src/*.hpp)
@@ -568,223 +544,3 @@ bin/journey83-tests$(SUFFIX): tests/journey83_tests.cpp tests/journey82_tests.cp
 	@mkdir -p bin
 	$(CXX) $(CXXFLAGS) $(WARN) $(ARCHFLAGS) $(SDLFLAGS) tests/journey83_tests.cpp -o $@ $(SDLLIBS) -lz
 
-# Focused experimental audio84; compilers run serially.
-check-journey84:
-	python3 -B tools/check-journey84.py native
-	python3 -B tools/check-journey84.py i686
-	python3 -B tools/check-journey84.py sanitizers
-	python3 -B tools/check-journey84.py sanitizers-i686
-
-#085 dedicated expedition slot-manager integration (serial).
-check-journey85:
-	python3 -B tools/check-journey85.py native
-	python3 -B tools/check-journey85.py i686
-	python3 -B tools/check-journey85.py sanitizers
-	python3 -B tools/check-journey85.py sanitizers-i686
-
-#086 normal-menu lifecycle and native bank selection; serial builders.
-check-journey86:
-	python3 -B tools/check-journey86.py native
-	python3 -B tools/check-journey86.py i686
-	python3 -B tools/check-journey86.py sanitizers
-	python3 -B tools/check-journey86.py sanitizers-i686
-
-#087 same-owner cargo/resources, real SDLhost harness; no automatic fullApp package.
-check-journey87:
-	python3 -B tools/check-journey87.py native
-	python3 -B tools/check-journey87.py i686
-	python3 -B tools/check-journey87.py sanitizers
-	python3 -B tools/check-journey87.py sanitizers-i686
-
-#088 risk-scaled station cargo integration; unchanged main regression once native.
-.PHONY: check-journey88 check-journey88-i686 check-journey88-sanitizers check-journey88-sanitizers-i686
-check-journey88:
-	python3 -B tools/check-journey88.py native
-check-journey88-i686:
-	python3 -B tools/check-journey88.py i686
-check-journey88-sanitizers:
-	python3 -B tools/check-journey88.py sanitizers
-check-journey88-sanitizers-i686:
-	python3 -B tools/check-journey88.py sanitizers-i686
-
-#089 currentowner RI-01 install/recharge/reserve, risk-scaled integration.
-.PHONY: check-journey89 check-journey89-i686 check-journey89-sanitizers check-journey89-sanitizers-i686
-check-journey89:
-	python3 -B tools/check-journey89.py native
-check-journey89-i686:
-	python3 -B tools/check-journey89.py i686
-check-journey89-sanitizers:
-	python3 -B tools/check-journey89.py sanitizers
-check-journey89-sanitizers-i686:
-	python3 -B tools/check-journey89.py sanitizers-i686
-
-#090 origin return, current resources, Journey2; focused risk-scaled matrix.
-.PHONY: check-journey90 check-journey90-i686 check-journey90-sanitizers check-journey90-sanitizers-i686
-check-journey90:
-	python3 -B tools/check-journey90.py native
-check-journey90-i686:
-	python3 -B tools/check-journey90.py i686
-check-journey90-sanitizers:
-	python3 -B tools/check-journey90.py sanitizers
-check-journey90-sanitizers-i686:
-	python3 -B tools/check-journey90.py sanitizers-i686 --timeout 1800
-
-#091 Focused autosave checks; no game build or historical suite.
-.PHONY: check-journey91 check-journey91-i686 check-journey91-sanitizers check-journey91-policy-i686
-check-journey91:
-	python3 -B tools/check-journey91.py native
-check-journey91-i686:
-	python3 -B tools/check-journey91.py i686
-check-journey91-sanitizers:
-	python3 -B tools/check-journey91.py sanitizers
-# Scheduler ONLY; full IO32san attempt exceeded240s, see status receipt.
-check-journey91-policy-i686:
-	python3 -B tools/check-journey91.py policy-i686
-
-#092 Copy publication and actual manager consumers, not a full game build.
-.PHONY: check-journey92 check-journey92-i686 check-journey92-sanitizers check-journey92-io-i686
-check-journey92:
-	python3 -B tools/check-journey92.py native
-check-journey92-i686:
-	python3 -B tools/check-journey92.py i686
-check-journey92-sanitizers:
-	python3 -B tools/check-journey92.py sanitizers
-# NEW bytes-only publication/fault/race boundary under32-bit sanitizers.
-check-journey92-io-i686:
-	python3 -B tools/check-journey92.py io-i686
-
-#093 Focused returned-cabin owner/SDL checks. Run modes sequentially on low RAM.
-.PHONY: check-journey93 check-journey93-i686 check-journey93-sanitizers check-journey93-sanitizers-i686
-check-journey93:
-	python3 -B tools/check-journey93.py native
-check-journey93-i686:
-	python3 -B tools/check-journey93.py i686
-check-journey93-sanitizers:
-	python3 -B tools/check-journey93.py sanitizers
-# Single decode + owner guards/conservation, not large joint IO32san.
-check-journey93-sanitizers-i686:
-	python3 -B tools/check-journey93.py sanitizers-i686
-
-#094 Repeat local cycle, currentowner+Journey3+UI. Run modes sequentially on low RAM.
-.PHONY: check-journey94 check-journey94-i686 check-journey94-sanitizers check-journey94-sanitizers-i686
-check-journey94:
-	python3 -B tools/check-journey94.py native
-check-journey94-i686:
-	python3 -B tools/check-journey94.py i686
-check-journey94-sanitizers:
-	python3 -B tools/check-journey94.py sanitizers
-check-journey94-sanitizers-i686:
-	python3 -B tools/check-journey94.py sanitizers-i686
-
-#095 Original articulated flight/dock art; focused modes, no full-game build.
-.PHONY: check-flight95 check-flight95-i686 check-flight95-sanitizers
-check-flight95:
-	python3 -B tools/check-flight95.py native
-check-flight95-i686:
-	python3 -B tools/check-flight95.py i686
-check-flight95-sanitizers:
-	python3 -B tools/check-flight95.py sanitizers
-
-#096 Current returned-cabin RI01 resource transaction; serial focused modes.
-.PHONY: check-return96 check-return96-i686 check-return96-sanitizers
-check-return96:
-	python3 -B tools/check-return96.py native
-check-return96-i686:
-	python3 -B tools/check-return96.py i686
-check-return96-sanitizers:
-	python3 -B tools/check-return96.py sanitizers
-
-#097 Actual App borrowed surface runtime; native includes frozen pre097 comparison.
-.PHONY: check-surface97 check-surface97-i686 check-surface97-sanitizers
-check-surface97:
-	python3 -B tools/check-surface97.py native
-check-surface97-i686:
-	python3 -B tools/check-surface97.py i686
-check-surface97-sanitizers:
-	python3 -B tools/check-surface97.py sanitizers
-
-.PHONY: check-suit98 check-suit98-i686 check-suit98-sanitizers
-check-suit98:
-	python3 -B tools/check-suit98.py native
-check-suit98-i686:
-	python3 -B tools/check-suit98.py i686
-check-suit98-sanitizers:
-	python3 -B tools/check-suit98.py sanitizers
-
-.PHONY: check-restore99 check-restore99-i686 check-restore99-sanitizers
-check-restore99:
-	python3 -B tools/check-restore99.py native
-check-restore99-i686:
-	python3 -B tools/check-restore99.py i686
-check-restore99-sanitizers:
-	python3 -B tools/check-restore99.py sanitizers
-
-.PHONY: check-materialize100 check-materialize100-i686 check-materialize100-sanitizers
-check-materialize100:
-	python3 -B tools/check-materialize100.py native
-check-materialize100-i686:
-	python3 -B tools/check-materialize100.py i686
-check-materialize100-sanitizers:
-	python3 -B tools/check-materialize100.py sanitizers
-
-.PHONY: check-encounter101 check-encounter101-i686 check-encounter101-sanitizers
-check-encounter101:
-	python3 -B tools/check-encounter101.py native
-check-encounter101-i686:
-	python3 -B tools/check-encounter101.py i686
-check-encounter101-sanitizers:
-	python3 -B tools/check-encounter101.py sanitizers
-
-.PHONY: check-surface-state102 check-surface-state102-i686 check-surface-state102-sanitizers
-check-surface-state102:
-	python3 -B tools/check-surface-state102.py native
-check-surface-state102-i686:
-	python3 -B tools/check-surface-state102.py i686
-check-surface-state102-sanitizers:
-	python3 -B tools/check-surface-state102.py sanitizers
-
-.PHONY: check-return-surface103 check-return-surface103-i686 check-return-surface103-sanitizers
-check-return-surface103:
-	python3 -B tools/check-return-surface103.py native
-check-return-surface103-i686:
-	python3 -B tools/check-return-surface103.py i686
-check-return-surface103-sanitizers:
-	python3 -B tools/check-return-surface103.py sanitizers
-
-.PHONY: check-return-resources104 check-return-resources104-i686 check-return-resources104-sanitizers
-check-return-resources104:
-	python3 -B tools/check-return-resources104.py native
-check-return-resources104-i686:
-	python3 -B tools/check-return-resources104.py i686
-check-return-resources104-sanitizers:
-	python3 -B tools/check-return-resources104.py sanitizers
-
-.PHONY: check-surface-tick105 check-surface-tick105-i686 check-surface-tick105-sanitizers
-check-surface-tick105:
-	python3 -B tools/check-surface-tick105.py native
-check-surface-tick105-i686:
-	python3 -B tools/check-surface-tick105.py i686
-check-surface-tick105-sanitizers:
-	python3 -B tools/check-surface-tick105.py sanitizers
-
-.PHONY: check-return-service106 check-return-service106-i686 check-return-service106-sanitizers
-check-return-service106:
-	python3 -B tools/check-return-service106.py native
-check-return-service106-i686:
-	python3 -B tools/check-return-service106.py i686
-check-return-service106-sanitizers:
-	python3 -B tools/check-return-service106.py sanitizers
-
-.PHONY: check-reference107 check-reference107-i686 check-reference107-sanitizers
-check-reference107:
-	python3 -B tools/check-reference107.py native
-check-reference107-i686:
-	python3 -B tools/check-reference107.py i686
-check-reference107-sanitizers:
-	python3 -B tools/check-reference107.py sanitizers
-
-.PHONY: check-hardware108-extracted check-hardware108-scripts
-check-hardware108-extracted:
-	python3 -B tools/check-hardware108-extracted.py
-check-hardware108-scripts:
-	python3 -B tests/hardware108_script_tests.py

@@ -3,6 +3,7 @@
 #include "startup_data.hpp"
 #include "wind_audio.hpp"
 #include "recorded_audio.hpp"
+#include "recorded_music.hpp"
 #include <SDL2/SDL.h>
 #include <array>
 #include <cmath>
@@ -15,6 +16,19 @@ struct IntroAudio {
   foley::Mixer world;
   double uiTime = -1, uiHz = 650;
   uint64_t uiTones = 0;
+  // 1.8.2 intro_score.js: prefer the INTRO MIDI (13 MIDI bank, voyager-gm.sf3,
+  // 1.8.1/1.8.2 semantics); on any failure the procedural 32 s score below keeps
+  // the presentation exactly where it is — the film always advances.
+  vy::music181::Engine midi;
+  bool midiAttempted = false, midiFailed = false, midiOwns = false;
+  void tryIntroMidiOpen() { // SF3 parse outside the device lock; one shot only
+    if (midiAttempted)
+      return;
+    midiAttempted = true;
+    midiFailed = !midi.open(recorded::musicDir());
+    if (!midiFailed)
+      midiFailed = !midi.hasTrack(music181::kIntro);
+  }
   void lampTone(bool on) {
     if (!device)
       return;
@@ -45,6 +59,9 @@ struct IntroAudio {
       SDL_UnlockAudioDevice(device);
     if (device)
       SDL_PauseAudioDevice(device, audible ? 0 : 1);
+  }
+  bool midiOwnsMusic() const {
+    return midiOwns && !midiFailed;
   }
   bool play(const std::string &id, double amp = 1, double pan = 0, double pitch = 1) {
     if (!device)
@@ -212,7 +229,14 @@ struct IntroAudio {
 
     constexpr double pi = 3.14159265358979323846;
     double from = double(sample) / rate;
-    if (playing)
+    if (playing && midiOwnsMusic()) {
+      for (int i = 0; i < frames; i++) {
+        float f = midi.nextFrame(); // posición del MIDI = reloj de la película
+        out[i * 2] += f;
+        out[i * 2 + 1] += f;
+      }
+    }
+    if (playing && !midiOwnsMusic())
       for (auto &n : notes) {
         double end = from + double(frames) / rate;
         if (n.beat >= end || n.beat + n.duration < from)
@@ -300,9 +324,19 @@ struct IntroAudio {
   void set(bool active, double t = 0, bool seek = false) {
     if (!device)
       return;
+    if (active && (seek || active != playing))
+      tryIntroMidiOpen();
     SDL_LockAudioDevice(device);
     if (seek || active != playing) {
       sample = uint64_t(std::max(0., t) * rate);
+      if (active && !midiFailed) {
+        midi.startAt(music181::kIntro, std::max(0., t), 1.0 / 25.0); // ~40 ms, como el lead de 0.015 s
+        midiOwns = true;
+      }
+      if (!active && midiOwns) {
+        midi.stop(0.0);
+        midiOwns = false;
+      }
       playing = active;
     }
     bool audible = active || windPosition >= 0 || world.open || world.live() || uiTime >= 0;

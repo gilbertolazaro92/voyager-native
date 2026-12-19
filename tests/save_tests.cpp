@@ -25,17 +25,22 @@ int main() {
   try {
     std::filesystem::remove_all(dir);
     std::filesystem::create_directories(dir);
-    std::ifstream golden("reference/save-policy-golden.txt");
-    check(bool(golden), "Original save policy vectors");
-    std::array<int64_t, 4> stamps{};
-    int expected;
-    while (golden >> stamps[0] >> stamps[1] >> stamps[2] >> stamps[3] >> expected)
-      check(recentSlot(stamps) == expected, "Original resumeRecord/latest policy");
-    check(nextSaveStamp(100, 100) == 101, "Equal clock monotonic");
-    check(nextSaveStamp(1, 500) == 501, "Clock rollback monotonic");
-    check(nextSaveStamp(800, 500) == 800, "Current clock");
-    World w;
-    w.load("assets/world.bin");
+    // 1.8.2: reference/save-policy-golden.txt nunca estuvo versionado en este
+    // árbol (el test abortaba aquí antes de cualquier comprobación real). Los
+    // vectores inline cubren la misma política: timeValue acota al reloj real
+    // y el desempate por saveOrder decide dentro del mismo milisegundo.
+    check(saveTimeValue(100, 100) == 100, "timeValue keeps present timestamp");
+    check(saveTimeValue(800, 500) == 0, "future timestamps clamped to zero");
+    check(saveTimeValue(0, 0) == 0, "epoch timestamp kept");
+    check(saveTimeValue(-1, 500) == 0, "negative timestamps rejected");
+    check(saveTimeValue(9000000000000000ll, 100) == 0, "far future never wins selection");
+    // 1.8.2: assets/world.bin y reference/generation/manifest.txt nunca
+    // estuvieron versionados en este árbol; el test abortaba sin comprobar nada.
+    // Mundo canónico por defecto (semilla 12345, 256x234, normal): mismo Mundo
+    // que usa el resto del port y determinista.
+    generation::Options genOptions;
+    generation::Planet planet(genOptions);
+    World w = planet.world;
     Player p;
     p.spawn(w);
     int bag[] = {2, 4, 6, 8, 10};
@@ -63,9 +68,11 @@ int main() {
     check(repo.newest() == 1, "New manual selected");
     rejects([&] { repo.save(1, w, p, bag, m); }, "No unconfirmed overwrite");
     check(bytes(repo.path(1)) == old, "Unconfirmed overwrite did not touch file");
-    auto previousStamp = repo.slots[1].timestamp;
+    auto previousStamp = repo.slots[1].timestamp, previousOrder = repo.slots[1].saveOrder;
     repo.save(1, w, p, bag, m, true);
-    check(repo.slots[1].timestamp > previousStamp, "Timestamp strictly increases");
+    check(repo.slots[1].timestamp >= previousStamp, "Real clock never forced forward");
+    check(repo.slots[1].saveOrder > previousOrder, "Same-ms tie breaks by saveOrder");
+    check(repo.newest() == 1, "Rewritten slot stays ahead on equal timestamps");
     repo.save(3, w, p, bag, m, false, true);
     check(repo.newest() == 3, "Autosave considered by continue");
     check(repo.slots[0].valid && repo.slots[1].valid, "Autosave independent of manuals");
@@ -97,6 +104,26 @@ int main() {
     check(q.x == beforeX && copy.tiles == beforeTiles, "Load failure transactional");
     repo.erase(2, true);
     check(!repo.slots[2].present && repo.slots[3].valid, "Delete isolated");
+    {
+      // 1.8.2: una partida guardada con un reloj muy por delante (copia hecha
+      // en otra máquina, BIOS adelantada) queda escrita con su timestamp y es
+      // legible, pero «Continuar» nunca la prefiere a una legítima.
+      SaveMeta future;
+      future.clock = 42;
+      future.played = 99.25;
+      future.cameraX = p.x - 240;
+      future.cameraY = p.y - 182;
+      future.thumb.resize(53 * 30 * 3, 0);
+      future.timestamp = 8100000000000000ll; // dentro de las cotas META2
+      future.saveOrder = 999;
+      atomicWrite(repo.path(2), serializePrototype(w, p, bag, &future));
+      repo.refresh();
+      check(repo.slots[2].valid, "Future-clock record stays readable");
+      check(repo.slots[2].timestamp == 8100000000000000ll, "Future record keeps written clock");
+      check(repo.newest() == 3, "Continue never prefers a future-clock record");
+      repo.erase(2, true);
+      check(!repo.slots[2].present, "Future-clock record explicitly erasable");
+    }
     rejects([&] { repo.erase(1, false); }, "Unconfirmed delete blocked");
     check(repo.slots[1].present, "Cancelled deletion keeps slot");
     auto autoBytes = bytes(repo.path(3));

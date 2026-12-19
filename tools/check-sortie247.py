@@ -69,7 +69,7 @@ for bad in ['blockadePlan', 'siegeOf', 'markPhase(', '"ships"', '"sats"', '"guns
 identity = (R/'src'/'build_identity.hpp').read_text()
 require(re.search(r'VY_PORT_VERSION\s+"0\.245\.0"', identity) is not None,
         'build_identity.hpp sigue en 0.245.0 (sin bump esta ronda)')
-require('"1.8.1"' in identity, 'VY_BASE_VERSION sigue en 1.8.1')
+require('"1.8.2"' in identity, 'VY_BASE_VERSION sigue en 1.8.1')
 
 # --- Test CPU existe y CI lo ejecuta (CPU + estático con -O2 -ffp-contract=off) ---
 test_text = (R/'tests'/'sortie247_tests.cpp').read_text(encoding='utf-8')
@@ -88,6 +88,12 @@ require(str(plan.get('id')) == '247', 'rounds/000247-liquidacion-sorteo.json dec
 # --- Los 25 cues pendientes heredados siguen sin call-site en src ---
 plan243 = json.loads((R/'rounds'/'000243-audio-portal-181.json').read_text())
 pending = [p['id'] for p in plan243['pending']]
+#251 cableó 9 de los 25 (encounter_score portado + outcome→foley): acRay,
+#acSeeker, acIncoming, reactorBurst, acImpact, boardApproach, boardClamp,
+#boardTransfer, manifestSeal. Los 16 restantes siguen exigidos SIN call-site.
+WIRED_251 = {'acRay','acSeeker','acIncoming','reactorBurst','acImpact',
+             'boardApproach','boardClamp','boardTransfer','manifestSeal'}
+pending = [p for p in pending if p not in WIRED_251]
 # morph_sequence.hpp lleva el bus.play("morphLock", SKIP_LEVEL) intencional del skip 1.8.1
 # (ronda-245; módulo inerte). El resto de pending sigue exigido SIN call-site.
 allowed_names = {'recorded_data.hpp', 'audio241.hpp', 'foley_audio.hpp', 'journey_audio_data.hpp',

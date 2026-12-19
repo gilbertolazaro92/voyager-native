@@ -20,7 +20,7 @@ class Rebuild(unittest.TestCase):
         (self.r / 'bin').mkdir()
         for target in ['i686', 'x86_64']:
             (self.r / f'bin/voyager-native-{target}').write_bytes(b'previous')
-        for script in ['recompilar.sh', 'recompilar-i686.sh']:
+        for script in ['recompilar.sh']:
             shutil.copy2(ROOT / script, self.r / script)
         self.mock = Path(self.tmp.name) / 'mocks'
         self.mock.mkdir()
@@ -56,8 +56,8 @@ out.write_bytes(data)
         for k in ['CXX_I686','CXX_X86_64','OPT_LEVEL','MISSING_LIB','BAD_ELF','FAIL_GAME','FAIL_PROBE']:
             self.env.pop(k, None)
 
-    def run_script(self, *args, code=0, wrapper=False, **env):
-        p = subprocess.run(['bash',str(self.r / ('recompilar-i686.sh' if wrapper else 'recompilar.sh')),*args],
+    def run_script(self, *args, code=0, **env):
+        p = subprocess.run(['bash',str(self.r / 'recompilar.sh'),*args],
                            env=dict(self.env,**env),text=True,capture_output=True)
         self.assertEqual(p.returncode,code,p.stdout+p.stderr)
         return p
@@ -128,9 +128,6 @@ out.write_bytes(data)
         self.run_script('--i686'); self.assertEqual(len(self.compiles()),2)
         self.assertEqual((self.r/'bin/voyager-native-x86_64').read_bytes(),b'previous')
 
-    def test_old_wrapper_is_dual(self):
-        self.run_script('--check',wrapper=True); self.assertEqual(len(self.compiles()),2)
-
     def test_launcher_prefers_new64_and_fallback(self):
         shutil.copy2(ROOT/'jugar.sh',self.r/'jugar.sh')
         u=self.mock/'uname'; u.write_text('#!/bin/sh\necho x86_64\n'); u.chmod(0o755)
@@ -143,11 +140,5 @@ out.write_bytes(data)
         (self.r/'bin/voyager-native-x86_64').unlink()
         self.assertEqual(launch(),'voyager-native')
 
-    def test_packager_includes_helpers(self):
-        import ast
-        text=(ROOT/'tools/package_experimental.py').read_text()
-        ast.parse(text)
-        self.assertIn("['recompilar.sh', 'recompilar-i686.sh', 'COMPILAR-DEBIAN13.md']",text)
-        self.assertNotIn('exec make -B -j1 ARCH=i686 all',text)
 
 if __name__=='__main__': unittest.main(verbosity=2)

@@ -1,6 +1,6 @@
 # Clave ambiental local de EVA/herramienta — Fase1 / EM250 §4.1
 
-> Contrato técnico de la implementación. Estado global y pendientes vigentes: reporte consolidado (corte216, mantenimiento documental posterior). Listas históricas de QA: Git `ronda-220:reference/APP-EVA-220.md`.
+> Contrato técnico de la implementación. Estado global y pendientes vigentes: `reference/active-version.json` y el último manifiesto de `rounds/` (la narrativa vive en el historial Git). Listas históricas de QA: Git `ronda-220:reference/APP-EVA-220.md`.
 
 ## Consumidor real y reglas conservadas
 
@@ -25,6 +25,6 @@ Cero tablas persistentes: las huellas viven en la pila. Ningún valor se seriali
 
 ## Evidencia y alcance vigente
 
-Oráculo byte a byte contra HEAD 0.219.0 (143ffdd) con namespace renombrado: `qa-external/qa220/oracles/reference220-visual-renderer.hpp`, procedencia en `oracle-provenance.json`. Runner: `tools/check-eva220.py` (focused/native; compatible con i686/san en CI). Prueba CPU: `tests/eva220_tests.cpp` (cobertura de la huella vs réplica per-píxel independiente, celda cercana vs lejana, frost húmedo vs lava sin frost, wrap de borde, umbrales de `jr` en `cy`, espejo `dir = −1`, restaurado exacto al borrar la celda). Prueba SDL/GL: `tests/eva220_sdl_tests.cpp` (GL 1.4 bajo Xvfb+Mesa en CI; cero re-subidas ante puntero vivo, re-subida sólo ante celda ambiental cercana o paint local distinto, `destroy()` fuerza re-subida, cero errores GL). Suite ejecutada en `.github/workflows/sdl-tests.yml` junto con la regresión `suit125_sdl_tests`; `eva_gl_tests` excluido por fixtures no versionados.
+Oráculo byte a byte contra HEAD 0.219.0 (143ffdd) con namespace renombrado: `qa-external/qa220/oracles/reference220-visual-renderer.hpp`, procedencia en `oracle-provenance.json`. Runner: `tools/check-eva220.py`*(retirado en la ronda-252; historial en Git)* (focused/native; compatible con i686/san en CI). Prueba CPU: `tests/eva220_tests.cpp` (cobertura de la huella vs réplica per-píxel independiente, celda cercana vs lejana, frost húmedo vs lava sin frost, wrap de borde, umbrales de `jr` en `cy`, espejo `dir = −1`, restaurado exacto al borrar la celda). Prueba SDL/GL: `tests/eva220_sdl_tests.cpp` (GL 1.4 bajo Xvfb+Mesa en CI; cero re-subidas ante puntero vivo, re-subida sólo ante celda ambiental cercana o paint local distinto, `destroy()` fuerza re-subida, cero errores GL). Suite ejecutada en `.github/workflows/sdl-tests.yml` junto con la regresión `suit125_sdl_tests`; `eva_gl_tests` excluido por fixtures no versionados.
 
 No certificado: EM250/GMA950 físico, FPS/GPU, paridad física con el App original, i686 físico, sonido/mando físicos, campaña web. Xvfb+Mesa no sustituye un ensayo en hardware. No repite cierres ni runners pre-cierre.

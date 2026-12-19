@@ -39,12 +39,12 @@ int main(){try{
  for(int n=0;n<100&&!edited;++n){auto r=surface::tool(f.tool(),{STEP,true,true,408,696,0},f.yield());edited=r.excavated;}
  ck(bool(edited)&&f.w.at(tx,ty)==0&&f.bag.count(7)==rock+1,"97 tool mines exact tile into current bag");
  auto before=f.bag.slots;for(int n=0;n<5;++n)surface::tool(f.tool(),{STEP,true,true,408,696,0},f.yield());ck(f.bag.slots==before,"97 held completion cannot duplicate mined tile");
- // Full inventory denies terrain edits and reports the actual blocked gesture.
- f.drill.reset();f.flora.reset();for(auto&s:f.bag.slots)s={6,64,false};f.w.tiles[ty*64+tx]=3;auto r=surface::tool(f.tool(),{1,true,true,408,696,0},f.yield());ck(f.w.at(tx,ty)==3&&r.backpackFull&&!r.excavated,"97 full bag keeps terrain intact");
+ // Full inventory denies terrain edits; tile-full is refused silently by the drill predicate, flora-full at the combined reservation.
+ f.drill.reset();f.flora.reset();for(auto&s:f.bag.slots)s={6,64,false};f.w.tiles[ty*64+tx]=3;auto r=surface::tool(f.tool(),{1,true,true,408,696,0},f.yield());ck(f.w.at(tx,ty)==3&&!r.excavated,"97 full bag keeps terrain intact");
  surface::tool(f.tool(),{0,false,true,0,0,0},f.yield());ck(!f.drill.stopped,"97 zero-time release is legitimate tool rearm");
- // Actual vegetation selection/collection retains remove-even-if-full semantics.
- f.w.tiles[ty*64+tx]=0;f.plants.push_back({408,704,"hongo","fiber",0,0});f.drill.reset();f.flora.reset();r={};for(int n=0;n<30&&!r.harvest;++n)r=surface::tool(f.tool(),{STEP,true,true,408,700,0},f.yield());ck(r.harvest&&r.floraOwned&&r.loot.changed&&r.loot.fiber==0&&f.plants[0].cut,"97 full bag still harvests plant without inventing loot");
- auto rng=f.random.a;f.trees.push_back({408,704,6,38,18,"cactus",0,0,0,2,0});f.forest.push_back(false);f.drill.reset();f.flora.reset();r={};for(int n=0;n<35&&!r.harvest;++n)r=surface::tool(f.tool(),{STEP,true,true,408,682,0},f.yield());ck(r.harvest&&r.harvest->tree&&r.loot.changed&&f.trees[0].cut&&f.random.a==rng,"97 full tree bag removes tree without rolling seed RNG");
+ // Actual vegetation selection/collection under 1.8.2 refuses the whole operation when it cannot fit.
+ f.w.tiles[ty*64+tx]=0;f.plants.push_back({408,704,"hongo","fiber",0,0});f.drill.reset();f.flora.reset();r={};for(int n=0;n<30&&!r.harvest;++n)r=surface::tool(f.tool(),{STEP,true,true,408,700,0},f.yield());ck(r.harvest&&r.floraOwned&&r.loot.blocked&&!r.loot.changed&&!f.plants[0].cut,"97 1.8.2 full bag refuses plant harvest, plant keeps standing");
+ auto rng=f.random.a;f.trees.push_back({408,704,6,38,18,"cactus",0,0,0,2,0});f.forest.push_back(false);f.drill.reset();f.flora.reset();r={};for(int n=0;n<35&&!r.harvest;++n)r=surface::tool(f.tool(),{STEP,true,true,408,682,0},f.yield());ck(r.harvest&&r.harvest->tree&&r.loot.blocked&&!r.loot.changed&&!f.trees[0].cut&&f.random.a==rng,"97 1.8.2 full tree bag refuses the cut, no seed RNG roll");
  f.drill.firing=f.flora.firing=true;r=surface::tool(f.tool(),{.1,true,true,408,690,0,false,false},f.yield());ck(!r.firing&&!f.drill.firing&&!f.flora.firing,"97 closed access cancels tools before edits");
  // Borrowed ice callback remains valid after its factory returns (ASan covers lifetime).
  auto breaker=surface::iceBreaker(f.w,f.water);ck(!breaker(400,704,16,650),"97 no invented ice break");

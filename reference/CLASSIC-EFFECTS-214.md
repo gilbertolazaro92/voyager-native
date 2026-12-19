@@ -1,6 +1,6 @@
 # Efectos independientes en App clásico214
 
-> Contrato técnico de la implementación indicada, conservado por sus reglas e invariantes. Estado global y pendientes vigentes: [reporte216](../ESTADO-IMPLEMENTACION-Y-CONTINUIDAD-216.md). Las listas de QA y pendientes originales se consultan en Git `ronda-216:reference/CLASSIC-EFFECTS-214.md`, no son instrucciones de ejecución sobre HEAD.
+> Contrato técnico de la implementación indicada, conservado por sus reglas e invariantes. El estado global vigente vive en `reference/active-version.json` y el último manifiesto de `rounds/`; la narrativa histórica está en el historial Git (`ronda-*`). Las listas de QA y pendientes originales se consultan en Git `ronda-216:reference/CLASSIC-EFFECTS-214.md`, no son instrucciones de ejecución sobre HEAD.
 
 ## Frontera y consumidor real
 
@@ -24,4 +24,4 @@ Guardar es inmediato y atómico mediante el escritor210. Un fallo mantiene el pe
 
 ## Evidencia y alcance vigente
 
-Evidencia histórica de esta implementación: `cierres/RONDA-214.md` y QA preservada cuando esté disponible. El contrato no sustituye los resultados ejecutados ni certifica hardware físico. No repetir cierres ni sus runners pre-cierre sobre el árbol actual. Estado acumulado hasta216 y exclusiones: reporte principal.
+Evidencia histórica de esta implementación: el cierre de ronda correspondiente y QA preservada cuando esté disponible (ver historial Git). El contrato no sustituye los resultados ejecutados ni certifica hardware físico.

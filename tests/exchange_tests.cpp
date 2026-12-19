@@ -25,8 +25,12 @@ int main() {
     std::filesystem::remove_all(root);
     std::filesystem::create_directories(root / "source");
     std::filesystem::create_directories(root / "target");
-    World world;
-    world.load("assets/world.bin");
+    // 1.8.2: assets/world.bin y reference/generation/manifest.txt nunca
+    // estuvieron versionados en este árbol; el test abortaba sin comprobar nada.
+    // Mundo canónico por defecto (semilla 12345, 256x234, normal).
+    generation::Options genOptions;
+    generation::Planet planet(genOptions);
+    World world = planet.world;
     Player player;
     player.spawn(world);
     int bag[] = {1, 2, 3, 4, 5};
@@ -157,24 +161,47 @@ int main() {
             "Corrupt bank preserved on import");
     check(readLimited(repo.bankPath(), MAX_NATIVE_BANK).empty(), "Corrupt bytes untouched");
     check(repo.slots[0].valid && repo.slots[3].valid, "Corrupt bank does not hide local/auto");
-    // Differential recent-save vectors executed by actual SaveSystem.resumeRecord.
-    std::ifstream golden("reference/import-policy-golden.txt");
-    check(bool(golden), "Original import policy vectors");
-    std::array<int64_t, 10> stamps;
-    int expected;
-    while (golden >> stamps[0] >> stamps[1] >> stamps[2] >> stamps[3] >> stamps[4] >> stamps[5] >>
-           stamps[6] >> stamps[7] >> stamps[8] >> stamps[9] >> expected) {
-      SaveRepository r;
-      for (int i = 0; i < 4; i++) {
-        r.slots[i].valid = stamps[i] >= 0;
-        r.slots[i].timestamp = stamps[i];
+    // 1.8.2: reference/import-policy-golden.txt nunca estuvo versionado en
+    // este árbol (el test abortaba aquí tras comprobar el resto). Vectores
+    // inline equivalentes con la política «Continuar» 1.8.2 (timeValue acota
+    // relojes futuros; empates completos conservan la ranura; una importada
+    // con played==0 no hereda orden del archivo de origen).
+    {
+      struct Vector {
+        std::array<int64_t, 4> locals;
+        std::array<int64_t, 3> importedPlayed;
+        std::array<int64_t, 3> importedOrder;
+        int expected;
+      };
+      const std::vector<Vector> vectors = {
+          {{-1, -1, -1, -1}, {-1, -1, -1}, {0, 0, 0}, -1}, // nada compatible
+          {{10, -1, -1, -1}, {0, 0, 0}, {0, 0, 0}, 0},    // local única
+          {{10, 50, -1, -1}, {0, 0, 0}, {0, 0, 0}, 1},    // la más reciente local
+          {{50, -1, -1, -1}, {10, 0, 0}, {9, 0, 0}, 0},   // local supera importada
+          {{-1, -1, -1, 40}, {20, 0, 0}, {0, 0, 0}, 3},   // auto local supera importada
+          {{10, -1, -1, -1}, {100, 0, 0}, {7, 0, 0}, 4},  // importada con historial real gana
+          {{10, -1, -1, -1}, {0, 0, 0}, {0, 0, 0}, 0},    // played==0 no hereda orden
+          {{8100000000000000ll, -1, -1, -1}, {-1, -1, -1}, {0, 0, 0}, 0},   // reloj futuro no gana, pero sigue siendo compatible si no hay otra
+          {{10, 20, -1, -1}, {20, 0, 0}, {5, 0, 0}, 4},   // empate con local: gana el orden
+          {{10, 20, -1, -1}, {20, 0, 0}, {0, 0, 0}, 1},   // empate y orden igual: ranura primero
+          {{10, -1, -1, -1}, {30, 20, 0}, {0, 4, 0}, 4},  // la importada con mayor historia gana
+          {{30, -1, -1, -1}, {30, 0, 0}, {0, 0, 0}, 0},   // empate con orden 0: ranura primero
+      };
+      for (const auto &v : vectors) {
+        SaveRepository r;
+        for (int i = 0; i < 4; i++) {
+          r.slots[i].valid = v.locals[i] >= 0;
+          r.slots[i].timestamp = v.locals[i];
+          r.slots[i].saveOrder = 0; // orden desconocido: ranuras comparan a igual orden
+        }
+        for (int i = 0; i < 3; i++) {
+          r.slots[4 + i].valid = v.importedPlayed[i] >= 0 || v.importedOrder[i] > 0;
+          r.slots[4 + i].timestamp = v.importedPlayed[i];
+          r.slots[4 + i].saveOrder = v.importedOrder[i];
+          r.imports[i].played = v.importedPlayed[i];
+        }
+        check(r.newest() == v.expected, "1.8.2 inline resumeRecord vector");
       }
-      for (int i = 0; i < 3; i++) {
-        r.slots[4 + i].valid = stamps[4 + i * 2] >= 0;
-        r.slots[4 + i].timestamp = stamps[4 + i * 2];
-        r.imports[i].played = stamps[5 + i * 2];
-      }
-      check(r.newest() == expected, "Original resumeRecord with imported history");
     }
     TransferUI ui;
     ui.setPath("abc");

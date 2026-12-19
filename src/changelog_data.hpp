@@ -1,9 +1,13 @@
 #pragma once
 // Ronda-244 · Visor "Novedades 1.8.x" en el menú del port.
+// Ronda-252 · Bloque 1.8.2 añadido verbatim al conmutar la base (tag v1.8.2,
+// commit 2ddc71929c8f1a81d9c3ec7465a0da4721002e5c; árbol byte-idéntico al zip
+// de Drive voyager-1.8.2-github.zip, md5 bf52d16af0244bd9770a70f029ad4d81).
 //
-// Contenido: los bloques 1.8.1 y 1.8.0 del changelog OFICIAL de la referencia
-// 1.8.1 (referencia/base181-source235/src/game/changelog.js, tag v1.8.1,
-// commit 4605987be79c2310478f4210b800c3429ff92702), verbatim en es y en.
+// Contenido: los bloques 1.8.2, 1.8.1 y 1.8.0 del changelog OFICIAL de la
+// referencia (1.8.2: referencia/base182-source252/src/game/changelog.js;
+// 1.8.1/1.8.0: referencia/base181-source235/src/game/changelog.js,
+// tag v1.8.1, commit 4605987be79c2310478f4210b800c3429ff92702), verbatim en es y en.
 // El port es PARCIAL: no se reivindica paridad con la web; el historial
 // completo (0.1.0 … 1.7.57) vive en ese fichero y no se copia aquí.
 //
@@ -25,6 +29,11 @@ struct Entry {
 };
 inline const Entry *entries(bool es) {
   static const Entry es_[] = {
+    {"1.8.2", "16 Dec 2026",
+     "Correcciones de botín, guardados y presentación",
+     {"La recolección de flora y la excavación comprueban la capacidad conjunta antes de mutar el mundo: si no caben todos los recursos, no se tala, recoge ni excava.",
+      "Continuar selecciona sólo partidas compatibles, sin que versiones futuras o inválidas oculten una válida. Los nuevos guardados no heredan relojes futuros y conservan el orden de escrituras en el mismo milisegundo.",
+      "La música de introducción usa el respaldo procedural ante fallos de carga o reproducción MIDI, manteniendo el avance de la presentación."}},
     {"1.8.1", "16 Dec 2026",
      "Audio de jugabilidad, transformación y compresión universal",
      {"146 recursos de audio licenciados (145 CC0 1.0/dominio público y 1 CC-BY 4.0 windPass): añade rayo continuo SIA (drillBeam), minado diferenciado por material, salpicaduras/daño térmico de agua y lava, salto warp y secuencia mecánica de 6 cues para la transformación Alondra <-> Alcaudón.",
@@ -37,6 +46,11 @@ inline const Entry *entries(bool es) {
       "Cargador offline endurecido con validación SHA-256 de salida, comprobación de licencias y degradación segura sin red ni errores en frío."}},
   };
   static const Entry en_[] = {
+    {"1.8.2", "16 Dec 2026",
+     "Harvest, Save and Intro Fixes",
+     {"Flora harvesting and excavation check shared capacity before mutating the world: if every resource does not fit, nothing is chopped, gathered, or excavated.",
+      "Continue only selects compatible saves, without future or invalid versions hiding a valid one. New saves do not inherit future clocks and preserve same-millisecond write ordering.",
+      "Intro music uses procedural fallback after MIDI loading or playback failures while the presentation keeps advancing."}},
     {"1.8.1", "16 Dec 2026",
      "Gameplay Audio, Morph Sequence and Universal Compression",
      {"146 licensed audio assets (145 CC0 1.0/public domain and 1 CC-BY 4.0 windPass): adds continuous SIA beam (drillBeam), per-material mining, water/lava splashes and burn, warp travel/arrival, and a 6-cue mechanical sequence for the Alondra <-> Alcaudón transformation.",
@@ -56,13 +70,13 @@ inline std::vector<std::string> lines(bool es) {
   v.reserve(40);
   v.push_back(es ? "Acerca de la referencia 1.8.x (el port es PARCIAL):"
                  : "About the 1.8.x reference (this port is PARTIAL):");
-  for (const auto &e : {entries(es)[0], entries(es)[1]}) {
+  for (const auto &e : {entries(es)[0], entries(es)[1], entries(es)[2]}) {
     v.push_back(std::string(e.version) + " · " + e.name + " · " + e.date);
     for (int i = 0; i < 3; ++i)
       v.push_back(std::string("- ") + e.changes[i]);
   }
-  v.push_back(es ? "PORT: historial completo en reference/base181-source235/src/game/changelog.js"
-                 : "PORT: full history at reference/base181-source235/src/game/changelog.js");
+  v.push_back(es ? "PORT: historial completo en reference/base182-source252/src/game/changelog.js"
+                 : "PORT: full history at reference/base182-source252/src/game/changelog.js");
   return v;
 }
 inline size_t lineCount(bool es) { return lines(es).size(); }

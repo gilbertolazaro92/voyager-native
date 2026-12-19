@@ -1,5 +1,5 @@
 #pragma once
-// Generated Unicode15.1 data, no locale/runtime library. See tools/generate-name167-unicode.py.
+// Generated Unicode15.1 data, no locale/runtime library (generator histórico generate-name167-unicode.py, retirado en la ronda-252; data intacta).
 #include <cstdint>
 namespace vy::habitat167::unicode {
 struct Map {uint32_t cp,offset,size;};

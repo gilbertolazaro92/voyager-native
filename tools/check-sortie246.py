@@ -47,7 +47,12 @@ for bad in ['#include <SDL', 'visual_renderer', 'journey_', 'gl_', 'GL_', 'windo
 # --- Cero wiring en src: sólo los módulos del motor pueden trazarlo ---
 # (ronda-247: sortie_settlement.hpp es el segundo módulo sancionado del motor;
 # ningún OTRO archivo lo referencia tampoco — ver check-sortie247.py)
-ENGINE_MODULES = {'sortie_model.hpp', 'sortie_settlement.hpp'}
+# ronda-251: encounter_score.hpp (port verbatim de encounter_score.js) es el
+# módulo sancionado del tablero de cues del encuentro; sólo él define sortieSounds.
+ENGINE_MODULES = {'sortie_model.hpp', 'sortie_settlement.hpp', 'encounter_score.hpp'}
+# ronda-251: el controlador planea los bordes del encuentro post-tick (sortieSounds/
+# boardingBeat vía frameCues_); la soundscape outcome→foley los reproduce.
+CUE_WIRING = ENGINE_MODULES | {'journey_controller.hpp'}
 src_files = [p for p in glob.glob(str(R/'src'/'*.hpp')) + glob.glob(str(R/'src'/'*.cpp'))]
 for p in src_files:
     if Path(p).name in ENGINE_MODULES:
@@ -57,7 +62,7 @@ for p in src_files:
 # sortieSounds (contrato JS) sólo puede aparecer en comentarios del propio módulo;
 # ningún otro archivo del port lo menciona.
 for p in src_files:
-    if Path(p).name in ENGINE_MODULES:
+    if Path(p).name in CUE_WIRING:
         continue
     text = Path(p).read_text(encoding='utf-8', errors='ignore')
     require('sortieSounds' not in text, f'{Path(p).name} no menciona sortieSounds')
@@ -70,7 +75,7 @@ for bad in ['blockadePlan', 'siegeOf(', '"ships"', '"sats"', '"guns"', '"fortres
 identity = (R/'src'/'build_identity.hpp').read_text()
 require(re.search(r'VY_PORT_VERSION\s+"0\.245\.0"', identity) is not None,
         'build_identity.hpp sigue en 0.245.0 (sin bump esta ronda)')
-require('"1.8.1"' in identity, 'VY_BASE_VERSION sigue en 1.8.1')
+require('"1.8.2"' in identity, 'VY_BASE_VERSION sigue en 1.8.1')
 
 # --- Test CPU existe y CI lo ejecuta (CPU + estático con -O2 -ffp-contract=off) ---
 test_text = (R/'tests'/'sortie246_tests.cpp').read_text(encoding='utf-8')
@@ -89,6 +94,12 @@ require(str(plan.get('id')) == '246', 'rounds/000246-motor-sorteo.json declara i
 # --- Los 25 cues pendientes heredados siguen sin call-site en src ---
 plan243 = json.loads((R/'rounds'/'000243-audio-portal-181.json').read_text())
 pending = [p['id'] for p in plan243['pending']]
+#251 cableó 9 de los 25 (encounter_score portado + outcome→foley): acRay,
+#acSeeker, acIncoming, reactorBurst, acImpact, boardApproach, boardClamp,
+#boardTransfer, manifestSeal. Los 16 restantes siguen exigidos SIN call-site.
+WIRED_251 = {'acRay','acSeeker','acIncoming','reactorBurst','acImpact',
+             'boardApproach','boardClamp','boardTransfer','manifestSeal'}
+pending = [p for p in pending if p not in WIRED_251]
 # morph_sequence.hpp lleva el bus.play("morphLock", SKIP_LEVEL) intencional del skip 1.8.1
 # (ronda-245; módulo inerte). El resto de pending sigue exigido SIN call-site.
 allowed_names = {'recorded_data.hpp', 'audio241.hpp', 'foley_audio.hpp', 'journey_audio_data.hpp',

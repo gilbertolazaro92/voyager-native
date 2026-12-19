@@ -32,7 +32,16 @@ static std::unique_ptr<J88>fixture129(bool tree=false,bool full=false,bool paid=
 }
 static void scene129(const fs::path&root,bool tree=false,bool full=false,bool paid=false){
  ck(fs::create_directory(root),"129 exclusive CPU scene directory");auto j=fixture129(tree,full,paid);fs::create_directory(root/"a");fs::create_directory(root/"b");Repo118 ra((root/"a").string()),rb((root/"b").string());ra.save(*j,"");rb.save(*j,"");auto a=Scene129::resume((root/"a").string()),b=Scene129::resume((root/"b").string());a->focus(true);b->focus(true);FX129 fx;
- for(int k=0;k<6;++k){auto o=step129(*a);fx.observe(*a,o);step129(*b);}auto disk=disk88(root/"a/journey.vyjourney");bool event=false;Scene129::Outcome delivered;
+ for(int k=0;k<6;++k){auto o=step129(*a);fx.observe(*a,o);step129(*b);}auto disk=disk88(root/"a/journey.vyjourney");
+ if(tree&&full){ // 1.8.2 · saco lleno: la tala se rechaza entera y el árbol queda en pie
+  auto slotsFull=a->controller().journey().evaStock().slots;
+  for(int n=0;n<40;++n){auto outcome=step129(*a,true,true);step129(*b,true,true);fx.observe(*a,outcome);ck(!bool(outcome.result.ground.cutTree),"129 full bag never reports a cut");ck(Ar88::encode(a->controller().journey())==Ar88::encode(b->controller().journey()),"129 full-bag refusal keeps archives equal");ck(disk88(root/"a/journey.vyjourney")==disk,"129 full-bag refusal writes nothing");}
+  ck(!fx.treesStarted&&!fx.treeCount,"129 full-bag refusal emits no fall or flyer");
+  ck(!a->controller().journey().surface().vegetation().nativeTrees[0].cut,"129 full-bag refusal leaves the tree standing");
+  ck(a->controller().journey().evaStock().slots==slotsFull,"129 full-bag refusal preserves stock byte for byte");
+  return;
+ }
+ bool event=false;Scene129::Outcome delivered;
  for(int n=0;n<200&&!event;++n){auto old=Ar88::encode(a->controller().journey());auto outcome=step129(*a,true,tree);step129(*b,true,tree);fx.observe(*a,outcome);auto now=Ar88::encode(a->controller().journey());ck(now==Ar88::encode(b->controller().journey()),"129 successful real tool ticks with/without FX preserve exact full state/resources/environment");ck(disk88(root/"a/journey.vyjourney")==disk,"129 particles do not checkpoint/write storage");
   event=tree?bool(outcome.result.ground.cutTree):bool(outcome.result.ground.brokenTile);if(event){delivered=outcome;ck(old!=now,"129 FX sourced only after actual authoritative edit");auto count=tree?fx.treesStarted:fx.blocksStarted;ck(count==1&&(tree?fx.treeCount>0:fx.blockCount>0),"129 actual successful tool result starts exactly one effect");fx.observe(*a,outcome);ck((tree?fx.treesStarted:fx.blocksStarted)==count,"129 repeated result delivery cannot replay event");}
  }
