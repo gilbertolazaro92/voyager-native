@@ -1,8 +1,0 @@
-{
-  "round": "85",
-  "version": "0.85.0",
-  "validation": "qa/validation85-i686/results.json",
-  "binary": "qa/validation85-i686/voyager85",
-  "readme": "reference/EXPERIMENTAL-085-LEEME.md",
-  "manager_launcher": true
-}

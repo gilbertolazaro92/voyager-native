@@ -1,6 +1,6 @@
 # Presentación211 — límites de dibujo y actualización independiente
 
-> Contrato técnico de la implementación indicada, conservado por sus reglas e invariantes. Estado global y pendientes vigentes: [reporte216](../ESTADO-IMPLEMENTACION-Y-CONTINUIDAD-216.md). Las listas de QA y pendientes originales se consultan en Git `ronda-216:reference/PRESENTATION-PACING-211.md`, no son instrucciones de ejecución sobre HEAD.
+> Contrato técnico de la implementación indicada, conservado por sus reglas e invariantes. El estado global vigente vive en `reference/active-version.json` y el último manifiesto de `rounds/`; la narrativa histórica está en el historial Git (`ronda-*`). Las listas de QA y pendientes originales se consultan en Git `ronda-216:reference/PRESENTATION-PACING-211.md`, no son instrucciones de ejecución sobre HEAD.
 
 ## Alcance1751
 Se admiten **30,45,60 y SIN LÍMITE** en ajustes de portada/App, F6 de App y pausaHost. El gestor delega al límite del Host cuando hay partida; su escritorio conserva30. `fps 0` significa sólo «sin límite de software», nunca dividir por cero ni dejar de actualizar. Config sigue siendo settings.txt, separado de Native/Journey. Predeterminado30, calidad y tres resoluciones intactos.
@@ -25,4 +25,4 @@ La pausa usaba `buttons[14]` (cruceta izquierda) como derecha y `buttons[11]` (R
 
 ## Evidencia y alcance vigente
 
-Evidencia histórica de esta implementación: `cierres/RONDA-211.md` y QA preservada cuando esté disponible. El contrato no sustituye los resultados ejecutados ni certifica hardware físico. No repetir cierres ni sus runners pre-cierre sobre el árbol actual. Estado acumulado hasta216 y exclusiones: reporte principal.
+Evidencia histórica de esta implementación: el cierre de ronda correspondiente y QA preservada cuando esté disponible (ver historial Git). El contrato no sustituye los resultados ejecutados ni certifica hardware físico.

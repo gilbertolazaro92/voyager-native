@@ -229,6 +229,15 @@ public:
    ground_.driveJet(ambient.jet,ambient.dry);
    ground_.driveDrill(ambient.drill,ambient.drillRate,ambient.drillPan); //242 1.8.1 drillBeam bed (.36, .90+.28·progreso, pan al tile)
   }
+  //251 Tablero del encuentro 1.6.7/1.8.1 (encounter_score.js → Result::sortieCues):
+  //cues del viaje pagado — combate del warp (acRay/acSeeker/acIncoming/reactorBurst/
+  //acImpact) y ventana de abordaje (boardApproach al abrir, boardClamp/boardTransfer/
+  //manifestSeal por boardingBeat). Mismo gate que los one-shots del outcome.
+  if(outcome&&outcome->result.sortieCues.size&&audible&&!v.paused&&!v.blocked&&!closing&&device_&&!mixer_.muted&&mixer_.master>0){
+   bool open=ground_.open;ground_.open=true;
+   for(size_t i=0;i<outcome->result.sortieCues.size;++i){const auto&c=outcome->result.sortieCues.items[i];ground_.play(c.id,c.gain,c.pan);}
+   ground_.open=open;
+  }
   if(outcome&&audible&&device_&&!v.paused&&!v.blocked){
    if(outcome->result.pageRead){bool open=ground_.open;ground_.open=true;auto count=ground_.starts;ground_.play("pageTurn",.64);pages_+=ground_.starts-count;ground_.open=open;}
    if(active&&outcome->result.discoveries){auto count=ground_.starts;ground_.play("logEntry",.68);logs_+=ground_.starts-count;}

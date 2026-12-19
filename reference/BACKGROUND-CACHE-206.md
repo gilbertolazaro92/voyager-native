@@ -1,6 +1,6 @@
 # Contextos de fondo206 — adaptación nativa parcial del bloque52
 
-> Contrato técnico de la implementación indicada, conservado por sus reglas e invariantes. Estado global y pendientes vigentes: [reporte216](../ESTADO-IMPLEMENTACION-Y-CONTINUIDAD-216.md). Las listas de QA y pendientes originales se consultan en Git `ronda-216:reference/BACKGROUND-CACHE-206.md`, no son instrucciones de ejecución sobre HEAD.
+> Contrato técnico de la implementación indicada, conservado por sus reglas e invariantes. El estado global vigente vive en `reference/active-version.json` y el último manifiesto de `rounds/`; la narrativa histórica está en el historial Git (`ronda-*`). Las listas de QA y pendientes originales se consultan en Git `ronda-216:reference/BACKGROUND-CACHE-206.md`, no son instrucciones de ejecución sobre HEAD.
 
 ## Producto
 `JourneyBackground` usa `JourneyBiomeContext`: elimina el Strata temporal y las asignaciones del mezclador. Misma ventana circular radio8, recorrido inclusivo, acumulación en orden de primera aparición, ordenación estable y peso final que205. Diez acumuladores locales; validación completa de IDs en consultas estáticas y contenido nuevo. `JourneyEnvironment::climate` recibe el mismo mezclador estático sin cambiar su dueño ni su campo meteorológico.
@@ -13,4 +13,4 @@ Memoria adicional de objetos CPU64:8248+504=8752bytes por fondo, sin heap en cam
 
 ## Evidencia y alcance vigente
 
-Evidencia histórica de esta implementación: `cierres/RONDA-206.md` y QA preservada cuando esté disponible. El contrato no sustituye los resultados ejecutados ni certifica hardware físico. No repetir cierres ni sus runners pre-cierre sobre el árbol actual. Estado acumulado hasta216 y exclusiones: reporte principal.
+Evidencia histórica de esta implementación: el cierre de ronda correspondiente y QA preservada cuando esté disponible (ver historial Git). El contrato no sustituye los resultados ejecutados ni certifica hardware físico.

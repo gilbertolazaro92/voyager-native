@@ -124,7 +124,7 @@ for bad in ['siegeOf', 'blockadePlan', '"F0"', 'markPhase']:
 identity = read('src/build_identity.hpp')
 require(re.search(r'VY_PORT_VERSION\s+"0\.245\.0"', identity) is not None,
         'build_identity.hpp sigue en 0.245.0 (sin bump esta ronda)')
-require('"1.8.1"' in identity, 'VY_BASE_VERSION sigue en 1.8.1')
+require('"1.8.2"' in identity, 'VY_BASE_VERSION sigue en 1.8.1')
 
 # --- Workflow: CPU + estático con -ffp-contract=off y zlib ---
 wf = read('.github/workflows/sdl-tests.yml')
@@ -140,6 +140,12 @@ require(str(plan.get('id')) == '250', 'rounds/000250-sorteo-warp.json declara id
 # --- Los 25 cues pendientes heredados siguen sin call-site en src ---
 plan243 = json.loads((R/'rounds'/'000243-audio-portal-181.json').read_text())
 pending = [p['id'] for p in plan243['pending']]
+#251 cableó 9 de los 25 (encounter_score portado + outcome→foley): acRay,
+#acSeeker, acIncoming, reactorBurst, acImpact, boardApproach, boardClamp,
+#boardTransfer, manifestSeal. Los 16 restantes siguen exigidos SIN call-site.
+WIRED_251 = {'acRay','acSeeker','acIncoming','reactorBurst','acImpact',
+             'boardApproach','boardClamp','boardTransfer','manifestSeal'}
+pending = [p for p in pending if p not in WIRED_251]
 src_files = [Path(p) for p in glob.glob(str(R/'src'/'*.hpp')) + glob.glob(str(R/'src'/'*.cpp'))]
 allowed_names = {'recorded_data.hpp', 'audio241.hpp', 'foley_audio.hpp', 'journey_audio_data.hpp',
                  'mineral_cue.hpp', 'flora_columns.hpp', 'inventory_data.hpp', 'morph_sequence.hpp'}

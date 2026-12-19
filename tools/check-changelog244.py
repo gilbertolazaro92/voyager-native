@@ -2,10 +2,12 @@
 """244: visor NOVEDADES 1.8.x en Créditos — contrato estático.
 
 Verifica que el contenido embebido en src/changelog_data.hpp corresponde
-VERBATIM (tras el saneo documentado) a los bloques 1.8.1 y 1.8.0 de
-reference/base181-source235/src/game/changelog.js (tag v1.8.1, commit
-4605987be79c2310478f4210b800c3429ff92702), en es y en; que el cableado del
-visor (enum Page::Changelog, botón NOVEDADES en Créditos, paso CI) existe;
+VERBATIM (tras el saneo documentado) a los bloques 1.8.2/1.8.1/1.8.0 de
+reference/base182-source252/src/game/changelog.js (1.8.2; tag v1.8.2, commit
+2ddc71929c8f1a81d9c3ec7465a0da4721002e5c) y
+reference/base181-source235/src/game/changelog.js (1.8.1/1.8.0; tag v1.8.1,
+commit 4605987be79c2310478f4210b800c3429ff92702), en es y en; que el cableado
+del visor (enum Page::Changelog, botón NOVEDADES en Créditos, paso CI) existe;
 y que la ronda no toca los pendientes 243.
 
 Usage: python3 tools/check-changelog244.py
@@ -15,6 +17,7 @@ import json, re, sys
 
 R = Path(__file__).resolve().parents[1]
 SANITIZE = {"↔": "<->", "−": "-", "&": "and"}
+JS_182 = R / "reference/base182-source252/src/game/changelog.js"
 JS = R / "reference/base181-source235/src/game/changelog.js"
 HPP = R / "src/changelog_data.hpp"
 
@@ -49,9 +52,10 @@ def extract(seg):
 
 print("== verbatim vs changelog.js (con saneo documentado)")
 js = JS.read_text(encoding='utf-8')
+js182 = JS_182.read_text(encoding='utf-8')
 src = HPP.read_text(encoding='utf-8')
-for ver in ('1.8.1', '1.8.0'):
-    seg = js_version_segment(js, ver)
+for ver in ('1.8.2', '1.8.1', '1.8.0'):
+    seg = js_version_segment(js182 if ver == '1.8.2' else js, ver)
     d = extract(seg)
     for key in ('name.es', 'name.en'):
         want = sanitize(d[key])
@@ -64,8 +68,8 @@ for ver in ('1.8.1', '1.8.0'):
 
 print("== ausencia de codepoints no cubiertos por la fuente 5x7")
 # tras el saneo, ningún bloque 1.8.x debe conservar ↔, − o &
-for ver in ('1.8.1', '1.8.0'):
-    seg = js_version_segment(js, ver)
+for ver in ('1.8.2', '1.8.1', '1.8.0'):
+    seg = js_version_segment(js182 if ver == '1.8.2' else js, ver)
     d = extract(seg)
     joined = sanitize(d['name.es'] + d['name.en'] + ''.join(d['es']) + ''.join(d['en']))
     for bad in ('↔', '−', '&'):
@@ -87,12 +91,12 @@ need('changelog244' in wf, 'workflow ejecuta los contratos changelog244')
 print("== ronda-243 intacta (los 25 pendientes siguen ahí)")
 p243 = json.loads((R / 'rounds/000243-audio-portal-181.json').read_text())
 need(len(p243.get('pending', [])) == 25, 'rounds/000243-audio-portal-181.json conserva 25 pendientes')
-need((R / 'cierres/RONDA-243.md').exists(), 'cierre ronda-243 presente')
+need((R / 'rounds/000243-audio-portal-181.json').exists(), 'plan ronda-243 presente (rounds/)')
 
 print("== plan ronda-244 y cierre")
 p244 = json.loads((R / 'rounds/000244-changelog-181.json').read_text())
 need(str(p244.get('id')) == '244', 'id de ronda 244')
-need((R / 'cierres/RONDA-244.md').exists(), 'cierre ronda-244 presente')
+need((R / 'rounds/000244-changelog-181.json').exists(), 'plan ronda-244 presente (rounds/)')
 need('0.242.0' in p244.get('closure', ''), 'versión sigue en 0.242.0 (sin bump)')
 readme = (R / 'README.md').read_text()
 need('ronda-244' in readme.lower() and 'NOVEDADES' in readme, 'README documenta la ronda-244')
@@ -100,4 +104,4 @@ need('ronda-244' in readme.lower() and 'NOVEDADES' in readme, 'README documenta 
 if fails:
     print(f"CHANGELOG244_STATIC_FAIL {len(fails)}")
     sys.exit(1)
-print("CHANGELOG244_STATIC_PASS blocks=4 (es/en × 1.8.1/1.8.0) verbatim_saneado")
+print("CHANGELOG244_STATIC_PASS blocks=6 (es/en × 1.8.2/1.8.1/1.8.0) verbatim_saneado")

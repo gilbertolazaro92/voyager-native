@@ -1,15 +1,18 @@
 {
-  "version": "1.8.1",
-  "source_directory": "reference/base181-source235",
+  "version": "1.8.2",
+  "source_directory": "reference/base182-source252",
   "port_source_version": "0.245.0",
-  "source_drive_id": "10z2LmotxLu-W8kuunjUP-JdCdSQnT8O2",
-  "scope": "GUIDE_1_8_1_PARTIAL_NATIVE_235_BASE_SWITCH",
-  "technical_notes": "documentacion/REPORTE-MEDIDAS-PENDIENTES-VOYAGER-EM250-0.215.0.md",
-  "guide_plan": "cierres/README.md",
-  "code_baseline_commit": "a4fb3cfc8b82ad2413aa914bde08221f2beed7bd",
-  "code_baseline_tag": "ronda-216",
-  "documentation_edition": "216-medidas-em250-2",
-  "current_priority": "ronda-238 (release v0.238.0): viaje pantalla completa auto-conducido (ddc/xdc) — tránsito/llegada avanzan solos, sin menú EXPERIMENTAL ni panel en esas fases; llegada auto-aceptada; base 1.8.1 conservada. Ronda-235 (base 1.8.1): puntas conmutadas (VY_BASE_VERSION, snapshot curado base181-source235, manifiesto BASE-181-DELTA-235.json; texts.js idéntico byte a byte a 1.7.57; save format sin cambios). Contenido de 1.8.1 (audio CC0/CC-BY, 13 MIDI, compresión voyager.xdc≈2,76 MiB) NO implementado en el port: requiere ronda propia y orden del usuario. Release/tag/merge sólo con orden expresa.",
+  "source_drive_id": "1JCPyF3AB6XLCqB8Mguc0Y_ny2O2mtSTw",
+  "source_drive_name": "voyager-1.8.2-github.zip",
+  "source_drive_md5": "bf52d16af0244bd9770a70f029ad4d81",
+  "source_drive_bytes": 16593804,
+  "source_tree_ref": "refs/tags/v1.8.2",
+  "source_tree_commit": "2ddc71929c8f1a81d9c3ec7465a0da4721002e5c",
+  "source_tree_note": "El árbol del zip de Drive se verificó byte a byte idéntico al tag público v1.8.2 (codeload); sin diferencias. Los SHA-256 del manifiesto se computaron sobre ese árbol.",
+  "scope": "BASE_1_8_2_SWITCH_252",
+  "delta_manifest": "reference/BASE-182-DELTA-252.json",
+  "guide_plan": "rounds/ (manifiestos JSON por ronda); el historial narrativo hasta la ronda-244 vive en el historial Git (cierres/ se retiró en la ronda-252)",
+  "current_priority": "Ronda-252 (base 1.8.2): conmutadas las puntas de versión (VY_BASE_VERSION, snapshot curado base182-source252, manifiesto BASE-182-DELTA-252.json; texts.js idéntico byte a byte a 1.8.1; formato de guardado sin cambios) y añadido el bloque 1.8.2 al visor «Novedades» (changelog_data.hpp). Contenido de 1.8.2 (botín atómico, guardados/Continuar y música procedural de respaldo en la intro) NO incorporado aún: requiere ronda propia y orden del usuario. Release/tag/merge sólo con orden expresa.",
   "resolutions": [
     {
       "id": 3,
@@ -40,23 +43,8 @@
   "deferred": [
     "fortress planets",
     "waves",
-    "F0 and associated systems"
+    "F0 and associated systems",
+    "contenido de la referencia 1.8.2 (botín atómico, guardados/Continuar, intro MIDI fallback) — requiere ronda propia y orden del usuario"
   ],
-  "em250_report": {
-    "path": "documentacion/REPORTE-MEDIDAS-PENDIENTES-VOYAGER-EM250-0.215.0.md",
-    "source_version_covered": "0.215.0",
-    "reviewed_against_code": "0.216.0",
-    "original_input_sha256": "64023863162eb888b1998d64ec14db6634c96252f5646d65e9f94f7b15157165",
-    "annotated_sha256": "370002f5daf6a8dd1f6701b357b2137c9ce8ea2c52be326042739808359d3e8c",
-    "original_text_preserved_between_added_annotations": true,
-    "annotation_count": 19,
-    "new_p0_p1_optimizations_completed": false,
-    "implementation_requested_by_this_maintenance": false
-  },
-  "historical_metadata": "Git:ronda-238:reference/active-version.json",
-  "source_drive_name": "voyager-1.8.1-github.zip",
-  "source_drive_md5": "696e74988ef65dab0ef54574e01e2142",
-  "source_drive_bytes": 16585983,
-  "source_tree_ref": "refs/tags/v1.8.1",
-  "source_tree_commit": "4605987be79c2310478f4210b800c3429ff92702"
+  "historical_metadata": "Git:ronda-252:reference/active-version.json"
 }

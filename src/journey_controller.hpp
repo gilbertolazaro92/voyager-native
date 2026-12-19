@@ -1,6 +1,7 @@
 #pragma once
 #include "journey_repository.hpp"
 #include "journey_input.hpp"
+#include "encounter_score.hpp" //251 Tablero de cues del encuentro (encounter_score.js): hoja CPU pura
 #include "journey_ground_view.hpp"
 #include "journey_uproot_feedback.hpp"
 
@@ -43,12 +44,19 @@ public:
   Code code=Code::NoEffect;bool published=false,durable=false,recovered=false,pageRead=false;int discoveries=0;
   bool vendKit=false,toolSwitched=false,habitatFound=false; //241 Aditivo (audio): acción aplicada discriminada.
   std::string message;int amount=0;supply::MillResult mill;
+  //251 Aditivo (audio): cues del encuentro 1.6.7/1.8.1 (encounter_score.js) del
+  //viaje pagado — literal-cues (acRay/acSeeker/acIncoming/reactorBurst/acImpact,
+  //boardApproach/boardClamp/boardTransfer/manifestSeal). Nunca serializado.
+  vy::sortie::CueList sortieCues;
  };
  struct View {
   Journey::Phase phase;bool dirty,blocked,focused,paused,armed;
   Durability durability;uint64_t generation,lastCommand;
  };
 private:
+ //251 Buffer por-frame del tablero del encuentro; se vuelca a Result::sortieCues
+ //en el retorno único de frame(). Reutilizado, sin heap por frame.
+ vy::sortie::CueList frameCues_{};
  Durability durability_=Durability::Unknown;
  explicit JourneyController(const std::string&directory):repository_(directory){}
  // Written already owns both strings before rename. Move/swap only afterwards;
@@ -181,6 +189,7 @@ public:
   }catch(...){blocked_=true;throw;}
  }
  Result frame(const JourneyInput::Frame&frame){
+  frameCues_ = vy::sortie::CueList{}; //251 los cues obsoletos nunca cruzan un frame
   // Validate framing even when blocked; sample may update only ephemeral input.
   auto sample=input_.sample(frame);
   if(blocked_)return status(Code::Refused,"Storage recovery required before gameplay");
@@ -241,13 +250,24 @@ public:
    //(x/y + primary=láser, contexto=misil) y el reloj del trayecto se congela
    //mientras el asalto no esté liquidado (settleLeg/beginBoarding reanudan).
    const vy::sortie::Command cmd{sample.x,sample.y,sample.a,sample.b};
+   //251 Audio del encuentro (encounter_score.js verbatim): snapshot pre-tick y
+   //plan post-tick. Sin asalto no hay cues (las piernas pacíficas van mudas,
+   //como 1.6.7: sortieSounds sólo corre en fase fly).
+   const auto*airBefore=live_->legAir();
+   const vy::sortie::Capture pre=airBefore?vy::sortie::sortieCapture(*airBefore):vy::sortie::Capture{};
    const bool sortie=live_->sortieTick(sample.dt,cmd);
    live_->stepTransit(sample.dt,/*suspended=*/sortie);
-   if(!sortie&&live_->phase()==Journey::Phase::Arrival){input_.fence();return status(Code::NeedsCheckpoint);}
+   if(airBefore){
+    if(const auto*after=live_->legAir()){
+     if(pre.fly)vy::sortie::sortieSounds(frameCues_,*after,pre,sample.dt);
+     else if(pre.boarding)vy::sortie::boardingBeat(frameCues_,pre.age,after->age,vy::ledger::boardTime(/*reduceMotion=*/false));
+    }
+   }
+   if(!sortie&&live_->phase()==Journey::Phase::Arrival){input_.fence();auto r=status(Code::NeedsCheckpoint);r.sortieCues=frameCues_;frameCues_=vy::sortie::CueList{};return r;} //251 no perder los bordes del último tick
   }else{
    Result r;r.code=Code::Applied;r.message=live_->stepStation(sample.dt,sample.x,sample.a,sample.b);return r;
   }
-  Result result;result.code=Code::Applied;if(!seleneSeen&&live_->surfaceActive()&&live_->surface().selene()&&live_->surface().selene()->seen)result.selene={selene201::Event::Found,input_.generation(),++feedbackStep_};if(!beaconSaid&&live_->surfaceActive()&&live_->surface().beacon()&&live_->surface().beacon()->site.said)result.beacon={beacon199::Event::Snow,input_.generation(),++feedbackStep_};return result;
+  Result result;result.code=Code::Applied;if(!seleneSeen&&live_->surfaceActive()&&live_->surface().selene()&&live_->surface().selene()->seen)result.selene={selene201::Event::Found,input_.generation(),++feedbackStep_};if(!beaconSaid&&live_->surfaceActive()&&live_->surface().beacon()&&live_->surface().beacon()->site.said)result.beacon={beacon199::Event::Snow,input_.generation(),++feedbackStep_};result.sortieCues=frameCues_;frameCues_=vy::sortie::CueList{};return result;
  }
  Result execute(const Command&c,Fault fault=Fault::None){
   // Bounded, typed UI payload. No arbitrary JSON/resources/path/token imports.
@@ -398,7 +418,12 @@ public:
       ? JourneyTransaction::settleLegInto(live_,repository_,token_,c.id,/*reduceMotion=*/false,fault)
       : JourneyTransaction::beginBoardingInto(live_,repository_,token_,fault);
     if(!written.published){Result r;r.code=Code::Refused;r.message=std::move(written.warning);return r;}
-    return published(std::move(written));
+    auto applied=published(std::move(written));
+    if(c.action==Action::BeginBoarding){ //251 flight_route.js: checkpoint ok ⇒ approach (boardTime>1) o clamp (fast)
+     const double bt=vy::ledger::boardTime(/*reduceMotion=*/false);
+     if(bt>1.0)applied.sortieCues.play("boardApproach",0.66,0.46);else applied.sortieCues.play("boardClamp",0.49,0.0);
+    }
+    return applied;
    }catch(...){blocked_=true;throw;}
   }
   if(boundary(c.action)&&live_->modal()=="systems")return status(Code::Refused,"Close systems before changing station phase");

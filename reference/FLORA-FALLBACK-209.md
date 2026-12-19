@@ -1,6 +1,6 @@
 # Fallback exacto del índice opcional209
 
-> Contrato técnico de la implementación indicada, conservado por sus reglas e invariantes. Estado global y pendientes vigentes: [reporte216](../ESTADO-IMPLEMENTACION-Y-CONTINUIDAD-216.md). Las listas de QA y pendientes originales se consultan en Git `ronda-216:reference/FLORA-FALLBACK-209.md`, no son instrucciones de ejecución sobre HEAD.
+> Contrato técnico de la implementación indicada, conservado por sus reglas e invariantes. El estado global vigente vive en `reference/active-version.json` y el último manifiesto de `rounds/`; la narrativa histórica está en el historial Git (`ronda-*`). Las listas de QA y pendientes originales se consultan en Git `ronda-216:reference/FLORA-FALLBACK-209.md`, no son instrucciones de ejecución sobre HEAD.
 
 ## Hallazgo de integración y corrección
 Revisión posterior207/208: surface::tool excava el tile antes de llamar aecology::undermine. Preparar las dos consultas del índice antes de cortar árboles/premiar evita una mutación parcial dentro deundermine, pero NO hace rollback del terreno ya excavado por el llamador. Un bad_alloc nuevo enelíndice no debe interrumpir el trabajo original después decortar terreno. No se reescriben cierres207/208 paraocultar ese límite.
@@ -13,4 +13,4 @@ Stats añaden fallbacks yreflejan candidatos=total dela colección actual durant
 
 ## Evidencia y alcance vigente
 
-Evidencia histórica de esta implementación: `cierres/RONDA-209.md` y QA preservada cuando esté disponible. El contrato no sustituye los resultados ejecutados ni certifica hardware físico. No repetir cierres ni sus runners pre-cierre sobre el árbol actual. Estado acumulado hasta216 y exclusiones: reporte principal.
+Evidencia histórica de esta implementación: el cierre de ronda correspondiente y QA preservada cuando esté disponible (ver historial Git). El contrato no sustituye los resultados ejecutados ni certifica hardware físico.

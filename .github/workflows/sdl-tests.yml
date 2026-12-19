@@ -199,7 +199,7 @@ jobs:
             echo "::error file=tools/check-audio243.py,title=audio243 falló::$(tail -c 1500 /tmp/audio243.log | tr '\n' ' ' | tr '%' '_')"
             exit $code
           fi
-      # Ronda-244: visor NOVEDADES 1.8.x (contenido verbatim 1.8.1/1.8.0 desde
+      # Ronda-244: visor NOVEDADES 1.8.x (contenido verbatim 1.8.2/1.8.1/1.8.0 desde
       # changelog.js, saneado documentado). CPU puro; sin SDL/GL, sin ejecución del juego.
       - name: Run changelog244 CPU contracts (round-244)
         run: |
@@ -325,6 +325,27 @@ jobs:
           cat /tmp/sortie250.log
           if [ $code -ne 0 ]; then
             echo "::error file=tools/check-sortie250.py,title=sortie250 falló::$(tail -c 1500 /tmp/sortie250.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+      # Ronda-251: audio del asalto/abordaje — port verbatim de
+      # encounter_score.js (sortieSounds/boardingBeat): los bordes del
+      # encuentro se platean en Result::sortieCues desde el controlador y
+      # JourneyAudio los reproduce bajo el gate audible. 9 de los 25 cues
+      # heredados cableados (acRay/acSeeker/acIncoming/reactorBurst/acImpact/
+      # boardApproach/boardClamp/boardTransfer/manifestSeal); 16 restantes.
+      - name: Run sortie251 CPU contracts (round-251)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/sortie251_tests.cpp -o /tmp/sortie251_tests -lz
+          /tmp/sortie251_tests
+      - name: Run sortie251 static contracts (round-251)
+        run: |
+          set +e
+          python3 tools/check-sortie251.py >/tmp/sortie251.log 2>&1
+          code=$?
+          cat /tmp/sortie251.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-sortie251.py,title=sortie251 falló::$(tail -c 1500 /tmp/sortie251.log | tr '\n' ' ' | tr '%' '_')"
             exit $code
           fi
       - name: Run portal243_sdl_tests (round-243, portal título↔expedición)

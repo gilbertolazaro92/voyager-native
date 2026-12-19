@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
-"""239→240: licencia y atribución del audio 1.8.1 en el port.
+"""239→240: licencia y atribución del audio 1.8.x en el port.
 
-La ronda-240 (AUDIO 1.8.1) incorpora los assets de audio del tag público v1.8.1
-(commit 4605987be79c2310478f4210b800c3429ff92702): 146 clips (120 cues + 5 camas +
-21 tonos), 13 MIDI y voyager-gm.sf3 (FluidR3 GM MIT, trim). Las atribuciones
+La ronda-240 (AUDIO 1.8.1) incorpora los assets de audio de la referencia
+(146 clips (120 cues + 5 camas +
+21 tonos), 13 MIDI y voyager-gm.sf3 (FluidR3 GM MIT, trim)), byte-idénticos entre
+v1.8.1 y v1.8.2; la ronda-252 conmuta la base a v1.8.2 (commit
+2ddc71929c8f1a81d9c3ec7465a0da4721002e5c) y este checker verifica los hashes
+contra el snapshot base182-source252. Las atribuciones
 obligatorias (windPass CC-BY 4.0 / JC Sounds; FluidR3 GM MIT / Frank Wen;
 dependencias nativas TinySoundFont MIT, TinyMidiLoader Zlib, stb_vorbis dominio
 público, minimp3 MIT) viajan en la distribución.
 
 Contratos comprobados (focused): presencia y hash exacto de LICENSE (raíz y snapshot
-base181), verbatim de reference/base181-source235/docs/AUDIO-CREDITS.md, atribución
+base182), verbatim de reference/base182-source252/docs/AUDIO-CREDITS.md, atribución
 windPass (CC-BY 4.0, JC Sounds) tanto en el snapshot como en assets/audio/AUDIO-CREDITS.md
 (la copia que viaja en el tarball), manifest.json con 146 recursos, y sección
 «Licencias» del README afirmando que el audio SÍ está incluido desde la ronda-240.
@@ -17,7 +20,7 @@ No ejecuta el juego; el motor se verifica en CI (build SDL/GL) y headless local.
 
 Modos: focused (todos los contratos) y native (alias de focused).
 Checker superseded por la ronda-240; el histórico de la ronda-239 se conserva en
-rounds/000239-license-attribution.json y cierres/RONDA-239.md.
+rounds/000239-license-attribution.json.
 """
 from pathlib import Path
 import hashlib,json,subprocess,sys
@@ -52,12 +55,12 @@ def require(cond,msg):
  assert cond,msg
  print('ok:',msg)
 lic=R/'LICENSE'
-lic_snap=R/'reference/base181-source235/LICENSE'
-credits=R/'reference/base181-source235/docs/AUDIO-CREDITS.md'
+lic_snap=R/'reference/base182-source252/LICENSE'
+credits=R/'reference/base182-source252/docs/AUDIO-CREDITS.md'
 readme=(R/'README.md').read_text()
 require(lic.is_file(),'LICENSE presente en la raíz')
-require(sha(lic)==LICENSE_SHA,'LICENSE byte-idéntica al tag v1.8.1 (72d0a854…)')
-require(lic_snap.is_file() and sha(lic_snap)==LICENSE_SHA,'snapshot base181-source235/LICENSE byte-idéntica')
+require(sha(lic)==LICENSE_SHA,'LICENSE byte-idéntica al tag v1.8.2 (72d0a854…)')
+require(lic_snap.is_file() and sha(lic_snap)==LICENSE_SHA,'snapshot base182-source252/LICENSE byte-idéntica')
 require('MIT License' in lic.read_text() and 'Third-party assets' in lic.read_text(),
         'LICENSE es la MIT del tag (con nota de assets de terceros)')
 require(credits.is_file() and sha(credits)==CREDITS_SHA,'docs/AUDIO-CREDITS.md verbatim del tag (6fc00de2…)')

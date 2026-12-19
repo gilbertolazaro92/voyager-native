@@ -16,7 +16,6 @@ bash recompilar.sh --i686
 bash recompilar.sh --x86_64
 ```
 
-`recompilar-i686.sh` conserva por compatibilidad el mismo comportamiento: ambos destinos por defecto. Invocar con bash no requiere chmod.
 
 Salidas: `bin/voyager-native-i686` y `bin/voyager-native-x86_64`. i686 usa `-m32 -march=i686 -mtune=atom -msse2 -mfpmath=sse`;64bits es x86-64 genérico, sin `-march=native`. No cambiar aO3/native automáticamente como presunta optimización.
 

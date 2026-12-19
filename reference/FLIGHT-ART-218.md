@@ -1,6 +1,6 @@
 # Claves fijas y sin copia 218 — Fase1 / EM250 §4.3 y §6.1
 
-> Contrato técnico de la implementación indicada. Estado global y pendientes vigentes: reporte consolidado (corte216 hasta el mantenimiento documental posterior). Las listas de QA y pendientes originales se consultan en Git `ronda-218:reference/FLIGHT-ART-218.md`; no son instrucciones de ejecución sobre HEAD.
+> Contrato técnico de la implementación indicada. Estado global y pendientes vigentes: `reference/active-version.json` y el último manifiesto de `rounds/` (la narrativa vive en el historial Git). Las listas de QA y pendientes originales se consultan en Git `ronda-218:reference/FLIGHT-ART-218.md`; no son instrucciones de ejecución sobre HEAD.
 
 ## Consumidores reales y reglas conservadas
 
@@ -16,6 +16,6 @@
 
 ## Evidencia y alcance vigente
 
-Oráculo byte a byte contra HEAD 0.217.0 con namespaces renombrados: `qa-external/qa218/oracles/reference218-flight.hpp` y `reference218-visual.hpp`, procedencia en `oracle-provenance.json`. Runner: `tools/check-flight218.py`. Prueba: `tests/flight218_tests.cpp` (400 fuzz + dirigidos + contadores + bench opcional). Regresión de arte: `tests/flight_art95_tests.cpp` (corpus original 1.6.11) sigue PASS, valores idénticos a la ronda anterior.
+Oráculo byte a byte contra HEAD 0.217.0 con namespaces renombrados: `qa-external/qa218/oracles/reference218-flight.hpp` y `reference218-visual.hpp`, procedencia en `oracle-provenance.json`. Runner: `tools/check-flight218.py`*(retirado en la ronda-252; historial en Git)*. Prueba: `tests/flight218_tests.cpp` (400 fuzz + dirigidos + contadores + bench opcional). Regresión de arte: `tests/flight_art95_tests.cpp` (corpus original 1.6.11) sigue PASS, valores idénticos a la ronda anterior.
 
 No certificado en esta ronda: EM250/GMA950 físico, FPS/GPU, SDL/GL ni paridad visual, i686 si el host no lo permite, Mesa como rendimiento, audio/mando físicos ni campaña Web. No repite cierres ni runners pre-cierre.
