@@ -248,6 +248,7 @@ struct SaveMeta {
   std::optional<heat::Record> heat; // v16 overlay; missing in1-15 is never seeded.
   std::optional<book::Record> book; // v15; earlier native records seed current stocks as read.
   int64_t timestamp = 0;
+  int64_t saveOrder = 0; // 1.8.2 · sólo desempata escrituras en el mismo milisegundo; no sustituye al reloj
   double clock = 0, played = 0, cameraX = 0, cameraY = 0;
   std::vector<uint8_t> thumb; // 53 x 30 RGB; no external sidecar or executable data
 };
@@ -657,7 +658,17 @@ inline SaveRecord parsePrototype(const std::string &raw, const std::optional<vy:
         !std::isfinite(m.cameraX) || !std::isfinite(m.cameraY) || std::abs(m.cameraX) > 1e9 ||
         std::abs(m.cameraY) > 1e9)
       throw std::runtime_error("Invalid save metadata");
-    if (!(in >> tag >> tw >> th >> hex) || tag != "THUMB" ||
+    if (!(in >> tag))
+      throw std::runtime_error("Missing thumbnail");
+    if (tag == "ORDER2") {
+      if (!(in >> m.saveOrder))
+        throw std::runtime_error("Invalid save order");
+      if (m.saveOrder < 0 || m.saveOrder > 9007199254740991ll)
+        m.saveOrder = 0; // 1.8.2: un orden torcido nunca invalida la partida
+      if (!(in >> tag))
+        throw std::runtime_error("Missing thumbnail");
+    }
+    if (tag != "THUMB" || !(in >> tw >> th >> hex) ||
         !((tw == 53 && th == 30 && hex.size() == 53 * 30 * 6) ||
           (tw == 0 && th == 0 && hex == "-")))
       throw std::runtime_error("Invalid thumbnail");
@@ -982,6 +993,8 @@ inline std::string serializePrototype(const World &w, const Player &p, const int
     if(m.probes)probes::write(out,*m.probes);
     out << "META2 " << m.timestamp << ' ' << m.clock << ' ' << m.played << ' ' << m.cameraX << ' '
         << m.cameraY << '\n';
+    if (m.saveOrder != 0)
+      out << "ORDER2 " << m.saveOrder << '\n';
     if (m.thumb.empty())
       out << "THUMB 0 0 -\n";
     else {

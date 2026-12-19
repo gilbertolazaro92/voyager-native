@@ -9,10 +9,10 @@
   "source_tree_ref": "refs/tags/v1.8.2",
   "source_tree_commit": "2ddc71929c8f1a81d9c3ec7465a0da4721002e5c",
   "source_tree_note": "El árbol del zip de Drive se verificó byte a byte idéntico al tag público v1.8.2 (codeload); sin diferencias. Los SHA-256 del manifiesto se computaron sobre ese árbol.",
-  "scope": "BASE_1_8_2_SWITCH_252",
+  "scope": "A182_CONTINUE_INTRO_254",
   "delta_manifest": "reference/BASE-182-DELTA-252.json",
   "guide_plan": "rounds/ (manifiestos JSON por ronda); el historial narrativo hasta la ronda-244 vive en el historial Git (cierres/ se retiró en la ronda-252)",
-  "current_priority": "Ronda-252 (base 1.8.2): conmutadas las puntas de versión (VY_BASE_VERSION, snapshot curado base182-source252, manifiesto BASE-182-DELTA-252.json; texts.js idéntico byte a byte a 1.8.1; formato de guardado sin cambios) y añadido el bloque 1.8.2 al visor «Novedades» (changelog_data.hpp). Contenido de 1.8.2 (botín atómico, guardados/Continuar y música procedural de respaldo en la intro) NO incorporado aún: requiere ronda propia y orden del usuario. Release/tag/merge sólo con orden expresa.",
+  "current_priority": "Ronda-254 (1.8.2 guardados «Continuar» + intro MIDI procedural, orden del usuario; cierra el contenido funcional de 1.8.2 incorporado al port, excluido fortalecimiento/asedio): incorporado a 0.245.0 — saveTimeValue (reloj futuro acotado en la selección, nunca copiado al estampar), ORDER2/saveOrder (desempate de mismo milisegundo; <0 o >2^53-1 tolerado como 0), newest() «Continuar» = (ts acotado, saveOrder) con prioridad de ranura en empate completo y played==0 de importadas con orden 0; save() estampa el reloj real siempre; registros legacy sin ORDER2 siguen abriéndose. Intro MIDI: la película prefiere music181::Engine (pista INTRO 1.55x one-shot de ~32 s) con fallback a la partitura procedural ante cualquier fallo (banco/track/motor); la presentación avanza con su propio reloj. Suites: intro_music_254_tests PASS 14; save_tests PASS 49 (fixture assets/world.bin nunca versionado → mundo canónico por defecto; golden idem → vectores inline 1.8.2); exchange_tests PASS 68 (fixtures idem). Verificación SDL/GL local imposible (headers ausentes); CI compila contra SDL2 real. Release/tag/merge sólo con orden expresa.",
   "resolutions": [
     {
       "id": 3,
@@ -43,8 +43,7 @@
   "deferred": [
     "fortress planets",
     "waves",
-    "F0 and associated systems",
-    "contenido de la referencia 1.8.2 (botín atómico, guardados/Continuar, intro MIDI fallback) — requiere ronda propia y orden del usuario"
+    "F0 and associated systems"
   ],
-  "historical_metadata": "Git:ronda-252:reference/active-version.json"
+  "historical_metadata": "Git:ronda-254:reference/active-version.json"
 }

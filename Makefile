@@ -76,6 +76,12 @@ bin/inventory-gl-tests$(SUFFIX): tests/inventory_gl_tests.cpp $(wildcard src/*.h
 bin/inventory-tests$(SUFFIX): tests/inventory_tests.cpp $(wildcard src/*.hpp)
 	@mkdir -p bin
 	$(CXX) $(CXXFLAGS) $(WARN) $(ARCHFLAGS) tests/inventory_tests.cpp -o $@ -lz
+bin/inventory253-tests$(SUFFIX): tests/inventory253_tests.cpp $(wildcard src/*.hpp)
+	@mkdir -p bin
+	$(CXX) $(CXXFLAGS) $(WARN) $(ARCHFLAGS) tests/inventory253_tests.cpp -o $@
+bin/intro-music-254-tests$(SUFFIX): tests/intro_music_254_tests.cpp src/recorded_music.hpp src/vendor/tsf.h src/vendor/tml.h src/vendor/stb_vorbis.c src/recorded_data.hpp
+	@mkdir -p bin
+	$(CXX) $(CXXFLAGS) $(WARN) $(ARCHFLAGS) tests/intro_music_254_tests.cpp -o $@
 bin/drill-gl-tests$(SUFFIX): tests/drill_gl_tests.cpp $(wildcard src/*.hpp) src/main.cpp
 	@mkdir -p bin
 	$(CXX) $(CXXFLAGS) $(WARN) $(ARCHFLAGS) $(SDLFLAGS) tests/drill_gl_tests.cpp -o $@ $(SDLLIBS) -lz
@@ -100,7 +106,7 @@ bin/ship-access-tests$(SUFFIX): tests/ship_access_tests.cpp $(wildcard src/*.hpp
 bin/ship-access-demo$(SUFFIX): tools/ship_access_demo.cpp $(wildcard src/*.hpp) src/main.cpp
 	@mkdir -p bin
 	$(CXX) $(CXXFLAGS) $(WARN) $(ARCHFLAGS) $(SDLFLAGS) tools/ship_access_demo.cpp -o $@ $(SDLLIBS) -lz
-test: bin/relief-tests$(SUFFIX) bin/lighting-tests$(SUFFIX) bin/feedback-tests$(SUFFIX) bin/weather-tests$(SUFFIX) bin/cultivation-tests$(SUFFIX) bin/ecology-tests$(SUFFIX) bin/pack-cargo-tests$(SUFFIX) bin/ship-access-save-tests$(SUFFIX) bin/ship-access-tests$(SUFFIX) bin/ship-surface-tests$(SUFFIX) bin/cargo-tests$(SUFFIX) bin/inventory-tests$(SUFFIX) bin/drill-tests$(SUFFIX) bin/eva-tests$(SUFFIX) bin/planet-save-tests$(SUFFIX) bin/atmosphere-tests$(SUFFIX) bin/startup-benchmark$(SUFFIX) bin/tree-tests$(SUFFIX) bin/landscape-tests$(SUFFIX) bin/core-tests$(SUFFIX) bin/visual-tests$(SUFFIX) bin/startup-tests$(SUFFIX) bin/save-tests$(SUFFIX) bin/settings-tests$(SUFFIX) bin/exchange-tests$(SUFFIX) bin/web-save-tests$(SUFFIX) bin/generation-tests$(SUFFIX) bin/terrain-fields-tests$(SUFFIX)
+test: bin/relief-tests$(SUFFIX) bin/lighting-tests$(SUFFIX) bin/feedback-tests$(SUFFIX) bin/weather-tests$(SUFFIX) bin/cultivation-tests$(SUFFIX) bin/ecology-tests$(SUFFIX) bin/pack-cargo-tests$(SUFFIX) bin/ship-access-save-tests$(SUFFIX) bin/ship-access-tests$(SUFFIX) bin/ship-surface-tests$(SUFFIX) bin/cargo-tests$(SUFFIX) bin/inventory-tests$(SUFFIX) bin/inventory253-tests$(SUFFIX) bin/intro-music-254-tests$(SUFFIX) bin/drill-tests$(SUFFIX) bin/eva-tests$(SUFFIX) bin/planet-save-tests$(SUFFIX) bin/atmosphere-tests$(SUFFIX) bin/startup-benchmark$(SUFFIX) bin/tree-tests$(SUFFIX) bin/landscape-tests$(SUFFIX) bin/core-tests$(SUFFIX) bin/visual-tests$(SUFFIX) bin/startup-tests$(SUFFIX) bin/save-tests$(SUFFIX) bin/settings-tests$(SUFFIX) bin/exchange-tests$(SUFFIX) bin/web-save-tests$(SUFFIX) bin/generation-tests$(SUFFIX) bin/terrain-fields-tests$(SUFFIX)
 	./bin/relief-tests$(SUFFIX)
 	./bin/lighting-tests$(SUFFIX)
 	./bin/feedback-tests$(SUFFIX)
@@ -113,6 +119,8 @@ test: bin/relief-tests$(SUFFIX) bin/lighting-tests$(SUFFIX) bin/feedback-tests$(
 	./bin/ship-surface-tests$(SUFFIX)
 	./bin/cargo-tests$(SUFFIX)
 	./bin/inventory-tests$(SUFFIX)
+	./bin/inventory253-tests$(SUFFIX)
+	./bin/intro-music-254-tests$(SUFFIX)
 	./bin/drill-tests$(SUFFIX)
 	./bin/eva-tests$(SUFFIX)
 	./bin/planet-save-tests$(SUFFIX)
