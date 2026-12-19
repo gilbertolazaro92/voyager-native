@@ -96,12 +96,21 @@ template<class Yield>ToolResult tool(ToolView v,const ToolInput&i,Yield yield,do
   auto result=d.step(w,p,i.dt,i.held,i.pointer,i.x,i.y,i.drive,[&](int x,int y,int tile){return (!v.ruins||!ruins::fixed(w,*v.ruins,x,y))&&!habitat164::buriedFoot(w,v.habitat,x,y)&&(!v.beacon||!v.crust||!beacon198::foot(w,v.beacon,x,y,*v.crust))&&v.bag.room(minedItem(tile))>=yield(tile);},i.pad,facet,miningFactor);
   out.firing=d.firing;out.progress=d.firing?d.progress:0;
   if(out.firing&&d.target){double dx=wrapDelta(p.x,(double(d.target->x)+.5)*16,w.width());out.pan=clamp(dx/70,-.45,.45);}
-  if(result){out.tile=mineToInventory(w,v.bag,*result,yield(result->tile));
-   if(out.tile){
-    v.water.frost.terrain(v.water,w,wrapi(result->x,w.cols),result->y);
-    water::openedLiquids(w,v.water,v.lava,result->y*w.cols+wrapi(result->x,w.cols));v.water.frost.sync(v.water,w);
-    ecology::undermine(w,v.trees,v.plants,v.bag,result->x,result->y,&v.flora.treeIndex207,&v.flora.plantIndex207);out.excavated=result;
-   }else d.stopped=true;
+  if(result){
+   // 1.8.2 · El premio del tile y el botín de la flora que perderá su apoyo
+   // se reservan como un único lote antes de excavar; si no cabe, no se
+   // rompe nada (romperTileLocal de la version original).
+   auto plan=ecology::floraPlan(w,v.trees,v.plants,result->x,result->y,&v.flora.treeIndex207,&v.flora.plantIndex207);
+   int units=yield(result->tile);
+   out.tile=mineToInventory(w,v.bag,*result,units,plan.drops);
+   if(!out.tile){d.stopped=true;out.backpackFull=true;return out;}
+   v.water.frost.terrain(v.water,w,wrapi(result->x,w.cols),result->y);
+   water::openedLiquids(w,v.water,v.lava,result->y*w.cols+wrapi(result->x,w.cols));v.water.frost.sync(v.water,w);
+   // La flora que pierde su apoyo se entrega en silencio (reportado sólo por
+   // el saco, como en 1.8.1); el lote ya fue reservado y añadido por el
+   // llamador (mina + flora) vía mineToInventory.
+   ecology::undermine(w,v.trees,v.plants,v.bag,result->x,result->y,nullptr,nullptr,&plan,true);
+   out.excavated=result;
   }
  }
  return out;

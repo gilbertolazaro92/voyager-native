@@ -20,6 +20,10 @@ struct ItemStack {
     return id == o.id && n == o.n && favorite == o.favorite;
   }
 };
+// 1.8.2 · Una recogida que se entrega entera o no se entrega: id + cantidad.
+struct Drop {
+  int id = -1, n = 0;
+};
 class Inventory {
 public:
   static constexpr int STACK = 64, SLOTS = 16;
@@ -105,6 +109,31 @@ public:
     }
     if (accepted) ++stockEpoch;
     return accepted;
+  }
+  /** Comprueba una recogida completa sin modificar el saco. La simulación
+   *  comparte los huecos entre materiales (canAddAll de 1.8.2): sumar los
+   *  room() de cada material por separado podría prometer el mismo hueco
+   *  libre dos veces. */
+  bool canAddAll(const std::vector<Drop> &drops, bool protect = false) const {
+    if (drops.size() > slots.size() * 4 + 1)
+      return false; // rechaza lotes absurdos sin simularlos
+    for (const auto &d : drops)
+      if (!item(d.id) || !safeInteger(double(d.n)) || d.n <= 0)
+        return false;
+    Inventory copy(int(slots.size()));
+    copy.slots = slots; // copia profunda: la simulación nunca toca este saco
+    for (const auto &d : drops)
+      if (copy.add(d.id, d.n, protect) != d.n)
+        return false;
+    return true;
+  }
+  /** Añade una recogida sólo si cabe entera; devuelve false sin tocar el saco. */
+  bool addAll(const std::vector<Drop> &drops, bool protect = false) {
+    if (!canAddAll(drops, protect))
+      return false;
+    for (const auto &d : drops)
+      add(d.id, d.n, protect);
+    return true;
   }
   int move(double from, double to, double qty) {
     if (!index(from) || !index(to) || from == to || !safeInteger(qty) || qty < 1)

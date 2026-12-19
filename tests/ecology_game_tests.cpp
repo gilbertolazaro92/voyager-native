@@ -56,17 +56,21 @@ int main() {
           if (app.floraTool.stopped || app.mined)
             break;
         }
-        check(f.tree ? app.art.vegetation().nativeTrees[f.index].cut : app.art.vegetation().nativePlants[f.index].cut,
-              "live flora removed");
-        auto after = foliage();
-        check(before != after,
-              "cut vegetation disappears from GL render without stale cached image");
-        if (std::string(kind) == "full")
+        if (std::string(kind) == "full") {
+          check(!app.art.vegetation().nativeTrees[f.index].cut,
+                "1.8.2 full bag refuses the cut whole, tree keeps standing");
           check(app.inventory == initial,
-                "original full bag destroys tree but does not invent stock");
-        else if (std::string(kind) == "plant")
+                "no invented stock when the cut is refused");
+        } else {
+          check(f.tree ? app.art.vegetation().nativeTrees[f.index].cut : app.art.vegetation().nativePlants[f.index].cut,
+                "live flora removed");
+          auto after = foliage();
+          check(before != after,
+                "cut vegetation disappears from GL render without stale cached image");
+        }
+        if (std::string(kind) == "plant")
           check(app.inventory.count(9) + app.inventory.count(10) == 1, "plant yields one material");
-        else
+        else if (std::string(kind) != "full")
           check(app.inventory.count(8) > 0, "tree/support yields wood");
         if (std::string(kind) == "support")
           check(app.mined == 1, "support removal happens in mining path");

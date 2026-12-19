@@ -66,12 +66,111 @@ int main(int argc, char **argv) {
         plants[i].y = trees[i].y;
         plants[i].drop = drop;
       }
+      // 1.8.2 · Pre-clasificar el veredicto del lote combinado (misma regla
+      // que la reserva real, con un RNG sonda para el golpe de semillas).
+      int woodUnits = kind == "cactus" || kind == "seco" || kind == "muerto" ? 1 : 2;
+      bool woodFits = bag.room(8) >= woodUnits;
+      bool fits = true;
+      if (mode == 0) {
+        fits = false;
+        if (woodFits) {
+          Rng probe = random;
+          std::vector<Drop> drops{{8, woodUnits}};
+          if (probe.next() < .65)
+            drops.push_back({11, 1 + (blocks >= 5)});
+          fits = bag.canAddAll(drops);
+        }
+      } else if (mode == 1) {
+        int id = ecology::dropItem(drop);
+        fits = id < 0 || bag.canAddAll({{id, 1}});
+      } else {
+        // Espejo exacto de floraPlan: la celda x es wrapi(tx, cols) y cada
+        // objeto cae en su celda por floor(x/TILE) (los árboles/plantas del
+        // fixture pueden quedar fuera de la celda pedida para tx ajenos).
+        int txw = wrapi(tx, w.cols);
+        auto inCell = [&](const auto &o) {
+          return !o.cut && int(std::floor(o.x / TILE)) == txw &&
+                 int(std::floor(o.y / TILE)) == ty;
+        };
+        std::vector<Drop> drops;
+        if (inCell(trees[0]))
+          drops.push_back({8, 2});
+        int id = ecology::dropItem(drop);
+        if (inCell(plants[0]) && id >= 0)
+          drops.push_back({id, 1});
+        fits = drops.empty() || bag.canAddAll(drops);
+      }
+      auto beforeBag = bag;
+      auto beforeTrees = trees;
+      auto beforePlants = plants;
+      uint32_t seedBefore = random.a;
+      (void)seedBefore;
       auto out = mode == 0   ? ecology::chop(trees[0], bag, ground, random)
                  : mode == 1 ? ecology::collect(plants[0], bag)
                              : ecology::undermine(w, trees, plants, bag, tx, ty);
       int result;
       uint32_t state;
       r >> result >> state;
+      // 1.8.2 · no-op rows: early return before any reservation or RNG use
+      // (cut/grounded trees for mode 0; cut/empty/unknown drops for mode 1).
+      bool noop = (mode == 0 && (beforeTrees[0].cut || !ground)) ||
+                  (mode == 1 && (beforePlants[0].cut || beforePlants[0].drop.empty() ||
+                                 ecology::dropItem(beforePlants[0].drop) < 0));
+      if (noop) {
+        check(!out.changed && !out.blocked && bag == beforeBag,
+              "1.8.2 no-op leaves flora untouched and bag byte identical " + std::to_string(count));
+        for (int i = 0; i < 3; i++) {
+          int cut;
+          r >> cut;
+          (void)cut;
+          check(trees[i].cut == beforeTrees[i].cut,
+                "1.8.2 no-op leaves trees alone " + std::to_string(count));
+        }
+        for (int i = 0; i < 3; i++) {
+          int cut;
+          r >> cut;
+          (void)cut;
+          check(plants[i].cut == beforePlants[i].cut,
+                "1.8.2 no-op leaves plants alone " + std::to_string(count));
+        }
+        Inventory expected;
+        slots(r, expected); // consumido, descartado: hoy el no-op es version-defined
+        (void)expected;
+        check(random.a == seedBefore, "1.8.2 no-op consumes no random " + std::to_string(count));
+        (void)result;
+        (void)state;
+        ++count;
+        continue;
+      }
+      if (!fits) {
+        // 1.8.2 · el lote completo no cabe: nada se corta ni se retira, no
+        // hay botín inventado y la bolsa queda intacta. Para mode==0 la única
+        // lectura de azar ocurre cuando la madera cabía; si ni cabía la
+        // madera, el RNG no se toca.
+        check(!out.changed && out.blocked, "1.8.2 refusal leaves object standing " + std::to_string(count));
+        check(bag == beforeBag, "1.8.2 refusal leaves bag byte identical " + std::to_string(count));
+        for (int i = 0; i < 3; i++) {
+          int cut;
+          r >> cut;
+          check(trees[i].cut == beforeTrees[i].cut, "1.8.2 refusal leaves trees standing " + std::to_string(count));
+        }
+        for (int i = 0; i < 3; i++) {
+          int cut;
+          r >> cut;
+          check(plants[i].cut == beforePlants[i].cut, "1.8.2 refusal leaves plants standing " + std::to_string(count));
+        }
+        Inventory expected;
+        slots(r, expected); // consumido, descartado en filas de rechazo
+        (void)expected;
+        Rng snd = Rng(seedBefore);
+        if (mode == 0 && woodFits)
+          snd.next();
+        check(random.a == snd.a, "1.8.2 refusal consumes only the unavoidable seed roll " + std::to_string(count));
+        (void)result;
+        (void)state;
+        ++count;
+        continue;
+      }
       check(result < 0 || bool(result) == out.changed,
             "original harvest result " + std::to_string(count));
       check(state == random.a, "original random consumption");
@@ -275,7 +374,8 @@ int main(int argc, char **argv) {
       check(run.stopped && !run.completed,
             "destroyed target invalidates without duplicate completion");
     }
-    // Original full-bag vegetation semantics and defensive repeated-click safety.
+    // 1.8.2 (ronda-253): a full/limited bag refuses the whole operation.
+    // Nothing is removed, no seeds are rolled and no stock appears.
     Inventory full;
     full.add(7, 1024);
     generation::Tree t;
@@ -284,10 +384,43 @@ int main(int argc, char **argv) {
     Rng random(77);
     auto state = random.a;
     auto out = ecology::chop(t, full, true, random);
-    check(out.changed && t.cut && !out.wood && !out.seeds && random.a == state,
-          "full bag still cuts, no random draw");
+    check(!out.changed && out.blocked && !t.cut && random.a == state,
+          "full bag refuses the cut, tree stands, no RNG draw");
     check(!ecology::chop(t, full, true, random).changed && full.total() == 1024,
-          "repeat cannot duplicate loot");
+          "repeat stays refused without loot");
+    // Exactly enough room for the joint lot: wood and seeds deliver together.
+    Inventory roomy;
+    roomy.add(7, 1024);
+    roomy.removeAt(0, 7, 2);
+    roomy.slots[0] = {8, 62, false};
+    roomy.slots[1] = {11, 1, false};
+    generation::Tree cactus;
+    cactus.kind = "cactus";
+    cactus.blocks = 2;
+    Rng probe = random;
+    double roll = probe.next();
+    auto cactusOut = ecology::chop(cactus, roomy, true, random);
+    check(cactusOut.changed && cactus.cut && cactusOut.wood == 1 &&
+              cactusOut.seeds == (roll < .65 ? 1 : 0),
+          "wood and seeds deliver together when both fit");
+    // Exactly enough room for the wood but none for the seeds: when the roll
+    // yields seeds the whole cut is refused; only seedless cuts proceed.
+    Inventory edge;
+    for (auto &s : edge.slots)
+      s = {9, 64, false};
+    edge.slots[0] = {8, 62, false};
+    generation::Tree roble;
+    roble.kind = "roble";
+    roble.blocks = 5;
+    Rng probe2 = random;
+    double roll2 = probe2.next();
+    auto edgeOut = ecology::chop(roble, edge, true, random);
+    if (roll2 < .65)
+      check(!edgeOut.changed && edgeOut.blocked && !roble.cut && edge.count(8) == 62,
+            "seed lot does not fit: the whole cut is refused atomically");
+    else
+      check(edgeOut.changed && roble.cut && edgeOut.seeds == 0 && edge.count(8) == 64,
+            "seedless roll with exact wood room succeeds");
     std::cout << "PASS " << checks << " ecology checks " << sizeof(void *) * 8
               << "-bit; original operations=" << count << " point queries=" << hitCount
               << " mismatches=" << hitDiffs << "; v9 cuts/RNG/rollback.\n";
