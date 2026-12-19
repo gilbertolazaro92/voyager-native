@@ -95,6 +95,13 @@ public:
  vy::ledger::LedgerVerdict beginBoarding(const std::function<bool()>&checkpoint,vy::ledger::Boarding&receipt);
  void syncPaidLegBack();
  void makeContact();
+ //250 El trayecto pagado y el asalto se conducen DESDE EL CONTROLLER: el
+ // contacto se arma solo en el .55 del trayecto (señal flight_route.js); la
+ // alarma/transformación avanzan por reloj nativo; el fuego consume la
+ // dotación del gemelo pagado. Devuelve true mientras el asalto exista (sin
+ // liquidar): quien llama debe pasar `suspended=true` a stepTransit ese tick
+ // — el reloj del trayecto no avanza bajo fuego, ni siquiera en result/boarding.
+ bool sortieTick(double dt,const vy::sortie::Command&cmd);
  // Read-only dispatch for consumers of either the first or a repeat passage.
  struct Passage {std::string from,to;double elapsed,duration,fuel,jet;bool arrived;};
  bool naturalPassage()const{return bool(bodyLeg_);}
@@ -408,6 +415,30 @@ inline void Journey::makeContact(){
  auto f=vy::sortie::newSortie();
  vy::sortie::armForFlight(f,&bodyLeg_->paid->alcaudonMut(),bodyLeg_->ticket->formation);
  bodyLeg_->air=std::make_unique<vy::sortie::Sortie>(std::move(f));
+}
+//250 Máquina del asalto durante el trayecto pagado. Sin combate si el ticket
+//es pacífico; el .55 lo arma (la escena dispara el contacto, como upstream);
+//alert→morph→fly por reloj ALERT_SECONDS/MORPH_SECONDS; fly deriva en
+//flyTick (que en result concluye won|lost). boarding acumula age para que
+//settleLeg("boarded") llegue a su ventana. Mientras haya asalto, devuelve
+//true (la pierna se congela); sin asalto, false.
+inline bool Journey::sortieTick(double dt,const vy::sortie::Command&cmd){
+ if(!bodyLeg_)return false;
+ if(!bodyLeg_->air&&bodyLeg_->ticket&&bodyLeg_->ticket->contact&&bodyLeg_->ticket->settled.empty()
+    &&bodyLeg_->elapsed>=vy::sortie::FLIGHT_CONTACT_AT*YardTransit::DURATION){
+  makeContact(); // el .55 arma el asalto (in-memory; no guarda: igual que en la escena real).
+                 // Sin bastimento AC, makeContact rehúsa en silencio y la pierna corre.
+  if(bodyLeg_->air)return true; // el frame que ARMA sólo arma; la alarma empieza el siguiente tick
+ }
+ auto*f=bodyLeg_->air.get();
+ if(!f)return false;
+ if(!std::isfinite(dt)||dt<=0)return true; // asalto vivo: la pierna sigue congelada
+ if(f->phase=="alert"){f->age+=dt;if(f->age>=vy::sortie::ALERT_SECONDS)vy::sortie::changePhase(*f,"morph");return true;}
+ if(f->phase=="morph"){f->age+=dt;if(f->age>=vy::sortie::MORPH_SECONDS)vy::sortie::changePhase(*f,"fly");return true;}
+ if(f->phase=="boarding"){f->age+=dt;return true;} // la ventana de abordaje madura a reloj propio
+ if(f->phase!="fly")return true;                  // hold/result: nada que avanzar aquí
+ vy::sortie::flyTick(*f,bodyLeg_->paid->alcaudonMut(),dt,cmd);
+ return true;
 }
 //248 lastPort (scene_game.js: se anota al atracar en una estación): estrella
 //del puerto actual; G00 en el sistema local. Sólo caminos que stagean estación.

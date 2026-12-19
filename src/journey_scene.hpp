@@ -270,6 +270,8 @@ public:
   bool backEdge=(k.context&&!previous_.context)||(k.toggle&&!previous_.toggle)||controls_.edges[1];
   int page=(k.right&&!previous_.right?1:0)-(k.left&&!previous_.left?1:0);
   bool saveEdge=(k.save&&!previous_.save);
+  //250 Emisor del viaje pagado (warp a pantalla completa): 1=contacto, 2=abordaje en seco, 3=liquidar.
+  bool contactKeyEdge=(k.one&&!previous_.one),boardingKeyEdge=(k.two&&!previous_.two),settleKeyEdge=(k.three&&!previous_.three);
   bool choose=(k.enter&&!previous_.enter)||(k.primary&&!previous_.primary)||controls_.edges[0];
   bool click=m.present&&m.left&&!previousLeft_;
   int nav=(k.down&&!previous_.down?1:0)-(k.up&&!previous_.up?1:0);
@@ -455,10 +457,37 @@ public:
     Panel::Button accept{Panel::Kind::Game,"Aceptar llegada",true,Controller::Action::AcceptArrival};
     return perform(accept,Controller::Fault::None);
    }
-   //238 xdc: input is deliberately inert — zero axes/buttons. The leg
-   //advances on the model clock alone; any deflected axis would never arm
-   //the sampler (ReleaseRequired) and would stall the auto-driven warp.
-   JourneyInput::Frame input{controller_->view().generation,f.dt,0,0,false,false};
+   //250 El trayecto pagado con asalto en curso SÍ consume input: los mismos
+   //ejes del vuelo (guiñada/cabeceo) y el FUEGO (primary=láser, contexto=misil,
+   //clics del mundo como en vuelo). El reloj del trayecto se congela en el
+   //controlador mientras el asalto viva; sin asalto el warp sigue inerte (238).
+   const bool sortie=bool(controller_->journey().legAir());
+   double x=0,y=0;bool a=false,b=false;
+   if(sortie){
+    x=controls_.moveX(double(k.right)-double(k.left));
+    y=double(k.down)-double(k.up);
+    if(controls_.sample.device>=0){double axis=controls_.sample.axes[1];if(std::abs(axis)>.28)y+=axis;y+=controls_.sample.buttons[13]-controls_.sample.buttons[12];}
+    y=std::clamp(y,-1.,1.);
+    auto point=m.present?view.layout.worldPoint(m.x,m.y):std::optional<std::pair<double,double>>{};
+    const bool worldPointer=point&&point->first>=0&&point->first<674&&point->second>=0&&point->second<445;
+    a=k.primary||controls_.sample.buttons[0]||(worldPointer&&m.left);
+    b=k.context||controls_.sample.buttons[2]||(worldPointer&&m.right);
+   }
+   //250 Emisión por teclado del viaje pagado (sin panel: el warp sigue a
+   //full-screen): 1=armar contacto (no-op si ya está), 2=abordaje en seco,
+   //3=liquidar (won/lost tomados del resultado; boarded tras la ventana de
+   //abordaje; retired en alarma en seco). Las puertas del controlador revalidan.
+   if(contactKeyEdge)return perform({Panel::Kind::Game,"",true,Controller::Action::AlcaudonContact},Controller::Fault::None);
+   if(boardingKeyEdge)return perform({Panel::Kind::Game,"",true,Controller::Action::BeginBoarding},Controller::Fault::None);
+   if(settleKeyEdge){
+    std::string outcome="retired";
+    if(const auto*air=controller_->journey().legAir()){
+     if(air->phase=="result")outcome=air->result;
+     else if(air->phase=="boarding")outcome="boarded";
+    }
+    Panel::Button settle{Panel::Kind::Game,"",true,Controller::Action::SettleLeg};settle.id=outcome;return perform(settle,Controller::Fault::None);
+   }
+   JourneyInput::Frame input{controller_->view().generation,f.dt,x,y,a,b};
    try{auto result=controller_->frame(input);sync();return {Kind::Model,std::move(result)};}
    catch(const std::exception&e){controller_->releaseInput();sync();release();Outcome out;out.kind=Kind::Failure;out.result.code=Controller::Code::Refused;out.result.message=e.what();return out;}
   }

@@ -55,6 +55,14 @@ public:
  // estado pre-reset (crash-consistent: nunca doble cobro, nunca pérdida).
  static JourneyRepository::Written settleLegInto(std::unique_ptr<Journey>&live,JourneyRepository&r,const std::string&token,const std::string&outcome,bool reduceMotion,Fault f=Fault::None){
   if(!live)return {false,false,{},"Missing journey owner"};
+  //250 Publica el desgaste del asalto (casco/dotación) en AMBAS capas de
+  //autoridad ANTES de la decodificación crash-consistent. Sin esto el gemelo
+  //re-estadizado jamás ve la derrota (hull>0 recomputa result="" ⇒ hold) ni la
+  //dotación seca (dryFlight=false): 'lost' y el abordaje en mitad del combate
+  //serían inejecutables por la frontera. Con asalto vivo sólo; si el
+  //checkpoint inyectado falla después, el disco sigue byte-idéntico (la
+  //publicación es en memoria viva; nada se guarda hasta el checkpoint).
+  if(live->legAir())live->syncPaidLegBack();
   auto candidate=JourneyArchive::decode(JourneyArchive::encode(*live));
   std::optional<JourneyRepository::Written>saved;
   const std::function<bool()>checkpoint=[&]{saved=r.save(*candidate,token,f);return saved->published;};
@@ -69,6 +77,7 @@ public:
  }
  static JourneyRepository::Written beginBoardingInto(std::unique_ptr<Journey>&live,JourneyRepository&r,const std::string&token,Fault f=Fault::None){
   if(!live)return {false,false,{},"Missing journey owner"};
+  if(live->legAir())live->syncPaidLegBack(); //250 mismo motivo: la dotación seca debe verla el gemelo re-estadizado
   auto candidate=JourneyArchive::decode(JourneyArchive::encode(*live));
   std::optional<JourneyRepository::Written>saved;
   const std::function<bool()>checkpoint=[&]{saved=r.save(*candidate,token,f);return saved->published;};

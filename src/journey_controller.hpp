@@ -235,8 +235,15 @@ public:
    if(sample.b)live_->context();else if(sample.a)live_->primary();
    live_->stepFlight(sample.dt,sample.x,sample.y);
   }else if(phase==Journey::Phase::Transit){
-   live_->stepTransit(sample.dt);
-   if(live_->phase()==Journey::Phase::Arrival){input_.fence();return status(Code::NeedsCheckpoint);}
+   //250 El warp a pantalla completa pasa a ser un combate real durante el
+   //trayecto pagado: la escena dispara el asalto en el .55 (como la clave
+   //flight_route.js), el piloto vuela con los MISMOS ejes/disparo del vuelo
+   //(x/y + primary=láser, contexto=misil) y el reloj del trayecto se congela
+   //mientras el asalto no esté liquidado (settleLeg/beginBoarding reanudan).
+   const vy::sortie::Command cmd{sample.x,sample.y,sample.a,sample.b};
+   const bool sortie=live_->sortieTick(sample.dt,cmd);
+   live_->stepTransit(sample.dt,/*suspended=*/sortie);
+   if(!sortie&&live_->phase()==Journey::Phase::Arrival){input_.fence();return status(Code::NeedsCheckpoint);}
   }else{
    Result r;r.code=Code::Applied;r.message=live_->stepStation(sample.dt,sample.x,sample.a,sample.b);return r;
   }

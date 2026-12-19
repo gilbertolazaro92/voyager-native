@@ -307,6 +307,26 @@ jobs:
             echo "::error file=tools/check-sortie249.py,title=sortie249 falló::$(tail -c 1500 /tmp/sortie249.log | tr '\n' ' ' | tr '%' '_')"
             exit $code
           fi
+      # Ronda-250: el asalto vive en el warp — sortieTick por-frame desde el
+      # controlador (auto-arma en el .55, alarma/morph por reloj nativo, el
+      # trayecto se congela mientras el asalto viva), teclado 1/2/3 (contacto/
+      # abordaje/liquidar), mini-panel ASALTO AC-01 solo lectura en GL, y
+      # syncPaidLegBack pre-decode en settleLegInto/beginBoardingInto.
+      - name: Run sortie250 CPU contracts (round-250)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/sortie250_tests.cpp -o /tmp/sortie250_tests -lz
+          /tmp/sortie250_tests
+      - name: Run sortie250 static contracts (round-250)
+        run: |
+          set +e
+          python3 tools/check-sortie250.py >/tmp/sortie250.log 2>&1
+          code=$?
+          cat /tmp/sortie250.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-sortie250.py,title=sortie250 falló::$(tail -c 1500 /tmp/sortie250.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
       - name: Run portal243_sdl_tests (round-243, portal título↔expedición)
         env:
           SDL_VIDEODRIVER: x11

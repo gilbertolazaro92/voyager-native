@@ -157,6 +157,15 @@ inline void changePhase(Sortie& f, const char* p) {
   f.blocked = true;   // rects (render puro) omitido deliberadamente
 }
 
+// Pacing nativo de la alarma/transformación (250): el original espera el
+// commit del jugador; aquí ambos compases avanzan solos —sin esta red, una
+// pierna cuyo piloto no pulsa nada congelaría el trayecto para siempre.
+// No son valores verbatim: son el reloj nativo del sorteo durante el leg.
+inline constexpr double ALERT_SECONDS = .9;
+inline constexpr double MORPH_SECONDS = .9;
+// Señal del trayecto (flight_route.js): .55 del trayecto dispara el asalto.
+inline constexpr double FLIGHT_CONTACT_AT = .55;
+
 // Arma el contacto real (makeContact sin asedio): sim=false, stock compartido,
 // formación del ticket y fase alert.
 inline void armForFlight(Sortie& f, Record* stock, int formation) {

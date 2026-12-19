@@ -1,4 +1,5 @@
 #pragma once
+#include <cctype>
 #include "journey_text.hpp"
 #include "journey_diagnostics.hpp"
 #include "journey_world_target_gl.hpp"
@@ -414,6 +415,24 @@ public:
    if(u>.45){const double k=(u-.45)/.55;const int r=int(3+k*k*82);const double cx=480,cy=214;const RGB c=dest?startup::rgb(dest->tint.c_str()):RGB{110,150,175};uint32_t col=(uint32_t(c.r)<<24)|(uint32_t(c.g)<<16)|(uint32_t(c.b)<<8)|0xff;for(int y=-r;y<=r;++y){const double f=double(y)/double(std::max(1,r));const int span=int(r*std::sqrt(std::max(0.,1.-f*f)));rect(cx-span,cy+y,2*span+1,1,col);if(std::abs(y)<r/3)rect(cx-span,cy+y,2*span+1,1,(col&0xffffff00u)|uint32_t(0xdd));}}
    const double shipX=240+211.2*u,shipY=354;rect(shipX-58,shipY-8,116,16,0x536270ff);rect(shipX+42,shipY-5,34,10,0xa9c1d0ff);rect(shipX-78,shipY-5,26,10,0x78e7ea88);rect(shipX-58,shipY-12,64,4,0x78e7ea66);if(u<1.){int flick=8+int(hash(int(std::floor(u*1000.)),0x27d4eb2fu)%18);rect(shipX-58-flick-10,shipY-3,flick+10,6,0xffcf6bff);rect(shipX-58-flick,shipY-1,flick,3,0xfff2b0ff);}
    const std::string caption=std::string(u>=1?"LLEGADA A ":"VIAJE A ")+name;const double tw=caption.size()*4.;text(caption,std::max(8.,480-tw),22,0xf4cf82ff);rect(330,501,300,5,0x294b65ff);rect(330,501,300*u,5,0x64d8b5ff);
+   //250 Representación del sorteo en el warp: panel miniatura del asalto en curso
+   // (solo lectura de legAir(); el modelo no se toca desde la escena).
+   if(const vy::sortie::Sortie*sortie=j.legAir();sortie&&!sortie->sim){
+    if(sortie->phase=="alert"&&std::fmod(j.passage().elapsed,.5)<.25){rect(0,0,960,2,0xffb84dff);rect(0,538,960,2,0xffb84dff);}
+    const int px=742,py=30,pw=182,ph=96;
+    rect(px-3,py-3,pw+6,ph+6,0x060d14e0);rect(px-3,py-3,pw+6,1,0x3a5a74ff);rect(px-3,py+ph+2,pw+6,1,0x3a5a74ff);rect(px-3,py-3,1,ph+6,0x3a5a74ff);rect(px+pw+2,py-3,1,ph+6,0x3a5a74ff);
+    std::string phaseName=sortie->phase;for(auto&ch:phaseName)ch=(char)std::toupper((unsigned char)ch);
+    const uint32_t phaseInk=sortie->phase=="fly"?0xff8f7eff:sortie->phase=="hold"||sortie->phase=="result"||sortie->phase=="boarding"?0xffd27dff:0x97f4d5ff;
+    text("ASALTO AC-01",double(px+6),double(py+4),0x64d8b5ff);text(phaseName,double(px+6),double(py+15),phaseInk);
+    const int goal=vy::sortie::goalOf(*sortie);
+    for(int i=0;i<goal;++i){const int gx=px+6+i*13;if(i<sortie->down)rect(gx,py+27,10,5,0x8fffc0ff);else{rect(gx,py+27,10,1,0x3a5a74ff);rect(gx,py+31,10,1,0x3a5a74ff);rect(gx,py+27,1,5,0x3a5a74ff);rect(gx+9,py+27,1,5,0x3a5a74ff);}}
+    const double tx0=double(px+6),ty0=double(py+38),twd=double(pw-12),tht=double(ph-46);
+    rect(tx0,ty0,twd,tht,0x0c1a26ff);rect(tx0,ty0,twd,1,0x223a4dff);rect(tx0,ty0+tht-1,twd,1,0x223a4dff);
+    const double kx=twd/vy::sortie::TRACK_W,ky=tht/vy::sortie::TRACK_H;
+    for(const auto&foe:sortie->foes){if(foe.life<=0)continue;const int fx=int(tx0+foe.x*kx),fy=int(ty0+foe.y*ky);rect(fx-1,fy-1,3,3,0xff6f6fff);}
+    rect(int(tx0+sortie->x*kx)-2,int(ty0+sortie->y*ky)-2,5,5,0x78e7eaff);
+    if(sortie->stock){const double hull=std::clamp(sortie->stock->hull/100.,0.,1.),shield=std::clamp(sortie->stock->shield/50.,0.,1.);const int bw=44;rect(double(px+pw-6-bw),double(py+5),bw*1.,4,0x223a4dff);rect(double(px+pw-6-bw),double(py+5),bw*hull,4,hull>.3?0x8fffc0ff:0xffcf6bff);rect(double(px+pw-6-bw),double(py+11),bw,2,0x223a4dff);rect(double(px+pw-6-bw),double(py+11),bw*shield,2,0x78e7eaff);}
+   }
   }else if(j.surfaceActive()&&j.surface().habitatVisit()){JourneyHabitatArt::draw(j.surface(),lamp_.on,rect,text);
   }else if(j.surfaceActive()&&j.surface().rooms()&&j.surface().rooms()->inside){JourneyRoomArt::draw(j.surface(),lamp_.on,rect,text);
   }else if(j.phase()==Journey::Phase::Flight||(j.phase()==Journey::Phase::Return&&j.returning().arrived())){
