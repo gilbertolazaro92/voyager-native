@@ -132,7 +132,9 @@ need("a.shield + (dt - waiting) * SHIELD_RATE" in model, "stepShipShield regen f
 # port 1:1 del libro de cuentas (boarding_ledger.js / flight_route.js): tampoco
 # tiene wiring y solo referencia al motor por #include. Los módulos son CPU puro:
 # ningún otro productor puede invocar esos símbolos ni referenciar los módulos.
-SORTIE_ENGINES = {"sortie_model.hpp", "sortie_settlement.hpp"}
+# ronda-248: flight_fields.hpp (CPU puro, perímetro de persistencia del sorteo)
+# es el único productor ajeno autorizado a referenciar los módulos del motor.
+SORTIE_ENGINES = {"sortie_model.hpp", "sortie_settlement.hpp", "flight_fields.hpp"}
 def call_sites(name):
     return [p.name for p in repo_src
             if p.name != "alcaudon_model.hpp" and p.name not in SORTIE_ENGINES

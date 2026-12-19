@@ -52,7 +52,10 @@ for bad in ['#include <SDL', 'visual_renderer', 'journey_', 'gl_', 'GL_', 'windo
 require('#include "sortie_model.hpp"' in src, 'módulo #incluye el motor (dependencia dirigida)')
 src_files = [p for p in glob.glob(str(R/'src'/'*.hpp')) + glob.glob(str(R/'src'/'*.cpp'))]
 for p in src_files:
-    if Path(p).name == 'sortie_settlement.hpp':
+    # ronda-248: flight_fields.hpp es el perímetro CPU puro de persistencia del
+    # sorteo (CPU JSON<->texto, sin owners ni IO); el wiring real llega AGUAS ABAJO
+    # vía journey_archive/journey_repository. Ningún otro productor traza el módulo.
+    if Path(p).name in ('sortie_settlement.hpp', 'flight_fields.hpp'):
         continue
     text = Path(p).read_text(encoding='utf-8', errors='ignore')
     require('sortie_settlement' not in text, f'{Path(p).name} no traza el módulo-247 (sin wiring)')

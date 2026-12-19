@@ -258,6 +258,11 @@ public:
  suit::Capabilities capabilities()const{return suit::Capabilities::fromLevels(resources().state().work.levels,resources().state().work.mine);}
  const Inventory&evaStock()const{return surface_->inventory;}
  const Inventory&holdStock()const{return surface_->cargoHold;}
+ //248 El trayecto pagado ES el dueño del AC-01 en vuelo: la sesión se publicó
+ // settled y el sobre del trayecto persiste el AC completo (yard_archive::state
+ // incluye alcaudon), así que las mutaciones del asalto viajan por el
+ // checkpoint del journey. Privada: sólo Journey/JourneyArchive (amigas).
+ alcaudon::Record&alcaudonMut()const{return const_cast<alcaudon::Record&>(departure_->resources().state().alcaudon);}
  //093 Closed landed cabin only; the historical trajectory bags are NEVER a target.
  bool cabinReady()const{
   const auto&s=trajectory_->ship();
