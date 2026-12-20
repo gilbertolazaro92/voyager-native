@@ -53,6 +53,13 @@ if sys.argv[1:] == ['list']:
     print('\n'.join(SUITES))
     sys.exit(0)
 
+only = os.environ.get('SWEEP_ONLY')
+if only:  # subconjunto explícito para depurar en CI (coma-separado)
+    keep = [n.strip() for n in only.split(',') if n.strip()]
+    unknown = [n for n in keep if n not in SUITES]
+    assert not unknown, f'SWEEP_ONLY con nombres no admitidos: {unknown}'
+    SUITES = [n for n in SUITES if n in set(keep)]
+
 assert sys.argv[1:] == ['--ci'], 'uso: run-cpu-sweep.py list|--ci'
 zinc = os.environ.get('ZLIB_INCLUDE')
 if zinc is None and os.path.isdir('/tmp/zlib-fresh'):
@@ -61,6 +68,7 @@ if zinc is None and os.path.isdir('/tmp/zlib-fresh'):
 if zinc == '':
     zinc = None
 incs = ['-I', 'src', '-I', 'tests'] + (['-I', zinc] if zinc else [])
+libs = (['-L', zinc] if zinc else [])
 # En CI, paralelizar con hasta JOBS compilaciones simultáneas (paralelismo:
 # cada suite en su propio binario; el listado sale en orden determinístico
 # porque imprimimos resultados al final). Bucle seguro serial si JOBS=1.
@@ -74,7 +82,7 @@ def one(n):
     if not src.exists():
         return (f'FAIL {n} :: falta tests/{n}.cpp', n)
     build = subprocess.run(['g++', '-std=c++17', '-O2', '-ffp-contract=off', *incs,
-                            str(src), '-o', binary, '-lz'],
+                            str(src), '-o', binary, *libs, '-lz'],
                            cwd=R, capture_output=True, text=True)
     if build.returncode != 0:
         return (f'FAIL {n} :: BUILD\n{build.stderr[-800:]}', n)
@@ -88,6 +96,7 @@ def one(n):
     tail = (out.stdout + out.stderr).strip().splitlines()
     return (f'FAIL {n} :: rc={out.returncode} :: {(tail or [""])[-1][:110]}', n)
 
+fails = []
 results = []
 if JOBS == 1:
     for n in SUITES:
@@ -103,6 +112,8 @@ for line, failed in results:
     if failed: fails.append(failed)
 
 if fails:
+    for n in fails:
+        print(f'::error file=tests/{n}.cpp,title=cpu-sweep {n} falló::{n} no compiló o salió distinto de 0 (ver log del paso)')
     print(f'CPU_SWEEP_FAIL n={len(fails)} -> {" ".join(fails)}')
     sys.exit(1)
 print(f'CPU_SWEEP_PASS n={len(SUITES)} (barrido CPU legado verificado)')
