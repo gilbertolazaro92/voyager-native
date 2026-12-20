@@ -387,6 +387,115 @@ jobs:
             echo "::error file=tools/check-combat257.py,title=combat257 falló::$(tail -c 1500 /tmp/combat257.log | tr '\n' ' ' | tr '%' '_')"
             exit $code
           fi
+      # Ronda-258: las suites CPU 217–257 que el árbol YA possee pero CI nunca
+      # ejecutaba (riesgo de regresión silenciosa sobre el contenido publicado
+      # en v0.246.0). Todas verificadas localmente (JOURNEY79_CPU_PASS 982;
+      # inventory253 30; save 49; exchange 68; intro_music 14; reentry243;
+      # travel221/223/229, flames222, app_solar225, sail226/228, panorama227/
+      # 230/231/232). Excluidas con razón: suit217/flight218/terrain219
+      # (reference-*.hpp ausentes desde la poda del árbol, no compilan) y el
+      # corpus legado ≤216 (fixtures ausentes: assets/world.bin,
+      # reference/generation/manifest.txt, *-golden.txt — ronda-254).
+      - name: Run journey79 CPU contracts (round-79, prep station faults)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/journey79_tests.cpp -o /tmp/journey79_tests -lz
+          /tmp/journey79_tests
+      - name: Run journey80 CPU contracts (round-80, tours/checks)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/journey80_tests.cpp -o /tmp/journey80_tests -lz
+          /tmp/journey80_tests
+      - name: Run travel221 CPU contracts (round-221, autosave before jump)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/travel221_tests.cpp -o /tmp/travel221_tests -lz
+          /tmp/travel221_tests
+      - name: Run flames222 CPU contracts (round-222, byte-exact flames)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/flames222_tests.cpp -o /tmp/flames222_tests -lz
+          /tmp/flames222_tests
+      - name: Run travel223 CPU contracts (round-223, VIAJAR con motivo)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/travel223_tests.cpp -o /tmp/travel223_tests -lz
+          /tmp/travel223_tests
+      - name: Run app_solar_exposure CPU contracts (round-225, P02 solar56App)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/app_solar_exposure_tests.cpp -o /tmp/app_solar_exposure_tests -lz
+          /tmp/app_solar_exposure_tests
+      - name: Run sail226 CPU contracts (round-226, aves55 P01)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/sail226_tests.cpp -o /tmp/sail226_tests -lz
+          /tmp/sail226_tests
+      - name: Run sail228 CPU contracts (round-228, aves55 auditoría)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/sail228_tests.cpp -o /tmp/sail228_tests -lz
+          /tmp/sail228_tests
+      - name: Run panorama227 CPU contracts (round-227, §5.1 instrumentación)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/panorama227_tests.cpp -o /tmp/panorama227_tests -lz
+          /tmp/panorama227_tests
+      - name: Run panorama230_cpu CPU contracts (round-230, §5.1 ruta familia única)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/panorama230_cpu_tests.cpp -o /tmp/panorama230_cpu_tests -lz
+          /tmp/panorama230_cpu_tests
+      - name: Run panorama231 CPU contracts (round-231, §5.2 instrumentación)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/panorama231_tests.cpp -o /tmp/panorama231_tests -lz
+          /tmp/panorama231_tests
+      - name: Run panorama232 CPU contracts (round-232, §5.2 circular byte-exacta)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/panorama232_tests.cpp -o /tmp/panorama232_tests -lz
+          /tmp/panorama232_tests
+      - name: Run travel229 CPU contracts (round-229, autosave tránsito/llegada)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/travel229_tests.cpp -o /tmp/travel229_tests -lz
+          /tmp/travel229_tests
+      - name: Run reentry243 CPU contracts (round-243, reentrada orbital)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/reentry243_tests.cpp -o /tmp/reentry243_tests -lz
+          /tmp/reentry243_tests
+      - name: Run inventory253 CPU contracts (round-253, botín 1.8.2 atómico)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/inventory253_tests.cpp -o /tmp/inventory253_tests -lz
+          /tmp/inventory253_tests
+      - name: Run save CPU contracts (1.8.2 «Continuar», ronda-254)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/save_tests.cpp -o /tmp/save_tests -lz
+          /tmp/save_tests
+      - name: Run exchange CPU contracts (import/export nativo)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/exchange_tests.cpp -o /tmp/exchange_tests -lz
+          /tmp/exchange_tests
+      - name: Run intro_music_254 CPU contracts (round-254, INTRO MIDI+fallback)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/intro_music_254_tests.cpp -o /tmp/intro_music_254_tests -lz
+          /tmp/intro_music_254_tests
+      - name: Run CI258 static contracts (round-258)
+        run: |
+          set +e
+          python3 tools/check-ci258.py >/tmp/ci258.log 2>&1
+          code=$?
+          cat /tmp/ci258.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-ci258.py,title=ci258 falló::$(tail -c 1500 /tmp/ci258.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
       - name: Run portal243_sdl_tests (round-243, portal título↔expedición)
         env:
           SDL_VIDEODRIVER: x11
