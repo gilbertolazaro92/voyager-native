@@ -185,10 +185,12 @@ int main(){
    ck251(c->journey().legAir()!=nullptr,"251 the .55 arms the sortie automatically");
    ck251(fb2.sortieCues.size==0,"251 the arming frame only arms — no cue yet");
    auto fb3=c->frame({c->view().generation,1.0});
-   ck251(fb3.sortieCues.size==0,"251 alert clock: no fly — no sortie cues");
+   // ronda-256: la arista alert→morph canta morphSeal (.85/0); contrato 251 intacto: sin cues de vuelo aún.
+   ck251(fb3.sortieCues.size==1&&std::string(fb3.sortieCues.items[0].id)=="morphSeal","251 alert clock: sin cues de vuelo; morphSeal entra en ronda-256");
    auto fb4=c->frame({c->view().generation,1.0});
    ck251(c->journey().legAir()&&c->journey().legAir()->phase=="fly","251 entering flight");
-   ck251(fb4.sortieCues.size==0,"251 morph clock: no fly — no sortie cues");
+   // ronda-256: el reloj morph canta el cue sheet verbatim (Wings/Drum/Rail/Lock); siguen SIN cues de vuelo.
+   ck251(fb4.sortieCues.size==4,"251 morph clock: 4 cues de la suite morph (ronda-256); sin cues de vuelo aún");
    const auto*air0=c->journey().legAir();
    const double hullStart=air0&&air0->stock?air0->stock->hull:-1.0;
    std::map<std::string,int> cueCount;bool pansBounded=true;double minHull=1e9;int maxDown=0;std::string resultB;int guardB=0;

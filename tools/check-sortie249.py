@@ -122,15 +122,19 @@ require('ronda-249' in readme.lower(), 'README documenta la ronda-249')
 plan = json.loads((R/'rounds'/'000249-sorteo-controller.json').read_text())
 require(str(plan.get('id')) == '249', 'rounds/000249-sorteo-controller.json declara id=249')
 
-# --- Los 25 cues pendientes heredados siguen sin call-site en src ---
+# --- Los 10 cues pendientes heredados siguen sin call-site en src ---
 plan243 = json.loads((R/'rounds'/'000243-audio-portal-181.json').read_text())
 pending = [p['id'] for p in plan243['pending']]
 #251 cableó 9 de los 25 (encounter_score portado + outcome→foley): acRay,
 #acSeeker, acIncoming, reactorBurst, acImpact, boardApproach, boardClamp,
-#boardTransfer, manifestSeal. Los 16 restantes siguen exigidos SIN call-site.
+#boardTransfer, manifestSeal; #256 cableó la suite morph. Los 10 restantes siguen exigidos SIN call-site.
 WIRED_251 = {'acRay','acSeeker','acIncoming','reactorBurst','acImpact',
              'boardApproach','boardClamp','boardTransfer','manifestSeal'}
-pending = [p for p in pending if p not in WIRED_251]
+#256 cableó la suite morph (6 cues): wings/drum/rail/lock en las fracciones
+#verbatim del reloj morph del trayecto + morphSeal (arista alert→morph) +
+#morphFold (SettleLeg Applied). De los 25 quedan 10 SIN call-site.
+WIRED_256 = {'morphWings','morphDrum','morphRail','morphLock','morphSeal','morphFold'}
+pending = [p for p in pending if p not in WIRED_251 and p not in WIRED_256]
 src_files = [Path(p) for p in glob.glob(str(R/'src'/'*.hpp')) + glob.glob(str(R/'src'/'*.cpp'))]
 allowed_names = {'recorded_data.hpp', 'audio241.hpp', 'foley_audio.hpp', 'journey_audio_data.hpp',
                  'mineral_cue.hpp', 'flora_columns.hpp', 'inventory_data.hpp', 'morph_sequence.hpp'}

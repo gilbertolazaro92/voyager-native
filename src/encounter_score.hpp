@@ -31,9 +31,14 @@ struct CueList {
 };
 
 // Captura pre-tick del asalto (los deltas pre>post son los disparadores).
+// ronda-256: + phase (aditivo como los flags fly/boarding; jamás serializado):
+// el controlador la usa para detectar la arista alert→morph y planear la
+// suite morph (morphSeal al confirmar la transformación; morphBeat durante
+// el reloj morph). El cue sheet verbatim vive en el módulo morph (rondas 245/256).
 struct Capture {
   int laser = 0, missiles = 0, down = 0;
   double hull = 0, shield = 0, age = 0;
+  std::string phase;
   bool fly = false, boarding = false;
 };
 inline Capture sortieCapture(const Sortie& f) {
@@ -43,6 +48,7 @@ inline Capture sortieCapture(const Sortie& f) {
   c.hull = f.stock ? f.stock->hull : 0;
   c.shield = f.stock ? f.stock->shield : 0;
   c.down = f.down; c.age = f.age;
+  c.phase = f.phase;
   c.fly = (f.phase == "fly"); c.boarding = (f.phase == "boarding");
   return c;
 }

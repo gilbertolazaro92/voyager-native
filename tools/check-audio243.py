@@ -35,7 +35,7 @@ def require(cond, msg):
 readme = (R/'README.md').read_text()
 require('0.246.0' in readme, 'README declara la versión vigente 0.246.0')
 require('ronda-243' in readme.lower(), 'README documenta la ronda-243')
-require('25 de los 146 cues' in readme or '25 pendientes' in readme, 'README documenta 25 cues pendientes (ronda-243)')
+require('10 de los 146 cues' in readme, 'README documenta 10 cues pendientes (ronda-256)')
 
 identity = (R/'src/build_identity.hpp').read_text()
 require(re.search(r'VY_PORT_VERSION\s+"0\.246\.0"', identity) is not None,
@@ -92,7 +92,10 @@ anyref = lambda pid: re.compile(r'"' + re.escape(pid) + r'"')
 # ronda-251 cableó 9 de los 25 (encounter_score): ya tienen call-site sancionado.
 WIRED_251 = {'acRay','acSeeker','acIncoming','reactorBurst','acImpact',
              'boardApproach','boardClamp','boardTransfer','manifestSeal'}
-for pid in sorted(p243_ids - {'morphLock'} - WIRED_251):
+# ronda-256 cableó la suite morph (6): umbrales verbatim del reloj morph del
+# trayecto + morphSeal (arista alert→morph) + morphFold (SettleLeg Applied).
+WIRED_256 = {'morphWings','morphDrum','morphRail','morphLock','morphSeal','morphFold'}
+for pid in sorted(p243_ids - WIRED_251 - WIRED_256):
     hit_src = any(precise(pid).search(Path(p).read_text(errors='ignore')) for p in src_files)
     require(not hit_src, f'pending {pid} sigue sin call-site en src')
 for pid in sorted(wired):
