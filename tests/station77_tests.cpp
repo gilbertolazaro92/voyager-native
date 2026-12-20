@@ -62,7 +62,7 @@ int main(){try{
   ck(live->exchange(false)&&live->vendKit().empty(),"first visit purchase");
   auto active=repo.save(*live,result.token);auto saved=repo.load();
   ck(state(saved.session->session())==state(live->session()),"earned resources survive first-visit save");
-  ck(tool(saved.session->session())==tool(live->session()),"tool survives first-visit save");
+  ck(::tool(saved.session->session())==::tool(live->session()),"tool survives first-visit save");
   ck(saved.session->session().yard().modal().empty(),"load does not replay modal authority");
   live.swap(saved.session);release(*live);
   auto held=Tx77::acceptDepartureInto(live,repo,active.token);ck(held.published&&live->holding()&&live->visitNumber()==1,"first physical departure uses existing transaction");
@@ -91,13 +91,13 @@ int main(){try{
   // This is not the preferred new caller order, but must not reload planet stock.
   auto late=trip77(version);Arrival lateAdapter{*late};capture(lateAdapter);enter(lateAdapter,"A-01");
   ck(late->yard().exchange(true)&&late->yard().recycle("scrap")==64,"legacy first visit earns before adoption");
-  auto current=session77(*late),lateState=state(late->yard()),lateTool=tool(late->yard());
+  auto current=session77(*late),lateState=state(late->yard()),lateTool=::tool(late->yard());
   auto lateDir=dir/"late";fs::create_directory(lateDir);Repo77 lateRepo(lateDir.string());
   bad([&]{Tx77::arriveInto(emptyTarget,late,lateRepo,Repo77::Fault::BeforeRename);});
   ck(late&&!emptyTarget&&session77(*late)==current&&!late->yard().yard().modal().empty(),"failed late adoption preserves live modal and resources");
   auto adopted=Tx77::arriveInto(emptyTarget,late,lateRepo);
   ck(adopted.published&&!late&&emptyTarget&&!emptyTarget->holding()&&emptyTarget->visitNumber()==1,"active legacy first visit adoption is not redocking");
-  ck(yard::SessionArchive::encode(emptyTarget->session())==current&&state(emptyTarget->session())==lateState&&tool(emptyTarget->session())==lateTool,"current state/tool/origin preserved after legacy services");
+  ck(yard::SessionArchive::encode(emptyTarget->session())==current&&state(emptyTarget->session())==lateState&&::tool(emptyTarget->session())==lateTool,"current state/tool/origin preserved after legacy services");
   ck(emptyTarget->session().yard().modal().empty(),"successful adoption fences transient modal authority");
   ++tours;
  }

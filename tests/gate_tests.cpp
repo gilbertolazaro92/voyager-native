@@ -28,7 +28,7 @@ static int rows(const char *name,const std::function<void(const J &)> &f){
   int err=0;gzerror(file,&err);ck(err==Z_OK||err==Z_STREAM_END,"gzip read");ck(line.empty(),"truncated row");gzclose(file);return count;
 }
 using namespace vy::watchroom;
-static Guard readGuard(const J &j){Guard g;g.kind=text(j.get(u"kind"));g.hp=int(num(j.get(u"hp")));if(j.has(u"answer"))g.answer=text(j.get(u"answer"));if(j.has(u"pose"))g.pose=std::array<double,2>{num(j.get(u"pose").get(u"x")),num(j.get(u"pose").get(u"y"))};if(j.has(u"drop")){auto &d=j.get(u"drop");g.drop=Drop{num(d.get(u"x")),int(num(d.get(u"n"))),d.get(u"iron").truth(),d.get(u"copper").truth()};}return g;}
+static Guard readGuard(const J &j){Guard g;g.kind=text(j.get(u"kind"));g.hp=int(num(j.get(u"hp")));if(j.has(u"answer"))g.answer=text(j.get(u"answer"));if(j.has(u"pose"))g.pose=std::array<double,2>{num(j.get(u"pose").get(u"x")),num(j.get(u"pose").get(u"y"))};if(j.has(u"drop")){auto &d=j.get(u"drop");g.drop=vy::watchroom::Drop{num(d.get(u"x")),int(num(d.get(u"n"))),d.get(u"iron").truth(),d.get(u"copper").truth()};}return g;}
 static Tool readTool(const J &j){Tool u;u.fire=j.get(u"fire").boolean;u.waitRelease=j.get(u"waitRelease").boolean;u.cap=int(num(j.get(u"cap")));u.heat=num(j.get(u"heat"));u.lock=num(j.get(u"lock"));u.delay=num(j.get(u"delay"));u.angle=num(j.get(u"angle"));u.flash=num(j.get(u"flash"));return u;}
 static Suit readSuit(const J &j){return {num(j.get(u"health")),num(j.get(u"shield")),num(j.get(u"delay")),num(j.get(u"grace")),j.get(u"aboard").boolean};}
 static Room readRoom(const J &j){Room r;r.width=num(j.get(u"width"));for(auto &a:j.get(u"items").values)r.items.push_back({text(a.values[0]),num(a.values[1])});return r;}

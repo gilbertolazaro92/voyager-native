@@ -34,7 +34,7 @@ int main(){try{
    auto before=Archive::encode(*owner);auto next=Archive::decode(before);ck(Archive::encode(*next)==before,"joint canonical roundtrip");
    ck(next->retainedSurfaceHistory().retainedSurface()==history&&next->retainedSurfaceHistory().world().tiles==tiles,"all historical native bytes/excavations");
    ck(next->body()==owner->body()&&next->systemSeed()==owner->systemSeed()&&next->visitNumber()==owner->visitNumber(),"current station identity and counter");
-   ck(state(next->session())==state(owner->session())&&tool(next->session())==tool(owner->session()),"only current session owns resource state");
+   ck(state(next->session())==state(owner->session())&&::tool(next->session())==::tool(owner->session()),"only current session owns resource state");
    owner.swap(next);++roundtrips;
   };
   trip();auto dir=root/std::to_string(version);fs::create_directory(dir);Repo repo(dir.string());

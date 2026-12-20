@@ -37,12 +37,14 @@ struct Wildlife {
     for (size_t n = 0; n < previous.size(); ++n) {
       auto &m = previous[n];
       if (n >= life.groups.size() || !free) {
-        m = Memory{};
+        // Field-wise reset, exactly Memory{}: GCC 12.2 ICEs on the move-assign
+        // of this Memory inside the template (Debian 12); same semantics.
+        m.tx = -1; m.hoof = {}; m.bird = {};
         continue;
       }
       const auto &g = life.groups[n];
       if (m.tx != g.site.tx) {
-        m = Memory{};
+        m.tx = -1; m.hoof = {}; m.bird = {}; // field-wise Memory{} (GCC 12.2 ICE)
         m.tx = g.site.tx;
       }
       for (size_t k = 0; k < 3; ++k) {

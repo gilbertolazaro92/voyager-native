@@ -496,6 +496,18 @@ jobs:
             echo "::error file=tools/check-ci258.py,title=ci258 falló::$(tail -c 1500 /tmp/ci258.log | tr '\n' ' ' | tr '%' '_')"
             exit $code
           fi
+      # Ronda-259: barrido CPU legado — las 56 suites que esta ronda verificó
+      # EN VERDE EN LOCAL (build -O2 + exit 0, cwd=raíz) y que CI nunca ejecutaba.
+      # Exclusiones documentadas en tools/run-cpu-sweep.py (SDL/GL, fixtures/
+      # reference headers/qa-adapted ausentes, ambiguous-name legados AMB,
+      # timeout sin verificar, oráculos ausentes). ZLIB_INCLUDE: en CI, zlib del sistema.
+      - name: Run legacy CPU sweep (round-259)
+        env:
+          SWEEP_JOBS: 4
+          SWEEP_TIMEOUT: 180
+        run: |
+          set -e
+          python3 tools/run-cpu-sweep.py --ci
       - name: Run portal243_sdl_tests (round-243, portal título↔expedición)
         env:
           SDL_VIDEODRIVER: x11
