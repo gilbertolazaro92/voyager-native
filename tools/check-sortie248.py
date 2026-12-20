@@ -21,7 +21,7 @@ Comprueba, sin ejecutar el juego ni GL:
   * src/journey_archive.hpp: legJson persiste {destination,elapsed,ticket?,
     air?}; restoreLegTicket degrada a pacífico ante ticket incoherente;
     acceptArrival consume el bastimento pagado (return_.swap(bodyLeg_->paid));
-  * build_identity.hpp sigue en 0.245.0 (sin bump esta ronda) y VY_BASE_VERSION
+  * build_identity.hpp sigue en 0.246.0 (bump v0.246.0) y VY_BASE_VERSION
     en 1.8.1;
   * tests/sortie248_tests.cpp existe, imprime SORTIE248_CPU_PASS y el workflow
     ejecuta CPU + estático con -ffp-contract=off;
@@ -109,11 +109,11 @@ for needle in ['legJson', 'restoreLegTicket', 'return_.swap(bodyLeg_->paid)',
 legacy = 'flightLogSynthesized'
 require(legacy in fields, 'archive legado: registro fresco con lastPort G00 existe')
 
-# --- Versión sin bump esta ronda ---
+# --- Versión (bump v0.246.0) ---
 identity = read('src/build_identity.hpp')
-require(re.search(r'VY_PORT_VERSION\s+"0\.245\.0"', identity) is not None,
-        'build_identity.hpp sigue en 0.245.0 (sin bump esta ronda)')
-require('"1.8.2"' in identity, 'VY_BASE_VERSION sigue en 1.8.1')
+require(re.search(r'VY_PORT_VERSION\s+"0\.246\.0"', identity) is not None,
+        'build_identity.hpp sigue en 0.246.0 (bump v0.246.0)')
+require('"1.8.2"' in identity, 'VY_BASE_VERSION sigue en 1.8.2')
 
 # --- Test CPU existe y CI lo ejecuta (CPU + estático con -O2 -ffp-contract=off) ---
 test_text = read('tests/sortie248_tests.cpp')
