@@ -17,7 +17,7 @@ Comprueba, sin ejecutar el juego ni GL:
   * tests/sortie251_tests.cpp existe, imprime SORTIE251_CPU_PASS y ejercita
     las hojas puras + la integración (pacífico mudo, combate cantando,
     boardApproach/boardClamp/boardTransfer/manifestSeal);
-  * build_identity.hpp sigue en 0.245.0 y VY_BASE_VERSION en 1.8.1;
+  * build_identity.hpp sigue en 0.246.0 y VY_BASE_VERSION en 1.8.2 (bump v0.246.0);
   * el workflow ejecuta SORTIE251_CPU + este estático con -ffp-contract=off
     y zlib;
   * README documenta la ronda-251 y rounds/000251-sorteo-audio.json declara
@@ -91,11 +91,11 @@ wired = ['acRay','acSeeker','acIncoming','reactorBurst','acImpact',
 for wid in wired:
     require(f'"{wid}"' in es or f'"{wid}"' in c, f'cue cableado {wid} tiene call-site en src')
 
-# --- Versión sin bump esta ronda ---
+# --- Versión (bump v0.246.0) ---
 identity = read('src/build_identity.hpp')
-require(re.search(r'VY_PORT_VERSION\s+"0\.245\.0"', identity) is not None,
-        'build_identity.hpp sigue en 0.245.0 (sin bump esta ronda)')
-require('"1.8.2"' in identity, 'VY_BASE_VERSION sigue en 1.8.1')
+require(re.search(r'VY_PORT_VERSION\s+"0\.246\.0"', identity) is not None,
+        'build_identity.hpp sigue en 0.246.0 (bump v0.246.0)')
+require('"1.8.2"' in identity, 'VY_BASE_VERSION sigue en 1.8.2')
 
 # --- Workflow: CPU + estático con -ffp-contract=off y zlib ---
 wf = read('.github/workflows/sdl-tests.yml')

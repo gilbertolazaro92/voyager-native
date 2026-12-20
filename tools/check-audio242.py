@@ -2,8 +2,8 @@
 """242: contratos estáticos del plumb drillBeam/robotBeam 1.8.1 en el port.
 
 Comprueba, sin ejecutar el juego:
-  * README.md declara la versión vigente 0.245.0 (0.242.0, histórico de la ronda, nunca se publicó) y documenta los 29 cues pendientes restantes;
-  * src/build_identity.hpp declara VY_PORT_VERSION "0.245.0" (release v0.245.0; durante la ronda era 0.242.0)
+  * README.md declara la versión vigente 0.246.0 (bump v0.246.0) y documenta los 29 cues pendientes restantes;
+  * src/build_identity.hpp declara VY_PORT_VERSION "0.246.0" (bump v0.246.0)
   * rounds/000242-audio-plumb-181.json declara id=242 y lista EXACTAMENTE los 29 cues
     pendientes (cada uno con ruta 1.8.1 + razón); drillBeam y robotBeam NO están en
     pending (cableados con call-site) y sí en el pending histórico de la ronda-241;
@@ -29,13 +29,13 @@ def require(cond, msg):
         print('FALLO:', msg); fails.append(msg)
 
 readme = (R/'README.md').read_text()
-require('0.245.0' in readme, 'README declara la versión vigente 0.245.0 (0.242.0, histórico de la ronda, nunca se publicó)')
+require('0.246.0' in readme, 'README declara la versión vigente 0.246.0')
 require('ronda-242' in readme.lower(), 'README documenta la ronda-242')
 require('29 de los 146 cues' in readme or '29 pendientes' in readme, 'README documenta 29 cues pendientes (ronda-242)')
 
 identity = (R/'src/build_identity.hpp').read_text()
-require(re.search(r'VY_PORT_VERSION\s+"0\.245\.0"', identity) is not None,
-        'build_identity.hpp declara VY_PORT_VERSION "0.245.0"')
+require(re.search(r'VY_PORT_VERSION\s+"0\.246\.0"', identity) is not None,
+        'build_identity.hpp declara VY_PORT_VERSION "0.246.0"')
 
 # --- Wiring markers ---
 foley = (R/'src/foley_audio.hpp').read_text()

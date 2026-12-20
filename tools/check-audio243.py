@@ -2,8 +2,8 @@
 """243: contratos estáticos de la ronda-243 (gruta + reentrada + ExpeditionPortal 1.8.1).
 
 Comprueba, sin ejecutar el juego:
-  * README.md declara la versión vigente 0.245.0 (0.242.0, histórico de la ronda, nunca se publicó) y documenta los 25 cues pendientes restantes;
-  * src/build_identity.hpp está en VY_PORT_VERSION "0.245.0" (la ronda-243 se hizo en 0.242.0; release v0.245.0);
+  * README.md declara la versión vigente 0.246.0 (bump v0.246.0) y documenta los 25 cues pendientes restantes;
+  * src/build_identity.hpp está en VY_PORT_VERSION "0.246.0" (bump v0.246.0);
   * rounds/000243-audio-portal-181.json declara id=243 y lista EXACTAMENTE los 25 cues
     pendientes heredados de la ronda-242 menos los 4 cableados esta ronda
     (cavePlink, caveTap, reentryRumble, portalLatch) — ronda-242 queda intacta;
@@ -33,13 +33,13 @@ def require(cond, msg):
         print('FALLO:', msg); fails.append(msg)
 
 readme = (R/'README.md').read_text()
-require('0.245.0' in readme, 'README declara la versión vigente 0.245.0 (0.242.0, histórico de la ronda, nunca se publicó)')
+require('0.246.0' in readme, 'README declara la versión vigente 0.246.0')
 require('ronda-243' in readme.lower(), 'README documenta la ronda-243')
 require('25 de los 146 cues' in readme or '25 pendientes' in readme, 'README documenta 25 cues pendientes (ronda-243)')
 
 identity = (R/'src/build_identity.hpp').read_text()
-require(re.search(r'VY_PORT_VERSION\s+"0\.245\.0"', identity) is not None,
-        'build_identity.hpp en VY_PORT_VERSION "0.245.0" (sin bump en la ronda-243)')
+require(re.search(r'VY_PORT_VERSION\s+"0\.246\.0"', identity) is not None,
+        'build_identity.hpp en VY_PORT_VERSION "0.246.0"')
 
 plan = json.loads((R/'rounds/000243-audio-portal-181.json').read_text())
 require(str(plan.get('id')) == '243', 'rounds/000243-audio-portal-181.json declara id=243')

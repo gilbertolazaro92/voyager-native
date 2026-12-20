@@ -13,7 +13,7 @@ Comprueba, sin ejecutar el juego:
     ships/sats/guns ni el campo siege;
   * usa alcaudon::shipHit/stepShipShield (el daño escala EN el registro AC-01);
   * tests/sortie246_tests.cpp existe y el workflow ejecuta CPU + estático;
-  * build_identity.hpp sigue en 0.245.0 (sin bump esta ronda);
+  * build_identity.hpp sigue en 0.246.0 (bump v0.246.0);
   * README documenta la ronda-246 y rounds/000246-motor-sorteo.json declara id=246;
   * los 25 cues pendientes heredados siguen sin call-site en src (no se tocó audio).
 """
@@ -71,11 +71,11 @@ for p in src_files:
 for bad in ['blockadePlan', 'siegeOf(', '"ships"', '"sats"', '"guns"', '"fortress"', '"F0"']:
     require(bad not in src, f'módulo sin rastro de fortaleza: {bad}')
 
-# --- Versión sin bump esta ronda ---
+# --- Versión (bump v0.246.0) ---
 identity = (R/'src'/'build_identity.hpp').read_text()
-require(re.search(r'VY_PORT_VERSION\s+"0\.245\.0"', identity) is not None,
-        'build_identity.hpp sigue en 0.245.0 (sin bump esta ronda)')
-require('"1.8.2"' in identity, 'VY_BASE_VERSION sigue en 1.8.1')
+require(re.search(r'VY_PORT_VERSION\s+"0\.246\.0"', identity) is not None,
+        'build_identity.hpp sigue en 0.246.0 (bump v0.246.0)')
+require('"1.8.2"' in identity, 'VY_BASE_VERSION sigue en 1.8.2')
 
 # --- Test CPU existe y CI lo ejecuta (CPU + estático con -O2 -ffp-contract=off) ---
 test_text = (R/'tests'/'sortie246_tests.cpp').read_text(encoding='utf-8')
