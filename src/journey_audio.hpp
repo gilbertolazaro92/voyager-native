@@ -161,6 +161,16 @@ public:
   struct Commands {struct C{audio84::Cue cue;double gain,pan,speed;};std::array<C,16>items{};size_t n=0;void play(audio84::Cue cue,double g=1,double p=0,double s=1){if(n<items.size())items[n++]={cue,g,p,s};}} commands;
   if(active)observer_.update(scene.controller().journey(),v.generation,commands);else observer_.reset();
   const auto selection=active&&!p.roomInterior?music134::observe(scene.controller().journey()):music134::Selection{};
+  //257 COMBAT orbital (combat.mid; 150 BPM, 25,60 s, loop, gain 1.25 — soundscape.js
+  //verbatim; kTrackGain[11]): mientras vive el asalto AC-01 del trayecto pagado
+  //(legAir()!=null: alert→morph→fly→boarding→result) la música del slot 181 es la
+  //pista de combate; al liquidarse (SettleLeg ⇒ legAir null) cede a la selección por
+  //bioma (en tránsito/llegada: stop .1, como antes). Costura de puerto sobre el evento
+  //del trayecto, igual que warpTravel/warpArrive; sin gemelo procedural en el port
+  //(silencio+cues si el banco no sirve — el comportamiento previo del warp en 1.8.1
+  //hasta esta ronda). El delta 1.8.1 no publica la fuente JS del disparo: el seam es
+  //la frontera legAir, legible desde la escena sin tocar el modelo.
+  const auto*legAir=active?scene.controller().journey().legAir():nullptr;
   // Main thread owns observation/RNG; callback sees only fixed mixer commands.
   // Consume only successful owner ticks, never a redraw, save or UI action.
   bool accepted=outcome&&outcome->kind==JourneyScene::Kind::Model&&outcome->result.code==JourneyController::Code::Applied;
@@ -195,7 +205,13 @@ public:
    if(transitNow!=transitWas_){if(transitNow){if(active&&device_&&!mixer_.muted&&mixer_.master>0&&mixer_.levels[0]>0){bool open=ground_.open;ground_.open=true;ground_.play("warpTravel",.78);ground_.play("jumpLaunch",.16);ground_.open=open;}}transitWas_=transitNow;}
    if(arrivalNow!=arrivalWas_){if(arrivalNow){if(active&&device_&&!mixer_.muted&&mixer_.master>0&&mixer_.levels[0]>0){bool open=ground_.open;ground_.open=true;ground_.play("warpArrive",.78);ground_.open=open;}}arrivalWas_=arrivalNow;}}
   bool musicGate=active&&device_&&!mixer_.muted&&mixer_.master>0&&mixer_.levels[0]>0&&mixer_.levels[1]>0;
-  if(!musicGate){music_.clear();music181_.stop(.22);}else if(selection.theme!=music134::None&&(music181_.select(int(selection.theme),3.0),music181_.serving()))music_.clear();else{if(selection.theme==music134::None)music181_.stop(.1);music_.select(selection.theme,selection.seed);}
+  if(!musicGate){music_.clear();music181_.stop(.22);}
+  else if(legAir||selection.theme!=music134::None){
+   if((music181_.select(legAir?vy::music181::kCombat:int(selection.theme),3.0),music181_.serving()))music_.clear();
+   else if(legAir){music181_.stop(.1);music_.select(music134::None,selection.seed);} // COMBAT sin gemelo: silencio, el asalto sigue con sus cues
+   else music_.select(selection.theme,selection.seed); // gemelo procedural del bioma
+  }
+  else{if(selection.theme==music134::None)music181_.stop(.1);music_.select(selection.theme,selection.seed);}
   ground_.visible=audible;ground_.open=active&&device_!=0;ground_.muted=mixer_.muted;
   ground_.target=mixer_.levels;ground_.target[0]*=mixer_.master;
   mixer_.focused=audible;mixer_.world=active;generation_=v.generation;previousWorld_=active;
