@@ -2,6 +2,7 @@
 #include "journey_repository.hpp"
 #include "journey_input.hpp"
 #include "encounter_score.hpp" //251 Tablero de cues del encuentro (encounter_score.js): hoja CPU pura
+#include "morph_sequence.hpp" //256 Rig morph Alondra<->Alcaudón (encounter_score.js/flight_rig.js 1.8.1): cue sheet verbatim
 #include "journey_ground_view.hpp"
 #include "journey_uproot_feedback.hpp"
 
@@ -261,6 +262,18 @@ public:
     if(const auto*after=live_->legAir()){
      if(pre.fly)vy::sortie::sortieSounds(frameCues_,*after,pre,sample.dt);
      else if(pre.boarding)vy::sortie::boardingBeat(frameCues_,pre.age,after->age,vy::ledger::boardTime(/*reduceMotion=*/false));
+     //256 Suite morph (1.8.1): morphSeal al confirmar la transformación
+     //(arista alert→morph del reloj nativo del trayecto) y el cue sheet
+     //[morphWings .25 / morphDrum .50 / morphRail .75 / morphLock .885] en las
+     //fracciones verbatim del reloj morph (.9 s del trayecto, NO el RIG_TIME
+     //3.6 s de la cinemática — pacing de ronda-250, decision del port).
+     if(pre.phase=="alert"&&after->phase=="morph")
+      frameCues_.play("morphSeal",vy::alcaudon::SEAL_BEAT.level,vy::alcaudon::SEAL_BEAT.pan);
+     if(pre.phase=="morph"){
+      //morph→fly resetea age a 0: el límite superior del reloj es MORPH_SECONDS.
+      const double morphNext=std::min(after->phase=="morph"?after->age:vy::sortie::MORPH_SECONDS,vy::sortie::MORPH_SECONDS);
+      vy::alcaudon::morphBeat(frameCues_,pre.age,std::max(morphNext,pre.age),vy::sortie::MORPH_SECONDS);
+     }
     }
    }
    if(!sortie&&live_->phase()==Journey::Phase::Arrival){input_.fence();auto r=status(Code::NeedsCheckpoint);r.sortieCues=frameCues_;frameCues_=vy::sortie::CueList{};return r;} //251 no perder los bordes del último tick
@@ -423,6 +436,8 @@ public:
      const double bt=vy::ledger::boardTime(/*reduceMotion=*/false);
      if(bt>1.0)applied.sortieCues.play("boardApproach",0.66,0.46);else applied.sortieCues.play("boardClamp",0.49,0.0);
     }
+    if(c.action==Action::SettleLeg) //256 al plegar de vuelta (retirarse/finish): la sesión de asalto concluye → el Alcaudón vuelve a Alondra
+     applied.sortieCues.play("morphFold",vy::alcaudon::FOLD_BEAT.level,vy::alcaudon::FOLD_BEAT.pan);
     return applied;
    }catch(...){blocked_=true;throw;}
   }

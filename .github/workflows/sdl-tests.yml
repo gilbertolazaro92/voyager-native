@@ -332,7 +332,7 @@ jobs:
       # encuentro se platean en Result::sortieCues desde el controlador y
       # JourneyAudio los reproduce bajo el gate audible. 9 de los 25 cues
       # heredados cableados (acRay/acSeeker/acIncoming/reactorBurst/acImpact/
-      # boardApproach/boardClamp/boardTransfer/manifestSeal); 16 restantes.
+      # boardApproach/boardClamp/boardTransfer/manifestSeal); 10 restantes tras la ronda-256.
       - name: Run sortie251 CPU contracts (round-251)
         run: |
           set -e
@@ -346,6 +346,26 @@ jobs:
           cat /tmp/sortie251.log
           if [ $code -ne 0 ]; then
             echo "::error file=tools/check-sortie251.py,title=sortie251 falló::$(tail -c 1500 /tmp/sortie251.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+      # Ronda-256: suite morph del asalto AC-01 cableada en el trayecto
+      # pagado — morphSeal (.85/0) en la arista alert→morph; morphWings/
+      # morphDrum/morphRail/morphLock (.25/.50/.75/.885 verbatim) en las
+      # fracciones del reloj morph del leg (.9 s); morphFold (.76/0) en
+      # SettleLeg Applied. Quedan 10 de los 146 cues pendientes.
+      - name: Run morph256 CPU contracts (round-256)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/morph256_tests.cpp -o /tmp/morph256_tests -lz
+          /tmp/morph256_tests
+      - name: Run morph256 static contracts (round-256)
+        run: |
+          set +e
+          python3 tools/check-morph256.py >/tmp/morph256.log 2>&1
+          code=$?
+          cat /tmp/morph256.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-morph256.py,title=morph256 falló::$(tail -c 1500 /tmp/morph256.log | tr '\n' ' ' | tr '%' '_')"
             exit $code
           fi
       - name: Run portal243_sdl_tests (round-243, portal título↔expedición)

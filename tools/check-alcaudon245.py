@@ -3,8 +3,8 @@
 """tools/check-alcaudon245.py — contratos estáticos de la ronda-245 (AC-01/Alcaudón).
 
 Alcance 1.8.1 (tag v1.8.1, auditado en src/game/alcaudon_model.js, flight_rig.js, flight_scene.js,
-encounter_score.js): el módulo comprable AC-01, la instalación en cabina y el rig morph como
-módulo CPU puro. NO verifica combate ni salidas de sorteo (rounds 246+).
+encounter_score.js): el módulo comprable AC-01, la instalación en cabina y el rig morph.
+(Hasta ronda-256 el rig era módulo CPU puro inerte; la ronda-256 lo cableó en el asalto del trayecto.)
 
 Comprueba constantes y wiring contra los fuentes verbatim; no ejecuta el juego ni GL.
 Sale 1 ante cualquier infracción con un resumen de una línea.
@@ -219,10 +219,13 @@ for beat_id, at, level, pan in BEATS:
         previous = pos
 need('"morphSeal"' in morph and '"morphFold"' in morph, "morph seal/fold beats missing")
 need("SKIP_AFTER = 0.25" in morph, "skip threshold no longer rigSeen && age>0.25")
-# El módulo no se cablea a nada: sólo pruebas y herramientas pueden nombrarlo.
+# ronda-256: el módulo SÍ está cableado en el asalto del trayecto pagado —
+# únicamente journey_controller.hpp (seam post-tick + SettleLeg). Ningún otro
+# productor puede referenciarlo.
 morph_users = [p.name for p in repo_src
                if "morph_sequence.hpp" in p.read_text(encoding="utf-8", errors="replace")]
-need(not morph_users, f"morph_sequence.hpp is wired into production sources (rounds 246+): {morph_users}")
+need(morph_users == ["journey_controller.hpp"],
+     f"morph_sequence.hpp sólo puede ser cableado por journey_controller.hpp (ronda-256): {morph_users}")
 
 # ---------- Cues: no fresh audio in this round ----------
 # Manifest tables (audio round-240/241) register the full 1.8.1 cue inventory as data;
@@ -252,5 +255,5 @@ if FAIL:
     print("ALCAUDON245_FAIL " + "; ".join(FAIL))
     sys.exit(1)
 
-print("ALCAUDON245_PASS contracts verified (module + bench + archive + morph choreography; no combat wiring)")
+print("ALCAUDON245_PASS contracts verified (module + bench + archive + morph wired ronda-256 en journey_controller.hpp; sin asedio)")
 sys.exit(0)

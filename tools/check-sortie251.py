@@ -22,7 +22,7 @@ Comprueba, sin ejecutar el juego ni GL:
     y zlib;
   * README documenta la ronda-251 y rounds/000251-sorteo-audio.json declara
     id=251;
-  * los 16 cues pendientes heredados siguen sin call-site en src;
+  * los 10 cues pendientes heredados siguen sin call-site en src;
   * SIN asedio/fortaleza/F0/oleadas en el perímetro.
 """
 import glob, json, re, sys
@@ -108,11 +108,12 @@ require('ronda-251' in readme.lower(), 'README documenta la ronda-251')
 plan = json.loads((R/'rounds'/'000251-sorteo-audio.json').read_text())
 require(str(plan.get('id')) == '251', 'rounds/000251-sorteo-audio.json declara id=251')
 
-# --- Los 16 cues pendientes heredados siguen sin call-site en src ---
+# --- Los 10 cues pendientes heredados siguen sin call-site en src ---
 plan243 = json.loads((R/'rounds'/'000243-audio-portal-181.json').read_text())
 WIRED_251 = set(wired)
-pending = [p['id'] for p in plan243['pending'] if p['id'] not in WIRED_251]
-require(len(pending) == 16, f'el pending heredado queda en 16 (tiene {len(pending)})')
+WIRED_256 = {'morphWings','morphDrum','morphRail','morphLock','morphSeal','morphFold'}
+pending = [p['id'] for p in plan243['pending'] if p['id'] not in WIRED_251 and p['id'] not in WIRED_256]
+require(len(pending) == 10, f'el pending heredado queda en 10 (tiene {len(pending)})')
 src_files = [Path(p) for p in glob.glob(str(R/'src'/'*.hpp')) + glob.glob(str(R/'src'/'*.cpp'))]
 allowed_names = {'recorded_data.hpp', 'audio241.hpp', 'foley_audio.hpp', 'journey_audio_data.hpp',
                  'mineral_cue.hpp', 'flora_columns.hpp', 'inventory_data.hpp', 'morph_sequence.hpp'}
@@ -126,5 +127,5 @@ for pid in pending:
 if fails:
     print('SORTIE251_STATIC_FAIL ' + str(len(fails)))
     sys.exit(1)
-print('SORTIE251_STATIC_PASS contracts verified (audio del asalto/abordaje: encounter_score portado, outcome→foley, 9 cues cableados; 16 pendientes; sin asedio)')
+print('SORTIE251_STATIC_PASS contracts verified (audio del asalto/abordaje: encounter_score portado, outcome→foley, 9 cues cableados; 10 pendientes tras ronda-256; sin asedio)')
 sys.exit(0)

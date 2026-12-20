@@ -115,9 +115,13 @@ EXPECTED_PENDING = [pid for pid in EXPECTED_PENDING if pid not in ('morphLock',)
 WIRED_251 = ('acRay','acSeeker','acIncoming','reactorBurst','acImpact',
              'boardApproach','boardClamp','boardTransfer','manifestSeal')
 EXPECTED_PENDING = [pid for pid in EXPECTED_PENDING if pid not in WIRED_251]
+# ronda-256: suite morph cableada al asalto del trayecto (controlador),
+# pineado por tools/check-morph256.py.
+WIRED_256 = ('morphWings','morphDrum','morphRail','morphLock','morphSeal','morphFold')
+EXPECTED_PENDING = [pid for pid in EXPECTED_PENDING if pid not in WIRED_256]
 for e in pending:
     pid = e['id']
-    if pid in ('reentryRumble', 'portalLatch', 'morphLock') or pid in WIRED_251:
+    if pid in ('reentryRumble', 'portalLatch', 'morphLock') or pid in WIRED_251 or pid in WIRED_256:
         continue
     pat = re.compile(r'(\.play|oneShot|recorded::find|foley::find)\(\s*"' + re.escape(pid) + r'"')
     for p in src_files:
