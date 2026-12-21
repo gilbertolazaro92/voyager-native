@@ -388,6 +388,17 @@ jobs:
             echo "::error file=tools/check-ci268.py,title=ci268 falló::$(tail -c 1500 /tmp/ci268.log | tr '\n' ' ' | tr '%' '_')"
             exit $code
           fi
+      # Ronda-269: contratos estáticos del generador de esqueletos new-round.py (P1).
+      - name: Run CI269 static contracts (round-269)
+        run: |
+          set +e
+          python3 tools/check-ci269.py >/tmp/ci269.log 2>&1
+          code=$?
+          cat /tmp/ci269.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-ci269.py,title=ci269 falló::$(tail -c 1500 /tmp/ci269.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
 
   full-validation:
     # Nivel completo: builds SDL/GL, todas las suites CPU obligatorias, el barrido legado,
