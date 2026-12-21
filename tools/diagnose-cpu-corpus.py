@@ -18,7 +18,11 @@ wired |= set(re.findall(r'tests/([a-z0-9_]+)\.cpp', wf))
 sc = (R/'tools/run-cpu-sweep.py').read_text()
 wired |= set(re.findall(r"'([a-z0-9_]+)'", re.search(r'SUITES = \[(.*?)\]\n', sc, re.S).group(1)))
 candidates = [n for n in all_tests if not n.endswith('_sdl_tests') and n not in wired]
-print(f'candidatos: {len(candidates)} (no-SDL, aún no cableadas)', flush=True)
+BATCH = int(os.environ.get('DIAG_BATCH', '-1'))
+if BATCH >= 0:  # matriz: procesa sólo su rebanada de 10
+    B = 10
+    candidates = candidates[BATCH*B:(BATCH+1)*B]
+print(f'candidatos: {len(candidates)} (lote DIAG_BATCH={BATCH})', flush=True)
 
 def build(n):
     src = R/'tests'/f'{n}.cpp'

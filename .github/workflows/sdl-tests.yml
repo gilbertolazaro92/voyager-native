@@ -508,13 +508,6 @@ jobs:
         run: |
           set -e
           python3 tools/run-cpu-sweep.py --ci
-      # Ronda-260 (DIAGNÓSTICO transitorio): censo completo suite→estado de las
-      # CPU no cableadas. continue-on-error: NO es la puerta; sólo produce las
-      # ::error annotations con el nombre de cada fallo (logs no legibles fuera).
-      - name: Diagnose CPU corpus (round-260)
-        continue-on-error: true
-        run: |
-          python3 tools/diagnose-cpu-corpus.py
       - name: Run portal243_sdl_tests (round-243, portal título↔expedición)
         env:
           SDL_VIDEODRIVER: x11

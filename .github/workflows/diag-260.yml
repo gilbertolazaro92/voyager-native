@@ -1,0 +1,26 @@
+name: CPU corpus diagnostic (round-260)
+
+on:
+  push:
+    branches:
+      - "arena/**"
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    name: Diagnose batch ${{ matrix.batch }} (round-260)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        batch: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install zlib
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends zlib1g-dev
+      - name: Diagnose batch ${{ matrix.batch }}
+        run: DIAG_BATCH=${{ matrix.batch }} python3 tools/diagnose-cpu-corpus.py
