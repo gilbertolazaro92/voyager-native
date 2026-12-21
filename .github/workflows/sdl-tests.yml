@@ -501,15 +501,27 @@ jobs:
       # ronda-260: cablea 9 suites más (catalog_selection, journey81, meadow_surface,
       # ship_access_save, sky131, station75, station77, surface_state102, terrain122);
       # handoff72/owner_staging109_regression excluidas (CI 30s×2; locales EXIT 0).
-      # Exclusiones documentadas en tools/run-cpu-sweep.py + rounds/000260-cpu-map.json.
+      # ronda-261: cablea save_order261_tests (paridad «Continuar» ORDER2 vs oráculo 1.8.2; PASS local -O1/-O2, 1500 vectores).
+      # Exclusiones documentadas en tools/run-cpu-sweep.py + rounds/000260-cpu-map.json + rounds/000261-continuar-order2.json.
       # ZLIB_INCLUDE: en CI, zlib del sistema.
-      - name: Run legacy CPU sweep (round-259+260)
+      - name: Run legacy CPU sweep (round-259+261)
         env:
           SWEEP_JOBS: 4
           SWEEP_TIMEOUT: 180
         run: |
           set -e
           python3 tools/run-cpu-sweep.py --ci
+      # Ronda-261: contratos estáticos de la paridad «Continuar» (oráculo 1.8.2, 1500 vectores).
+      - name: Run CI261 static contracts (round-261)
+        run: |
+          set +e
+          python3 tools/check-ci261.py >/tmp/ci261.log 2>&1
+          code=$?
+          cat /tmp/ci261.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-ci261.py,title=ci261 falló::$(tail -c 1500 /tmp/ci261.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
       - name: Run portal243_sdl_tests (round-243, portal título↔expedición)
         env:
           SDL_VIDEODRIVER: x11
