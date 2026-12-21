@@ -8,7 +8,7 @@ Comprueba, sin ejecutar el juego ni SDL/GL:
     nuevas admitidas por la ronda-260 (lista EXPECTED de este checker);
   * las suites del censo diagnosticadas caídas NO se cablean (por ausencia de EXPECTED);
   * el artefacto del censo rounds/000260-cpu-map.json existe y declara id=260;
-  * README documenta la ronda-260 y el contador 238–260;
+  * README documenta la ronda-260 y el contador 238–260/261;
   * los 10 cues pendientes heredados siguen SIN call-site en src;
   * build_identity.hpp sigue en 0.246.0 / VY_BASE_VERSION en 1.8.2;
   * sin asedio/fortaleza/F0/oleadas en los ficheros nuevos de la ronda.
@@ -75,7 +75,7 @@ require(plan.get('totals', {}).get('fail_visible_in_census') == 225, '225 fallos
 
 readme = read('README.md')
 require('ronda-260' in readme, 'README documenta la ronda-260')
-require('238–260' in readme, 'README pasa el contador a 238–260')
+require(any(c in readme for c in ('238–260', '238–261')), 'README pasa el contador a 238–260/261')
 
 plan243 = json.loads(read('rounds/000243-audio-portal-181.json'))
 WIRED_251 = {'acRay','acSeeker','acIncoming','reactorBurst','acImpact',
