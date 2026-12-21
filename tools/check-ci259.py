@@ -2,7 +2,7 @@
 """259: contratos estáticos de la ronda-259 (barrido CPU legado a CI).
 
 Comprueba, sin ejecutar el juego ni SDL/GL:
-  * .github/workflows/sdl-tests.yml contiene el paso «legacy CPU sweep (68 suites, rondas 259-266)»
+  * .github/workflows/sdl-tests.yml contiene el paso «legacy CPU sweep»
     que ejecuta tools/run-cpu-sweep.py --ci (con SWEEP_JOBS); (ronda-267: slice vacuo reparado — ancla autolocalizada)
   * tools/run-cpu-sweep.py existe, compila las 56+9 suites y las 65 fuentes existen
   * (ronda-260 admitió 9 suites más a SUITES: ver tools/check-ci260.py)
@@ -75,8 +75,9 @@ EXPECTED_260_ADDED = [
 EXPECTED_261_ADDED = ['save_order261_tests']
 EXPECTED_262_ADDED = ['edition262_tests']
 EXPECTED_266_ADDED = ['inventory266_tests']
-require(SUITES == EXPECTED + EXPECTED_260_ADDED + EXPECTED_261_ADDED + EXPECTED_262_ADDED + EXPECTED_266_ADDED,
-        f'el script lista exactamente las 56 de ronda-259 + las 9 de ronda-260 + save_order261_tests de ronda-261 + edition262_tests de ronda-262 + inventory266_tests de ronda-266 (tiene {len(SUITES)})')
+EXPECTED_268_ADDED = ['flora268_tests']
+require(SUITES == EXPECTED + EXPECTED_260_ADDED + EXPECTED_261_ADDED + EXPECTED_262_ADDED + EXPECTED_266_ADDED + EXPECTED_268_ADDED,
+        f'el script lista exactamente las 56 de ronda-259 + las 9 de ronda-260 + save_order261_tests de ronda-261 + edition262_tests de ronda-262 + inventory266_tests de ronda-266 + flora268_tests de ronda-268 (tiene {len(SUITES)})')
 for n in EXPECTED:
     require((R/'tests'/f'{n}.cpp').exists(), f'tests/{n}.cpp existe')
     require((R/'tests'/f'{n}.cpp').read_text(encoding='utf-8', errors='ignore').strip() != '',
@@ -113,7 +114,7 @@ require('m.tx = -1;' in act or 'm.tx=-1;' in act, 'action_sound.hpp conserva el 
 # --- README ---
 readme = read('README.md')
 require('ronda-259' in readme, 'README documenta la ronda-259')
-require(any(c in readme for c in ('238–260', '238–261', '238–262', '238–263', '238–264', '238–265', '238–266', '238–267')), 'README pasa el contador a 238–260/266')
+require(any(c in readme for c in ('238–260', '238–261', '238–262', '238–263', '238–264', '238–265', '238–266', '238–267', '238–268')), 'README pasa el contador a 238–260/266')
 
 # --- Manifiesto ---
 plan = json.loads(read('rounds/000259-cpu-sweep-coverage.json'))

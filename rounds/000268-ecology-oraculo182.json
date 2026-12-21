@@ -1,0 +1,74 @@
+{
+  "id": 268,
+  "round": "ronda-268",
+  "title": "Ecología/flora vs oráculo 1.8.2: floraPlan/applyFloraPlan/derribarSinSuelo/chopTree/recogerPlanta (reservas atómicas, ronda-253) — verificación 1×1 con vectores volcados del código real (Fase B(2))",
+  "date": "2026-12-21",
+  "branch": "arena/901cef20-voyager-native",
+  "order": "Orden del usuario 2026-12-21 (aprobado tras preguntas con recomendación): Fase B(2) — «ecology/flora vs 1.8.2 (patrón inventario, sin SDL/GL ni asedio)». P1 tools/new-round.py APROBADO pero aún no ejecutado (camino largo de CI); Fase C APLAZADA; METRICS.jsonl NO aprobado. Sin bump (0.246.0 / VY_BASE_VERSION 1.8.2); merge/tag/release sólo con orden expresa; un push por entrega.",
+  "oracle_provenance": {
+    "source": "tag público v1.8.2 vía codeload.github.com/gilbertolazaro92/voyager-xdc (byte-idéntico al zip Drive, mismo zip_sha256 que rondas 252/261/262/266)",
+    "zip_sha256": "bd54fade586613413014ee62143427f7cb5f2005c8e6ae490649bdcbdc2796a9",
+    "commit": "2ddc71929c8f1a81d9c3ec7465a0da4721002e5c",
+    "files_verified": 796,
+    "verification": "796 ficheros extraídos del árbol 1.8.2 verificados vs reference/BASE-182-DELTA-252.json (mismo método que rondas 262/266); snapshot local reference/base182-source252/ del repo (8 ficheros, hash LICENSE 72d0a854…) es el manifiesto del corpus CORE, no el código completo",
+    "implementation_as_oracle": "node v22 ejecutó las funciones REALES del juego VERBATIM: floraPlan y applyFloraPlan (scene_game.js, funciones de nivel superior), derribarSinSuelo/chopTree/recogerPlanta (métodos sliceados del cuerpo de GameScene), beginTreeBreak (vegetation.js) e itemColor (mining.js). El slicing es por ancla de texto con verificación de cierre; NO se reescribió el criterio. Las dependencias externas se INYECTAN como parámetros: TILE y wrap reales (util.js/world.js), ITEMS/Inventory reales (inventory.js), inventario real como bolsa. Math.random() del juego se sustituyó por mulberry32(seed) SÓLO para sincronizar con vy::Rng del port (recurrencia idéntica ⇒ doble idéntico; el único consumo de azar en chopTree es la comparación r<0.65 de semillas). beginTreeBreak marca talado=1 en ambos mundos.",
+    "tree_field_name": "BLOQUEO DEDUCTIBLE: los árboles del juego usan la propiedad «bloques» (es), NO «blocks»; el port nativo (generation::Tree) la llama blocks. specFromNative del oráculo mapea blocks→bloques al construir objetos del juego; el spec de transporte conserva blocks. Sin el nombre real, semillas salían 1 en lugar de 1+(bloques>=5) — detectado y corregido en el harness (el FALLO fue del oráculo, no del port; el port usa t.blocks correctamente dentro de su struct).",
+    "tools": ".local/oracle268/oracle268.mjs (generador) y .local/oracle268/emit268.mjs (emisor del header); EFÍMEROS e ignorados por git; procedencia aquí transcrita. tests/flora268_vectors.hpp (volcado determinista commitado; byte-idéntico al regenerar: sha256 f7d7623c9f5f713f7380ccf5c60a7e6b56c1d3c0a929e5e0c901cc42cbbf54a3, seed mulberry32(26812026))",
+    "prng_parity": "vy::Rng del port ES mulberry32 (core.hpp): misma semilla ⇒ mismo doble; vector por fila de semilla (seed 1..40000 escaneados, priorizando r∈[0.60,0.70] — región del umbral 0.65 — + muestra general); boundary r exactos no inyectables en Rng concreto (next() es determinista) — límite documentado; cobertura cercana al umbral garantizada por escaneo denso.",
+    "carry_over": "construcción: el harness construye planetas sintéticos con Planet.prototype real vía Object.create (SIN generate()) e instala trees/plants/widthTiles; treesInColumn (código real 1.8.2 con su índice espacial de buckets Map wrappeado) es el ÚNICO camino usado para localizar árboles candidatos por columna — el mismo que usa floraPlan en el juego."
+  },
+  "generation": {
+    "scenarios": "dirigidos a la celda objetivo (col, ty): 0–4 árboles y 0–5 plantas en la celda con probabilidad 0.8; ruido en otras columnas y otras filas; tx con wrap (positivo/negativo/hasta ±4×widthTiles) para ejercer el path de vuelta al mundo (190/260 vectores con tx fuera de rango); anchos 32/48/64/96/128 tiles; ty en {2,3,5,9,13}. Bolsas: vacía / media / limitadas («arte/lleno» 45% de los casos: saturadas, 14–16 pilas, hueco límite 15+1) para ejercer reservas conjuntas rechazadas o aceptadas al filo de la capacidad conjunta.",
+    "vectors": {
+      "kFlora": 260,
+      "kApply": 260,
+      "kUndermine": 260,
+      "kChop": 170,
+      "kCollect": 90
+    },
+    "vectors_total": 1040,
+    "adversarial_atomic": "90/260 undermine RECHAZADAS con bolsa intacta (reserva conjunta exacta: madera+semillas/fibra/cristal no caben enteras ⇒ ninguna unidad añadida, ninguna marca de apoyo retirada); 62 de ellas con contenido pendiente en la celda. Sin divergencia: el JS rechaza también exactamente cuándo la reserva conjunta no cabe (addAll all-or-nothing).",
+    "blips_found_during_bringup": [
+      "harness perdía la marca talado inicial de árboles (chop) y plantas (recogerPlanta) ⇒ comparación espuria «accepted» y «marca»; corregido volcando cutBefore en el vector",
+      "specFromNative nombraba blocks (es) donde el juego espera bloques ⇒ semillas siempre 1 en JS ⇒ discordancias de bolsa; corregido mapeando blocks→bloques"
+    ],
+    "negative_control": "corruptor vectors268 (deps: 8:2;9:1;10:1 → 8:2;9:1 en kFlora[0]) ⇒ FLORA268_CPU_FAIL exit 1 con «FALLO: flora drops #0»",
+    "checks": 3120,
+    "zero_divergences": true
+  },
+  "scope_out": [
+    "fortalezas/asedio/F0/oleadas: EXCLUIDAS por orden del usuario (puerta de paridad 1×1 en vigor)",
+    "FloraSpatialIndex/tryCandidates del port (camino acelerado con índices de flora, default nullptr en los vectores — el JS usa su índice espacial SIEMPRE): NO vectorizados en esta ronda; los vectores miden el contrato funcional, no el camino de datos",
+    "breakFx (animación de tala), soltarFlyer (partículas/vuelo hacia el saco), flashes/toasts/audio (presentación sin gemelo asertable): fuera del contrato, documentado",
+    "blocked flag del port (distinción «reserva rechazada» vs «nada que hacer»): el JS no lo puede distinguir (devuelve false en ambos); la paridad se demuestra contra !blocked/changed, no contra el matiz — cap de observabilidad, no divergencia",
+    "captura/install de ecology::State (save/load de marcas talado): pertenece al sistema de guardado (ronda-253/260-262), fuera de esta ronda",
+    "chartStamp/drillTick/hazardBurn/mineOre: sin cambios (4 pendientes heredados intactos)",
+    "bump de versión/tag/release/merge: NO (0.246.0 intacto, VY_BASE_VERSION 1.8.2); merge a main requiere orden expresa del usuario"
+  ],
+  "changed": "(1) tests/flora268_tests.cpp — NUEVA suite CPU-only: replay de las 5 tablas contra vy::ecology (floraPlan/applyFloraPlan/undermine/chop/collect) + encoding/parseo de bolsas y especificaciones orden-compatible con la ronda-266. (2) tests/flora268_vectors.hpp — NUEVO, 1040 vectores volcados deterministas VERBATIM del 1.8.2 (no editado a mano; sha256 f7d7623c…c42cbbf54a3). (3) tools/run-cpu-sweep.py — 69 suites (+flora268_tests). (4) tools/check-ci268.py — NUEVO estático. (5) tools/check-all.py — registro gana ci268 (30 entradas). (6) tools/check-ci258..264/check-ci266/check-ci267/check-manifests.py — allow-lists de contador extendidas a 238–268. (7) tools/check-ci267.py — el nombre del paso «legacy CPU sweep» pasa a allow-list por dígitos (68/69, rondas 259-266/259-268), conservando la prohibición del nombre viejo «(round-259+261+262)». (8) tools/check-ci259.py — docstring del paso ya no fija prefijo («legacy CPU sweep»). (9) .github/workflows/sdl-tests.yml — paso renombrado a «Run legacy CPU sweep (69 suites, rondas 259-268)»; paso CI268 añadido en fast-contracts (tras CI267, 28→29 steps lógicos). (10) README.md — bullet ronda-268 (Estado actual + Historial), contador 238–268, 26 contratos (incl. ci259/ci260/ci266/ci267/ci268), 29 rondas locales + ledger público 238–268. (11) reference/active-version.json — current_priority reescrito. (12) rounds/000268-ecology-oraculo182.json — este manifiesto. (13) .local/oracle268/ — generador y emisor (gitignorado). src/ INTACTO (ronda de verificación); docs/ intacto; spec VERBATIM preservada.",
+  "not_tested": "SDL/GL: no aplican (CPU-only; la UI/GL de ecología — canopy, flyer, estaciones de rotura — no se tocó). La garantía medida es de PARIDAD DE COMPORTAMIENTO en floraPlan/applyFloraPlan/derribarSinSuelo/chopTree/recogerPlanta frente al código real 1.8.2; NO cubre: FloraSpatialIndex del port (ver scope_out), animación breakFx, captura/install de marcas en ecology::State, ni el camino de reservas conjuntas MINING (ecology lo usa; ronda-253 dedication por orden del usuario diferida a mining). CI es el árbitro final del barrido (compila desde cero); la verificación SDL/GL real queda en CI.",
+  "risks": "El rename del paso del workflow invalida referencias a «(68 suites, rondas 259-266)» — actualizadas en check-ci267 (allow-list) y README (bullet histórico de ronda-266/267 conserva el nombre histórico correcto). 69 suites en el barrido CPU desde esta entrega (SWEEP_JOBS=4). Ningún código de juego cambió. El hash del hpp queda fijado por determinismo del generador (documentado); si se regenera con otra versión de node, el sha256 podría variar aunque los vectores sean idénticos — el checker compara CONTEOS, no sin hash.",
+  "tests": "FLORA268_CPU_PASS vectors=1040 checks=3120 (-O1 y -O2). MODO CI: SWEEP_ONLY=flora268_tests tools/run-cpu-sweep.py --ci ⇒ PASS (build -O2, exit 0). CONTROL NEGATIVO: deps corruptos ⇒ FLORA268_CPU_FAIL exit 1 («flora drops #0»). REGRESIÓN: check-all --static (incl. ci268) y batería completa (esta entrega) 28/28; manifiestos MANIFESTS_PASS; CI267 vigente.",
+  "next": "Fase B por orden expresa: quedan los sistemas no cubiertos (mining/cultivation/uproot) en rondas sucesivas. P1 tools/new-round.py APROBADO, pendiente de ejecución (~+35–45 min CI). Fase C APLAZADA (método «exactamente igual» sin decidir). semver 1.9.0: NO. METRICS.jsonl NO aprobado. NO autoriza tag/release/merge.",
+  "changes": "Release/tag/merge NO en esta ronda (0.246.0 intacto). Merge queda a orden expresa del usuario; esta entrega se fusiona bajo la orden vigente «mergea todo como estimes conveniente» (2026-12-21) tras observar ambos jobs verdes del PR.",
+  "checker": "tools/check-ci268.py (CI268_STATIC_PASS). Convivencia: check-ci258/259/260/261/262/263/264/266/267/check-manifests (contador 238–268; ci267 con allow-list de dígitos del paso), run-cpu-sweep.py (69 suites), ci259 doc-string.",
+  "results": {
+    "vectors_total": 1040,
+    "vectors_flora": 260,
+    "vectors_apply": 260,
+    "vectors_undermine": 260,
+    "vectors_chop": 170,
+    "vectors_collect": 90,
+    "checks": 3120,
+    "local_pass_O1": "FLORA268_CPU_PASS vectors=1040 checks=3120",
+    "local_pass_O2": "FLORA268_CPU_PASS vectors=1040 checks=3120",
+    "sweep_ci_mode": "PASS flora268_tests (build -O2, exit 0)",
+    "rejections_bag_intact": "90/90 (undermine rechazadas con bolsa intacta)",
+    "vectors_with_content": "176/260 flora · 235/260 apply · 170/260 undermine aplicadas · 93/170 chop · 20/90 collect",
+    "wrap_vectors": "190/260 (tx fuera del rango 0..widthTiles)",
+    "divergences_in_vectors": 0,
+    "divergences_in_src": 0,
+    "negative_control": "FLORA268_CPU_FAIL exit 1 (kFlora[0] drops corrompidos) — el harness detecta desviaciones",
+    "vectors_hpp_sha256": "f7d7623c9f5f713f7380ccf5c60a7e6b56c1d3c0a929e5e0c901cc42cbbf54a3"
+  }
+}

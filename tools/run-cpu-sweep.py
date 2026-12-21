@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""257→261: barrido CPU legado. Compila y ejecuta las 56 suites CPU que la
+"""257→261: barrido CPU legado. Compila y ejecuta las 69 suites CPU (antes 56→68) que la
 ronda-259 verificó EN VERDE localmente (build -O2 + exit 0, repo root) y que el
 árbol contiene desde rondas anteriores pero CI nunca ejecutaba.
 
@@ -22,7 +22,7 @@ Sólo entran suites runtime-verificadas en este árbol. Quedan FUERA con razón:
   * station75/76/77, gate_tests: DISAMBIGUADAS para compilar (::tool,
     vy::watchroom::Drop) — siguen excluidas por runtime (timeout/fixture).
 
-Uso: `python3 tools/run-cpu-sweep.py list`   imprime las 67
+Uso: `python3 tools/run-cpu-sweep.py list`   imprime las 69
      `python3 tools/run-cpu-sweep.py --ci`   compila+ejecuta; exit 1 si alguna falla
 ZLIB_INCLUDE fija el -I de zlib (por defecto /tmp/zlib-fresh si existe; en CI,
 el zlib del sistema — zlib1g-dev — y zinc queda vacío). SWEEP_JOBS controla el
@@ -57,6 +57,8 @@ SUITES = [
     'edition262_tests',
     # ronda-266: inventario vs oráculo inventory.js 1.8.2 (canAddAll/addAll compartidos, move/organize/remove/transfer)
     'inventory266_tests',
+    # ronda-268: ecología/flora vs oráculo 1.8.2 (floraPlan/applyFloraPlan/derribarSinSuelo/chop/recogerPlanta)
+    'flora268_tests',
 ]
 
 if sys.argv[1:] == ['list']:
