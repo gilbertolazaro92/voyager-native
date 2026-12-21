@@ -119,9 +119,12 @@ EXPECTED_PENDING = [pid for pid in EXPECTED_PENDING if pid not in WIRED_251]
 # pineado por tools/check-morph256.py.
 WIRED_256 = ('morphWings','morphDrum','morphRail','morphLock','morphSeal','morphFold')
 EXPECTED_PENDING = [pid for pid in EXPECTED_PENDING if pid not in WIRED_256]
+# ronda-263: beaconPing/jumpCharge/uiCancel/uiConfirm/uiTick cableados con call-sites reales, pineado por tools/check-ci263.py.
+WIRED_263 = ('beaconPing','jumpCharge','uiCancel','uiConfirm','uiTick')
+EXPECTED_PENDING = [pid for pid in EXPECTED_PENDING if pid not in WIRED_263]
 for e in pending:
     pid = e['id']
-    if pid in ('reentryRumble', 'portalLatch', 'morphLock') or pid in WIRED_251 or pid in WIRED_256:
+    if pid in ('reentryRumble', 'portalLatch', 'morphLock') or pid in WIRED_251 or pid in WIRED_256 or pid in WIRED_263:
         continue
     pat = re.compile(r'(\.play|oneShot|recorded::find|foley::find)\(\s*"' + re.escape(pid) + r'"')
     for p in src_files:

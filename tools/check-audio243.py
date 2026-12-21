@@ -95,7 +95,8 @@ WIRED_251 = {'acRay','acSeeker','acIncoming','reactorBurst','acImpact',
 # ronda-256 cableó la suite morph (6): umbrales verbatim del reloj morph del
 # trayecto + morphSeal (arista alert→morph) + morphFold (SettleLeg Applied).
 WIRED_256 = {'morphWings','morphDrum','morphRail','morphLock','morphSeal','morphFold'}
-for pid in sorted(p243_ids - WIRED_251 - WIRED_256):
+WIRED_263 = {'beaconPing','jumpCharge','uiCancel','uiConfirm','uiTick'}  # ronda-263: beaconPing/jumpCharge/uiCancel/uiConfirm/uiTick cableados (call-sites reales), pineado por tools/check-ci263.py
+for pid in sorted(p243_ids - WIRED_251 - WIRED_256 - WIRED_263):
     hit_src = any(precise(pid).search(Path(p).read_text(errors='ignore')) for p in src_files)
     require(not hit_src, f'pending {pid} sigue sin call-site en src')
 for pid in sorted(wired):

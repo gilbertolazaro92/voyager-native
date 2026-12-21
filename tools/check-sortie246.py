@@ -103,7 +103,8 @@ WIRED_251 = {'acRay','acSeeker','acIncoming','reactorBurst','acImpact',
 #verbatim del reloj morph del trayecto + morphSeal (arista alert→morph) +
 #morphFold (SettleLeg Applied). De los 25 quedan 10 SIN call-site.
 WIRED_256 = {'morphWings','morphDrum','morphRail','morphLock','morphSeal','morphFold'}
-pending = [p for p in pending if p not in WIRED_251 and p not in WIRED_256]
+WIRED_263 = {'beaconPing','jumpCharge','uiCancel','uiConfirm','uiTick'}  # ronda-263: cableados con call-sites reales, pineado por tools/check-ci263.py
+pending = [p for p in pending if p not in WIRED_251 and p not in WIRED_256 and p not in WIRED_263]
 # morph_sequence.hpp lleva el bus.play("morphLock", SKIP_LEVEL) intencional del skip 1.8.1
 # (ronda-245) y #256 lo cablea al asalto del trayecto con allowlist explícita
 # (allowed_names lo excluye de game_src; el cableado lo ejerce check-morph256.py).
