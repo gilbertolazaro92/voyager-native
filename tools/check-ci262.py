@@ -77,7 +77,7 @@ require(res.get('checks') == 12789, 'manifiesto registra 12789 checks')
 
 readme = read('README.md')
 require('ronda-262' in readme, 'README documenta la ronda-262')
-require(any(c in readme for c in ('238–262', '238–263', '238–264', '238–265', '238–266')), 'README pasa el contador a 238–262/266')
+require(any(c in readme for c in ('238–262', '238–263', '238–264', '238–265', '238–266', '238–267')), 'README pasa el contador a 238–262/266')
 
 pending = WC.pending_inherited()
 require(len(pending) == 4, f'el pending heredado queda en 4 tras 264 (tiene {len(pending)})')

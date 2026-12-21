@@ -124,6 +124,7 @@ Limitaciones honestas: SDL/GL y Xvfb/Mesa **sólo se verifican en CI** (local ca
 7. Métricas (`rounds/METRICS.jsonl`, P2) no creadas: sin política de obligatoriedad y sin valores retroactivos inventables.
 8. `tools/new-round.py` (P1 generador) no creado: se hace en ronda posterior a CI estable de esta; un generador ahora sería plantilla sin contraste en CI.
 9. `active-version.json` sigue siendo docs-first: ahora está chequeado mecánicamente en identidad, pero nadie lo consume para tomar decisiones de build (y no debe).
+10. **(Añadido en ronda-267, 2026-12-21)** El contrato «el bloque ronda-259 del workflow sin mina/asedio/fortaleza/F0/oleadas» de `tools/check-ci259.py` fue **vacuo desde la ronda-259**: el oráculo localizó el bloque con `wf.find('# Ronda-259')`, un literal que nunca existió en el workflow (el comentario era «# ronda-259», en minúscula); el `slice wf[start:end]` quedaba vacío (`''`) y los seis `require(bad not in '')` eran tautologías que pasaron sin verificar nada en toda la historia del fichero, incluidas las entregas fusionadas. No hubo evidencia de «bloque sin asedio» en CI desde ronda-259 hasta ronda-266 inclusive. Corregido en **ronda-267**: ancla autolocalizada sobre el marcador estable `Run legacy CPU sweep` (más corta que cualquier comentario), slice = paso del barrido (no comentarios), y tres guardas duras —ausencia de ancla ⇒ FALLO, orden invertido ⇒ FALLO, slicce vacío ⇒ FALLO—; control negativo verificado (ancla rota ⇒ CI259_STATIC_FAIL×5; repo real ⇒ CI259_STATIC_PASS). Lo que el contrato cubre ahora —el paso del barrido en sí—, no más y no menos; la ausencia de las palabras prohibidas en los **comentarios** del workflow NO está ni estaba verificada.
 
 ## 8. Riesgos residuales y notas de fallo (§6.1/§6.3)
 
@@ -133,6 +134,7 @@ Limitaciones honestas: SDL/GL y Xvfb/Mesa **sólo se verifican en CI** (local ca
 - Migración de `SANCTIONED_*` → `WC.wired_ids()` amplía sancionados a *cualquier* cue wired (p.ej. `cavePlink` vía `sound::near`): detectado sin pérdida (esos ids nunca casaron con el patrón preciso) y verificado verde 24/24 + fixtures negativos.
 - Históricos `000241.pending==31` / `000243.pending==25` siguen pineados intactos (histórico sagrado).
 - Manifiestos históricos: **ningún byte modificado** en `rounds/0002*.json`.
+- **(Añadido en ronda-267, 2026-12-21)** El defecto ci259 anterior (slice vacuo) quedó fusionado en main durante rondas 259–266 bajo un PASS aparente; la inspección que lo cazó fue la revisión post-266, no CI. Lección operativa: todo `find(...)==-1 → bloque vacío → require(...)` es un patrón prohibido; los slices de auditoría deben autolocalizarse con marcadores estables y fallar duro si no aparecen (ronda-267 fija este patrón en check-ci259; check-ci266 ya nacía libre de él).
 
 ## 9. Estado Git y entrega
 

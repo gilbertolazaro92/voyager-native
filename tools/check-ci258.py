@@ -87,7 +87,7 @@ require('reference-*.hpp ausentes' in wf or 'reference217' in wf, 'workflow docu
 readme = read('README.md')
 require('ronda-258' in readme, 'README documenta la ronda-258')
 # ronda-259 avanzó el contador del README a 238–259; ronda-260 lo avanzó a 238–260; ambos siguen documentando ronda-258.
-require(any(c in readme for c in ('238–258', '238–259', '238–260', '238–261', '238–262', '238–263', '238–264', '238–265', '238–266')), 'README documenta el contador 238–25x/26x')
+require(any(c in readme for c in ('238–258', '238–259', '238–260', '238–261', '238–262', '238–263', '238–264', '238–265', '238–266', '238–267')), 'README documenta el contador 238–25x/26x')
 
 # --- Manifiesto ---
 plan258 = json.loads(read('rounds/000258-ci-coverage.json'))
