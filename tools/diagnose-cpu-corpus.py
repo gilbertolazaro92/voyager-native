@@ -22,7 +22,11 @@ BATCH = int(os.environ.get('DIAG_BATCH', '-1'))
 if BATCH >= 0:  # matriz: procesa sólo su rebanada de 10
     B = 10
     candidates = candidates[BATCH*B:(BATCH+1)*B]
-print(f'candidatos: {len(candidates)} (lote DIAG_BATCH={BATCH})', flush=True)
+ONLY = os.environ.get('DIAG_ONLY')
+if ONLY:  # comprobación dirigida: re-reporta estas suites como warnings VISIBLES
+    wanted = set(ONLY.split(','))
+    candidates = [n for n in all_tests if n in wanted]
+print(f'candidatos: {len(candidates)} (lote DIAG_BATCH={BATCH} DIAG_ONLY={ONLY})', flush=True)
 
 def build(n):
     src = R/'tests'/f'{n}.cpp'
@@ -42,7 +46,9 @@ def build(n):
 
 def report(n, stat, tail):
     print(f'{stat} {n} :: {tail}', flush=True)
-    if stat != 'PASS':
+    if os.environ.get('DIAG_ONLY'):
+        print(f'::warning file=tests/{n}.cpp,title=cpu-recheck {n} [{stat}]::{tail[:900]}', flush=True)
+    elif stat != 'PASS':
         print(f'::error file=tests/{n}.cpp,title=cpu-corpus {n} [{stat}]::{tail[:900]}', flush=True)
 
 def run(t):
