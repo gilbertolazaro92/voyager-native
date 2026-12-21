@@ -1,0 +1,1904 @@
+{
+ "version": 1,
+ "updated": "ronda-265 (inventario inicial; derivado de manifiestos y recorded_data verificados)",
+ "cues": [
+  {
+   "id": "acImpact",
+   "category": "effects",
+   "asset": "runtime/effects/acImpact.mp3",
+   "state": "wired",
+   "round": 251,
+   "tier": "tracked",
+   "evidence": {
+    "native": "src/encounter_score.hpp · controller",
+    "oracle": "encounter sortieSounds — rounds/000251-sorteo-audio.json",
+    "manifest": "rounds/000251-sorteo-audio.json"
+   }
+  },
+  {
+   "id": "acIncoming",
+   "category": "effects",
+   "asset": "runtime/effects/acIncoming.mp3",
+   "state": "wired",
+   "round": 251,
+   "tier": "tracked",
+   "evidence": {
+    "native": "src/encounter_score.hpp · controller",
+    "oracle": "encounter sortieSounds — rounds/000251-sorteo-audio.json",
+    "manifest": "rounds/000251-sorteo-audio.json"
+   }
+  },
+  {
+   "id": "acRay",
+   "category": "effects",
+   "asset": "runtime/effects/acRay.mp3",
+   "state": "wired",
+   "round": 251,
+   "tier": "tracked",
+   "evidence": {
+    "native": "src/journey_controller.hpp (encounter sortieCues) · encounter_score portado 1.6.7/1.8.1 · src/encounter_score.hpp",
+    "oracle": "encounter_score.js:41 sortieSounds — rounds/000251-sorteo-audio.json",
+    "manifest": "rounds/000251-sorteo-audio.json"
+   }
+  },
+  {
+   "id": "acSeeker",
+   "category": "effects",
+   "asset": "runtime/effects/acSeeker.mp3",
+   "state": "wired",
+   "round": 251,
+   "tier": "tracked",
+   "evidence": {
+    "native": "src/encounter_score.hpp · controller",
+    "oracle": "encounter sortieSounds — rounds/000251-sorteo-audio.json",
+    "manifest": "rounds/000251-sorteo-audio.json"
+   }
+  },
+  {
+   "id": "ashFlake",
+   "category": "effects",
+   "asset": "runtime/effects/ashFlake.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "ashSplit",
+   "category": "effects",
+   "asset": "runtime/effects/ashSplit.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "ashTick",
+   "category": "effects",
+   "asset": "runtime/effects/ashTick.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "bayCraft",
+   "category": "tones",
+   "asset": "runtime/tones/bayCraft.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "beaconPing",
+   "category": "tones",
+   "asset": "runtime/tones/beaconPing.mp3",
+   "state": "wired",
+   "round": 263,
+   "tier": "tracked",
+   "evidence": {
+    "native": "src/journey_audio.hpp (beaconNew swap, .57)",
+    "oracle": "ice_beacon.js:253 (bLift/bFit/bMast/bRead) — rounds/000263-ui-beacon-cues.json",
+    "manifest": "rounds/000263-ui-beacon-cues.json"
+   }
+  },
+  {
+   "id": "boardApproach",
+   "category": "effects",
+   "asset": "runtime/effects/boardApproach.mp3",
+   "state": "wired",
+   "round": 251,
+   "tier": "tracked",
+   "evidence": {
+    "native": "src/journey_controller.hpp (boardBeat approach, boarding window)",
+    "oracle": "boardingBeat / sortieSounds — rounds/000251-sorteo-audio.json",
+    "manifest": "rounds/000251-sorteo-audio.json"
+   }
+  },
+  {
+   "id": "boardClamp",
+   "category": "effects",
+   "asset": "runtime/effects/boardClamp.mp3",
+   "state": "wired",
+   "round": 251,
+   "tier": "tracked",
+   "evidence": {
+    "native": "src/journey_controller.hpp (boardingBeat clamp)",
+    "oracle": "boardingBeat — rounds/000251-sorteo-audio.json",
+    "manifest": "rounds/000251-sorteo-audio.json"
+   }
+  },
+  {
+   "id": "boardTransfer",
+   "category": "effects",
+   "asset": "runtime/effects/boardTransfer.mp3",
+   "state": "wired",
+   "round": 251,
+   "tier": "tracked",
+   "evidence": {
+    "native": "src/journey_controller.hpp (boardingBeat transfer)",
+    "oracle": "boardingBeat — rounds/000251-sorteo-audio.json",
+    "manifest": "rounds/000251-sorteo-audio.json"
+   }
+  },
+  {
+   "id": "bootMetal",
+   "category": "effects",
+   "asset": "runtime/effects/bootMetal.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "bootRock",
+   "category": "effects",
+   "asset": "runtime/effects/bootRock.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "bootSand",
+   "category": "effects",
+   "asset": "runtime/effects/bootSand.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "bootSnow",
+   "category": "effects",
+   "asset": "runtime/effects/bootSnow.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "bootSoil",
+   "category": "effects",
+   "asset": "runtime/effects/bootSoil.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "cavePlink",
+   "category": "effects",
+   "asset": "runtime/effects/cavePlink.mp3",
+   "state": "wired",
+   "round": 243,
+   "tier": "tracked",
+   "evidence": {
+    "native": "src/journey_soundscape.hpp:119 (Húmedo→cavePlink .9, pitch 0.91+(v%13)*0.014)",
+    "oracle": "hearDrips (dríps en cueva) — ver rounds/000243-audio-portal-181.json",
+    "manifest": "rounds/000243-audio-portal-181.json"
+   }
+  },
+  {
+   "id": "caveTap",
+   "category": "effects",
+   "asset": "runtime/effects/caveTap.mp3",
+   "state": "wired",
+   "round": 243,
+   "tier": "tracked",
+   "evidence": {
+    "native": "src/journey_soundscape.hpp:119 (seco→caveTap .65)",
+    "oracle": "hearDrips (dríps en cueva) — ver rounds/000243-audio-portal-181.json",
+    "manifest": "rounds/000243-audio-portal-181.json"
+   }
+  },
+  {
+   "id": "chartStamp",
+   "category": "effects",
+   "asset": "runtime/effects/chartStamp.mp3",
+   "state": "pending",
+   "round": null,
+   "tier": "pending",
+   "evidence": {
+    "oracle": "game/jump_drive.js:174 · game/scene_game.js:936,1661,1664",
+    "reason": "Carta estelar nueva (jump fresh / local leg fresh / interstellar newEdge / primer touchdown landfall===1). El port no tiene noción de «carta nueva» ni «primer aterrizaje» ni clave de guardado para ello; cablearlo inventaría estado de carta (prohibido: sólo sonido sobre comportamiento existente, sin tocar guardado)."
+   },
+   "excluded_by_order": true
+  },
+  {
+   "id": "deny",
+   "category": "effects",
+   "asset": "runtime/effects/deny.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "detent",
+   "category": "effects",
+   "asset": "runtime/effects/detent.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "dock",
+   "category": "effects",
+   "asset": "runtime/effects/dock.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "drillBeam",
+   "category": "beds",
+   "asset": "runtime/beds/drillBeam.mp3",
+   "state": "wired",
+   "round": 242,
+   "tier": "tracked",
+   "evidence": {
+    "native": "src/foley_audio.hpp (bed drillBeam: driveDrill, voces 16/17, lease .19 s) · src/surface_runtime.hpp (ToolResult progress/pan) · src/journey_soundscape.hpp (driveDrill(ambient.drill,…))",
+    "oracle": "1.8.1 bed(\"drillBeam\",\"drillBeam\",0.36,0.90+0.28·progreso,clamp(dx/70,±.45)) — ver rounds/000242-audio-plumb-181.json",
+    "manifest": "rounds/000242-audio-plumb-181.json"
+   }
+  },
+  {
+   "id": "drillTick",
+   "category": "tones",
+   "asset": "runtime/tones/drillTick.mp3",
+   "state": "pending",
+   "round": null,
+   "tier": "pending",
+   "evidence": {
+    "oracle": "— (sin call-site en 1.8.1)",
+    "reason": "1.8.1 no dispara drillTick en ningún punto del árbol (sólo listas en core/audio.js, core/foley_bank.js, core/mixer.js); no hay call-site que portar; asset en el banco sin referencias."
+   },
+   "excluded_by_order": false
+  },
+  {
+   "id": "dry",
+   "category": "effects",
+   "asset": "runtime/effects/dry.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "dustBrush",
+   "category": "effects",
+   "asset": "runtime/effects/dustBrush.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "dustSkip",
+   "category": "effects",
+   "asset": "runtime/effects/dustSkip.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "dustTouch",
+   "category": "effects",
+   "asset": "runtime/effects/dustTouch.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "fallHit",
+   "category": "tones",
+   "asset": "runtime/tones/fallHit.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "gateWake",
+   "category": "effects",
+   "asset": "runtime/effects/gateWake.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "gearDown",
+   "category": "effects",
+   "asset": "runtime/effects/gearDown.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "gearUp",
+   "category": "effects",
+   "asset": "runtime/effects/gearUp.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "habReady",
+   "category": "effects",
+   "asset": "runtime/effects/habReady.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "hatchOpen",
+   "category": "effects",
+   "asset": "runtime/effects/hatchOpen.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "hatchSeal",
+   "category": "effects",
+   "asset": "runtime/effects/hatchSeal.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "hazardBurn",
+   "category": "tones",
+   "asset": "runtime/tones/hazardBurn.mp3",
+   "state": "pending",
+   "round": null,
+   "tier": "pending",
+   "evidence": {
+    "oracle": "— (sin call-site en 1.8.1)",
+    "reason": "1.8.1 no dispara hazardBurn en ningún punto del árbol (sólo listas en core/*); no hay call-site que portar; asset en el banco sin referencias."
+   },
+   "excluded_by_order": false
+  },
+  {
+   "id": "hoof",
+   "category": "effects",
+   "asset": "runtime/effects/hoof.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "iceChip",
+   "category": "effects",
+   "asset": "runtime/effects/iceChip.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "iceGlints",
+   "category": "effects",
+   "asset": "runtime/effects/iceGlints.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "icePearl",
+   "category": "effects",
+   "asset": "runtime/effects/icePearl.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "ignition",
+   "category": "effects",
+   "asset": "runtime/effects/ignition.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "jet",
+   "category": "beds",
+   "asset": "runtime/beds/jet.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "jetDry",
+   "category": "effects",
+   "asset": "runtime/effects/jetDry.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "jetOff",
+   "category": "effects",
+   "asset": "runtime/effects/jetOff.wav",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "jetOn",
+   "category": "effects",
+   "asset": "runtime/effects/jetOn.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "jump",
+   "category": "effects",
+   "asset": "runtime/effects/jump.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "jumpCharge",
+   "category": "tones",
+   "asset": "runtime/tones/jumpCharge.mp3",
+   "state": "wired",
+   "round": 263,
+   "tier": "tracked",
+   "evidence": {
+    "native": "src/journey_scene.hpp (Outcome::jumpCommit, aditivo) · src/journey_audio.hpp (one-shot .64)",
+    "oracle": "jump_drive.js:127 engageDrive — rounds/000263-ui-beacon-cues.json",
+    "manifest": "rounds/000263-ui-beacon-cues.json"
+   }
+  },
+  {
+   "id": "jumpLaunch",
+   "category": "tones",
+   "asset": "runtime/tones/jumpLaunch.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "kitDrop",
+   "category": "effects",
+   "asset": "runtime/effects/kitDrop.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "kitLatch",
+   "category": "effects",
+   "asset": "runtime/effects/kitLatch.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "kitMotor",
+   "category": "effects",
+   "asset": "runtime/effects/kitMotor.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "lampDeploy",
+   "category": "effects",
+   "asset": "runtime/effects/lampDeploy.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "lampFold",
+   "category": "effects",
+   "asset": "runtime/effects/lampFold.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "land",
+   "category": "effects",
+   "asset": "runtime/effects/land.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "lavaBurn",
+   "category": "effects",
+   "asset": "runtime/effects/lavaBurn.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "lavaSplash",
+   "category": "effects",
+   "asset": "runtime/effects/lavaSplash.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "linkPair",
+   "category": "effects",
+   "asset": "runtime/effects/linkPair.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "logEntry",
+   "category": "effects",
+   "asset": "runtime/effects/logEntry.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "manifestSeal",
+   "category": "effects",
+   "asset": "runtime/effects/manifestSeal.mp3",
+   "state": "wired",
+   "round": 251,
+   "tier": "tracked",
+   "evidence": {
+    "native": "src/journey_controller.hpp (boardingBeat manifest)",
+    "oracle": "boardingBeat — rounds/000251-sorteo-audio.json",
+    "manifest": "rounds/000251-sorteo-audio.json"
+   }
+  },
+  {
+   "id": "mark",
+   "category": "effects",
+   "asset": "runtime/effects/mark.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "mineAsh",
+   "category": "effects",
+   "asset": "runtime/effects/mineAsh.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "mineCopper",
+   "category": "effects",
+   "asset": "runtime/effects/mineCopper.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "mineCrystal",
+   "category": "effects",
+   "asset": "runtime/effects/mineCrystal.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "mineGold",
+   "category": "effects",
+   "asset": "runtime/effects/mineGold.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "mineIce",
+   "category": "effects",
+   "asset": "runtime/effects/mineIce.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "mineIolite",
+   "category": "effects",
+   "asset": "runtime/effects/mineIolite.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "mineIron",
+   "category": "effects",
+   "asset": "runtime/effects/mineIron.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "mineOre",
+   "category": "effects",
+   "asset": "runtime/effects/mineOre.mp3",
+   "state": "pending",
+   "round": null,
+   "tier": "pending",
+   "evidence": {
+    "oracle": "— (retirado del tree de juego 1.8.1)",
+    "reason": "1.8.1 diferenció el minado por material (changelog 1.8.0: per-material mining): ningún punto del árbol dispara mineOre ni el port (tiles 10/11/12 → mineCopper/mineIron/mineGold); el asset queda en el banco con la spec histórica intacta."
+   },
+   "excluded_by_order": false
+  },
+  {
+   "id": "minePlant",
+   "category": "effects",
+   "asset": "runtime/effects/minePlant.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "mineSand",
+   "category": "effects",
+   "asset": "runtime/effects/mineSand.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "mineSandstone",
+   "category": "effects",
+   "asset": "runtime/effects/mineSandstone.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "mineSnow",
+   "category": "effects",
+   "asset": "runtime/effects/mineSnow.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "mineSoil",
+   "category": "effects",
+   "asset": "runtime/effects/mineSoil.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "mineStone",
+   "category": "effects",
+   "asset": "runtime/effects/mineStone.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "mineThermoxite",
+   "category": "effects",
+   "asset": "runtime/effects/mineThermoxite.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "mineVesperite",
+   "category": "effects",
+   "asset": "runtime/effects/mineVesperite.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "morphDrum",
+   "category": "effects",
+   "asset": "runtime/effects/morphDrum.mp3",
+   "state": "wired",
+   "round": 256,
+   "tier": "tracked",
+   "evidence": {
+    "native": "src/journey_controller.hpp (umbral .25→.82)",
+    "oracle": "reloj morph — ver rounds/000256-morph-wiring.json",
+    "manifest": "rounds/000256-morph-wiring.json"
+   }
+  },
+  {
+   "id": "morphFold",
+   "category": "effects",
+   "asset": "runtime/effects/morphFold.mp3",
+   "state": "wired",
+   "round": 256,
+   "tier": "tracked",
+   "evidence": {
+    "native": "src/journey_controller.hpp (Action::SettleLeg Applied .76/0)",
+    "oracle": "SettleLeg liquidación — ver rounds/000256-morph-wiring.json",
+    "manifest": "rounds/000256-morph-wiring.json"
+   }
+  },
+  {
+   "id": "morphLock",
+   "category": "effects",
+   "asset": "runtime/effects/morphLock.mp3",
+   "state": "wired",
+   "round": 256,
+   "tier": "tracked",
+   "evidence": {
+    "native": "src/journey_controller.hpp (umbral .75→.88) · src/morph_sequence.hpp (skip literal, módulo CPU, ronda-245)",
+    "oracle": "reloj morph — ver rounds/000256-morph-wiring.json",
+    "manifest": "rounds/000256-morph-wiring.json"
+   }
+  },
+  {
+   "id": "morphRail",
+   "category": "effects",
+   "asset": "runtime/effects/morphRail.mp3",
+   "state": "wired",
+   "round": 256,
+   "tier": "tracked",
+   "evidence": {
+    "native": "src/journey_controller.hpp (umbral .50→.84)",
+    "oracle": "reloj morph — ver rounds/000256-morph-wiring.json",
+    "manifest": "rounds/000256-morph-wiring.json"
+   }
+  },
+  {
+   "id": "morphSeal",
+   "category": "effects",
+   "asset": "runtime/effects/morphSeal.mp3",
+   "state": "wired",
+   "round": 256,
+   "tier": "tracked",
+   "evidence": {
+    "native": "src/journey_controller.hpp (arista alert→morph .85/0)",
+    "oracle": "arista alert→morph — ver rounds/000256-morph-wiring.json",
+    "manifest": "rounds/000256-morph-wiring.json"
+   }
+  },
+  {
+   "id": "morphWings",
+   "category": "effects",
+   "asset": "runtime/effects/morphWings.mp3",
+   "state": "wired",
+   "round": 256,
+   "tier": "tracked",
+   "evidence": {
+    "native": "src/journey_controller.hpp (sortieTick borde alert→morph / reloj morph .9 s) · src/sortie_model.hpp (MORPH_SECONDS) · morph_sequence.hpp",
+    "oracle": "reloj morph del trayecto — ver rounds/000256-morph-wiring.json",
+    "manifest": "rounds/000256-morph-wiring.json"
+   }
+  },
+  {
+   "id": "orePress",
+   "category": "effects",
+   "asset": "runtime/effects/orePress.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "packClose",
+   "category": "effects",
+   "asset": "runtime/effects/packClose.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "pageTurn",
+   "category": "effects",
+   "asset": "runtime/effects/pageTurn.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "panel",
+   "category": "effects",
+   "asset": "runtime/effects/panel.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "partial",
+   "category": "effects",
+   "asset": "runtime/effects/partial.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "passAccept",
+   "category": "effects",
+   "asset": "runtime/effects/passAccept.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "passReject",
+   "category": "effects",
+   "asset": "runtime/effects/passReject.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "pickupHeart",
+   "category": "tones",
+   "asset": "runtime/tones/pickupHeart.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "pickupItem",
+   "category": "tones",
+   "asset": "runtime/tones/pickupItem.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "portalLatch",
+   "category": "effects",
+   "asset": "runtime/effects/portalLatch.mp3",
+   "state": "wired",
+   "round": 243,
+   "tier": "tracked",
+   "evidence": {
+    "native": "src/portal_transition.hpp · journey_audio (latch del ExpeditionPortal título↔expedición) · portal243_tests",
+    "oracle": "portal title↔expedición — ver rounds/000243-audio-portal-181.json",
+    "manifest": "rounds/000243-audio-portal-181.json"
+   }
+  },
+  {
+   "id": "pressure",
+   "category": "effects",
+   "asset": "runtime/effects/pressure.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "pursuitServo",
+   "category": "effects",
+   "asset": "runtime/effects/pursuitServo.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "radarRisk",
+   "category": "effects",
+   "asset": "runtime/effects/radarRisk.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "radarSafe",
+   "category": "effects",
+   "asset": "runtime/effects/radarSafe.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "radioCut",
+   "category": "effects",
+   "asset": "runtime/effects/radioCut.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "rainBeads",
+   "category": "effects",
+   "asset": "runtime/effects/rainBeads.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "rainPair",
+   "category": "effects",
+   "asset": "runtime/effects/rainPair.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "rainSplash",
+   "category": "effects",
+   "asset": "runtime/effects/rainSplash.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "rampMove",
+   "category": "effects",
+   "asset": "runtime/effects/rampMove.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "reactorBurst",
+   "category": "effects",
+   "asset": "runtime/effects/reactorBurst.mp3",
+   "state": "wired",
+   "round": 251,
+   "tier": "tracked",
+   "evidence": {
+    "native": "src/encounter_score.hpp · controller",
+    "oracle": "encounter sortieSounds — rounds/000251-sorteo-audio.json",
+    "manifest": "rounds/000251-sorteo-audio.json"
+   }
+  },
+  {
+   "id": "receive",
+   "category": "effects",
+   "asset": "runtime/effects/receive.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "reentryRumble",
+   "category": "tones",
+   "asset": "runtime/tones/reentryRumble.mp3",
+   "state": "wired",
+   "round": 243,
+   "tier": "tracked",
+   "evidence": {
+    "native": "src/reentry.hpp · journey_audio.hpp (reentryRumbles_) · reentry243_tests",
+    "oracle": "reentrada del descenso desde órbita — ver rounds/000243-audio-portal-181.json",
+    "manifest": "rounds/000243-audio-portal-181.json"
+   }
+  },
+  {
+   "id": "relayReady",
+   "category": "effects",
+   "asset": "runtime/effects/relayReady.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "reserve",
+   "category": "effects",
+   "asset": "runtime/effects/reserve.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "returnLatch",
+   "category": "effects",
+   "asset": "runtime/effects/returnLatch.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "robotAlert",
+   "category": "tones",
+   "asset": "runtime/tones/robotAlert.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "robotBeam",
+   "category": "tones",
+   "asset": "runtime/tones/robotBeam.mp3",
+   "state": "wired",
+   "round": 242,
+   "tier": "tracked",
+   "evidence": {
+    "native": "src/journey_audio.hpp · journey_controller.hpp (wheelPulses/dronePulses aditivos en GroundFeedback) · surface_runtime.hpp",
+    "oracle": "encounter rovers — ver rounds/000242-audio-plumb-181.json (wheelPulses/dronePulses)",
+    "manifest": "rounds/000242-audio-plumb-181.json"
+   }
+  },
+  {
+   "id": "robotBurst",
+   "category": "effects",
+   "asset": "runtime/effects/robotBurst.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "robotShot",
+   "category": "tones",
+   "asset": "runtime/tones/robotShot.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "room",
+   "category": "beds",
+   "asset": "runtime/beds/room.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "sandScatter",
+   "category": "effects",
+   "asset": "runtime/effects/sandScatter.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "sandSkips",
+   "category": "effects",
+   "asset": "runtime/effects/sandSkips.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "sandTap",
+   "category": "effects",
+   "asset": "runtime/effects/sandTap.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "send",
+   "category": "effects",
+   "asset": "runtime/effects/send.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "shieldBreak",
+   "category": "effects",
+   "asset": "runtime/effects/shieldBreak.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "shieldHit",
+   "category": "effects",
+   "asset": "runtime/effects/shieldHit.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "siteFound",
+   "category": "effects",
+   "asset": "runtime/effects/siteFound.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "skids",
+   "category": "effects",
+   "asset": "runtime/effects/skids.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "snowFold",
+   "category": "effects",
+   "asset": "runtime/effects/snowFold.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "snowPair",
+   "category": "effects",
+   "asset": "runtime/effects/snowPair.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "snowTouch",
+   "category": "effects",
+   "asset": "runtime/effects/snowTouch.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "stack",
+   "category": "effects",
+   "asset": "runtime/effects/stack.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "struts",
+   "category": "effects",
+   "asset": "runtime/effects/struts.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "suitHit",
+   "category": "effects",
+   "asset": "runtime/effects/suitHit.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "switchOn",
+   "category": "effects",
+   "asset": "runtime/effects/switchOn.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "toolLock",
+   "category": "tones",
+   "asset": "runtime/tones/toolLock.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "toolReady",
+   "category": "effects",
+   "asset": "runtime/effects/toolReady.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "toolShot",
+   "category": "tones",
+   "asset": "runtime/tones/toolShot.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "toolSwitch",
+   "category": "tones",
+   "asset": "runtime/tones/toolSwitch.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "treeChop",
+   "category": "tones",
+   "asset": "runtime/tones/treeChop.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "turbine",
+   "category": "beds",
+   "asset": "runtime/beds/turbine.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "uiCancel",
+   "category": "tones",
+   "asset": "runtime/tones/uiCancel.mp3",
+   "state": "wired",
+   "round": 263,
+   "tier": "tracked",
+   "evidence": {
+    "native": "src/frontend.hpp (Page::Confirm: apertura no-erase .71, erase-confirm .71, playMenu)",
+    "oracle": "scene_game.js:2025 (.2 square) · slots_ui.js eraseDialog — rounds/000263-ui-beacon-cues.json",
+    "manifest": "rounds/000263-ui-beacon-cues.json"
+   }
+  },
+  {
+   "id": "uiConfirm",
+   "category": "tones",
+   "asset": "runtime/tones/uiConfirm.mp3",
+   "state": "wired",
+   "round": 263,
+   "tier": "tracked",
+   "evidence": {
+    "native": "src/frontend.hpp (writeManual éxito .89)",
+    "oracle": "scene_game.js:726 (740 .25) — rounds/000263-ui-beacon-cues.json",
+    "manifest": "rounds/000263-ui-beacon-cues.json"
+   }
+  },
+  {
+   "id": "uiOpen",
+   "category": "tones",
+   "asset": "runtime/tones/uiOpen.mp3",
+   "state": "wired",
+   "round": 264,
+   "tier": "tracked",
+   "evidence": {
+    "native": "src/journey_scene.hpp (Outcome::uiOpenAmp .64/.79; CargoOpen/OrbitOpen/AtlasOpen) · src/journey_audio.hpp (decode .64/.79)",
+    "oracle": "scene_game.js:808 (620) · scene_game.js:1545 (720) — rounds/000264-ui-open-cues.json",
+    "manifest": "rounds/000264-ui-open-cues.json"
+   }
+  },
+  {
+   "id": "uiTick",
+   "category": "tones",
+   "asset": "runtime/tones/uiTick.wav",
+   "state": "wired",
+   "round": 263,
+   "tier": "tracked",
+   "evidence": {
+    "native": "src/frontend.hpp (Page::Confirm nav no-erase .36)",
+    "oracle": "scene_game.js:1975 (520 square) — rounds/000263-ui-beacon-cues.json",
+    "manifest": "rounds/000263-ui-beacon-cues.json"
+   }
+  },
+  {
+   "id": "unfold",
+   "category": "effects",
+   "asset": "runtime/effects/unfold.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "wall",
+   "category": "effects",
+   "asset": "runtime/effects/wall.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "warpArrive",
+   "category": "effects",
+   "asset": "runtime/effects/warpArrive.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "warpTravel",
+   "category": "beds",
+   "asset": "runtime/beds/warpTravel.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "waterSplash",
+   "category": "effects",
+   "asset": "runtime/effects/waterSplash.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "windPass",
+   "category": "effects",
+   "asset": "runtime/effects/windPass.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "wingsRest",
+   "category": "effects",
+   "asset": "runtime/effects/wingsRest.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  },
+  {
+   "id": "wingsUp",
+   "category": "effects",
+   "asset": "runtime/effects/wingsUp.mp3",
+   "state": "wired",
+   "round": null,
+   "tier": "pre-tracked",
+   "evidence": {
+    "native": "src/ (código preexistente al tracking de pendientes, rondas 224–240) · banco portado y verificado sha256 en ronda-240 (rounds/000240-audio-181.json)",
+    "oracle": "foley_bank.js (tag v1.8.2, commit 2ddc7192) — incluidos los 146 clips",
+    "manifest": "rounds/000240-audio-181.json"
+   }
+  }
+ ]
+}

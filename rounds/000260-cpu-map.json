@@ -1,0 +1,1517 @@
+{
+  "id": 260,
+  "round": "ronda-260",
+  "title": "El barrido se completa: mapa auditable del corpus CPU",
+  "date": "2026-12-21",
+  "branch": "arena/901cef20-voyager-native",
+  "order": "Orden del usuario 2026-12-21: «OK continúa» para la ronda-260 (alcance delegado), tras la puerta de paridad 1×1 (2026-12-21): ninguna fortaleza/asedio/F0/oleadas hasta verificar paridad gráfica y de mecánicas 1×1 contra 1.8.2 (oráculos donde existan; huecos honestos documentados en otro caso).",
+  "method": {
+    "corpus": "441 tests tests/*.cpp en el árbol (git HEAD=b4981fb + cambios de esta ronda)",
+    "sdl_named_excluded": "109 *_sdl_tests (SDL/GL sólo verificables vía CI con xvfb/Mesa; excluidos del barrido local por diseño, cubiertos por el job SDL/GL)",
+    "wired_before": "96 = 40 literales del workflow sdl-tests.yml + 56 suites SUITES de tools/run-cpu-sweep.py (ronda-259)",
+    "candidates": "239 suites no-SDL nunca cableadas",
+    "diagnostic": "Herramienta transitoria tools/diagnose-cpu-corpus.py (existente en los commits 6b41aeb..cd4f18d; eliminada en el cierre de la ronda — historial completo en Git): DIAG_BATCH matriz de 24 jobs ×10, -O1, build timeout 300s, run timeout 30s, ::error incremental por fallo. Lote 0..23 de la matriz GitHub Actions 50739863264 (éxito). Anotaciones por job <= 10 ⇒ sin recorte; verificación cruzada lote↔anotaciones sin extras ni huecos (225/239 fallos anotados visibles).",
+    "annotation_limit": "GitHub descarta anotaciones ::error/::warning con mensaje vacío ⇒ 3 suites «silent-fail» (frozen_export) no aparecían en el censo; detectadas por ausencia en 3 ejecuciones (censo + recheck completo + recheck dividido en 2×7) y por su rc!=0 local silencioso; reclasificadas como FAIL.",
+    "handoff72_ownerstaging109": "Limpias en el censo 30s; re-ejecutadas: handoff72_tests RUN-TIMEOUT (censo recheck A) y owner_staging109_regression RUN-TIMEOUT (recheck B) ⇒ flaky por presupuesto 30s en runner; locales EXIT 0 ⇒ documentadas, NO cableadas.",
+    "local_verification": "g++ -std=c++17 -O1 -ffp-contract=off -Isrc -Itests -I/tmp/zlib-fresh (zlib 1.3.1 estático en /tmp/zlib-fresh) tests/<n>.cpp; ejecución con cwd=raíz, timeout 45s. Las 9 cableadas: EXIT 0 y línea *_CPU_PASS/PASS. handoff72_tests y owner_staging109_regression también EXIT 0 local; las 3 frozen_export rc=1/2 (silencioso).",
+    "local_limits": "Máquina local muy contended (compilación de suites pesadas >600s observada); la verificación local sólo alcanza a las candidatas sin anotación de fallo. Las 225 fallidas NO se re-verifican en local: el censo CI es el mapa.",
+    "ci_is_arbiter": "GitHub Actions ubuntu-latest (gcc 13, zlib del sistema) compila desde cero; es el árbitro final de las 9 cableadas (paso «Run legacy CPU sweep (round-259)», SWEEP_JOBS=4, SWEEP_TIMEOUT=180)."
+  },
+  "totals": {
+    "tests_cpp": 441,
+    "sdl_named": 109,
+    "wired_before_round": 96,
+    "wired_round": 9,
+    "wired_after_round": 105,
+    "candidates": 239,
+    "fail_visible_in_census": 225,
+    "ci_30s_flaky_not_wired": 2,
+    "silent_fail_not_wired": 3,
+    "fail_total": 230
+  },
+  "categories": {
+    "build-header-ausente": 11,
+    "build-otro": 4,
+    "build-sdl-dependency": 74,
+    "run-args": 4,
+    "run-corpus-ausente": 61,
+    "run-otro": 29,
+    "run-scratch-required": 30,
+    "run-timeout": 12
+  },
+  "wired_round": [
+    "catalog_selection_tests",
+    "journey81_tests",
+    "meadow_surface_tests",
+    "ship_access_save_tests",
+    "sky131_tests",
+    "station75_tests",
+    "station77_tests",
+    "surface_state102_tests",
+    "terrain122_tests"
+  ],
+  "flaky_not_wired": [
+    "handoff72_tests",
+    "owner_staging109_regression"
+  ],
+  "silent_fail_not_wired": [
+    "beacon199_frozen_export",
+    "home197_frozen_export",
+    "notes200_frozen_export"
+  ],
+  "admission_rule": "Sólo suites con build+run EXIT 0 en local (cwd=raíz) Y sin fallo en CI (censo + recheck visibles). Las flaky-30s y las silent-fail NO se cablearon.",
+  "exclusions": {
+    "sdl_named": "109 *_sdl_tests — CI xvfb/Mesa únicamente",
+    "build-sdl-dependency": 74,
+    "run-corpus-ausente": 61,
+    "run-scratch-required": 30,
+    "run-timeout": 12,
+    "build-header-ausente": 11,
+    "build-otro": 4,
+    "run-args": 4,
+    "run-otro": 29,
+    "silent-fail": 3,
+    "ci30-flaky": 2,
+    "flora209_tests": "build-otro: falta #include <vector> (fuente no standalone; sólo válido tras flora207 con main renombrado). NO cableada; no se tocó la fuente.",
+    "wreck_tests/watch_tests/watch_pc_tests": "build-otro: error: reference to «Drop» is ambiguous (nombre legado ambiguo). NO cableadas; sin tocar fuentes.",
+    "station76_tests": "run-timeout 30s en CI; localmente excluida por runtime desde ronda-259; NO cableada (station75/station77 sí: PASS local y CI)."
+  },
+  "parity_gate": "Puerta de paridad 1×1 (usuario 2026-12-21): ninguna fortaleza/asedio/F0/oleadas hasta verificar paridad gráfica y de mecánicas 1×1 contra 1.8.2. Esta ronda sólo AMPLÍA EL MAPA AUDITABLE del corpus CPU; no afirma paridad. SDL/GL nunca se afirman verificados en local. ~190 suites sin corpus 1.6.7 siguen sin evidencia para el 1×1.",
+  "fortress_siege_f0_waves": "EXCLUIDOS por orden del usuario",
+  "suites": [
+    {
+      "suite": "action_sound_game_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "action_sound_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "FAIL action sound : reference/action-sound-1.6.7/pcm.gz"
+    },
+    {
+      "suite": "atlas144_tests",
+      "status": "fail-run-1",
+      "category": "run-scratch-required",
+      "reason": "ATLAS144_NATIVE_FAIL 144 scratch required"
+    },
+    {
+      "suite": "atmosphere_tests",
+      "status": "fail-run-1",
+      "category": "run-otro",
+      "reason": "Atmosphere: metadata.bin.z"
+    },
+    {
+      "suite": "background121_tests",
+      "status": "fail-run-timeout",
+      "category": "run-timeout",
+      "reason": "timeout 30s"
+    },
+    {
+      "suite": "beacon198_tests",
+      "status": "fail-run-1",
+      "category": "run-otro",
+      "reason": "BEACON198_CPU_FAIL 198 mode root"
+    },
+    {
+      "suite": "beacon199_frozen_export",
+      "status": "silent-fail",
+      "category": "silent-fail",
+      "reason": "rc!=0 sin salida alguna (argc==1 → return 1/2 antes de cualquier impresión); su ::error/::warning con mensaje vacío es descartado por el parser de GitHub — invisible en el censo original; CI y local fallan; NO cableada; herramienta de exportación congelada, no una suite de aserción"
+    },
+    {
+      "suite": "beacon199_tests",
+      "status": "fail-run-1",
+      "category": "run-otro",
+      "reason": "BEACON199_CPU_FAIL 199 mode root"
+    },
+    {
+      "suite": "beacon_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "BEACON52_FAIL : : missing reference/beacon-1.6.7/placements.jsonl.gz"
+    },
+    {
+      "suite": "bench174_tests",
+      "status": "fail-run-1",
+      "category": "run-scratch-required",
+      "reason": "BENCH174_CPU_FAIL 174 geometry sprites scratch"
+    },
+    {
+      "suite": "cabin_cargo_game_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "cache206_tests",
+      "status": "fail-build-fail",
+      "category": "build-header-ausente",
+      "reason": "fatal error: reference-background206.hpp: No such file or directory"
+    },
+    {
+      "suite": "cargo87_oracle_tests",
+      "status": "fail-run-1",
+      "category": "run-otro",
+      "reason": "FAIL cargo: corruption accepted"
+    },
+    {
+      "suite": "cargo_gl_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "cargo_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "FAIL cargo: open corpus"
+    },
+    {
+      "suite": "catalog189_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "CATALOG189_CPU_FAIL checks=1 189 fresh oracle"
+    },
+    {
+      "suite": "catalog_console_game_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "catalog_game_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "catalog_origin_game_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "catalog_origin_tests",
+      "status": "fail-run-1",
+      "category": "run-otro",
+      "reason": "ORIGIN60_CPU_FAIL truthful linked label"
+    },
+    {
+      "suite": "catalog_selection_game_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "catalog_selection_tests",
+      "status": "wired",
+      "category": "wired-round-260",
+      "reason": "local -O1 build+run EXIT 0 (cwd=raíz) Y CI recheck PASS (<30s); cableada a tools/run-cpu-sweep.py (SUITES) en esta ronda"
+    },
+    {
+      "suite": "catalog_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "CATALOG48_FAIL : missing reference/catalog-1.6.7/systems.jsonl.gz"
+    },
+    {
+      "suite": "chest_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "CHESTS53_FAIL : : missing reference/chests-1.6.7/guards.jsonl.gz"
+    },
+    {
+      "suite": "chests159_tests",
+      "status": "fail-run-1",
+      "category": "run-scratch-required",
+      "reason": "CHESTS159_CPU_FAIL 158 scratch + baseline157"
+    },
+    {
+      "suite": "classic186_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "CLASSIC186_CPU_FAIL checks=1 186 corpus required"
+    },
+    {
+      "suite": "classic187_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "CLASSIC187_CPU_FAIL checks=1 187 oracle required"
+    },
+    {
+      "suite": "classic215_tests",
+      "status": "fail-run-1",
+      "category": "run-scratch-required",
+      "reason": "RENDER212_CPU_FAIL 212 scratch args"
+    },
+    {
+      "suite": "combat_game_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "combat_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "COMBAT_FAIL reference/combat-1.6.7/trace.txt.gz"
+    },
+    {
+      "suite": "console182_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "CONSOLE182_CPU_FAIL checks=1 182 oracle and scratch"
+    },
+    {
+      "suite": "core_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "FAIL Golden vectors exist"
+    },
+    {
+      "suite": "credits160_legacy_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "credits160_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "CREDITS160_CPU_FAIL 160 scratch and frozen baseline159"
+    },
+    {
+      "suite": "crossing153_tests",
+      "status": "fail-run-1",
+      "category": "run-scratch-required",
+      "reason": "CROSSING153_CPU_FAIL 153 scratch"
+    },
+    {
+      "suite": "cultivation_game_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "cultivation_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "FAIL cultivation: oracle open"
+    },
+    {
+      "suite": "desk175_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "DESK175_CPU_FAIL 175 theme oracle"
+    },
+    {
+      "suite": "drill_gl_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "drill_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "FAIL drill: reference/drill-1.6.7/rgba.gz"
+    },
+    {
+      "suite": "ecology_game_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "ecology_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "FAIL ecology: oracle open"
+    },
+    {
+      "suite": "effects214_tests",
+      "status": "fail-run-1",
+      "category": "run-args",
+      "reason": "EFFECTS214_CPU_FAIL 214 args"
+    },
+    {
+      "suite": "encounter101_app_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "entry185_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "ENTRY185_CPU_FAIL checks=1 185 oracle dir"
+    },
+    {
+      "suite": "eva_gl_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "eva_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "FAIL EVA: reference/eva-1.6.7/rgba.gz"
+    },
+    {
+      "suite": "feedback137_tests",
+      "status": "fail-run-1",
+      "category": "run-scratch-required",
+      "reason": "FEEDBACK137_CPU_FAIL 137 scratch required"
+    },
+    {
+      "suite": "feedback_game_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "feedback_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "FAIL feedback reference/feedback-1.6.7/trace.gz checks=1"
+    },
+    {
+      "suite": "field_book_game_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "field_book_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "FAIL field book: reference/field-book-1.6.7/trace.json checks=1"
+    },
+    {
+      "suite": "field_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "FIELD50_FAIL : : missing reference/field-1.6.7/fields.jsonl.gz"
+    },
+    {
+      "suite": "flight218_tests",
+      "status": "fail-build-fail",
+      "category": "build-header-ausente",
+      "reason": "fatal error: reference218-flight.hpp: No such file or directory"
+    },
+    {
+      "suite": "flora207_tests",
+      "status": "fail-build-fail",
+      "category": "build-header-ausente",
+      "reason": "fatal error: reference-ecology207.hpp: No such file or directory"
+    },
+    {
+      "suite": "flora209_tests",
+      "status": "fail-build-fail",
+      "category": "build-otro",
+      "reason": "error: ‘vector’ in namespace ‘std’ does not name a template type"
+    },
+    {
+      "suite": "fort_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "FORT58_FAIL : : missing reference/fort-1.6.7/policies.jsonl.gz"
+    },
+    {
+      "suite": "foundation164_legacy_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "foundation164_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "FOUNDATION164_CPU_FAIL 164 scratch and frozen baseline"
+    },
+    {
+      "suite": "fresh117_app_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "fresh117_tests",
+      "status": "fail-run-timeout",
+      "category": "run-timeout",
+      "reason": "timeout 30s"
+    },
+    {
+      "suite": "frost_game_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "frost_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "FROST40_FAIL checks=0 reference/frost-1.6.7/flow.txt.gz"
+    },
+    {
+      "suite": "galaxy_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "GALAXY49_FAIL : missing reference/galaxy-1.6.7/atlas.jsonl.gz"
+    },
+    {
+      "suite": "gate161_tests",
+      "status": "fail-run-1",
+      "category": "run-scratch-required",
+      "reason": "GATE161_CPU_FAIL 161 scratch and baseline160"
+    },
+    {
+      "suite": "gate_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "GATE56_FAIL : : missing reference/gate-1.6.7/codes.jsonl.gz"
+    },
+    {
+      "suite": "gear143_tests",
+      "status": "fail-run-1",
+      "category": "run-scratch-required",
+      "reason": "GEAR143_NATIVE_FAIL 143 scratch argument"
+    },
+    {
+      "suite": "generation_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "Generation: noise vectors"
+    },
+    {
+      "suite": "geodes115_app_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "geodes115_tests",
+      "status": "fail-run-1",
+      "category": "run-otro",
+      "reason": "GEODES115_FAIL 115 original hardness/chained time/audio mapping"
+    },
+    {
+      "suite": "gold146_tests",
+      "status": "fail-run-1",
+      "category": "run-scratch-required",
+      "reason": "GOLD146_FAIL 146 exclusive scratch env"
+    },
+    {
+      "suite": "graphics210_tests",
+      "status": "fail-build-fail",
+      "category": "build-header-ausente",
+      "reason": "fatal error: reference-background210.hpp: No such file or directory"
+    },
+    {
+      "suite": "ground_cargo112_tests",
+      "status": "fail-run-timeout",
+      "category": "run-timeout",
+      "reason": "timeout 30s"
+    },
+    {
+      "suite": "handoff72_fixture_game",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "handoff72_tests",
+      "status": "ci30_timeout",
+      "category": "ci-flake-30s",
+      "reason": "local -O1 build+run EXIT 0 (imprime *_CPU_PASS); CI supera el timeout de 30s del diagnóstico DOS veces (censo y recheck); NO cableada — candidata a re-evaluar con SWEEP_TIMEOUT=180"
+    },
+    {
+      "suite": "hardware108_regression",
+      "status": "fail-run-1",
+      "category": "run-otro",
+      "reason": "107 quote existence"
+    },
+    {
+      "suite": "harvest129_tests",
+      "status": "fail-run-1",
+      "category": "run-scratch-required",
+      "reason": "HARVEST129_CPU_FAIL 129 isolated scratch required"
+    },
+    {
+      "suite": "home197_frozen_export",
+      "status": "silent-fail",
+      "category": "silent-fail",
+      "reason": "rc!=0 sin salida alguna (argc==1 → return 1/2 antes de cualquier impresión); su ::error/::warning con mensaje vacío es descartado por el parser de GitHub — invisible en el censo original; CI y local fallan; NO cableada; herramienta de exportación congelada, no una suite de aserción"
+    },
+    {
+      "suite": "home197_tests",
+      "status": "fail-run-1",
+      "category": "run-otro",
+      "reason": "HOME197_CPU_FAIL 197 mode and root"
+    },
+    {
+      "suite": "horizons155_tests",
+      "status": "fail-run-1",
+      "category": "run-scratch-required",
+      "reason": "HORIZONS155_CPU_FAIL 155 scratch and tag154 Native baselines"
+    },
+    {
+      "suite": "hud171_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "HUD171_CPU_FAIL original ink oracle required"
+    },
+    {
+      "suite": "hud183_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "HUD183_CPU_FAIL 183 oracle"
+    },
+    {
+      "suite": "hud184_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "HUD184_CPU_FAIL checks=1 184 oracle required"
+    },
+    {
+      "suite": "initial_ground113_tests",
+      "status": "fail-run-timeout",
+      "category": "run-timeout",
+      "reason": "timeout 30s"
+    },
+    {
+      "suite": "initial_import116_tests",
+      "status": "fail-run-timeout",
+      "category": "run-timeout",
+      "reason": "timeout 30s"
+    },
+    {
+      "suite": "interface191_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "INTERFACE191_CPU_FAIL 191 fresh oracle directory"
+    },
+    {
+      "suite": "interior162_tests",
+      "status": "fail-run-timeout",
+      "category": "run-timeout",
+      "reason": "timeout 30s"
+    },
+    {
+      "suite": "interior165_legacy_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "interior165_tests",
+      "status": "fail-run-1",
+      "category": "run-scratch-required",
+      "reason": "INTERIOR165_CPU_FAIL 165 scratch baseline163 baseline164"
+    },
+    {
+      "suite": "interior180_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "INTERIOR180_CPU_FAIL checks=1 180 oracle and private scratch"
+    },
+    {
+      "suite": "inventory_gl_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "inventory_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "FAIL inventory: reference/inventory-1.6.7/operations.gz"
+    },
+    {
+      "suite": "iolite_game_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "journey78_tests",
+      "status": "fail-run-timeout",
+      "category": "run-timeout",
+      "reason": "timeout 30s"
+    },
+    {
+      "suite": "journey81_tests",
+      "status": "wired",
+      "category": "wired-round-260",
+      "reason": "local -O1 build+run EXIT 0 (cwd=raíz) Y CI recheck PASS (<30s); cableada a tools/run-cpu-sweep.py (SUITES) en esta ronda"
+    },
+    {
+      "suite": "journey83_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "journey84_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "journey85_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "journey86_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "journey87_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "journey88_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "journey89_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "journey90_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "journey91_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "journey92_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "journey93_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "journey94_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "journey95_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "journey96_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "journey_book114_tests",
+      "status": "fail-run-1",
+      "category": "run-otro",
+      "reason": "JOURNEY_BOOK114_FAIL 114 already-read known page opens with no dirty resource edit"
+    },
+    {
+      "suite": "journey_copy92_tests",
+      "status": "fail-run-1",
+      "category": "run-otro",
+      "reason": "Solo se exporta un registro canonico completo"
+    },
+    {
+      "suite": "journey_menu86_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "landscape_cache_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "landscape_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "FAIL manifest"
+    },
+    {
+      "suite": "lava_game_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "lava_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "LAVA FAIL checks=1 reference/lava-1.6.7/flow.txt.gz"
+    },
+    {
+      "suite": "lighting_game_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "lighting_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "FAIL lighting reference/lighting-1.6.7/trace.gz checks=1"
+    },
+    {
+      "suite": "local118_tests",
+      "status": "fail-run-1",
+      "category": "run-otro",
+      "reason": "LOCAL118_CPU_FAIL 118 allocation failure never changes source/map/stock"
+    },
+    {
+      "suite": "local120_tests",
+      "status": "fail-run-timeout",
+      "category": "run-timeout",
+      "reason": "timeout 30s"
+    },
+    {
+      "suite": "localnav178_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "LOCALNAV178_CPU_FAIL checks=1 178 oracle and private CPU root"
+    },
+    {
+      "suite": "locker166_legacy_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "locker166_tests",
+      "status": "fail-run-1",
+      "category": "run-scratch-required",
+      "reason": "LOCKER166_CPU_FAIL 166 scratch + baselines163/164/165"
+    },
+    {
+      "suite": "material130_tests",
+      "status": "fail-run-1",
+      "category": "run-scratch-required",
+      "reason": "MATERIAL130_CPU_FAIL 130 scratch required"
+    },
+    {
+      "suite": "materialize100_app_tests",
+      "status": "fail-build-fail",
+      "category": "build-header-ausente",
+      "reason": "fatal error: ../qa/mining100-adapted.cpp: No such file or directory"
+    },
+    {
+      "suite": "meadow_surface_game_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "meadow_surface_tests",
+      "status": "wired",
+      "category": "wired-round-260",
+      "reason": "local -O1 build+run EXIT 0 (cwd=raíz) Y CI recheck PASS (<30s); cableada a tools/run-cpu-sweep.py (SUITES) en esta ronda"
+    },
+    {
+      "suite": "meadow_watch_game_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "meadow_watch_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "WATCH47_FAIL : Missing corpus reference/meadow-watch-1.6.7/risk.txt.gz"
+    },
+    {
+      "suite": "mining141_tests",
+      "status": "fail-run-1",
+      "category": "run-scratch-required",
+      "reason": "MINING141_FAIL 141 scratch environment"
+    },
+    {
+      "suite": "mining65_game_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "mining65_tests",
+      "status": "fail-run-1",
+      "category": "run-otro",
+      "reason": "MINING65_CPU_FAIL original1.6.11 target row=72121"
+    },
+    {
+      "suite": "mining97_game_tests",
+      "status": "fail-build-fail",
+      "category": "build-header-ausente",
+      "reason": "fatal error: ../qa/mining97-adapted.cpp: No such file or directory"
+    },
+    {
+      "suite": "name167_legacy_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "name167_tests",
+      "status": "fail-run-1",
+      "category": "run-scratch-required",
+      "reason": "NAME167_CPU_FAIL 167 scratch baselines163/164/165/166 +optional regression"
+    },
+    {
+      "suite": "navigation126_tests",
+      "status": "fail-run-1",
+      "category": "run-scratch-required",
+      "reason": "NAVIGATION126_CPU_FAIL 126 isolated scratch required"
+    },
+    {
+      "suite": "navigation127_tests",
+      "status": "fail-run-1",
+      "category": "run-otro",
+      "reason": "NAVIGATION127_CPU_FAIL 127 orbital title and full atmosphere survey both painted"
+    },
+    {
+      "suite": "navigation152_tests",
+      "status": "fail-run-1",
+      "category": "run-scratch-required",
+      "reason": "NAVIGATION152_CPU_FAIL 152 scratch required"
+    },
+    {
+      "suite": "navigation179_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "NAVIGATION179_CPU_FAIL checks=1 179 oracle and scratch"
+    },
+    {
+      "suite": "notebooks177_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "NOTEBOOKS177_CPU_FAIL checks=1 177 oracle and private scratch"
+    },
+    {
+      "suite": "notes200_frozen_export",
+      "status": "silent-fail",
+      "category": "silent-fail",
+      "reason": "rc!=0 sin salida alguna (argc==1 → return 1/2 antes de cualquier impresión); su ::error/::warning con mensaje vacío es descartado por el parser de GitHub — invisible en el censo original; CI y local fallan; NO cableada; herramienta de exportación congelada, no una suite de aserción"
+    },
+    {
+      "suite": "notes200_tests",
+      "status": "fail-run-1",
+      "category": "run-otro",
+      "reason": "NOTES200_CPU_FAIL 200 mode root"
+    },
+    {
+      "suite": "opening190_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "OPENING190_CPU_FAIL checks=1 oracle argument"
+    },
+    {
+      "suite": "orbit149_tests",
+      "status": "fail-run-1",
+      "category": "run-scratch-required",
+      "reason": "ORBIT149_CPU_FAIL 149 exclusive scratch"
+    },
+    {
+      "suite": "owner_staging109_regression",
+      "status": "ci30_timeout",
+      "category": "ci-flake-30s",
+      "reason": "local -O1 build+run EXIT 0 (imprime *_CPU_PASS); CI supera el timeout de 30s del diagnóstico DOS veces (censo y recheck); NO cableada — candidata a re-evaluar con SWEEP_TIMEOUT=180"
+    },
+    {
+      "suite": "owner_staging109_tests",
+      "status": "fail-run-1",
+      "category": "run-otro",
+      "reason": "OWNER_STAGING109_FAIL 109 throwing allocation path leaves complete original owner unchanged"
+    },
+    {
+      "suite": "pacing211_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "PACING211_CPU_FAIL args oracle scratch"
+    },
+    {
+      "suite": "pack172_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "PACK172_CPU_FAIL 172 geometry and pixel oracles required"
+    },
+    {
+      "suite": "pack_cargo_tests",
+      "status": "fail-run-1",
+      "category": "run-otro",
+      "reason": "FAIL pack cargo: open original pack trace"
+    },
+    {
+      "suite": "pack_pointer_game_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "patrol_game_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "patrol_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "PATROL_FAIL  reference/patrol-1.6.7/trace.txt.gz"
+    },
+    {
+      "suite": "pause176_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "PAUSE176_CPU_FAIL checks=1 176 oracle directory"
+    },
+    {
+      "suite": "pause202_tests",
+      "status": "fail-run-1",
+      "category": "run-args",
+      "reason": "PAUSE202_CPU_FAIL 202 args"
+    },
+    {
+      "suite": "pc_controls_game_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "pc_controls_tests",
+      "status": "fail-run-1",
+      "category": "run-otro",
+      "reason": "FAIL PC controls CPU checks=13626: original cursorY"
+    },
+    {
+      "suite": "pc_guide_game_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "planet_save_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "Planet save: manifest"
+    },
+    {
+      "suite": "pocket_game_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "pocket_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "POCKET46_FAIL Missing pocket corpus"
+    },
+    {
+      "suite": "prairie_game_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "prairie_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "FAIL prairie : reference/prairie-1.6.7/sites.gz"
+    },
+    {
+      "suite": "presentation192_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "PRESENTATION192_CPU_FAIL scratch and oracle required"
+    },
+    {
+      "suite": "probe_surface_game_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "proximity216_tests",
+      "status": "fail-build-fail",
+      "category": "build-header-ausente",
+      "reason": "fatal error: reference216-cultivation.hpp: No such file or directory"
+    },
+    {
+      "suite": "purchases147_tests",
+      "status": "fail-run-1",
+      "category": "run-scratch-required",
+      "reason": "PURCHASES147_FAIL 147 exclusive scratch"
+    },
+    {
+      "suite": "recovery156_tests",
+      "status": "fail-run-1",
+      "category": "run-scratch-required",
+      "reason": "RECOVERY156_CPU_FAIL 156 scratch and tag155 baselines"
+    },
+    {
+      "suite": "recovery_game_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "recovery_tests",
+      "status": "fail-run-1",
+      "category": "run-otro",
+      "reason": "RECOVERY_FAIL audio fixed bank checks=78244"
+    },
+    {
+      "suite": "reference107_tests",
+      "status": "fail-run-1",
+      "category": "run-otro",
+      "reason": "REFERENCE107_FAIL 107 quote existence"
+    },
+    {
+      "suite": "regional154_tests",
+      "status": "fail-run-1",
+      "category": "run-scratch-required",
+      "reason": "REGIONAL154_CPU_FAIL 154 scratch"
+    },
+    {
+      "suite": "relief_game_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "render212_tests",
+      "status": "fail-run-1",
+      "category": "run-scratch-required",
+      "reason": "RENDER212_CPU_FAIL 212 scratch args"
+    },
+    {
+      "suite": "render_pipeline_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "repeat94_tests",
+      "status": "fail-run-1",
+      "category": "run-otro",
+      "reason": "REPEAT94_FAIL 94 preexistingJourney2 exact, no auto migration"
+    },
+    {
+      "suite": "resolution168_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "restore99_app_tests",
+      "status": "fail-build-fail",
+      "category": "build-header-ausente",
+      "reason": "fatal error: ../qa/mining99-adapted.cpp: No such file or directory"
+    },
+    {
+      "suite": "return90_tests",
+      "status": "fail-run-1",
+      "category": "run-otro",
+      "reason": "RETURN90_FAIL 90 credits levels liner tool exact and reactor64 conserved"
+    },
+    {
+      "suite": "return93_tests",
+      "status": "fail-run-1",
+      "category": "run-otro",
+      "reason": "RETURN93_FAIL 93 first transfer conserves all materials and noninventory resources"
+    },
+    {
+      "suite": "return96_tests",
+      "status": "fail-run-1",
+      "category": "run-otro",
+      "reason": "RETURN96_FAIL 96 vitals/work/tool/storage/history/terrain unchanged"
+    },
+    {
+      "suite": "return_resources104_tests",
+      "status": "fail-run-1",
+      "category": "run-otro",
+      "reason": "RETURN_RESOURCES104_FAIL 104 accepted Session boundary values plus immediate096 compact regression"
+    },
+    {
+      "suite": "return_service106_tests",
+      "status": "fail-run-timeout",
+      "category": "run-timeout",
+      "reason": "timeout 30s"
+    },
+    {
+      "suite": "return_surface103_compat_tests",
+      "status": "fail-run-1",
+      "category": "run-otro",
+      "reason": "RETURN_SURFACE103_COMPAT_FAIL 103 final current-owner immediate096 regression"
+    },
+    {
+      "suite": "return_surface103_tests",
+      "status": "fail-run-1",
+      "category": "run-otro",
+      "reason": "RETURN_SURFACE103_FAIL 103 complete immediate current reactor/cargo/IO regression"
+    },
+    {
+      "suite": "returned_scene111_tests",
+      "status": "fail-run-1",
+      "category": "run-otro",
+      "reason": "RETURNED_SCENE111_CPU_FAIL filesystem error: cannot create directory: No such file or directory [/home/user/.c"
+    },
+    {
+      "suite": "returned_surface110_tests",
+      "status": "fail-run-timeout",
+      "category": "run-timeout",
+      "reason": "timeout 30s"
+    },
+    {
+      "suite": "rooms158_legacy_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "rooms158_tests",
+      "status": "fail-run-1",
+      "category": "run-scratch-required",
+      "reason": "ROOMS158_CPU_FAIL 158 scratch + baseline157"
+    },
+    {
+      "suite": "sails_game_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "scorch_game_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "scorch_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "SCORCH_FAIL checks=1 gzip exists"
+    },
+    {
+      "suite": "secondary188_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "SECONDARY188_CPU_FAIL checks=1 188 fresh oracle"
+    },
+    {
+      "suite": "selene201_frozen_export",
+      "status": "fail-run-1",
+      "category": "run-scratch-required",
+      "reason": "201 frozen scratch"
+    },
+    {
+      "suite": "selene201_tests",
+      "status": "fail-run-1",
+      "category": "run-args",
+      "reason": "SELENE201_CPU_FAIL 201 args"
+    },
+    {
+      "suite": "settings_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "ship_access_game_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "ship_access_save_tests",
+      "status": "wired",
+      "category": "wired-round-260",
+      "reason": "local -O1 build+run EXIT 0 (cwd=raíz) Y CI recheck PASS (<30s); cableada a tools/run-cpu-sweep.py (SUITES) en esta ronda"
+    },
+    {
+      "suite": "ship_access_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "ship-access FAIL open gzip"
+    },
+    {
+      "suite": "ship_cabin_gl_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "ship_cabin_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "FAIL cabin art corpus"
+    },
+    {
+      "suite": "ship_surface_gl_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "ship_surface_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "FAIL ship surface: open oracle"
+    },
+    {
+      "suite": "sky131_tests",
+      "status": "wired",
+      "category": "wired-round-260",
+      "reason": "local -O1 build+run EXIT 0 (cwd=raíz) Y CI recheck PASS (<30s); cableada a tools/run-cpu-sweep.py (SUITES) en esta ronda"
+    },
+    {
+      "suite": "soundscape150_tests",
+      "status": "fail-run-timeout",
+      "category": "run-timeout",
+      "reason": "timeout 30s"
+    },
+    {
+      "suite": "startup_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "station75_tests",
+      "status": "wired",
+      "category": "wired-round-260",
+      "reason": "local -O1 build+run EXIT 0 (cwd=raíz) Y CI recheck PASS (<30s); cableada a tools/run-cpu-sweep.py (SUITES) en esta ronda"
+    },
+    {
+      "suite": "station76_tests",
+      "status": "fail-run-timeout",
+      "category": "run-timeout",
+      "reason": "timeout 30s"
+    },
+    {
+      "suite": "station77_tests",
+      "status": "wired",
+      "category": "wired-round-260",
+      "reason": "local -O1 build+run EXIT 0 (cwd=raíz) Y CI recheck PASS (<30s); cableada a tools/run-cpu-sweep.py (SUITES) en esta ronda"
+    },
+    {
+      "suite": "stellar151_tests",
+      "status": "fail-run-1",
+      "category": "run-scratch-required",
+      "reason": "STELLAR151_CPU_FAIL 151 scratch and tag150 Native baseline required"
+    },
+    {
+      "suite": "stellar66_game_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "suit217_tests",
+      "status": "fail-build-fail",
+      "category": "build-header-ausente",
+      "reason": "fatal error: reference217-suit.hpp: No such file or directory"
+    },
+    {
+      "suite": "suit98_app_tests",
+      "status": "fail-build-fail",
+      "category": "build-header-ausente",
+      "reason": "fatal error: ../qa/mining98-adapted.cpp: No such file or directory"
+    },
+    {
+      "suite": "suit98_journey_tests",
+      "status": "fail-run-1",
+      "category": "run-otro",
+      "reason": "SUIT98_CURRENT_FAIL 98 actual paint reports current denominators"
+    },
+    {
+      "suite": "surface97_app_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "surface_state102_app_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "surface_state102_tests",
+      "status": "wired",
+      "category": "wired-round-260",
+      "reason": "local -O1 build+run EXIT 0 (cwd=raíz) Y CI recheck PASS (<30s); cableada a tools/run-cpu-sweep.py (SUITES) en esta ronda"
+    },
+    {
+      "suite": "surface_tick105_app_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "survey163_tests",
+      "status": "fail-run-1",
+      "category": "run-scratch-required",
+      "reason": "SURVEY163_CPU_FAIL 163 scratch"
+    },
+    {
+      "suite": "survey181_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "SURVEY181_CPU_FAIL checks=1 181 original oracle and scratch"
+    },
+    {
+      "suite": "terrain122_tests",
+      "status": "wired",
+      "category": "wired-round-260",
+      "reason": "local -O1 build+run EXIT 0 (cwd=raíz) Y CI recheck PASS (<30s); cableada a tools/run-cpu-sweep.py (SUITES) en esta ronda"
+    },
+    {
+      "suite": "terrain219_tests",
+      "status": "fail-build-fail",
+      "category": "build-header-ausente",
+      "reason": "fatal error: reference219-terrain.hpp: No such file or directory"
+    },
+    {
+      "suite": "terrain_fields_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "Terrain fields: open reference/terrain-generation/inks.bin"
+    },
+    {
+      "suite": "thermoxite_game_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "title119_app_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "title119_tests",
+      "status": "fail-run-1",
+      "category": "run-otro",
+      "reason": "TITLE119_CPU_FAIL 119 title considers corrupt occupied slots nonempty"
+    },
+    {
+      "suite": "trade173_tests",
+      "status": "fail-run-1",
+      "category": "run-scratch-required",
+      "reason": "TRADE173_CPU_FAIL checks=1 173 geometry and private scratch"
+    },
+    {
+      "suite": "tree_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "FAIL manifest"
+    },
+    {
+      "suite": "ui203_tests",
+      "status": "fail-run-1",
+      "category": "run-args",
+      "reason": "UI203_CPU_FAIL 203 args"
+    },
+    {
+      "suite": "uproot133_tests",
+      "status": "fail-run-1",
+      "category": "run-scratch-required",
+      "reason": "UPROOT133_CPU_FAIL 133 scratch required"
+    },
+    {
+      "suite": "vestige_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "VESTIGES51_FAIL : : missing reference/vestiges-1.6.7/systems.jsonl.gz"
+    },
+    {
+      "suite": "vestiges157_tests",
+      "status": "fail-run-1",
+      "category": "run-scratch-required",
+      "reason": "VESTIGES157_CPU_FAIL 157 scratch and156 baseline"
+    },
+    {
+      "suite": "visual_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "Invalid world fixture: assets/world.bin"
+    },
+    {
+      "suite": "watch_pc_tests",
+      "status": "fail-build-fail",
+      "category": "build-otro",
+      "reason": "error: reference to ‘Drop’ is ambiguous"
+    },
+    {
+      "suite": "watch_tests",
+      "status": "fail-build-fail",
+      "category": "build-otro",
+      "reason": "error: reference to ‘Drop’ is ambiguous"
+    },
+    {
+      "suite": "water_game_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "weather_game_tests",
+      "status": "fail-build-fail",
+      "category": "build-sdl-dependency",
+      "reason": "fatal error: SDL2/SDL.h: No such file or directory"
+    },
+    {
+      "suite": "weather_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "FAIL weather: oracle open"
+    },
+    {
+      "suite": "web_save_tests",
+      "status": "fail-run-1",
+      "category": "run-corpus-ausente",
+      "reason": "Web save test: edition fixtures"
+    },
+    {
+      "suite": "wreck_tests",
+      "status": "fail-build-fail",
+      "category": "build-otro",
+      "reason": "error: reference to ‘Drop’ is ambiguous"
+    }
+  ]
+}

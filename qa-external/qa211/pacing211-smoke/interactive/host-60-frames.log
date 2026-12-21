@@ -1,9 +1,0 @@
-HARDWARE_REPORT_WRITTEN=1
-VOYAGER_DIAGNOSTICS native_host window=240 logical=960x540 world=674x445 drawable=960x540 pixels=518400 collecting=1 CPU_submission_not_GPU_or_FPS=1
-VOYAGER_DIAGNOSTICS timer=host_update_cpu_ms samples=0 total=0 mean=0 p50=0 p95=0 p99=0 max=0
-VOYAGER_DIAGNOSTICS timer=render_submit_cpu_ms samples=4 total=4 mean=66.9577 p50=12.7131 p95=229.641 p99=229.641 max=229.641
-VOYAGER_DIAGNOSTICS timer=background_cpu_ms samples=4 total=4 mean=36.8073 p50=5.71587 p95=129.095 p99=129.095 max=129.095
-VOYAGER_DIAGNOSTICS timer=terrain_cpu_ms samples=4 total=4 mean=22.5244 p50=1.03331 p95=87.05 p99=87.05 max=87.05
-VOYAGER_DIAGNOSTICS timer=vegetation_cpu_ms samples=4 total=4 mean=4.51017 p50=3.20391 p95=8.53579 p99=8.53579 max=8.53579
-VOYAGER_DIAGNOSTICS timer=lighting_cpu_ms samples=4 total=4 mean=0.00106625 p50=0.000994 p95=0.001279 p99=0.001279 max=0.001279
-VOYAGER_DIAGNOSTICS counters batches=2536 quads=68080 terrain_pages=96 field_builds=1 page_builds=96 invalidations=0 mix_builds=1 mix_hits=3 sky_builds=1 sky_hits=3 vegetation_current=1 trees_candidates=17 trees_total=34 plants_candidates=13 plants_total=44

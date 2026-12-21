@@ -2,6 +2,8 @@
 #include "actor_feedback.hpp"
 #include "core.hpp"
 #include "presentation_timing.hpp"
+#include "edition.hpp"
+#include "build_identity.hpp"
 #include "habitat_record.hpp"
 #include "beacon_record.hpp"
 #include "field_notes.hpp"
@@ -249,6 +251,8 @@ struct SaveMeta {
   std::optional<book::Record> book; // v15; earlier native records seed current stocks as read.
   int64_t timestamp = 0;
   int64_t saveOrder = 0; // 1.8.2 · sólo desempata escrituras en el mismo milisegundo; no sustituye al reloj
+  std::optional<std::string> bornEdition; // 1.8.2 · createdWith: sello de la edición con la que nació la partida; se conserva entre reescrituras
+  std::optional<std::string> writerEdition; // 1.8.2 · version: sello de la edición que escribió la partida
   double clock = 0, played = 0, cameraX = 0, cameraY = 0;
   std::vector<uint8_t> thumb; // 53 x 30 RGB; no external sidecar or executable data
 };
@@ -668,6 +672,19 @@ inline SaveRecord parsePrototype(const std::string &raw, const std::optional<vy:
       if (!(in >> tag))
         throw std::runtime_error("Missing thumbnail");
     }
+    while (tag == "BASE" || tag == "CREATED") { // 1.8.2: sellos de edición (ronda-262)
+      std::string edition;
+      if (!(in >> edition))
+        throw std::runtime_error("Missing edition value");
+      if (!editionKey(edition))
+        throw std::runtime_error("Invalid edition tag");
+      if (tag == "CREATED")
+        m.bornEdition = edition;
+      else
+        m.writerEdition = edition;
+      if (!(in >> tag))
+        throw std::runtime_error("Missing thumbnail");
+    }
     if (tag != "THUMB" || !(in >> tw >> th >> hex) ||
         !((tw == 53 && th == 30 && hex.size() == 53 * 30 * 6) ||
           (tw == 0 && th == 0 && hex == "-")))
@@ -692,6 +709,18 @@ inline SaveRecord parsePrototype(const std::string &raw, const std::optional<vy:
     auto at = raw.rfind("\nCHECKSUM ");
     if (at == std::string::npos || saveChecksum(raw.substr(0, at + 1)) != checksum)
       throw std::runtime_error("Save checksum mismatch");
+  }
+  // 1.8.2 saveAge (save_file.js): bornIn = createdWith ?? version; writer = version.
+  // Un sello futuro o inválido NUNCA invalida el sobre de bytes, pero la partida
+  // no es seleccionable ni cargable desde esta edición (paridad con el JS: la
+  // web rechaza leerla). Registros sin sellos (anteriores a la ronda-262)
+  // quedan como 'old': la ausencia no es un dato corrupto ni un futuro.
+  {
+    EditionAge a = saveAge(r.meta.bornEdition, r.meta.writerEdition, vy::build::base);
+    if (a == EditionAge::Future)
+      throw std::runtime_error("future edition");
+    if (a == EditionAge::Invalid)
+      throw std::runtime_error("invalid edition");
   }
   if (in >> tag)
     throw std::runtime_error("Trailing save data");
@@ -995,6 +1024,10 @@ inline std::string serializePrototype(const World &w, const Player &p, const int
         << m.cameraY << '\n';
     if (m.saveOrder != 0)
       out << "ORDER2 " << m.saveOrder << '\n';
+    if (m.bornEdition)
+      out << "CREATED " << *m.bornEdition << '\n';
+    if (m.writerEdition)
+      out << "BASE " << *m.writerEdition << '\n';
     if (m.thumb.empty())
       out << "THUMB 0 0 -\n";
     else {

@@ -1,3 +1,0 @@
-VOYAGER_RENDER_PRESENTATION 1
-scale 100
-adaptive 0

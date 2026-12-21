@@ -28,6 +28,7 @@ Comprueba, sin ejecutar el juego ni GL:
 import glob, json, re, sys
 from pathlib import Path
 R = Path(__file__).resolve().parents[1]
+import sys as _sys_wc; _sys_wc.path.insert(0, str(Path(__file__).resolve().parent)); import wired_core as WC
 fails = []
 
 def require(cond, msg):
@@ -109,16 +110,9 @@ plan = json.loads((R/'rounds'/'000251-sorteo-audio.json').read_text())
 require(str(plan.get('id')) == '251', 'rounds/000251-sorteo-audio.json declara id=251')
 
 # --- Los 10 cues pendientes heredados siguen sin call-site en src ---
-plan243 = json.loads((R/'rounds'/'000243-audio-portal-181.json').read_text())
-WIRED_251 = set(wired)
-WIRED_256 = {'morphWings','morphDrum','morphRail','morphLock','morphSeal','morphFold'}
-pending = [p['id'] for p in plan243['pending'] if p['id'] not in WIRED_251 and p['id'] not in WIRED_256]
-require(len(pending) == 10, f'el pending heredado queda en 10 (tiene {len(pending)})')
-src_files = [Path(p) for p in glob.glob(str(R/'src'/'*.hpp')) + glob.glob(str(R/'src'/'*.cpp'))]
-allowed_names = {'recorded_data.hpp', 'audio241.hpp', 'foley_audio.hpp', 'journey_audio_data.hpp',
-                 'mineral_cue.hpp', 'flora_columns.hpp', 'inventory_data.hpp', 'morph_sequence.hpp'}
-game_src = [p for p in src_files
-            if p.name not in allowed_names and not p.name.endswith('_data.hpp')]
+pending = WC.pending_inherited()
+require(len(pending) == 4, f'el pending heredado queda en 4 tras 264 (tiene {len(pending)})')
+game_src = WC.game_src_files()
 precise = lambda pid: re.compile(r'(\.play|oneShot|recorded::find|foley::find)\(\s*"' + re.escape(pid) + r'"')
 for pid in pending:
     hit = any(precise(pid).search(p.read_text(encoding='utf-8', errors='ignore')) for p in game_src)

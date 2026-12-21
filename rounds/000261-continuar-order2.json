@@ -1,0 +1,57 @@
+{
+  "id": 261,
+  "round": "ronda-261",
+  "title": "Paridad 1×1 «Continuar» (selección de guardado + desempate ORDER2) contra el oráculo 1.8.2",
+  "date": "2026-12-21",
+  "branch": "arena/901cef20-voyager-native",
+  "order": "Orden del usuario 2026-12-21 (ronda-261 paridad-oráculo, delta acotado): byte-verificar las mecánicas 1.8.2 ya portadas contra el árbol genuinemente descargado de 1.8.2 (oráculos generados desde el código real), corregir el port SÓLO donde diverja, y aterrizar test nativo + rounds/000261-*.json. Sin fortaleza/asedio/F0/oleadas; sin bump; merge/tag/release sólo con orden expresa.",
+  "oracle_provenance": {
+    "source": "tag público v1.8.2 vía codeload.github.com/gilbertolazaro92/voyager-xdc (byte-idéntico al zip Drive)",
+    "zip_sha256": "bd54fade586613413014ee62143427f7cb5f2005c8e6ae490649bdcbdc2796a9",
+    "commit": "2ddc71929c8f1a81d9c3ec7465a0da4721002e5c",
+    "files_verified": 796,
+    "verification": "sha256 de los 796 ficheros del árbol extraído vs reference/BASE-182-DELTA-252.json: 796/796 coinciden",
+    "implementation_as_oracle": "node v22 ejecutó SaveSystem.resumeRecord() y SaveSystem.prototype.nextOrder() del src/game/saves.js VERBATIM 1.8.2 (importado con VOYAGER_VERSION='1.8.2' y un storage falso de sólo lectura); NO se reimplementó la selección a mano — el oráculo ES el código del juego",
+    "tools": "/tmp/o261/oracle.mjs (generador, efímero en /tmp; procedencia aquí transcrita) y tests/save_order261_vectors.hpp (volcado determinista commitado)"
+  },
+  "method": {
+    "vectors": "1500 vectores deterministas (mulberry32 seed=20261221): 60 estructurados (empty/single-local) + 1440 aleatorios; bias de muestreo análogo al 1.8.2 (timestamps del pool {1600000000000, 1700000000000, 1700000000500×2, 1750000000000, 9000000000000000}; saveOrder del pool {ausente, 0, 5×2, 7, 11, MAX_SAFE(9007199254740991), MAX_SAFE+1, -1, 2.5}; played del pool {0, 1650000000000, 1700000000000×2, 1750000000000, 9000000000000000}; 60% de registros llevan saveOrder). Timestamps futuros y saveOrder fuera de rango aparecen A PROPÓSITO para ejercitar los rechazos",
+    "exact_ts_ties": 275,
+    "winner_minus1_vectors": 61,
+    "winner_emitted": 1439,
+    "checks": 2258,
+    "local_build_run": "g++ -std=c++17 -O1|-O2 -ffp-contract=off -Isrc -Itests (zlib 1.3.1 estática en /tmp/zlib-fresh) tests/save_order261_tests.cpp; cwd=raíz; PASS con vectors=1500 checks=2258 en AMBOS niveles de optimización",
+    "harness_conventions": {
+      "slot_mapping": "slots 0..2 locales, 3 = auto, 4..6 importados (mismo orden que SaveRepository::imports y que el port)",
+      "edition_eligibility_mapping": "el 1.8.2 rechaza candidatos cuya versión no sea {1.8.2, 1.8.1} (age() same|old) — futuro/inválido NUNCA es elegible ⇒ en el formato .vyn del port (sin campo de edición) eso se traduce a valid=false (mismo efecto en la selección); el sobre de formato sigue siendo el único rechazo del port por edición",
+      "nextOrder_semantics": "el 1.8.2 calcula nextOrder() sobre TODOS los candidatos resumibles (máx saveOrder acotado a enteros seguros >=0, +1 capeado en 9007199254740991); el port lo calcula igual sobre los slots/importadas válidos (se compara newest()/nextOrder() del port contra el oráculo; nextOrder() sólo en los 758 vectores donde el oráculo lo calculó — cuando algún candidato no es resumible el JS no emite nextOrder y el port no se compara en ese vector)",
+      "saveOrder_normalization": "orderValue trivial: número ciertamente entero >=0 dentro de safe-integer ⇒ sí mismo; si no ⇒ 0 (el JS del 1.8.2 devuelve 0 para undefined/NaN/fracciones/negativos/>MAX_SAFE; el port hace lo mismo en state.hpp: ocurrencias de ORDER2 corruptas se coerzan a 0 al parsear, nunca invalidan la partida)"
+    },
+    "divergences_found": "NINGUNA en la selección sobre vectores (newest()/nextOrder() del port vs resumeRecord()/nextOrder() del oráculo 1.8.2): 1500/1500 coinciden (2258 checks). El port NO lleva campo de versión de edición en el formato .vyn — se documenta como hueco honesto (no un fallo de esta ronda): la elegibilidad por edición del 1.8.2 se aproxima como valid=false en los vectores; no se tocó código del juego",
+    "source_changes": "CERO cambios en src/. Sólo: tests/save_order261_tests.cpp (nuevo), tests/save_order261_vectors.hpp (nuevo, tabla generada), tools/run-cpu-sweep.py (save_order261_tests añadida a SUITES: 66 suites), tools/check-ci261.py (nuevo, estático), .github/workflows/sdl-tests.yml (paso CI261 estático + comentario del barrido; paso propio NO duplicado — la suite corre dentro del barrido), README.md (ronda-261 + contador 238–261), rounds/000261-continuar-order2.json (este manifiesto)"
+  },
+  "scope_out": [
+    "edition.js (orderEditions/editionKey): NO existe equivalente en el port; NO se porta en esta ronda (delta acotado, sólo verificación byte-1×1 de lo YA portado); queda como hueco honesto documentado, no como bug",
+    "fortalezas/asedio/F0/oleadas: EXCLUIDAS por orden del usuario (puerta de paridad 1×1 en vigor)",
+    "web_save.hpp age() «future»: NO se tocó — el 1.8.2 web rechaza importaciones futuras (fail('future')); comportamiento del port ya era equivalente (future⇒fallo); sin vectores nuevos aquí (ya cubierto por exchange/web_save tests existentes)",
+    "bump de versión/tag/release: NO en esta ronda (0.246.0 intacto, VY_BASE_VERSION 1.8.2)",
+    "merge a main / tag / release: requieren orden expresa del usuario"
+  ],
+  "changed": "(1) tests/save_order261_tests.cpp — NUEVO: harness CPU-only (1500 vectores × newest()/nextOrder() sobre SaveRepository sin disco). (2) tests/save_order261_vectors.hpp — NUEVO: 1500 vectores generados desde el oráculo 1.8.2 verbatim. (3) tools/run-cpu-sweep.py — save_order261_tests añadida a SUITES (56+9+1 = 66). (4) tools/check-ci261.py — NUEVO: contratos estáticos (suite cableada, manifiesto id=261 + provenance zip sha256 + 796 + vectors=1500 + checks=2258, README contador 238–261, identidad 0.246.0/1.8.2, 10 cues pendientes intactos, sin asedio en ficheros nuevos). (5) .github/workflows/sdl-tests.yml — paso «Run CI261 static contracts (round-261)» tras el barrido + comentario actualizado. (6) README.md — bullet ronda-261 + contadores 238–261. (7) rounds/000261-continuar-order2.json — este manifiesto.",
+  "not_tested": "SDL/GL: no aplican (CPU-only, sin superficie). Elegibilidad por edición futura/inválida en el formato .vyn REAL del port: aproximada como valid=false en los vectores (el formato no lleva campo de edición) — documentado, no oculto. El 1.8.2 real distingue edad-de-edición para CONTINUAR; el port, al no almacenarla, no puede rechazar por ahí: es el mapping declarado en tests/save_order261_tests.cpp.",
+  "risks": "El barrido CPU legado en CI pasa de 65 a 66 suites (SWEEP_JOBS=4); riesgo marginal. Vectores con timestamp 9000000000000000 (far-future) ejercitan el clamp; saveOrder>MAX_SAFE y negativo/fracción aparecen y se coerzan igual que el JS. Si un cambio futuro del formato .vyn altera newest()/nextOrder(), la suite fallará en CI — es el propósito: visibilidad de regresión. Los 275 empates exactos hacen que el desempate ORDER2 sea medible, no decorativo.",
+  "tests": "SAVE_ORDER261_CPU_PASS vectors=1500 checks=2258 (-O1 y -O2, cwd=raíz). check-ci261.py CI261_STATIC_PASS (a ejecutar en CI y disponible local). Sin cambios en src/ ⇒ save-tests/exchange/intro-music-254/morph256/combat257 intactos.",
+  "next": "CI (ubuntu-latest) verifica el barrido (66 suites) y CI261 estático. Siguiente hueco natural de paridad 1×1: portar o descartar explícitamente orderEditions/editionKey del 1.8.2 (edición como dimensión de selección) — requiere orden expresa; y/o abrir age() future/invalid en el camino web con vectores dedicados. Nada de esto autoriza merge/tag/release.",
+  "changes": "Release/tag/merge NO en esta ronda (0.246.0 intacto). Merge queda a orden expresa del usuario.",
+  "checker": "tools/check-ci261.py (CI261_STATIC_PASS). Convivencia: tools/check-ci258.py (CI258_STATIC_PASS), tools/check-ci259.py, tools/check-ci260.py, tools/run-cpu-sweep.py (66 suites; save_order261_tests incluida).",
+  "results": {
+    "vectors": 1500,
+    "checks": 2258,
+    "exact_ts_ties": 275,
+    "winner_emitted": 1439,
+    "winner_minus1": 61,
+    "local_pass_O1": "SAVE_ORDER261_CPU_PASS vectors=1500 checks=2258",
+    "local_pass_O2": "SAVE_ORDER261_CPU_PASS vectors=1500 checks=2258",
+    "divergences_in_src": 0
+  }
+}

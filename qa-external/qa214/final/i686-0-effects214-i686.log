@@ -1,7 +1,0 @@
-effects-build exit=0 seconds=11.438  
-effects exit=0 seconds=0.035 EFFECTS214_CPU_PASS checks=783 bits=32 noheap=1
- 
-ui203-build exit=0 seconds=56.369  
-ui203-regression exit=0 seconds=33.544 UI203_CPU_PASS checks=3538 pointerBits=32
- 
-EFFECTS214_I686_PASS

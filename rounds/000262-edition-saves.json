@@ -1,0 +1,69 @@
+{
+  "id": 262,
+  "round": "ronda-262",
+  "title": "Ediciones en guardados: edition.js (editionKey/orderEditions/saveAge) portado al núcleo nativo + sellos CREATED/BASE en el formato .vyn + «Continuar» consciente de ediciones vs oráculo 1.8.2",
+  "date": "2026-12-22",
+  "branch": "arena/901cef20-voyager-native",
+  "order": "Orden del usuario 2026-12-21 (rondas 262+, roadmap aprobado): Fase A — (1) portar edition.js del 1.8.2; (2) hacer «Continuar» consciente de la edición; (3) vectores age() future. Sin fortaleza/asedio/F0/oleadas; sin bump; merge/tag/release sólo con orden expresa; un push por entrega.",
+  "oracle_provenance": {
+    "source": "tag público v1.8.2 vía codeload.github.com/gilbertolazaro92/voyager-xdc (byte-idéntico al zip Drive)",
+    "zip_sha256": "bd54fade586613413014ee62143427f7cb5f2005c8e6ae490649bdcbdc2796a9",
+    "commit": "2ddc71929c8f1a81d9c3ec7465a0da4721002e5c",
+    "files_verified": 796,
+    "verification": "sha256 de los 796 ficheros del árbol extraído vs reference/BASE-182-DELTA-252.json: 796/796 coinciden",
+    "implementation_as_oracle": "node v22 ejecutó editionKey()/orderEditions() VERBATIM desde src/game/edition.js y saveAge() VERBATIM desde src/game/save_file.js del árbol 1.8.2 (VOYAGER_VERSION='1.8.2'); NO se reimplementó el criterio — el oráculo ES el código del juego",
+    "tools": "/tmp/o261/oracle262.mjs (generador, efímero en /tmp; procedencia aquí transcrita) y tests/edition262_vectors.hpp (volcado determinista commitado)"
+  },
+  "method": {
+    "vectors_editionKey": 224,
+    "vectors_orderEditions": 481,
+    "vectors_saveAge": 5445,
+    "vectors_total": 6150,
+    "seed": "mulberry32(26220212)",
+    "key_inputs": "29 válidas estructuradas (0.0.0…999999.999999.999999, pre-1.0[.N], 1.0.0-alpha.N) + 62 inválidas estructuradas (vacías, espacios, ceros a la izquierda, componentes >6 dígitos, alphas fuera de rango, unicode confusable, NBSP, prefijos/sufijos v/b/x, alpha.ABC) + 160 mutaciones deterministas (sustituciones/inserciones/borrados ASCII impreso, sufijo/prefijo tab/NL/espacio, mayúsculas) deduplicadas → 224 claves",
+    "order_pairs": "19² = 361 pares del pool estructurado (válidas/inválidas/ausentes) + 120 pares mutados deterministas → 481 pares; 2 = null (edición inválida en cualquier lado)",
+    "age_triples": "fieldPool = 32 ediciones (29 válidas + 'banana' + '1.0.0-alpha.abc' + 'pre-1.0.x'); pares (createdWith × version) 32×32 + 32 con createdWith ausente + 32 con version ausente + 1 ambos ausentes = 1089; × 5 now ∈ {1.8.2, 1.8.1, 1.9.0, 0.246.0, banana} = 5445 triples; createdWith ausente ⇒ bornIn cae a version (paridad con saveAge(r, now) del 1.8.2)",
+    "age_mapping": "same|old|future|invalid ⇔ 0|1|2|3 en los vectores",
+    "checks": 12789,
+    "local_build_run": "g++ -std=c++17 -O1|-O2 -ffp-contract=off -Isrc -Itests (zlib 1.3.1 estática en /tmp/zlib-fresh) tests/edition262_tests.cpp; PASS con checks=12789 en AMBOS niveles de optimización; cableada en tools/run-cpu-sweep.py (67 suites) y verificada en modo CI (SWEEP_ONLY=edition262_tests, build -O2, EXIT 0)",
+    "harness_conventions": {
+      "native_kernel": "src/edition.hpp (namespace vy): editionKey → nullopt|std::array<long long,5> (≤20 B; prohibido whitespace ASCII en cualquier posición — paridad JS trim+split; pre-1.0 → [1,0,0,0,0], pre-1.0.N → [1,0,0,0,N], 1.0.0-alpha.N → [1,0,0,1,N], estricto x.y.z con componentes 0|[1-9][0-9]{0,5} → [x,y,z,2,0]); orderEditions → nullopt|-1|0|1; saveAge → Same|Old|Future|Invalid (writer ausente ⇒ −1 ⇒ Old; bornIn = createdWith ?? version se resuelve DENTRO de saveAge, igual que el JS)",
+      "web_path": "vy::web::edition()/compare()/age() (src/web_save.hpp, código preexistente SIN tocar) verificado contra LOS MISMOS 6150 vectores — el camino web del port y el 1.8.2 web quedan cubiertos por el mismo oráculo",
+      "vyn_wire": "el .vyn emite CREATED <createdWith> / BASE <writerEdition> (opcionales, después de ORDER2 y antes de THUMB) con CHECKSUM cubriendo los bytes nuevos (el checksum hashea el prefijo crudo); el parser acepta los sellos donde estaban, los valida con editionKey y aplica, ANTES del chequeo de datos finales, la compuerta de edad: saveAge(createdWith, writerEdition, VY_BASE_VERSION=1.8.2) Future ⇒ «future edition», Invalid ⇒ «invalid edition» (registros v1/pre-sello ⇒ Old ⇒ aceptados, cero migración)",
+      "continuar_design": "«Continuar» (SaveRepository::newest(), intacto de la ronda-261) sólo considera slots valid=true; refresh() marca como inválidos los slots .vyn que lanzan «future edition»/«invalid edition» (y sus hermanos de sello corrupto) ⇒ quedan EXCLUIDOS de la selección — la consciencia de edición viaja por la compuerta de parseo, no por cambios en newest() ni en el desempate ORDER2 (1500 vectores de la ronda-261 intactos)",
+      "edition_locked": "refresh() marca SlotInfo::editionLocked también cuando el .vnbank importado envenena todo el banco (null-proto / sello corrupto de una fila ⇒ la importación se rechaza entera, paridad con save_file.js: la web ni siquiera revela ver ediciones futuras); save() se NIEGA a sobrescribir cualquier slot present&&editionLocked (incluido el autosave) — hay que borrarlo explícitamente (erase), igual que el 1.8.2 no permite reescribir destinos de otra edición",
+      "stamping": "save_repository::save() sella bornEdition (si faltaba) y writerEdition (siempre) con vy::build::base (1.8.2); surface_state::StateData gana bornEdition (roundtrip: capture() re-sella si estaba presente; capture es const y NO inserta sello nuevo — lo sella el repository en save()); los escritores directos de serializePrototype fuera del repository (return_flight, journey_archive) NI leen ni escriben sellos ⇒ sus registros se leen como Old (bornIn null) ⇒ válidos — hueco honesto documentado, no un bug",
+      "saved_not_touched": "src/web_save.hpp NO se tocó (ya contenía edition()/compare()/age() equivalentes verificados aquí contra los vectores); newest()/saveTimeValue/ORDER2 NO se tocaron"
+    },
+    "divergences_found": "CERO divergencias de comportamiento entre oráculo y port en los 6150 vectores (kernel nativo y camino web). Una corrección de DISEÑO durante la ronda (no una divergencia): el caller debe pasar createdWith tal cual — el fallback bornIn vive DENTRO de saveAge, como en el JS (un primer borrador resolvía bornIn en el estado.hpp y fallaba los 3 vectores con createdWith ausente y writer válido < 1.8.2 — corregido y re-verificado); y save_repository ganó editionLocked para paridad real de CONTINUAR/reescritura con el 1.8.2 (la web no sólo desaconseja: rechaza leer/escribir registros futuros), más allá del simple valid=false de la ronda-261",
+    "source_changes": "(1) src/edition.hpp — NUEVO: editionKey/orderEditions/saveAge (núcleo nativo, namespace vy). (2) src/state.hpp — sellos CREATED/BASE parseo+emisión en el .vyn, compuerta de edad antes del chequeo de datos finales, SaveMeta gana bornEdition/writerEdition (std::optional<std::string>). (3) src/save_repository.hpp — save() estampa bornEdition (si ausente) y writerEdition (siempre) con vy::build::base; SlotInfo gana editionLocked; refresh() lo marca en errores de sello (slots locales e importadas de un banco envenenado); save() rechaza sobrescribir slots editionLocked (incluido el autosave) con un error explícito que manda a erase. (4) src/surface_state.hpp — StateData gana bornEdition (roundtrip capture→restore). (5) tests/edition262_tests.cpp — NUEVO: harness CPU-only (kernel nativo + camino web + .vyn reales manufacturados con sellos íntegros vía withEditions(), que recalcula CHECKSUM). (6) tests/edition262_vectors.hpp — NUEVO: 6150 vectores volcados desde el oráculo. (7) tools/run-cpu-sweep.py — edition262_tests cableada (66→67). (8) tools/check-ci262.py — NUEVO estático. (9) tools/check-ci258..261.py — el permiso de contador del README se extiende a 238–262 (mismo patrón que 62f6c05). (10) README.md — bullet ronda-262 + contadores 238–262 + Estado actual (ronda-262). (11) .github/workflows/sdl-tests.yml — paso CI262 estático + comentario del barrido. (12) rounds/000262-edition-saves.json — este manifiesto."
+  },
+  "scope_out": [
+    "fortalezas/asedio/F0/oleadas: EXCLUIDAS por orden del usuario (puerta de paridad 1×1 en vigor)",
+    "Ronda-263 (cableado de los 10 cues pendientes Q1/chartStamp/drillTick/hazardBurn/mineOre/uiCancel/uiConfirm/uiOpen/uiTick/beaconPing): NO en esta ronda — una entrega por push",
+    "Fase B (oráculos por sistema vs JS 1.8.2) y Fase C (gráficos «exactamente igual»): NO en esta ronda; el método de Fase C sigue ABIERTO",
+    "sellos en los escritores directos (return_flight/journey_archive vía serializePrototype): documentados como Old-válido; no se inserta sello nuevo ahí en esta ronda",
+    "web_save.hpp age() future: ya comportaba equivalente (fail('future')); sólo se VERIFICÓ contra vectores — sin cambios de código",
+    "bump de versión/tag/release: NO (0.246.0 intacto, VY_BASE_VERSION 1.8.2)",
+    "merge a main / tag / release: requieren orden expresa del usuario (PR #24 queda abierto, sin merge)"
+  ],
+  "changed": "(1) src/edition.hpp — NUEVO (edición como primera clase del núcleo). (2) src/state.hpp — .vyn: CREATED/BASE opcionales, compuerta de edad, SaveMeta ampliado. (3) src/save_repository.hpp — estampado, editionLocked, rechazo de sobreescritura future/invalid. (4) src/surface_state.hpp — bornEdition roundtrip. (5) tests/edition262_tests.cpp + tests/edition262_vectors.hpp — NUEVOS (6150 vectores; 12789 checks). (6) tools/run-cpu-sweep.py — 67 suites. (7) tools/check-ci262.py — NUEVO; check-ci258..261.py — permiso de contador extendido. (8) README.md — ronda-262 documentada. (9) .github/workflows/sdl-tests.yml — paso CI262. (10) rounds/000262-edition-saves.json — este manifiesto.",
+  "not_tested": "SDL/GL: no aplican (CPU-only; el sello viaja en bytes .vyn, sin superficie). Los escritores directos de serializePrototype sin sello (return_flight.hpp, journey_archive.hpp): leen como Old y siguen funcionando, pero no SELLAN — no se exige de ellos creación de edición (paridad exacta no alcanzable sin ampliar el formato de retorno/ruta en otra ronda). El comportamiento de refresh() sobre un .vnbank con UNA fila future: el banco entero queda no seleccionable (paridad web: la web no puede ni filtrar — no llega a ver las filas); verificado por construcción del test, no vectorizado fila a fila.",
+  "risks": "El barrido CPU legado en CI pasa de 66 a 67 suites (SWEEP_JOBS=4); riesgo marginal. El .vyn gana DOS líneas opcionales ANTES de THUMB: registros nuevos reescritos por builds future-edition quedarán rechazados al volver a este port (ES la semántica 1.8.2, no un bug); registros escritos por builds anteriores del port (sin sellos) siguen abriéndose (Old). El encoding emite los sellos antes de CHECKSUM y éste cubre todos los bytes previos: un .vyn torcido a mano queda detectado por sello/checksum, con error explícito. El test usa un scratch en /tmp (EDITION262_SCRATCH para sobreescribirlo) y se autolimpia — no toca qa/.",
+  "tests": "EDITION262_CPU_PASS vectors_keys=224 orders=481 ages=5445 checks=12789 (-O1 y -O2; modo CI -O2 vía run-cpu-sweep PASS). REGRESIÓN: save_tests PASS 49 · exchange_tests PASS 68 · save_order261 1500 vectores/2258 checks · intro_music_254 PASS 14 — todas intactas. check-ci262.py (CI262_STATIC_PASS). Sin cambios en el PATH DE SELECCIÓN de «Continuar» (newest() intacto).",
+  "next": "Ronda-263: cablear los 10 cues pendientes heredados (beaconPing, chartStamp, drillTick, hazardBurn, jumpCharge, mineOre, uiCancel, uiConfirm, uiOpen, uiTick) — Fase A(3) del roadmap aprobado. Después: Fase B (oráculos por sistema vs JS 1.8.2) con entrega por ronda; Fase C (gráficos) requiere decidir método antes de empezar. NO autoriza merge/tag/release.",
+  "changes": "Release/tag/merge NO en esta ronda (0.246.0 intacto). Merge queda a orden expresa del usuario.",
+  "checker": "tools/check-ci262.py (CI262_STATIC_PASS). Convivencia: check-ci258.py/259/260/261 (permiso de contador extendido a 238–262), run-cpu-sweep.py (67 suites; edition262_tests).",
+  "results": {
+    "vectors_keys": 224,
+    "vectors_orders": 481,
+    "vectors_ages": 5445,
+    "vectors_total": 6150,
+    "checks": 12789,
+    "local_pass_O1": "EDITION262_CPU_PASS vectors_keys=224 orders=481 ages=5445 checks=12789",
+    "local_pass_O2": "EDITION262_CPU_PASS vectors_keys=224 orders=481 ages=5445 checks=12789",
+    "sweep_ci_mode": "PASS edition262_tests (build -O2, exit 0)",
+    "divergences_in_vectors": 0,
+    "divergences_in_src": 0
+  }
+}

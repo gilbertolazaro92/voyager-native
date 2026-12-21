@@ -40,19 +40,19 @@ int main(){try{
    enter(a,catalog::recyclerRoom(visit(a).def()));ck(t->yard().mill(catalog::json(4)).error.empty(),"mill once");
    enter(a,"M-01");ck(t->yard().buyCore().empty(),"core component purchase");release(a);
   }
-  auto expectedState=state(t->yard()),expectedTool=tool(t->yard());
+  auto expectedState=state(t->yard()),expectedTool=::tool(t->yard());
   auto fuel=t->yard().yard().visit().fuel;auto seen=t->yard().yard().visit().seen;
   auto owner=Owner::accept(t);
   ck(owner&&!t&&owner->holding()&&owner->session().settled(),"actual074 owner consumed once");
   ck(!Owner::accept(t)&&!owner->acceptDeparture(),"no repeated acceptance");
   ck(owner->systemSeed()==seed&&owner->body()==system.yard->id,"receiver remains at station, not historical planet");
-  ck(owner->resources().fuel()==fuel&&state(owner->session())==expectedState&&tool(owner->session())==expectedTool,"full current extended resources, not historic surface stocks");
+  ck(owner->resources().fuel()==fuel&&state(owner->session())==expectedState&&::tool(owner->session())==expectedTool,"full current extended resources, not historic surface stocks");
   bad([&]{owner->recycle();});bad([&]{owner->step(.1,0,true,false);});
   for(int repeat=0;repeat<3;++repeat){
-   auto currentState=state(owner->session()),currentTool=tool(owner->session());
+   auto currentState=state(owner->session()),currentTool=::tool(owner->session());
    ck(owner->dockAgain()&&!owner->holding()&&!owner->dockAgain(),"single active repeat visit");
    ck(owner->visitNumber()==uint64_t(repeat+2),"monotonic visit count");
-   ck(state(owner->session())==currentState&&tool(owner->session())==currentTool,"no tool renormalization, gifts, CR/item/mill/core loss");
+   ck(state(owner->session())==currentState&&::tool(owner->session())==currentTool,"no tool renormalization, gifts, CR/item/mill/core loss");
    ck(owner->session().tool()->cap()==10&&owner->session().tool()->heat()==8&&owner->session().tool()->lock()==1.75,"live upgraded locked heat not inflated tocap");
    ck(owner->session().yard().visit().seen==seen,"visited rooms retained");
    auto payload=yard::SessionArchive::payload(owner->session());
@@ -66,7 +66,7 @@ int main(){try{
    ck(yard::SessionArchive::encode(owner->session())==before,"invalid ticks preserve active owner");
    capture(*owner);release(*owner);
    ck(owner->acceptDeparture()&&owner->holding()&&!owner->acceptDeparture(),"repeat departure accepted once");
-   ck(state(owner->session())==currentState&&tool(owner->session())==currentTool&&owner->resources().fuel()==fuel,"repeat cycle preserves current resource balance");
+   ck(state(owner->session())==currentState&&::tool(owner->session())==currentTool&&owner->resources().fuel()==fuel,"repeat cycle preserves current resource balance");
    ++revisits;
   }
   ck(&owner->retainedSurfaceHistory().world()==world&&world->tiles==tiles&&owner->retainedSurfaceHistory().retainedSurface()==raw,"same edited allocation and exact historical bytes through all visits");

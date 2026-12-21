@@ -21,6 +21,7 @@ Comprueba, sin ejecutar el juego:
 import json, re, sys
 from pathlib import Path
 R = Path(__file__).resolve().parents[1]
+import sys as _sys_wc; _sys_wc.path.insert(0, str(Path(__file__).resolve().parent)); import wired_core as WC
 fails = []
 def require(cond, msg):
     if cond:
@@ -97,10 +98,7 @@ for e in pending:
 
 # Ningún pendiente puede tener call-site en src fuera de tablas/familias permitidas
 import glob, os
-allowed_names = {'recorded_data.hpp', 'audio241.hpp', 'foley_audio.hpp', 'journey_audio_data.hpp',
-                 'mineral_cue.hpp', 'flora_columns.hpp', 'inventory_data.hpp'}
-src_files = [p for p in glob.glob(str(R/'src'/'*.hpp')) + glob.glob(str(R/'src'/'*.cpp'))
-             if Path(p).name not in allowed_names and not Path(p).name.endswith('_data.hpp')]
+src_files = [str(p) for p in WC.game_src_files()]
 bad_sites = []
 # La ronda-243 cablea reentryRumble (reentrada del descenso desde órbita) y
 # portalLatch (latch del ExpeditionPortal título↔expedición): su presencia con
@@ -108,20 +106,10 @@ bad_sites = []
 # La ronda-245 porta la secuencia morph como módulo CPU puro sin wiring de juego:
 # morphLock lleva un bus.play literal dentro de morph_sequence.hpp (skip); intencional,
 # pineado por tools/check-alcaudon245.py (ningún fichero de producción incluye el módulo).
-EXPECTED_PENDING = [pid for pid in EXPECTED_PENDING if pid not in ('reentryRumble', 'portalLatch')]
-EXPECTED_PENDING = [pid for pid in EXPECTED_PENDING if pid not in ('morphLock',)]
-# ronda-251: encuentro del asalto/abordaje cableado (encounter_score.hpp + controlador),
-# pineado por tools/check-sortie251.py.
-WIRED_251 = ('acRay','acSeeker','acIncoming','reactorBurst','acImpact',
-             'boardApproach','boardClamp','boardTransfer','manifestSeal')
-EXPECTED_PENDING = [pid for pid in EXPECTED_PENDING if pid not in WIRED_251]
-# ronda-256: suite morph cableada al asalto del trayecto (controlador),
-# pineado por tools/check-morph256.py.
-WIRED_256 = ('morphWings','morphDrum','morphRail','morphLock','morphSeal','morphFold')
-EXPECTED_PENDING = [pid for pid in EXPECTED_PENDING if pid not in WIRED_256]
+EXPECTED_PENDING = WC.pending_inherited()
 for e in pending:
     pid = e['id']
-    if pid in ('reentryRumble', 'portalLatch', 'morphLock') or pid in WIRED_251 or pid in WIRED_256:
+    if pid in WC.wired_ids():
         continue
     pat = re.compile(r'(\.play|oneShot|recorded::find|foley::find)\(\s*"' + re.escape(pid) + r'"')
     for p in src_files:

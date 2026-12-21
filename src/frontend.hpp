@@ -130,6 +130,24 @@ struct Frontend {
   void move(int delta) {
     nav.index = (nav.index + delta + count()) % count();
     nav.hold = 0;
+    //252 1.8.2 scene_game.js (520 Hz/0.04 s square nav tick of the slot-overwrite
+    //y/n dialog): bound(.1/.28) == .36. Menu layer is audible with the world closed,
+    //so bypass the open gate for exactly this cue (erase dialog stays silent, as JS).
+    if (nav.page == Page::Confirm && !deleting)
+      playMenu("uiTick", .36);
+  }
+  //252 Frontend deliverable: the 1.8.2 ui* ack cues live on the menu layer and
+  //decode from licensed assets. The classic save/overwrite dialog mirrors their
+  //1.8.2 call-sites exactly (overwrite open → uiCancel; qwerty-save success →
+  //uiConfirm; delete confirm → uiCancel; y/n navigation → uiTick). World
+  //temporarily opened at call-site scope, like the jourey_audio one-shots.
+  void playMenu(const char *id, double amp) {
+    if (!audio.device)
+      return;
+    bool open = audio.world.open;
+    audio.world.open = true;
+    audio.play(id, amp);
+    audio.world.open = open;
   }
   void openSlots(bool writing, Page back) {
     saving = writing;
@@ -147,6 +165,10 @@ struct Frontend {
     try {
       confirmationBytes = saves.rawRecord(slotIndex(selectedSlot));
       change(Page::Confirm);
+      //252 1.8.2 scene_game slot-overwrite guard opens with uiCancel 300/0.07 s
+      //(save-to-occupied dialog). The delete/erase dialog opens silently, as upstream.
+      if (!erase)
+        playMenu("uiCancel", .71);
     } catch (const std::exception &e) {
       pending = e.what();
       nav.returnPage = Page::Slots;
@@ -167,6 +189,8 @@ struct Frontend {
       a.message(nav.es() ? "PARTIDA GUARDADA / ESPACIO " + std::to_string(index + 1)
                          : "SAVED / SLOT " + std::to_string(index + 1));
       std::cout << "MANUAL_SLOT=" << index + 1 << '\n';
+      //252 1.8.2 saveToSlot success tail: uiConfirm 740/0.09 s (bound(.25/.28) == .89).
+      playMenu("uiConfirm", .89);
     } catch (const std::exception &e) {
       pending = e.what();
       nav.returnPage = Page::Slots;
@@ -864,6 +888,8 @@ struct Frontend {
           refreshSaves();
           change(Page::Slots, selectedSlot);
           std::cout << "ERASED_SLOT=" << selectedSlot + 1 << '\n';
+          //252 1.8.2 delete-a-save "yes" keeps its uiCancel cue (220 Hz/0.08 s).
+          playMenu("uiCancel", .71);
         } catch (const std::exception &e) {
           pending = e.what();
           nav.returnPage = Page::Slots;

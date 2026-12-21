@@ -1,2 +1,0 @@
-RENDER212_ADAPTIVE_PASS oracle_feedback=4140 bounded_history=1 no_heap=1
-RENDER212_CPU_PASS checks=6329 bits=32

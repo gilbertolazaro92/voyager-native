@@ -1,8 +1,0 @@
-Traceback (most recent call last):
-  File "/home/user/voyager-native/tools/check-effects214.py", line 60, in <module>
-    run('effects-sdl',['xvfb-run','-a',build('effects-sdl',R/'tests/effects214_sdl_tests.cpp',True),S/'cases'],'EFFECTS214_SDL_PASS')
-    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/user/voyager-native/tools/check-effects214.py", line 13, in run
-    t=time.monotonic();p=subprocess.run(list(map(str,args)),cwd=cwd or R,env=env or E,capture_output=True,text=True,timeout=2400);(S/(name+'.log')).write_text(p.stdout);(S/(name+'-stderr.log')).write_text(p.stderr);print(name,'exit='+str(p.returncode),'seconds='+str(round(time.monotonic()-t,3)),p.stdout[-2000:],p.stderr[-2500:],flush=True);assert p.returncode==0 and not p.stderr,name;assert marker is None or marker in p.stdout,name
-                                                                                                                                                                                                                                                                                                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError: effects-sdl

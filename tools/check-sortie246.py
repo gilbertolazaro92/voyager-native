@@ -20,6 +20,9 @@ Comprueba, sin ejecutar el juego:
 import glob, json, re, sys
 from pathlib import Path
 R = Path(__file__).resolve().parents[1]
+
+import sys as _sys_wc; _sys_wc.path.insert(0, str(Path(__file__).resolve().parent)); import wired_core as WC
+src_files = [str(p) for p in sorted((WC.R/'src').glob('*.hpp'))] + [str(p) for p in sorted((WC.R/'src').glob('*.cpp'))]
 fails = []
 
 def require(cond, msg):
@@ -53,7 +56,6 @@ ENGINE_MODULES = {'sortie_model.hpp', 'sortie_settlement.hpp', 'encounter_score.
 # ronda-251: el controlador planea los bordes del encuentro post-tick (sortieSounds/
 # boardingBeat vía frameCues_); la soundscape outcome→foley los reproduce.
 CUE_WIRING = ENGINE_MODULES | {'journey_controller.hpp'}
-src_files = [p for p in glob.glob(str(R/'src'/'*.hpp')) + glob.glob(str(R/'src'/'*.cpp'))]
 for p in src_files:
     if Path(p).name in ENGINE_MODULES:
         continue
@@ -92,25 +94,11 @@ plan = json.loads((R/'rounds'/'000246-motor-sorteo.json').read_text())
 require(str(plan.get('id')) == '246', 'rounds/000246-motor-sorteo.json declara id=246')
 
 # --- Los 10 cues pendientes heredados siguen sin call-site en src ---
-plan243 = json.loads((R/'rounds'/'000243-audio-portal-181.json').read_text())
-pending = [p['id'] for p in plan243['pending']]
-#251 cableó 9 de los 25 (encounter_score portado + outcome→foley): acRay,
-#acSeeker, acIncoming, reactorBurst, acImpact, boardApproach, boardClamp,
-#boardTransfer, manifestSeal; #256 cableó la suite morph. Los 10 restantes siguen exigidos SIN call-site.
-WIRED_251 = {'acRay','acSeeker','acIncoming','reactorBurst','acImpact',
-             'boardApproach','boardClamp','boardTransfer','manifestSeal'}
-#256 cableó la suite morph (6 cues): wings/drum/rail/lock en las fracciones
-#verbatim del reloj morph del trayecto + morphSeal (arista alert→morph) +
-#morphFold (SettleLeg Applied). De los 25 quedan 10 SIN call-site.
-WIRED_256 = {'morphWings','morphDrum','morphRail','morphLock','morphSeal','morphFold'}
-pending = [p for p in pending if p not in WIRED_251 and p not in WIRED_256]
+pending = WC.pending_inherited()
 # morph_sequence.hpp lleva el bus.play("morphLock", SKIP_LEVEL) intencional del skip 1.8.1
 # (ronda-245) y #256 lo cablea al asalto del trayecto con allowlist explícita
 # (allowed_names lo excluye de game_src; el cableado lo ejerce check-morph256.py).
-allowed_names = {'recorded_data.hpp', 'audio241.hpp', 'foley_audio.hpp', 'journey_audio_data.hpp',
-                 'mineral_cue.hpp', 'flora_columns.hpp', 'inventory_data.hpp', 'morph_sequence.hpp'}
-game_src = [Path(p) for p in src_files
-            if Path(p).name not in allowed_names and not Path(p).name.endswith('_data.hpp')]
+game_src = WC.game_src_files()
 precise = lambda pid: re.compile(r'(\.play|oneShot|recorded::find|foley::find)\(\s*"' + re.escape(pid) + r'"')
 for pid in pending:
     hit = any(precise(pid).search(p.read_text(encoding='utf-8', errors='ignore')) for p in game_src)
