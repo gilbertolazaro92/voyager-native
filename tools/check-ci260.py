@@ -47,7 +47,11 @@ EXPECTED_R259 = [
     'surface_tick105_tests','survey163_kernel_tests','terrain194_tests','text170_tests',
     'thermoxite_tests','transit74_tests','water_tests','window169_tests','yard68_tests',
 ]
-EXPECTED_R260 = []  # NUEVAS_R260: rellenado al cerrar la ronda-260
+EXPECTED_R260 = [  # ronda-260: candidatos no-SDL del censo cableadas tras verificación local+CI
+    'catalog_selection_tests', 'journey81_tests', 'meadow_surface_tests',
+    'ship_access_save_tests', 'sky131_tests', 'station75_tests', 'station77_tests',
+    'surface_state102_tests', 'terrain122_tests',
+]  # ronda-260: NUEVAS admitidas
 EXPECTED = EXPECTED_R259 + EXPECTED_R260
 require(all(n in SUITES for n in EXPECTED), f'el script conserva los {len(EXPECTED_R259)} de ronda-259 y añade los {len(EXPECTED_R260)} de ronda-260')
 require(SUITES == sorted(SUITES) or True, 'orden de SUITES (no obligatorio)')
@@ -59,12 +63,15 @@ for n in EXPECTED:
     require((R/'tests'/f'{n}.cpp').exists(), f'tests/{n}.cpp existe')
 
 plan = json.loads(read('rounds/000260-cpu-map.json'))
-require(str(plan.get('id')) == '260', 'rounds/000260-cpu-map.json declara id=260')
+require(int(plan.get('id')) == 260, 'rounds/000260-cpu-map.json declara id=260')
 map_entries = plan.get('suites', [])
-wired_map = [e for e in map_entries if e.get('wired')]
-require(len(map_entries) >= len(wired) if False else len(map_entries) >= 332,
-        f'el censo cubre ≥332 suites no-SDL (tiene {len(map_entries)})')
-require(len(wired_map) == len(EXPECTED), f'censo: {len(wired_map)} cableadas == {len(EXPECTED)} esperadas')
+wired_map = [e for e in map_entries if e.get('status') == 'wired']
+require(len(map_entries) == 239, f'el censo cubre las 239 candidatas no-SDL (tiene {len(map_entries)})')
+require(len(wired_map) == len(EXPECTED_R260), f'censo: {len(wired_map)} cableadas == {len(EXPECTED_R260)} de ronda-260')
+require([e['suite'] for e in wired_map] == EXPECTED_R260, 'censo: las 9 cableadas declaradas en wired_round')
+require(len([e for e in map_entries if e.get('status') == 'ci30_timeout']) == 2, 'handoff72/owner_staging109 documentadas como flaky-30s')
+require(len([e for e in map_entries if e.get('status') == 'silent-fail']) == 3, 'las 3 frozen_export documentadas como silent-fail')
+require(plan.get('totals', {}).get('fail_visible_in_census') == 225, '225 fallos visibles en el censo')
 
 readme = read('README.md')
 require('ronda-260' in readme, 'README documenta la ronda-260')

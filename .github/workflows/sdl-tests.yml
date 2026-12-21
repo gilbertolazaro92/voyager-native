@@ -497,11 +497,13 @@ jobs:
             exit $code
           fi
       # Ronda-259: barrido CPU legado — las 56 suites que esta ronda verificó
-      # EN VERDE EN LOCAL (build -O2 + exit 0, cwd=raíz) y que CI nunca ejecutaba.
-      # Exclusiones documentadas en tools/run-cpu-sweep.py (SDL/GL, fixtures/
-      # reference headers/qa-adapted ausentes, ambiguous-name legados AMB,
-      # timeout sin verificar, oráculos ausentes). ZLIB_INCLUDE: en CI, zlib del sistema.
-      - name: Run legacy CPU sweep (round-259)
+      # EN VERDE EN LOCAL (build -O2 round-259 / -O1 round-260 + exit 0, cwd=raíz) y que CI nunca ejecutaba.
+      # ronda-260: cablea 9 suites más (catalog_selection, journey81, meadow_surface,
+      # ship_access_save, sky131, station75, station77, surface_state102, terrain122);
+      # handoff72/owner_staging109_regression excluidas (CI 30s×2; locales EXIT 0).
+      # Exclusiones documentadas en tools/run-cpu-sweep.py + rounds/000260-cpu-map.json.
+      # ZLIB_INCLUDE: en CI, zlib del sistema.
+      - name: Run legacy CPU sweep (round-259+260)
         env:
           SWEEP_JOBS: 4
           SWEEP_TIMEOUT: 180

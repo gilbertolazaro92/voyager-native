@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""260 (DIAGNÓSTICO, transitoria): barrido completo del corpus CPU no cableado.
+"""260: herramienta del censo auditable (re-ejecutable). NO es la puerta:
+la puerta sigue siendo tools/run-cpu-sweep.py --ci.
+Censo completo del corpus CPU no cableado.
 Construye (-O2) y ejecuta TODAS las suites no-SDL que CI aún no ejecuta.
 Imprime una línea por suite (PASS/FAIL...) y emite ::error por cada fallo para
 que el check-run exponga las anotaciones (los logs no son legibles desde fuera).

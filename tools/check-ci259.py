@@ -4,14 +4,15 @@
 Comprueba, sin ejecutar el juego ni SDL/GL:
   * .github/workflows/sdl-tests.yml contiene el paso «legacy CPU sweep (round-259)»
     que ejecuta tools/run-cpu-sweep.py --ci (con SWEEP_JOBS);
-  * tools/run-cpu-sweep.py existe, compila todas las 56 suites y las 56 fuentes existen
+  * tools/run-cpu-sweep.py existe, compila las 56+9 suites y las 65 fuentes existen
+  * (ronda-260 admitió 9 suites más a SUITES: ver tools/check-ci260.py)
     y cada una conserva un marcador de salida verificado localmente (RUN);
   * ninguna de las suites EXCLUIDAS aparece en SUITES del script ni en su lista (SDL/GL
     70, reference-*.hpp ausentes, qa/*-adapted ausentes, ambiguous legados, flora209,
     corpus legado ≤216 sin fixtures, timeout sin verificar) — se verifican por ausencia;
   * src/action_sound.hpp ya NO contiene «m = Memory{}» (workaround del ICE de GCC 12.2)
     y conserva asignaciones campo a campo;
-  * README documenta la ronda-259 y el contador 238–259;
+  * README documenta la ronda-259 y (desde ronda-260) el contador 238–260;
   * rounds/000259-cpu-sweep-coverage.json declara id=259;
   * build_identity.hpp sigue en 0.246.0 y VY_BASE_VERSION en 1.8.2;
   * los 10 cues pendientes heredados siguen SIN call-site en src;
@@ -64,7 +65,13 @@ EXPECTED = [
     'surface_tick105_tests','survey163_kernel_tests','terrain194_tests','text170_tests',
     'thermoxite_tests','transit74_tests','water_tests','window169_tests','yard68_tests',
 ]
-require(SUITES == EXPECTED, f'el script lista exactamente las 56 suites (tiene {len(SUITES)})')
+EXPECTED_260_ADDED = [
+    'catalog_selection_tests', 'journey81_tests', 'meadow_surface_tests',
+    'ship_access_save_tests', 'sky131_tests', 'station75_tests', 'station77_tests',
+    'surface_state102_tests', 'terrain122_tests',
+]
+require(SUITES == EXPECTED + EXPECTED_260_ADDED,
+        f'el script lista exactamente las 56 de ronda-259 + las 9 de ronda-260 (tiene {len(SUITES)})')
 for n in EXPECTED:
     require((R/'tests'/f'{n}.cpp').exists(), f'tests/{n}.cpp existe')
     require((R/'tests'/f'{n}.cpp').read_text(encoding='utf-8', errors='ignore').strip() != '',
@@ -79,14 +86,14 @@ EXCLUDED = [
     'flora207_tests', 'graphics210_tests', 'proximity216_tests',
     # qa/*-adapted.cpp ausentes
     'mining97_game_tests', 'suit98_app_tests', 'restore99_app_tests', 'materialize100_app_tests',
-    # ambiguous-name legados (desambiguados-fuente para compilar pero excluidos por runtime/none)
-    'gate_tests', 'wreck_tests', 'station75_tests', 'station76_tests', 'station77_tests',
+    # ambiguous-name legados (desambiguados-fuente para compilar; station75/77 CABLEADAS en ronda-260)
+    'gate_tests', 'wreck_tests', 'station76_tests',
     # fuente obsoleta
     'flora209_tests',
-    # timeout/pesadas sin verificar runtime
-    'journey78_tests', 'journey81_tests', 'background121_tests', 'ground_cargo112_tests',
+    # timeout/pesadas sin verificar runtime (journey81/meadow_surface/surface_state102 CABLEADAS en ronda-260)
+    'journey78_tests', 'background121_tests', 'ground_cargo112_tests',
     'handoff72_tests', 'interior162_tests', 'local118_tests', 'local120_tests',
-    'meadow_surface_tests', 'surface_state102_tests', 'return90_tests', 'return96_tests',
+    'return90_tests', 'return96_tests',
     # oráculos ausentes
     'combat_tests', 'field_tests', 'galaxy_tests', 'inventory_tests', 'patrol_tests',
 ]
@@ -101,7 +108,7 @@ require('m.tx = -1;' in act or 'm.tx=-1;' in act, 'action_sound.hpp conserva el 
 # --- README ---
 readme = read('README.md')
 require('ronda-259' in readme, 'README documenta la ronda-259')
-require('238–259' in readme, 'README pasa el contador a 238–259')
+require('238–260' in readme, 'README pasa el contador a 238–260 (ronda-260)')
 
 # --- Manifiesto ---
 plan = json.loads(read('rounds/000259-cpu-sweep-coverage.json'))

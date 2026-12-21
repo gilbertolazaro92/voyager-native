@@ -12,7 +12,7 @@
   "scope": "A182_CONTINUE_INTRO_254",
   "delta_manifest": "reference/BASE-182-DELTA-252.json",
   "guide_plan": "rounds/ (manifiestos JSON por ronda); el historial narrativo hasta la ronda-244 vive en el historial Git (cierres/ se retiró en la ronda-252)",
-  "current_priority": "Ronda-259 (barrido CPU legado a CI, alcance delegado): tools/run-cpu-sweep.py --ci cablea las 56 suites CPU verdes-en-local (rondas tempranas 6x–2xx) que CI nunca ejecutaba; exclusiones documentadas (SDL/GL; fixtures/reference-*.hpp/qa-adapted ausentes; ambiguous-name legados gate/wreck/station75-77 — desambiguadas fuente pero excluidas por runtime; flora209 por fuente obsoleta; timeout sin verificar). Adicional: src/action_sound.hpp parcheado para esquivar el ICE de GCC 12.2 (m = Memory{} → campo a campo), desbloqueó 51 suites. VY_PORT_VERSION permanece en 0.246.0; VY_BASE_VERSION en 1.8.2; sin tag/release/merge (orden expresa). Ronda-258 anterior: CI cablea 18 suites CPU 217–257.",
+  "current_priority": "Ronda-260 (mapa auditable del corpus CPU + admisión de 9 suites, alcance delegado): censo commiteado en rounds/000260-cpu-map.json (239 candidatas no-SDL nunca cableadas → 225 fallos con razón — 74 build-SDL, 61 corpus/oráculos ausentes, 30 scratch, 29 run-otro, 12 run-timeout, 11 header-ausente, 4 build-otro, 4 run-args — + 9 admitidas CABLEADAS a tools/run-cpu-sweep.py tras verificación local Y CI: catalog_selection, journey81, meadow_surface, ship_access_save, sky131, station75, station77, surface_state102, terrain122; + 2 flaky-30s NO cableadas: handoff72_tests, owner_staging109_regression; + 3 silent-fail NO cableadas: *_frozen_export). Puerta de paridad 1×1 fijada por el usuario (2026-12-21): sin fortalezas/asedio/F0/oleadas hasta paridad gráfica y de mecánicas 1×1 contra 1.8.2. VY_PORT_VERSION permanece en 0.246.0; VY_BASE_VERSION en 1.8.2; sin tag/release/merge (orden expresa). Rondas-258/259 anteriores: CI cablea 18 suites CPU 217–257 + barrido legado 56.",
   "resolutions": [
     {
       "id": 3,
@@ -45,5 +45,5 @@
     "waves",
     "F0 and associated systems"
   ],
-  "historical_metadata": "Git:ronda-259:reference/active-version.json"
+  "historical_metadata": "Git:ronda-260:reference/active-version.json"
 }

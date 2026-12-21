@@ -47,6 +47,10 @@ SUITES = [
     'supply69_tests', 'surface97_tests', 'surface_flight73_tests', 'surface_fx124_tests',
     'surface_tick105_tests', 'survey163_kernel_tests', 'terrain194_tests', 'text170_tests',
     'thermoxite_tests', 'transit74_tests', 'water_tests', 'window169_tests', 'yard68_tests',
+    # ronda-260: candidatos no-SDL del censo verificados verdes en local Y en CI
+    'catalog_selection_tests', 'journey81_tests', 'meadow_surface_tests',
+    'ship_access_save_tests', 'sky131_tests', 'station75_tests', 'station77_tests',
+    'surface_state102_tests', 'terrain122_tests',
 ]
 
 if sys.argv[1:] == ['list']:
