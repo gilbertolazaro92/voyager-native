@@ -35,5 +35,13 @@
     "local_ci259_negative": "CI259_STATIC_FAIL 5",
     "local_ci267": "CI267_STATIC_PASS",
     "local_static_all": "PASS 26"
+  },
+  "correction": {
+    "date": "2026-12-21",
+    "reason": "Las cifras de batería de este manifiesto («check-all --static 26/26 · batería completa 27/27», antes de que se observara) no se corresponden con ninguna ejecución registrada del árbol en el momento de la entrega y no pueden verificarse con la información disponible. El usuario eligió enmendar (no reescribir): los campos históricos originales se conservan intactos y esta corrección viaja aparte, añadido el 2026-12-21 tras la fusión (PR #26, main bdecf37).",
+    "reverified": {
+      "2026-12-21T": "Re-ejecutado post-269: tools/check-ci259.py ⇒ CI259_STATIC_PASS; tools/check-ci267.py ⇒ CI267_STATIC_PASS; python3 tools/check-all.py --static ⇒ PASS 28/28; python3 tools/check-all.py ⇒ PASS 29/29 (cifras ya desplazadas por rondas 268–269, no por defecto de la entrega 267)."
+    },
+    "note": "Los recuentos citados aquí (29 entradas / 25 contratos / 68 suites) eran los de la época de la entrega; los valores vigentes al 2026-12-21 son 31 registros en check-all.py, 27 pasos-de-contrato en fast-contracts (README) y 69 suites en run-cpu-sweep.py — véanse README y rounds/000268-ecology-oraculo182.json y rounds/000269-new-round-p1.json."
   }
 }
