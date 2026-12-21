@@ -85,7 +85,7 @@ require('reference-*.hpp ausentes' in wf or 'reference217' in wf, 'workflow docu
 readme = read('README.md')
 require('ronda-258' in readme, 'README documenta la ronda-258')
 # ronda-259 avanzó el contador del README a 238–259; ronda-260 lo avanzó a 238–260; ambos siguen documentando ronda-258.
-require(any(c in readme for c in ('238–258', '238–259', '238–260', '238–261', '238–262', '238–263')), 'README documenta el contador 238–25x/26x')
+require(any(c in readme for c in ('238–258', '238–259', '238–260', '238–261', '238–262', '238–263', '238–264')), 'README documenta el contador 238–25x/26x')
 
 # --- Manifiesto ---
 plan258 = json.loads(read('rounds/000258-ci-coverage.json'))
@@ -104,8 +104,9 @@ WIRED_251 = {'acRay','acSeeker','acIncoming','reactorBurst','acImpact',
              'boardApproach','boardClamp','boardTransfer','manifestSeal'}
 WIRED_256 = {'morphWings','morphDrum','morphRail','morphLock','morphSeal','morphFold'}
 WIRED_263 = {'beaconPing','jumpCharge','uiCancel','uiConfirm','uiTick'}  # ronda-263: cableados con call-sites reales
-pending = [p['id'] for p in plan243['pending'] if p['id'] not in WIRED_251 and p['id'] not in WIRED_256 and p['id'] not in WIRED_263]
-require(len(pending) == 5, f'el pending heredado queda en 5 tras 263 (tiene {len(pending)})')
+WIRED_264 = {'uiOpen'}  # ronda-264: analog mapping, pineado por tools/check-ci264.py
+pending = [p['id'] for p in plan243['pending'] if p['id'] not in WIRED_251 and p['id'] not in WIRED_256 and p['id'] not in WIRED_263 and p['id'] not in WIRED_264]
+require(len(pending) == 4, f'el pending heredado queda en 4 tras 264 (tiene {len(pending)})')
 import glob
 src_files = [Path(p) for p in glob.glob(str(R/'src'/'*.hpp')) + glob.glob(str(R/'src'/'*.cpp'))]
 allowed_names = {'recorded_data.hpp', 'audio241.hpp', 'foley_audio.hpp', 'journey_audio_data.hpp',

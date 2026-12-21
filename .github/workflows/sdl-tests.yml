@@ -545,6 +545,17 @@ jobs:
             echo "::error file=tools/check-ci263.py,title=ci263 falló::$(tail -c 1500 /tmp/ci263.log | tr '\n' ' ' | tr '%' '_')"
             exit $code
           fi
+      # Ronda-264: contratos estáticos del analog mapping de uiOpen (CargoOpen/OrbitOpen/AtlasOpen; NO 1:1).
+      - name: Run CI264 static contracts (round-264)
+        run: |
+          set +e
+          python3 tools/check-ci264.py >/tmp/ci264.log 2>&1
+          code=$?
+          cat /tmp/ci264.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-ci264.py,title=ci264 falló::$(tail -c 1500 /tmp/ci264.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
       - name: Run portal243_sdl_tests (round-243, portal título↔expedición)
         env:
           SDL_VIDEODRIVER: x11

@@ -98,7 +98,8 @@ WIRED_251 = {'acRay','acSeeker','acIncoming','reactorBurst','acImpact',
 #morphFold (SettleLeg Applied). De los 25 quedan 10 SIN call-site.
 WIRED_256 = {'morphWings','morphDrum','morphRail','morphLock','morphSeal','morphFold'}
 WIRED_263 = {'beaconPing','jumpCharge','uiCancel','uiConfirm','uiTick'}  # ronda-263: cableados con call-sites reales, pineado por tools/check-ci263.py
-pending = [p for p in pending if p not in WIRED_251 and p not in WIRED_256 and p not in WIRED_263]
+WIRED_264 = {'uiOpen'}  # ronda-264: analog mapping (CargoOpen/OrbitOpen/AtlasOpen), pineado por tools/check-ci264.py
+pending = [p for p in pending if p not in WIRED_251 and p not in WIRED_256 and p not in WIRED_263 and p not in WIRED_264]
 # morph_sequence.hpp lleva el bus.play("morphLock", SKIP_LEVEL) intencional del skip 1.8.1
 # (ronda-245; módulo inerte). El resto de pending sigue exigido SIN call-site.
 allowed_names = {'recorded_data.hpp', 'audio241.hpp', 'foley_audio.hpp', 'journey_audio_data.hpp',

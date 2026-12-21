@@ -122,9 +122,12 @@ EXPECTED_PENDING = [pid for pid in EXPECTED_PENDING if pid not in WIRED_256]
 # ronda-263: beaconPing/jumpCharge/uiCancel/uiConfirm/uiTick cableados con call-sites reales, pineado por tools/check-ci263.py.
 WIRED_263 = ('beaconPing','jumpCharge','uiCancel','uiConfirm','uiTick')
 EXPECTED_PENDING = [pid for pid in EXPECTED_PENDING if pid not in WIRED_263]
+# ronda-264: uiOpen cableado con analog mapping (NO 1:1), pineado por tools/check-ci264.py.
+WIRED_264 = ('uiOpen',)
+EXPECTED_PENDING = [pid for pid in EXPECTED_PENDING if pid not in WIRED_264]
 for e in pending:
     pid = e['id']
-    if pid in ('reentryRumble', 'portalLatch', 'morphLock') or pid in WIRED_251 or pid in WIRED_256 or pid in WIRED_263:
+    if pid in ('reentryRumble', 'portalLatch', 'morphLock') or pid in WIRED_251 or pid in WIRED_256 or pid in WIRED_263 or pid in WIRED_264:
         continue
     pat = re.compile(r'(\.play|oneShot|recorded::find|foley::find)\(\s*"' + re.escape(pid) + r'"')
     for p in src_files:

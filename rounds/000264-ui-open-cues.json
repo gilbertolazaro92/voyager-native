@@ -1,0 +1,61 @@
+{
+  "id": 264,
+  "round": "ronda-264",
+  "title": "uiOpen cableado con analog mapping (NO 1:1): Mochila (CargoOpen) ← scene_game.js:808 (inventario 620) y Carta orbital/estelar (OrbitOpen/AtlasOpen) ← scene_game.js:1545 (mapa estelar 720)",
+  "date": "2026-12-21",
+  "branch": "arena/901cef20-voyager-native",
+  "order": "Orden del usuario (ronda-264): «continúa con la siguiente ronda de implementaciones» tras fijar el CI rojo del HEAD dc2607ba/566f4e3 (checkers heredados 241–251/256/combat257 sin el conjunto sancionado 263). Alcance acotado por evidencia: SOLO el último cue 1.8.2 cableable (uiOpen) con su analog mapping explícito y verificado; chartStamp/uiOpen 1:1 queda descartado — el port abre el inventario y el mapa por otras puertas, sin gemelo idéntico en 1.8.2. chartStamp (orden del usuario), drillTick/hazardBurn/mineOre (sin call-site/nunca despachada) siguen EXCLUIDOS. Sin fortaleza/asedio/F0/oleadas; sin bump (0.246.0 / VY_BASE_VERSION 1.8.2); merge/tag/release sólo con orden expresa; un push por entrega.",
+  "oracle_provenance": {
+    "source": "tag público v1.8.2 vía codeload.github.com/gilbertolazaro92/voyager-xdc (byte-idéntico al zip Drive; árbol local /tmp/voyager-182/1.8.2, SOLO lectura)",
+    "zip_sha256": "bd54fade586613413014ee62143427f7cb5f2005c8e6ae490649bdcbdc2796a9",
+    "commit": "2ddc71929c8f1a81d9c3ec7465a0da4721002e5c",
+    "files_verified": 796,
+    "verification": "mismo método de verificación sha256 que las rondas 261/262/263 (796/796 vs reference/BASE-182-DELTA-252.json)",
+    "js_callsites_verified": {
+      "uiOpen_inventory": "scene_game.js:808 — g.audio.tone(620, 0.06, \"square\", 0.18, \"ui\", \"ui\", \"uiOpen\"); rama abreInventario (inventoryPressed o tap en HUD packButton) con !paused && !mapaAbierto; NO suena al CERRAR (closePack). Nunca en pausa ni con el mapa abierto.",
+      "uiOpen_map": "scene_game.js:1545 — this.game.audio.tone(720, 0.09, \"triangle\", 0.22, \"ui\", \"ui\", \"uiOpen\"); cuerpo de openMap: this.mapaAbierto = true; suena SÓLO cuando el mapa estelar se abre de verdad (la puerta menuPressed/abreMapa/padBack que DISPARA openMap vive antes, en la update, fuera del tone).",
+      "chartStamp": "EXCLUIDO por orden del usuario (ronda-263: «chartStamp = DO NOT WIRE»); sigue sin gemelo nativo (ni course ni flag de landfall)",
+      "drillTick": "0 matches en el src completo de 1.8.2 — hueco en el banco; no cableable sin inventar trigger",
+      "hazardBurn": "0 matches en el src completo de 1.8.2 — hueco en el banco; no cableable sin inventar trigger",
+      "mineOre": "definida en foley_bank.js, nunca despachada (mineralCue(q) no la emite) — hueco"
+    }
+  },
+  "method": {
+    "wiring_rule": "El cue 1.8.2 con cue≠null DECODIFICA el asset (no suena el oscilador) — regla de core/audio.js tone(). Por tanto el port sustituye el emisor por el asset YA DEL PORT, vía foley::Mixer::play(), con los mismos puntos de decisión que el JS (éxito de apertura, sin duplicados). Los amps nativos son la ganancia JS con bound(master·vol/0.28, 0..1.2) a master=1: inventario .643→.64 (620 square .18), mapa .786→.79 (720 triangle .22). El bus nativo usa recordedFamily: uiOpen→7 (ui, default documentado para cues de interfaz). NO es cableado 1:1 — la técnica es análoga (1.8.2 cableó el mismo cue en dos momentos distintos in-game; el call-site exacto no existe en el port).",
+    "analog_mapping": {
+      "scene_game.js:808 (620 inventory)": "→ src/journey_scene.hpp · Panel::Kind::CargoOpen (Mochila): el botón que abre el inventario REAL in-game (gamepad combinado/mando/clic emite perform(CargoOpen) — el mismo camino que Tab en la UI clásica). Tag aditivo Outcome::uiOpenAmp=.64 en el borde de apertura (el caso Set nunca falla: entra en la Mochila con el panel ya válido).",
+      "scene_game.js:1545 (720 map)": "→ src/journey_scene.hpp · Panel::Kind::OrbitOpen (Carta orbital local, sólo con órbita + nave, análogo a «mapa estelar: solo en orbita y con la nave») → uiOpenAmp=.79 si orbitMap_.show() devolvió true; y Panel::Kind::AtlasOpen (Carta estelar / solo consulta) → uiOpenAmp=.79 si atlas_.show() devolvió true (M con la carta orbital no disponible cae aquí, igual que el JS que abre el mapa en cualquier contexto de órbita; ambos son la «carta estelar» con éxito real de apertura). Cierre (OrbitClose/AtlasClose) y navegación (OrbitPrevious/OrbitNext/OrbitSelect/AtlasCommand) NO suenan — análogo al JS que sólo oye la apertura.",
+      "src/journey_audio.hpp · sync()": "one-shot nuevo: outcome->uiOpenAmp>0 && device_ && !closing && !mixer_.muted && !v.blocked → ground_.play(\"uiOpen\", outcome->uiOpenAmp) (mismo shape que el one-shot jumpCharge: decode del asset, sin oscilador, suena aunque el panel siga abierto); nuevo Stat aditivo uiOpens (contador).",
+      "src/frontend.hpp": "NO SE TOCA — el diálogo clásico de guardado es otra capa (sustituir ahí sería fabricar un call-site que el JS no tiene en ese diálogo: el JS no suena uiOpen al abrir Sobrescribir).",
+      "src/foley_audio.hpp": "NO SE TOCA — recordedFamily(uiOpen)→7 (ui, default documentado), mismo patrón que los demás cues ui*."
+    },
+    "parity_residual_risk": "El JS distingue dos cues (620 inventario y 720 mapa) y el port emite el MISMO asset uiOpen con DOS ganancias (.64/.79) tomadas de bound(vol/.28) por call-site; la frecuencia/timbre del 620 vs 720 se pierde con un asset único (como en los acks del diálogo 263, que comparten asset por etapa). No hay pretensión de paridad 1:1: el pariente nativo (Mochila/movido a la UI moderna va por perform(CargoOpen), la carta estelar va por OrbitOpen/AtlasOpen) no existe con la misma forma en ninguno de los dos oráculos. Paridad gráfica/mecánicas 1×1 sigue pendiente de la puerta global (orden del usuario 2026-12-21).",
+    "what_this_closes": "Wireados EN ESTA RONDA (1 id, 2 momentos): uiOpen (.64 inventario / .79 mapa). Con esto, de los 146 cues licenciados quedan SIN cablear sólo chartStamp (excluido por orden: sin gemelo nativo), drillTick (0 matches en 1.8.2), hazardBurn (0 matches en 1.8.2) y mineOre (nunca despachada) — todos documentados en rounds/000243-audio-portal-181.json y aquí. La lista 1.8.2 dependientes acaba con esta ronda salvo que el usuario ordene lo contrario.",
+    "remaining_unwired": [
+      {
+        "id": "chartStamp",
+        "reason": "sin gemelo nativo (ni course.space/localLeg ni flag de landfall/newEdge); wirear sería fabricar — excluido por orden del usuario"
+      },
+      {
+        "id": "drillTick",
+        "reason": "0 matches en el src de 1.8.2 — hueco; no hay trigger"
+      },
+      {
+        "id": "hazardBurn",
+        "reason": "0 matches en el src de 1.8.2 — hueco; no hay trigger"
+      },
+      {
+        "id": "mineOre",
+        "reason": "nunca despachada (mineralCue(q) es el único dispatcher, y no la emite) — hueco"
+      }
+    ],
+    "observations_not_wired": [
+      "scene_game.js:928 — tone('siteLit'?880:390, .15, 'triangle', .22, 'world', 'field', 'siteLit'?'uiConfirm':'uiCancel'): el análogo nativo ES el bloque seleneNew (Lit→880 + 1174 embellecido nativo / else→390). Sigue SIN tocar: requiere ronda propia con analog mapping explícito (decisión documentada del propio 263; no se salta).",
+      "headlamp.js:36 — el nativo 650/405 .11 queda como está (espejo de frecuencia/duración/amp); renombrar al asset uiTick sería swap fiel pero fuera de scope."
+    ]
+  },
+  "checks": "Estáticos: tools/check-ci264.py (CI264_STATIC_PASS). Convivencia: check-audio241/242/243, sortie246..251, combat257, morph256, ci258..262 aceptan el conjunto sancionado 264 y el contador heredado queda en 4 (tras 264). Barrido CPU local re-ejecutado SIN cambios (sólo aditivo en Outcome/Stats): journey79, journey80, travel221, travel223, travel229, journey81. SDL/GL: CI es el único árbitro (journey_audio.hpp no compila localmente sin SDL).",
+  "next": "Fase A(3) cerrado; Fase A completa salvo excluidos por orden (chartStamp) y huecos del oráculo (drillTick/hazardBurn/mineOre). Sigue Fase A/B según orden (sin fortaleza/asedio/F0/oleadas; puerta de paridad 1×1 inalterada; merge/tag/release sólo con orden expresa).",
+  "changes": "Release/tag/merge NO en esta ronda (0.246.0 intacto). Merge queda a orden expresa del usuario.",
+  "checker": "tools/check-ci264.py (CI264_STATIC_PASS). Convivencia: 241..257/261..263 con permiso de contador extendido a 238–264."
+}

@@ -126,6 +126,7 @@ SANCTIONED_245 = {'morphLock'}  # 245: bus.play literal sólo en el módulo morp
 SANCTIONED_251 = {'acRay','acSeeker','acIncoming','reactorBurst','acImpact','boardApproach','boardClamp','boardTransfer','manifestSeal'}  # 251: encuentro del asalto/abordaje cableado (encounter_score.hpp + controlador), pineado por tools/check-sortie251.py
 SANCTIONED_256 = {'morphWings','morphDrum','morphRail','morphLock','morphSeal','morphFold'}  # 256: suite morph cableada al asalto del trayecto (controlador, costuras alert→morph / reloj morph / SettleLeg), pineado por tools/check-morph256.py
 SANCTIONED_263 = {'beaconPing','jumpCharge','uiCancel','uiConfirm','uiTick'}  # 263: cableados con call-sites reales del 1.8.2 (ice_beacon.js:253, jump_drive.js:127, frontend Page::Confirm), pineado por tools/check-ci263.py
+SANCTIONED_264 = {'uiOpen'}  # 264: analog mapping (NO 1:1) — CargoOpen (Mochila) / OrbitOpen / AtlasOpen (carta orbital/estelar), pineado por tools/check-ci264.py
 morph_literal_note = 'morph_sequence.hpp lleva el bus.play("morphLock", SKIP_LEVEL) intencional del skip; journey_controller.hpp cablea seal/wings/drum/rail/lock/fold — pineado por check-morph256.py'
 bad_sites = []
 for e in pending:
@@ -134,10 +135,10 @@ for e in pending:
     for p in src_files:
         t = p.read_text(errors='ignore')
         for m in pat.finditer(t):
-            if pid in SANCTIONED_242 or pid in SANCTIONED_243 or pid in SANCTIONED_245 or pid in SANCTIONED_251 or pid in SANCTIONED_256 or pid in SANCTIONED_263:
+            if pid in SANCTIONED_242 or pid in SANCTIONED_243 or pid in SANCTIONED_245 or pid in SANCTIONED_251 or pid in SANCTIONED_256 or pid in SANCTIONED_263 or pid in SANCTIONED_264:
                 continue
             bad_sites.append(f'{pid} → {p.name}')
-require(not bad_sites, f'ningún pending no-sancionado-242/243/245/251/256/263 tiene call-site en src ({bad_sites})')
+require(not bad_sites, f'ningún pending no-sancionado-242/243/245/251/256/263/264 tiene call-site en src ({bad_sites})')
 require((R/'tools/check-audio242.py').is_file(), 'la ronda-242 (plumb autorizado) tiene su propio checker')
 
 # Los ficheros nuevos de la ronda-241 existen.

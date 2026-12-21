@@ -14,10 +14,11 @@ Comprueba, sin ejecutar el juego ni SDL/GL:
         solo en y/n del diálogo no-erase; los erase-dialog se abren en silencio y el
         CANCELAR (i==0) no suena — igual que el JS.
   * lo que sigue SIN tocar (por orden/evidencia, verificado en el manifiesto):
-      chartStamp, uiOpen, drillTick, hazardBurn, mineOre — ningún src tocarlos;
+      chartStamp, uiOpen (en esta ronda; la ronda-264 cablea uiOpen con analog mapping),
+      drillTick, hazardBurn, mineOre — ningún src tocarlos en 263;
   * el manifiesto rounds/000263-ui-beacon-cues.json declara id=263, la lista de
     cableados y la de excluidos (5+5) y coherencia con rounds/000243 (pending=10);
-  * README documenta la ronda-263 y los contadores 238–263 equivalentes en los checkers;
+  * README documenta la ronda-263 (la ronda-264 extiende el contador a 238–264);
   * identidad 0.246.0 / VY_BASE_VERSION 1.8.2 (sin bump);
   * sin asedio/fortaleza/F0/oleadas en los ficheros nuevos.
 """
@@ -72,7 +73,6 @@ require('p.save_or_slot' not in front, 'sin artefactos ajenos')
 
 # lo que NO se toca en esta ronda
 for rel, needle in [('src/journey_audio.hpp', 'chartStamp'),
-                    ('src/journey_audio.hpp', 'uiOpen'),
                     ('src/journey_scene.hpp', 'chartStamp'),
                     ('src/frontend.hpp', 'chartStamp'),
                     ('src/frontend.hpp', 'jumpCharge'),
@@ -97,7 +97,7 @@ require(wired | remain == pending243, 'wired ∪ remaining == pending heredado (
 
 readme = read('README.md')
 require('ronda-263' in readme, 'README documenta la ronda-263')
-require('238–263' in readme, 'README pasa el contador a 238–263')
+require('238–264' in readme, 'README pasa el contador a 238–264 (la ronda-264 lo extendió)')
 
 identity = read('src/build_identity.hpp')
 require('"0.246.0"' in identity, 'VY_PORT_VERSION sigue en 0.246.0 (sin bump)')

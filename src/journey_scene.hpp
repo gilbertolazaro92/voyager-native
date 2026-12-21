@@ -15,7 +15,14 @@ public:
  //252 Additive (audio): one-shot tag that the interstellar paid crossing was just
  //committed and published. Never serialized; consumed by the host→audio bridge for
  //the engageDrive jumpCharge cue. 1.8.2 jump_drive.js plays jumpCharge at confirm.
- struct Outcome {Kind kind=Kind::Fenced;Controller::Result result;bool jumpCommit=false;};
+ //264 Additive (audio): non-zero when the interface just OPENED an in-game overlay that
+ //1.8.2 flags with uiOpen (620 Hz square .06s .18 → analog .64 for the Mochila/cargo slot;
+ //720 Hz triangle .09s .22 → analog .79 for the star/orbit chart). Never serialized; consumed
+ //by the host→audio bridge. Analog mapping, NOT 1:1 (see rounds/000264-ui-open-cues.json):
+ //the JS fires scene_game.js:808 (620, inventario) and :1545 (720, mapa estelar); the port
+ //opens those overlays via the Mochila button (Panel::Kind::CargoOpen) and the chart
+ //buttons (Panel::Kind::OrbitOpen / AtlasOpen).
+ struct Outcome {Kind kind=Kind::Fenced;Controller::Result result;bool jumpCommit=false;double uiOpenAmp=0;};
 private:
  std::unique_ptr<Controller>controller_;std::string sourceDirectory202_;
  pc::Controls controls_;
@@ -72,7 +79,7 @@ private:
  Outcome perform(const Panel::Button&button,Controller::Fault fault){
   const auto generation=controller_->view().generation;
   try{
-   Controller::Result result;bool jumpCommit=false;
+   Controller::Result result;bool jumpCommit=false;double uiOpenAmp=0;
    switch(button.kind){
     case Panel::Kind::NameChar:case Panel::Kind::NameSpace:case Panel::Kind::NameDelete:{
      auto v=controller_->view();if(!acceptsText())break;auto draft=nameDraft_?*nameDraft_:controller_->journey().surface().habitatName().value_or("");if(button.kind==Panel::Kind::NameDelete)draft=habitat167::erased(draft);else{auto ch=button.kind==Panel::Kind::NameSpace?std::string(" "):button.id;if(draft.size()+ch.size()<=256)draft+=ch;}nameDraft_=std::move(draft);break;
@@ -106,7 +113,7 @@ private:
      result.code=Controller::Code::Refused;result.message=JourneyDestinationScope::message();break;
     case Panel::Kind::OrbitOpen:
      if(gear_.open||library_.open||atlas_.open()||cargoOpen_||confirming_||!bodyTarget_.empty()||controller_->view().paused||controller_->view().blocked)break;
-     if(orbitMap_.show(controller_->journey()))panelFocus_=true;break;
+     if(orbitMap_.show(controller_->journey())){panelFocus_=true;uiOpenAmp=.79;}break; //264 scene_game.js:1545 (720 analog)
     case Panel::Kind::OrbitClose:orbitMap_.close();panelFocus_=false;break;
     case Panel::Kind::OrbitPrevious:orbitMap_.move(-1);break;
     case Panel::Kind::OrbitNext:orbitMap_.move(1);break;
@@ -119,7 +126,7 @@ private:
     case Panel::Kind::BodyCancel:bodyTarget_.clear();break;
     case Panel::Kind::AtlasOpen:
      if(orbitMap_.open()||gear_.open||library_.open||cargoOpen_||confirming_||!bodyTarget_.empty()||controller_->view().paused||controller_->view().blocked)break;
-     if(atlas_.show(controller_->journey()))panelFocus_=true;break;
+     if(atlas_.show(controller_->journey())){panelFocus_=true;uiOpenAmp=.79;}break; //264 scene_game.js:1545 (720 analog)
     case Panel::Kind::AtlasClose:atlas_.close();panelFocus_=false;break;
     case Panel::Kind::AtlasCommand:atlas_.command(button.cargoIndex);panelFocus_=atlas_.open();break;
     case Panel::Kind::GearOpen:
@@ -138,7 +145,7 @@ private:
     case Panel::Kind::BenchRow:benchNotice_.clear();benchRow_=size_t(std::max(0,button.cargoIndex));selected_=controller_->journey().station().session().yard().page()=="env"?9:13;break;
     case Panel::Kind::BenchAdjust:benchNotice_.clear();benchSoil_=std::clamp(button.soil,0,8);break;
     case Panel::Kind::TradeRow:tradeRow_=size_t(std::max(0,button.cargoIndex));selected_=controller_->journey().modal()=="recycle"?12:7;break;
-    case Panel::Kind::CargoOpen:cargoActions_=false;cargoOpen_=true;cargoHold_=false;cargoSlot_=0;cargoQty_=1;panelFocus_=true;break;
+    case Panel::Kind::CargoOpen:cargoActions_=false;cargoOpen_=true;cargoHold_=false;cargoSlot_=0;cargoQty_=1;panelFocus_=true;uiOpenAmp=.64;break; //264 scene_game.js:808 (620 analog)
     case Panel::Kind::CargoClose:cargoOpen_=false;panelFocus_=false;cargoActions_=false;break;
     case Panel::Kind::CargoContainer:cargoHold_=!cargoHold_;cargoSlot_=0;break;
     case Panel::Kind::CargoPrevious:cargoSlot_=(cargoSlot_+(cargoHold_?32:16)-1)%(cargoHold_?32:16);break;
@@ -179,7 +186,7 @@ private:
    selected_=(button.kind==Panel::Kind::AskDiscard||button.kind==Panel::Kind::BodyPlan||button.kind==Panel::Kind::AtlasOpen||button.kind==Panel::Kind::AtlasCommand)?1:button.kind==Panel::Kind::CargoOpen?4:(cargoOpen_||JourneyBenchData::accepts(controller_->journey())||JourneyTradeLayout::accepts(controller_->journey().modal())||controller_->journey().modal()=="passcode"||controller_->journey().modal()=="name")?selected_:0; // cancel outside a persistent code selection
    if(button.kind==Panel::Kind::OrbitPrevious||button.kind==Panel::Kind::OrbitNext||button.kind==Panel::Kind::OrbitSelect)selected_=3;
    if(result.code==Controller::Code::Reloaded){benchNotice_.clear();benchReceipt_=false;benchRow_=0;benchSoil_=4;tradeRow_=0;if(JourneyTradeLayout::accepts(controller_->journey().modal()))selected_=4;exchangeOne_=false;library_.close();gear_.close();atlas_.close();orbitMap_.close();returnBook_.close();survey_.close();panelFocus_=false;}
-   sync();release();Outcome out;out.kind=Kind::Interface;out.result=std::move(result);out.jumpCommit=jumpCommit;return out;
+   sync();release();Outcome out;out.kind=Kind::Interface;out.result=std::move(result);out.jumpCommit=jumpCommit;out.uiOpenAmp=uiOpenAmp;return out;
   }catch(const std::exception&e){
    if(controller_->view().generation==generation)controller_->releaseInput();
    sync();release();Outcome out;out.kind=Kind::Failure;out.result.code=Controller::Code::Refused;out.result.message=e.what();return out;
