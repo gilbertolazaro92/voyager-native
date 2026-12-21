@@ -1,8 +1,0 @@
-INDEX207 OOM_positions=7 bytes_per_entity_derived=12+candidate8 max_buckets=65536
-RENDER207 command_frames=72 exact206=1
-HARVEST207 differential_points=2000 undermine_cases=60 ties_and_replant=PASS
-FLORA207_CPU_BENCH mode=0 calls=3000 entities=6000 median_ms=381.603 old_over_new=1
-FLORA207_CPU_BENCH mode=1 calls=3000 entities=6000 median_ms=13.0233 old_over_new=29.3014
-FLORA207_CPU_BENCH mode=2 calls=3000 entities=6000 median_ms=19.9429 old_over_new=19.1348
-FLORA207_CANDIDATES selected=395 total=6000 builds=1 hits=30000
-FLORA207_CPU_PASS checks=434163 bits=64

@@ -1,9 +1,0 @@
-contexts-build exit=0 seconds=3.582  
-contexts exit=0 seconds=0.708 CLASSIC213_SKY_PASS command_frames=1350 storage_bytes=1592 no_heap=1
-CLASSIC213_FLORA_PASS frames=1800 fault_positions=17 tree_candidates=23 total=600 no_callback_replay=1
-CLASSIC213_CPU_PASS checks=4571 bits=32
- 
-ui203-build exit=0 seconds=54.18  
-ui203-regression exit=0 seconds=33.78 UI203_CPU_PASS checks=3538 pointerBits=32
- 
-CLASSIC213_I686_PASS

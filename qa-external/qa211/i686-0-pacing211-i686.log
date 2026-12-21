@@ -1,8 +1,0 @@
-cpu-build exit=0 seconds=12.193  
-cpu exit=0 seconds=0.121 PACING211_CLOCKS_PASS oracle_rows=28800 fixed_step60=1 cap_stall_3=1
-PACING211_CPU_PASS checks=86471 bits=32
- 
-ui203-build exit=0 seconds=54.622  
-ui203-regression exit=0 seconds=34.46 UI203_CPU_PASS checks=3365 pointerBits=32
- 
-PACING211_I686_PASS

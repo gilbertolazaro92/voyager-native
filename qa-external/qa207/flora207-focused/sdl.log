@@ -1,2 +1,0 @@
-FLORA207_FRAME_BENCH renderer=llvmpipe (LLVM 19.1.7, 256 bits) samples=5 frames=20 old206_ms=25.4961 new207_ms=24.816 old_over_new=1.0274 software_not_physical_FPS=1
-FLORA207_SDL_PASS checks=430 differential_frames=120 GL_ERRORS=0

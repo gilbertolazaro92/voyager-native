@@ -68,7 +68,8 @@ for ln in subprocess.check_output(['git','status','--porcelain','-uall'],cwd=R,t
  if name: dirty.add(name)
 for name in dirty:
  assert name in allowed,f'cambio local no previsto: {name}'
-inputs={str(p.relative_to(R)):sha(p) for d in ('src','tests','tools','assets','reference','qa-external') for p in (R/d).rglob('*') if p.is_file()}
+# qa-external/ retirado de este snapshot en la limpieza documental (orden del usuario 2026-12-21); el directorio ya no existe en el árbol.
+inputs={str(p.relative_to(R)):sha(p) for d in ('src','tests','tools','assets','reference') for p in (R/d).rglob('*') if p.is_file()}
 t=time.monotonic()
 
 def read(name):

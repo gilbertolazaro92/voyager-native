@@ -1,6 +1,0 @@
-{
-  "baseline": "bdeeb8e7ea148eec006db2517fd755aad7967748",
-  "host211_sha256": "85fc0be3e3db79d91ab63596b046a7a4521bac2a7a67f70bedf27b8639348c17",
-  "oracle": "Independent Python list/history;4140 explicit eligible/ineligible/capped/unlimited/ceiling samples",
-  "defaults": "All other src/tests/assets literal211; Host frame body literal211; oldHost only renamed class/extracted before entry"
-}

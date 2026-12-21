@@ -1,9 +1,0 @@
-{
-  "commit": "081b58112130db1267d67e8f206603d9c7dace2d",
-  "sha256": {
-    "ecology.hpp": "4519f0357205839681d4a1af65f6aacba2f42b0fb2f374be8857cb8c4c296785",
-    "vegetation_tool.hpp": "937edd1a2bdc8597163ce5c81c56bab18ec5525f226a14c0ad90980368b2d348",
-    "journey_visual.hpp": "bfe56770f809ada66c84efce9a7af56135be35bd820e17ce4cc1f90a32bc7e3e"
-  },
-  "transforms": "ecology namespace only; literal habitatImage overloads inherited unchanged helpers; Host type rename"
-}

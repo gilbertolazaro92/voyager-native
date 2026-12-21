@@ -1,2 +1,0 @@
-CACHE206_FRAME_BENCH renderer=llvmpipe (LLVM 19.1.7, 256 bits) samples=5 frames_per_sample=30 old205_ms=20.1243 new206_ms=19.7336 old_over_new=1.0198 software_not_physical_FPS=1
-CACHE206_SDL_PASS checks=393 differential_frames=108 GL_ERRORS=0

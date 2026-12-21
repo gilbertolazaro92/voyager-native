@@ -1,9 +1,0 @@
-{
-  "motto": {
-    "es": "Descubre el universo",
-    "en": "Discover the universe"
-  },
-  "source_sha256": {
-    "src/game/texts.js": "17ba2b698941bd6b192b4e8ce42a6aefd9fbf276d2ab859eb83abf3f7ae9d1fa"
-  }
-}
