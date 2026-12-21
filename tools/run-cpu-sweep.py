@@ -22,7 +22,7 @@ Sólo entran suites runtime-verificadas en este árbol. Quedan FUERA con razón:
   * station75/76/77, gate_tests: DISAMBIGUADAS para compilar (::tool,
     vy::watchroom::Drop) — siguen excluidas por runtime (timeout/fixture).
 
-Uso: `python3 tools/run-cpu-sweep.py list`   imprime las 66
+Uso: `python3 tools/run-cpu-sweep.py list`   imprime las 67
      `python3 tools/run-cpu-sweep.py --ci`   compila+ejecuta; exit 1 si alguna falla
 ZLIB_INCLUDE fija el -I de zlib (por defecto /tmp/zlib-fresh si existe; en CI,
 el zlib del sistema — zlib1g-dev — y zinc queda vacío). SWEEP_JOBS controla el
@@ -53,6 +53,8 @@ SUITES = [
     'surface_state102_tests', 'terrain122_tests',
     # ronda-261: «Continuar» ORDER2 con oráculo 1.8.2 (1500 vectores, 275 empates exactos)
     'save_order261_tests',
+    # ronda-262: edición de guardados (edition.js) — kernel + camino web + .vyn real
+    'edition262_tests',
 ]
 
 if sys.argv[1:] == ['list']:

@@ -75,7 +75,7 @@ require(plan.get('totals', {}).get('fail_visible_in_census') == 225, '225 fallos
 
 readme = read('README.md')
 require('ronda-260' in readme, 'README documenta la ronda-260')
-require(any(c in readme for c in ('238–260', '238–261')), 'README pasa el contador a 238–260/261')
+require(any(c in readme for c in ('238–260', '238–261', '238–262')), 'README pasa el contador a 238–260/261')
 
 plan243 = json.loads(read('rounds/000243-audio-portal-181.json'))
 WIRED_251 = {'acRay','acSeeker','acIncoming','reactorBurst','acImpact',

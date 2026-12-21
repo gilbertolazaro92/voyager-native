@@ -502,9 +502,10 @@ jobs:
       # ship_access_save, sky131, station75, station77, surface_state102, terrain122);
       # handoff72/owner_staging109_regression excluidas (CI 30s×2; locales EXIT 0).
       # ronda-261: cablea save_order261_tests (paridad «Continuar» ORDER2 vs oráculo 1.8.2; PASS local -O1/-O2, 1500 vectores).
-      # Exclusiones documentadas en tools/run-cpu-sweep.py + rounds/000260-cpu-map.json + rounds/000261-continuar-order2.json.
+      # ronda-262: cablea edition262_tests (ediciones en guardados vs oráculo 1.8.2 edition.js/save_file.js; PASS local -O1/-O2, 6150 vectores).
+      # Exclusiones documentadas en tools/run-cpu-sweep.py + rounds/000260-cpu-map.json + rounds/000261-continuar-order2.json + rounds/000262-edition-saves.json.
       # ZLIB_INCLUDE: en CI, zlib del sistema.
-      - name: Run legacy CPU sweep (round-259+261)
+      - name: Run legacy CPU sweep (round-259+261+262)
         env:
           SWEEP_JOBS: 4
           SWEEP_TIMEOUT: 180
@@ -520,6 +521,17 @@ jobs:
           cat /tmp/ci261.log
           if [ $code -ne 0 ]; then
             echo "::error file=tools/check-ci261.py,title=ci261 falló::$(tail -c 1500 /tmp/ci261.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+      # Ronda-262: contratos estáticos de las ediciones en guardados (oráculo 1.8.2 edition.js/save_file.js, 6150 vectores).
+      - name: Run CI262 static contracts (round-262)
+        run: |
+          set +e
+          python3 tools/check-ci262.py >/tmp/ci262.log 2>&1
+          code=$?
+          cat /tmp/ci262.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-ci262.py,title=ci262 falló::$(tail -c 1500 /tmp/ci262.log | tr '\n' ' ' | tr '%' '_')"
             exit $code
           fi
       - name: Run portal243_sdl_tests (round-243, portal título↔expedición)

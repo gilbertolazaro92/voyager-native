@@ -1,5 +1,6 @@
 #pragma once
 #include "save_exchange.hpp"
+#include "build_identity.hpp"
 #include <array>
 #include <chrono>
 namespace vy {
@@ -26,6 +27,7 @@ struct SlotInfo {
   double x = 0, y = 0, played = 0;
   size_t changes = 0;
   std::vector<uint8_t> thumb;
+  bool editionLocked = false; // 1.8.2: el sello de edición impide leer/reescribir desde esta edición
 };
 struct SaveRepository {
   std::filesystem::path root;
@@ -103,6 +105,9 @@ struct SaveRepository {
       } catch (const std::exception &e) {
         s.valid = false;
         s.error = e.what();
+        if (std::string_view(e.what()) == "future edition" || std::string_view(e.what()) == "invalid edition" ||
+            std::string_view(e.what()) == "Invalid edition tag" || std::string_view(e.what()) == "Missing edition value")
+          s.editionLocked = true;
         if (!s.present)
           storageError = e.what();
       }
@@ -142,6 +147,10 @@ struct SaveRepository {
         slots[i] = {};
         slots[i].present = true;
         slots[i].error = e.what();
+        std::string_view ev(e.what()); // banco envenenado por una edición futura/inválida: lectura bloqueada
+        if (ev == "future edition" || ev == "invalid edition" || ev == "Invalid edition tag" ||
+            ev == "Missing edition value")
+          slots[i].editionLocked = true;
       }
     }
   }
@@ -253,10 +262,20 @@ struct SaveRepository {
       throw std::runtime_error("Slot changed; reopen / La partida cambio; vuelve a abrir");
     if (index >= 4 && (!slots[index].valid || !bankError.empty()))
       throw std::runtime_error("Import a record first / Primero importa una partida");
-    if (automatic && slots[index].present && !slots[index].valid)
+    if (automatic && slots[index].present && !slots[index].valid) {
+      if (slots[index].editionLocked)
+        throw std::runtime_error("Future/invalid edition autosave preserved: remove it explicitly first (erase)");
       throw std::runtime_error("Invalid autosave preserved: remove it explicitly first");
+    }
+    // 1.8.2 save_file.js: una partida de una edición futura o inválida no se
+    // sobrescribe NI con confirmación; se borra explícitamente antes (erase).
+    if (slots[index].present && slots[index].editionLocked)
+      throw std::runtime_error("Future/invalid edition save cannot be overwritten; erase it first");
     if (slots[index].present && !automatic && !overwrite)
       throw std::runtime_error("Overwrite confirmation required");
+    if (!meta.bornEdition)
+      meta.bornEdition = vy::build::base; // 1.8.2 createdWith: la partida nace con esta edición
+    meta.writerEdition = vy::build::base;   // 1.8.2 version: esta edición la escribe
     meta.timestamp = utcMilliseconds(); // 1.8.2: el reloj real siempre manda; un reloj futuro no se copia
     meta.saveOrder = nextOrder();
     auto raw = serializePrototype(world, player, bag, &meta);

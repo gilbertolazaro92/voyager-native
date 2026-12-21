@@ -51,6 +51,7 @@ struct StateData {
  heat::Record heatVeins;std::optional<io::Record>ioliteVeins;
  std::optional<meadow::Record>meadowWatch;std::optional<probes::Record>probeField;book::Field fieldBook;
  double cameraX=0,cameraY=0,clock=0,played=0;drill::Run drillRun;
+ std::string bornEdition; // 1.8.2 createdWith: sello con el que nació la partida (vacío ⇒ lo estampa save())
 };
 struct State:StateData {
  std::shared_ptr<Vegetation> vegetation=std::make_shared<Vegetation>();
@@ -77,7 +78,7 @@ private:
   s.crust=std::move(habitat.crust);s.floraRandom.a=habitat.random;
   s.vegetation->nativeBiomes=std::move(habitat.biomes);s.vegetation->sterile=habitat.sterile;
   s.vegetation->nativeTrees=std::move(habitat.trees);s.vegetation->nativePlants=std::move(habitat.plants);s.vegetation->forestTrees=std::move(habitat.forest);
-  s.clock=meta.clock;s.played=meta.played;s.cameraX=meta.cameraX;s.cameraY=meta.cameraY;
+  s.clock=meta.clock;s.played=meta.played;s.cameraX=meta.cameraX;s.cameraY=meta.cameraY;s.bornEdition=meta.bornEdition.value_or("");
   s.weather.reset(s.world,width,height);if(s.beacon)beacon198::resume(*s.beacon,s.weather);return s;
  }
 public:
@@ -101,7 +102,7 @@ public:
   m.rooms=rooms;m.ruins=ruins;m.geodes=geodes;m.probes=probeField;m.meadow=meadowWatch;m.iolite=ioliteVeins;m.heat=heatVeins;m.water=surfaceWater;m.lava=surfaceLava;
   m.inLava=thermalContact.in;m.scorch=thermalMarks;m.combat=encounter;m.returns=std::make_pair(rescue,vital);m.surfaceShipX=surfaceShipX;
   auto a=access;a.y=ship::floor(world,a.x);m.access=ship::AccessState::capture(a,player);
-  m.timestamp=timestamp;m.clock=clock;m.played=played;m.cameraX=cameraX;m.cameraY=cameraY;return m;
+  m.timestamp=timestamp;m.clock=clock;m.played=played;m.cameraX=cameraX;m.cameraY=cameraY;if(!bornEdition.empty())m.bornEdition=bornEdition;
  }
  std::string save(bool relief,uint64_t timestamp)const{
   auto m=capture(relief,timestamp);int counts[5]{};for(int i=0;i<5;++i)counts[i]=inventory.count(bagItemIds[i]);

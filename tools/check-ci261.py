@@ -9,7 +9,7 @@ Comprueba, sin ejecutar el juego ni SDL/GL:
     la procedencia del oráculo (tag público v1.8.2 vía codeload, zip sha256
     bd54fade586613413014ee62143427f7cb5f2005c8e6ae490649bdcbdc2796a9,
     796/796 sha256 del árbol verificados);
-  * README documenta la ronda-261 y el contador 238–261;
+  * README documenta la ronda-261 y el contador 238–261/238–262;
   * los 10 cues pendientes heredados siguen SIN call-site en src;
   * identidad 0.246.0 / VY_BASE_VERSION 1.8.2 (sin bump);
   * sin asedio/fortaleza/F0/oleadas en los ficheros nuevos.
@@ -47,7 +47,7 @@ require(plan.get('results', {}).get('checks') == 2258, 'manifiesto registra 2258
 
 readme = read('README.md')
 require('ronda-261' in readme, 'README documenta la ronda-261')
-require('238–261' in readme, 'README pasa el contador a 238–261')
+require(any(c in readme for c in ('238–261', '238–262')), 'README pasa el contador a 238–261/262')
 
 plan243 = json.loads(read('rounds/000243-audio-portal-181.json'))
 WIRED_251 = {'acRay','acSeeker','acIncoming','reactorBurst','acImpact',
