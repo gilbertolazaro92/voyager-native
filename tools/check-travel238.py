@@ -46,7 +46,12 @@ Variables de entorno para entornos sin zlib de desarrollo:
 from pathlib import Path
 import hashlib,json,os,re,subprocess,sys,time
 R=Path(__file__).resolve().parents[1]
-MODE=sys.argv[1] if len(sys.argv)>1 else 'native'
+# ronda-265: separación (control de ámbito) / (validación técnica) / (control de entrega).
+#   --scope   revisión de ámbito: git status vs allowlist de la ronda-238 (review-time, no bloquea CI).
+#   default   validación técnica: contratos + compilación + suites; funciona con árbol modificado.
+ARGV=[a for a in sys.argv[1:] if a!='--scope']
+SCOPE='--scope' in sys.argv[1:]
+MODE=ARGV[0] if ARGV else 'native'
 assert MODE in ('focused','native','i686','san'),MODE
 if os.environ.get('TRAVEL238_SCRATCH'):
  S=Path(os.environ['TRAVEL238_SCRATCH']).resolve()
@@ -61,13 +66,17 @@ allowed=set(plan['changes'])
 head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=R,text=True).strip()
 if subprocess.run(['git','merge-base','--is-ancestor',BASELINE,'HEAD'],cwd=R).returncode!=0:
  assert False,f'HEAD {head} no desciende de la baseline {BASELINE}'
-dirty=set()
-for ln in subprocess.check_output(['git','status','--porcelain','-uall'],cwd=R,text=True).splitlines():
- name=ln[3:]
- if ' -> ' in name: name=name.split(' -> ',1)[1]
- if name: dirty.add(name)
-for name in dirty:
- assert name in allowed,f'cambio local no previsto: {name}'
+if SCOPE:
+ dirty=set()
+ for ln in subprocess.check_output(['git','status','--porcelain','-uall'],cwd=R,text=True).splitlines():
+  name=ln[3:]
+  if ' -> ' in name: name=name.split(' -> ',1)[1]
+  if name: dirty.add(name)
+ for name in dirty:
+  assert name in allowed,f'cambio local no previsto: {name}'
+ print('ok: control de ámbito (allowlist ronda-238) conforme:',sorted(dirty))
+else:
+ print('nota: control de ámbito omitido (use --scope); validación técnica sobre árbol actual')
 # qa-external/ retirado de este snapshot en la limpieza documental (orden del usuario 2026-12-21); el directorio ya no existe en el árbol.
 inputs={str(p.relative_to(R)):sha(p) for d in ('src','tests','tools','assets','reference') for p in (R/d).rglob('*') if p.is_file()}
 t=time.monotonic()

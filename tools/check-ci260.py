@@ -16,6 +16,8 @@ Comprueba, sin ejecutar el juego ni SDL/GL:
 import json, re, sys
 from pathlib import Path
 R = Path(__file__).resolve().parents[1]
+
+import sys as _sys_wc; _sys_wc.path.insert(0, str(Path(__file__).resolve().parent)); import wired_core as WC
 fails = []
 
 def require(cond, msg):
@@ -77,13 +79,7 @@ readme = read('README.md')
 require('ronda-260' in readme, 'README documenta la ronda-260')
 require(any(c in readme for c in ('238–260', '238–261', '238–262', '238–263', '238–264')), 'README pasa el contador a 238–260/261')
 
-plan243 = json.loads(read('rounds/000243-audio-portal-181.json'))
-WIRED_251 = {'acRay','acSeeker','acIncoming','reactorBurst','acImpact',
-             'boardApproach','boardClamp','boardTransfer','manifestSeal'}
-WIRED_256 = {'morphWings','morphDrum','morphRail','morphLock','morphSeal','morphFold'}
-WIRED_263 = {'beaconPing','jumpCharge','uiCancel','uiConfirm','uiTick'}  # ronda-263: cableados con call-sites reales
-WIRED_264 = {'uiOpen'}  # ronda-264: analog mapping, pineado por tools/check-ci264.py
-pending = [p['id'] for p in plan243['pending'] if p['id'] not in WIRED_251 and p['id'] not in WIRED_256 and p['id'] not in WIRED_263 and p['id'] not in WIRED_264]
+pending = WC.pending_inherited()
 require(len(pending) == 4, f'el pending heredado queda en 4 tras 264 (tiene {len(pending)})')
 
 identity = read('src/build_identity.hpp')

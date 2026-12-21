@@ -25,6 +25,7 @@ Comprueba, sin ejecutar el juego ni SDL/GL:
 import json, sys
 from pathlib import Path
 R = Path(__file__).resolve().parents[1]
+import sys as _sys_wc; _sys_wc.path.insert(0, str(Path(__file__).resolve().parent)); import wired_core as WC
 fails = []
 
 def require(cond, msg):
@@ -85,11 +86,7 @@ wired = set(plan['method']['wiring_rule'] and ['beaconPing','jumpCharge','uiTick
 remain = {p2['id'] for p2 in plan['method']['remaining_unwired']}
 require(remain == {'chartStamp','uiOpen','drillTick','hazardBurn','mineOre'},
         f'remaining_unwired == 5 exactos (tiene {sorted(remain)})')
-plan243 = json.loads(read('rounds/000243-audio-portal-181.json'))
-WIRED_251 = {'acRay','acSeeker','acIncoming','reactorBurst','acImpact',
-             'boardApproach','boardClamp','boardTransfer','manifestSeal'}
-WIRED_256 = {'morphWings','morphDrum','morphRail','morphLock','morphSeal','morphFold'}
-pending243 = {q['id'] for q in plan243['pending'] if q['id'] not in WIRED_251 and q['id'] not in WIRED_256}
+pending243 = set(WC.pending_at(262))
 require(pending243 == {'beaconPing','chartStamp','drillTick','hazardBurn','jumpCharge',
                        'mineOre','uiCancel','uiConfirm','uiOpen','uiTick'},
         'el pending heredado (pre-263) es exactamente el de 262: 10 cues')

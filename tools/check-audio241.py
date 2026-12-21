@@ -21,6 +21,7 @@ headless; aquí sólo se verifican datos, procedencia y el inventario de pendien
 import hashlib, json, re, subprocess, sys
 from pathlib import Path
 R = Path(__file__).resolve().parents[1]
+import sys as _sys_wc; _sys_wc.path.insert(0, str(Path(__file__).resolve().parent)); import wired_core as WC
 fails = []
 def require(cond, msg):
     if cond:
@@ -120,13 +121,7 @@ def allowed_file(p):
     return (n == 'recorded_data.hpp' or n.endswith('_data.hpp') or n in
             ('foley_audio.hpp', 'audio241.hpp', 'mineral_cue.hpp', 'journey_audio_data.hpp'))
 src_files = [p for p in ALLOWED if not allowed_file(p)]
-SANCTIONED_242 = {'drillBeam', 'robotBeam'}  # cableados 242 (plumb bed/robotBeam)
-SANCTIONED_243 = {'reentryRumble', 'portalLatch'}  # cableados 243 (reentrada descenso orbital; latch del portal ExpeditionPortal título↔expedición)
-SANCTIONED_245 = {'morphLock'}  # 245: bus.play literal sólo en el módulo morph inerte (morph_sequence.hpp); sin wiring de juego, pineado por tools/check-alcaudon245.py
-SANCTIONED_251 = {'acRay','acSeeker','acIncoming','reactorBurst','acImpact','boardApproach','boardClamp','boardTransfer','manifestSeal'}  # 251: encuentro del asalto/abordaje cableado (encounter_score.hpp + controlador), pineado por tools/check-sortie251.py
-SANCTIONED_256 = {'morphWings','morphDrum','morphRail','morphLock','morphSeal','morphFold'}  # 256: suite morph cableada al asalto del trayecto (controlador, costuras alert→morph / reloj morph / SettleLeg), pineado por tools/check-morph256.py
-SANCTIONED_263 = {'beaconPing','jumpCharge','uiCancel','uiConfirm','uiTick'}  # 263: cableados con call-sites reales del 1.8.2 (ice_beacon.js:253, jump_drive.js:127, frontend Page::Confirm), pineado por tools/check-ci263.py
-SANCTIONED_264 = {'uiOpen'}  # 264: analog mapping (NO 1:1) — CargoOpen (Mochila) / OrbitOpen / AtlasOpen (carta orbital/estelar), pineado por tools/check-ci264.py
+SANCTIONED_IDS = WC.wired_ids()  # inventario central: todo cue cableado puede tener call-site; los pendientes heredados, no
 morph_literal_note = 'morph_sequence.hpp lleva el bus.play("morphLock", SKIP_LEVEL) intencional del skip; journey_controller.hpp cablea seal/wings/drum/rail/lock/fold — pineado por check-morph256.py'
 bad_sites = []
 for e in pending:
@@ -135,7 +130,7 @@ for e in pending:
     for p in src_files:
         t = p.read_text(errors='ignore')
         for m in pat.finditer(t):
-            if pid in SANCTIONED_242 or pid in SANCTIONED_243 or pid in SANCTIONED_245 or pid in SANCTIONED_251 or pid in SANCTIONED_256 or pid in SANCTIONED_263 or pid in SANCTIONED_264:
+            if pid in SANCTIONED_IDS:
                 continue
             bad_sites.append(f'{pid} → {p.name}')
 require(not bad_sites, f'ningún pending no-sancionado-242/243/245/251/256/263/264 tiene call-site en src ({bad_sites})')

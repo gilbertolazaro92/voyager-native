@@ -22,6 +22,8 @@ Comprueba, sin ejecutar el juego ni GL:
 import glob, json, re, sys
 from pathlib import Path
 R = Path(__file__).resolve().parents[1]
+
+import sys as _sys_wc; _sys_wc.path.insert(0, str(Path(__file__).resolve().parent)); import wired_core as WC
 fails = []
 
 def require(cond, msg):
@@ -70,18 +72,9 @@ for p in src_files:
             f'{p.name} no referencia kCombat')
 
 # --- Los 10 cues pendientes heredados siguen SIN call-site en src ---
-plan243 = json.loads(read('rounds/000243-audio-portal-181.json'))
-WIRED_251 = {'acRay','acSeeker','acIncoming','reactorBurst','acImpact',
-             'boardApproach','boardClamp','boardTransfer','manifestSeal'}
-WIRED_256 = {'morphWings','morphDrum','morphRail','morphLock','morphSeal','morphFold'}
-WIRED_263 = {'beaconPing','jumpCharge','uiCancel','uiConfirm','uiTick'}  # ronda-263: cableados con call-sites reales, pineado por tools/check-ci263.py
-WIRED_264 = {'uiOpen'}  # ronda-264: analog mapping (CargoOpen/OrbitOpen/AtlasOpen), pineado por tools/check-ci264.py
-pending = [p['id'] for p in plan243['pending'] if p['id'] not in WIRED_251 and p['id'] not in WIRED_256 and p['id'] not in WIRED_263 and p['id'] not in WIRED_264]
+pending = WC.pending_inherited()
 require(len(pending) == 4, f'el pending heredado queda en 4 tras 264 (tiene {len(pending)})')
-allowed_names = {'recorded_data.hpp', 'audio241.hpp', 'foley_audio.hpp', 'journey_audio_data.hpp',
-                 'mineral_cue.hpp', 'flora_columns.hpp', 'inventory_data.hpp', 'morph_sequence.hpp'}
-game_src = [p for p in src_files
-            if p.name not in allowed_names and not p.name.endswith('_data.hpp')]
+game_src = WC.game_src_files()
 precise = lambda pid: re.compile(r'(\.play|oneShot|recorded::find|foley::find)\(\s*"' + re.escape(pid) + r'"')
 for pid in pending:
     hit = any(precise(pid).search(p.read_text(encoding='utf-8', errors='ignore')) for p in game_src)

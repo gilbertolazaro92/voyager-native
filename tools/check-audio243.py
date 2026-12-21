@@ -25,6 +25,7 @@ Comprueba, sin ejecutar el juego:
 import glob, json, re, sys
 from pathlib import Path
 R = Path(__file__).resolve().parents[1]
+import sys as _sys_wc; _sys_wc.path.insert(0, str(Path(__file__).resolve().parent)); import wired_core as WC
 fails = []
 def require(cond, msg):
     if cond:
@@ -80,24 +81,15 @@ require('PORTAL243_SDL_PASS' in (R/'tests/portal243_sdl_tests.cpp').read_text(),
 require((R/'rounds/000243-audio-portal-181.json').is_file(), 'rounds/000243-audio-portal-181.json presente')
 
 # --- Ningún pending restante tiene call-site en src; los 4 cableados sí ---
-allowed_names = {'recorded_data.hpp', 'audio241.hpp', 'foley_audio.hpp', 'journey_audio_data.hpp',
-                 'mineral_cue.hpp', 'flora_columns.hpp', 'inventory_data.hpp'}
-src_files = [p for p in glob.glob(str(R/'src'/'*.hpp')) + glob.glob(str(R/'src'/'*.cpp'))
-             if Path(p).name not in allowed_names and not Path(p).name.endswith('_data.hpp')]
+src_files = [str(p) for p in WC.game_src_files()]
 precise = lambda pid: re.compile(r'(\.play|oneShot|recorded::find|foley::find)\(\s*"' + re.escape(pid) + r'"')
 anyref = lambda pid: re.compile(r'"' + re.escape(pid) + r'"')
 # La ronda-245 porta la secuencia morph como módulo CPU puro sin wiring de juego:
 # morphLock lleva un bus.play literal dentro de morph_sequence.hpp (skip); intencional,
 # pineado por tools/check-alcaudon245.py (ningún fichero de producción incluye el módulo).
-# ronda-251 cableó 9 de los 25 (encounter_score): ya tienen call-site sancionado.
-WIRED_251 = {'acRay','acSeeker','acIncoming','reactorBurst','acImpact',
-             'boardApproach','boardClamp','boardTransfer','manifestSeal'}
-# ronda-256 cableó la suite morph (6): umbrales verbatim del reloj morph del
-# trayecto + morphSeal (arista alert→morph) + morphFold (SettleLeg Applied).
-WIRED_256 = {'morphWings','morphDrum','morphRail','morphLock','morphSeal','morphFold'}
-WIRED_263 = {'beaconPing','jumpCharge','uiCancel','uiConfirm','uiTick'}  # ronda-263: beaconPing/jumpCharge/uiCancel/uiConfirm/uiTick cableados (call-sites reales), pineado por tools/check-ci263.py
-WIRED_264 = {'uiOpen'}  # ronda-264: analog mapping (NO 1:1), pineado por tools/check-ci264.py
-for pid in sorted(p243_ids - WIRED_251 - WIRED_256 - WIRED_263 - WIRED_264):
+# Los cues cableados tras 251/256/263/264 tienen call-site sancionado (inventario central);
+# los 4 pendientes heredados (chartStamp/drillTick/hazardBurn/mineOre) siguen exigidos SIN call-site.
+for pid in sorted(WC.pending_inherited()):
     hit_src = any(precise(pid).search(Path(p).read_text(errors='ignore')) for p in src_files)
     require(not hit_src, f'pending {pid} sigue sin call-site en src')
 for pid in sorted(wired):

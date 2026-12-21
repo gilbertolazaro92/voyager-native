@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - "arena/**"
     tags:
       - "ronda-*"
   pull_request:
@@ -13,9 +12,355 @@ on:
 permissions:
   contents: read
 
+# ronda-265 (§5.1/5.2): la validación del PR cubre su rama (una batería por push);
+# los pushes directos a main y los tags ronda-* siguen validándose en main;
+# un push nuevo a un PR cancela su batería obsoleta (clave por número de PR);
+# la validación de main y los tags nunca se cancelan entre sí;
+# workflow_dispatch (manual) tampoco se cancela.
+concurrency:
+  group: sdl-tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  sdl:
-    name: SDL/GL checks (Xvfb + Mesa, software GL 1.4)
+  fast-contracts:
+    # Nivel rápido (objetivo < 2 min): contratos estáticos e integridad — exactamente lo
+    # que tools/check-all.py marca como «fast». Sin apt, sin SDL/GL, sin zlib.
+    # Si falla, el job identifica el checker y full-validation no arranca.
+    name: fast-contracts (static, integridad)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # Historial completo por coherencia con full-validation (check-travel238.py
+          # verifica la ancestría de la baseline 238/235; un clone --depth=1 la rompe).
+          fetch-depth: 0
+
+      - name: Run check-all self-test (orchestrator, ronda-265)
+        run: python3 tools/check-all.py --self-test
+
+      - name: Run wired-cues central inventory (round-265)
+        run: |
+          set +e
+          python3 tools/check-wired.py >/tmp/wired.log 2>&1
+          code=$?
+          cat /tmp/wired.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-wired.py,title=wired-cues falló::$(tail -c 1500 /tmp/wired.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+
+      # Contratos del barrido CPU legado (check-ci259.py; el barrido en sí vive en full-validation).
+      - name: Run CI259 static contracts (round-259)
+        run: |
+          set +e
+          python3 tools/check-ci259.py >/tmp/ci259.log 2>&1
+          code=$?
+          cat /tmp/ci259.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-ci259.py,title=ci259 falló::$(tail -c 1500 /tmp/ci259.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+      # Contratos del censo auditable del corpus CPU (check-ci260.py; corpus histórico intacto).
+      - name: Run CI260 static contracts (round-260)
+        run: |
+          set +e
+          python3 tools/check-ci260.py >/tmp/ci260.log 2>&1
+          code=$?
+          cat /tmp/ci260.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-ci260.py,title=ci260 falló::$(tail -c 1500 /tmp/ci260.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+      # Coherencia canónica de identidad/versión/manifiestos (check-manifests.py, ronda-265).
+      - name: Run manifest coherence contracts (round-265)
+        run: |
+          set +e
+          python3 tools/check-manifests.py >/tmp/manifests.log 2>&1
+          code=$?
+          cat /tmp/manifests.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-manifests.py,title=manifests falló::$(tail -c 1500 /tmp/manifests.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+      - name: Run license239 static contracts (round-239)
+        run: |
+          set +e
+          python3 tools/check-license239.py focused >/tmp/license239.log 2>&1
+          code=$?
+          cat /tmp/license239.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-license239.py,title=license239 falló::$(tail -c 1500 /tmp/license239.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+
+      # Ronda-240: contratos estáticos del audio 1.8.1 (manifest/provenance/SF3/MIDI/créditos).
+      - name: Run audio240 static contracts (round-240)
+        run: |
+          set +e
+          python3 tools/check-audio240.py >/tmp/audio240.log 2>&1
+          code=$?
+          cat /tmp/audio240.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-audio240.py,title=audio240 falló::$(tail -c 1500 /tmp/audio240.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+
+      # Ronda-240: contratos CPU-only del motor (decode 146/146, bank foley completo,
+      # tabla mineralCue 1.8.1, carga de los 13 MIDI en TinySoundFont). No usa SDL/GL.
+      - name: Run audio241 static contracts (round-241)
+        run: |
+          set +e
+          python3 tools/check-audio241.py >/tmp/audio241.log 2>&1
+          code=$?
+          cat /tmp/audio241.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-audio241.py,title=audio241 falló::$(tail -c 1500 /tmp/audio241.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+
+      # Ronda-241: contratos CPU-only del cableado (decode 146/146, bank foley completo,
+      # canales 1.8.1 field bus, máquinas de borde de hábitat/radarRisk/lava/agua). Sin SDL/GL.
+      - name: Run audio242 static contracts (round-242)
+        run: |
+          set +e
+          python3 tools/check-audio242.py >/tmp/audio242.log 2>&1
+          code=$?
+          cat /tmp/audio242.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-audio242.py,title=audio242 falló::$(tail -c 1500 /tmp/audio242.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+
+      # Ronda-242: contratos CPU-only del plumb drillBeam/robotBeam (bed de la broca
+      # .36/.9+.28·progreso, lease .19, slots de grano dedicados 16/17; robotBeam wheel .16).
+      - name: Run audio243 static contracts (round-243)
+        run: |
+          set +e
+          python3 tools/check-audio243.py >/tmp/audio243.log 2>&1
+          code=$?
+          cat /tmp/audio243.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-audio243.py,title=audio243 falló::$(tail -c 1500 /tmp/audio243.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+      # Ronda-244: visor NOVEDADES 1.8.x (contenido verbatim 1.8.2/1.8.1/1.8.0 desde
+      # changelog.js, saneado documentado). CPU puro; sin SDL/GL, sin ejecución del juego.
+      - name: Run changelog244 static contracts (round-244)
+        run: |
+          set +e
+          python3 tools/check-changelog244.py >/tmp/changelog244.log 2>&1
+          code=$?
+          cat /tmp/changelog244.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-changelog244.py,title=changelog244 falló::$(tail -c 1500 /tmp/changelog244.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+      # Ronda-245: módulo AC-01/Alcaudón (comprable en M-01 página shrike, instalable
+      # en cabina Alondra) + secuencia morph Alondra↔Alcaudón como módulo CPU puro.
+      # CPU puro; sin SDL/GL, sin sortie, sin cablear cues morph (rounds 246+).
+      - name: Run alcaudon245 static contracts (round-245)
+        run: |
+          set +e
+          python3 tools/check-alcaudon245.py >/tmp/alcaudon245.log 2>&1
+          code=$?
+          cat /tmp/alcaudon245.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-alcaudon245.py,title=alcaudon245 falló::$(tail -c 1500 /tmp/alcaudon245.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+      # Ronda-246: motor del sorteo AC-01 CPU puro (vuelos, contacto 25%,
+      # flyTick completo, restore tolerante). Sin wiring, sin GL, sin bump.
+      - name: Run sortie246 static contracts (round-246)
+        run: |
+          set +e
+          python3 tools/check-sortie246.py >/tmp/sortie246.log 2>&1
+          code=$?
+          cat /tmp/sortie246.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-sortie246.py,title=sortie246 falló::$(tail -c 1500 /tmp/sortie246.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+      # Ronda-247: libro de cuentas de la liquidación AC-01 CPU puro (shareLoot,
+      # settleLeg/beginBoarding transaccionales con checkpoint inyectado,
+      # readReceipt, unloadSalvage). Sin wiring, sin GL, sin bump.
+      - name: Run sortie247 static contracts (round-247)
+        run: |
+          set +e
+          python3 tools/check-sortie247.py >/tmp/sortie247.log 2>&1
+          code=$?
+          cat /tmp/sortie247.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-sortie247.py,title=sortie247 falló::$(tail -c 1500 /tmp/sortie247.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+      # Ronda-248: wiring del sorteo AC-01 (owner de pierna, checkpoint real en
+      # repo, save/restore del leg y liquidación DURABLE — byte-exacta tras el
+      # swap: el repositorio publica *live; syncPaidLegBack al Session persistido
+      # y al recibo). Sin GL, sin cues, sin asedio, sin bump.
+      - name: Run sortie248 static contracts (round-248)
+        run: |
+          set +e
+          python3 tools/check-sortie248.py >/tmp/sortie248.log 2>&1
+          code=$?
+          cat /tmp/sortie248.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-sortie248.py,title=sortie248 falló::$(tail -c 1500 /tmp/sortie248.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+      # Ronda-249: recorrido del sorteo AC-01 por el controlador (acciones
+      # AlcaudonContact/SettleLeg/BeginBoarding; frontera transaccional con
+      # fence + blocked_ en throw; suitable Flight/Return/Transit). Sin GL,
+      # sin cues, sin asedio, sin bump.
+      - name: Run sortie249 static contracts (round-249)
+        run: |
+          set +e
+          python3 tools/check-sortie249.py >/tmp/sortie249.log 2>&1
+          code=$?
+          cat /tmp/sortie249.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-sortie249.py,title=sortie249 falló::$(tail -c 1500 /tmp/sortie249.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+      # Ronda-250: el asalto vive en el warp — sortieTick por-frame desde el
+      # controlador (auto-arma en el .55, alarma/morph por reloj nativo, el
+      # trayecto se congela mientras el asalto viva), teclado 1/2/3 (contacto/
+      # abordaje/liquidar), mini-panel ASALTO AC-01 solo lectura en GL, y
+      # syncPaidLegBack pre-decode en settleLegInto/beginBoardingInto.
+      - name: Run sortie250 static contracts (round-250)
+        run: |
+          set +e
+          python3 tools/check-sortie250.py >/tmp/sortie250.log 2>&1
+          code=$?
+          cat /tmp/sortie250.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-sortie250.py,title=sortie250 falló::$(tail -c 1500 /tmp/sortie250.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+      # Ronda-251: audio del asalto/abordaje — port verbatim de
+      # encounter_score.js (sortieSounds/boardingBeat): los bordes del
+      # encuentro se platean en Result::sortieCues desde el controlador y
+      # JourneyAudio los reproduce bajo el gate audible. 9 de los 25 cues
+      # heredados cableados (acRay/acSeeker/acIncoming/reactorBurst/acImpact/
+      # boardApproach/boardClamp/boardTransfer/manifestSeal); 10 restantes tras la ronda-256.
+      - name: Run sortie251 static contracts (round-251)
+        run: |
+          set +e
+          python3 tools/check-sortie251.py >/tmp/sortie251.log 2>&1
+          code=$?
+          cat /tmp/sortie251.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-sortie251.py,title=sortie251 falló::$(tail -c 1500 /tmp/sortie251.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+      # Ronda-256: suite morph del asalto AC-01 cableada en el trayecto
+      # pagado — morphSeal (.85/0) en la arista alert→morph; morphWings/
+      # morphDrum/morphRail/morphLock (.25/.50/.75/.885 verbatim) en las
+      # fracciones del reloj morph del leg (.9 s); morphFold (.76/0) en
+      # SettleLeg Applied. Quedan 10 de los 146 cues pendientes.
+      - name: Run morph256 static contracts (round-256)
+        run: |
+          set +e
+          python3 tools/check-morph256.py >/tmp/morph256.log 2>&1
+          code=$?
+          cat /tmp/morph256.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-morph256.py,title=morph256 falló::$(tail -c 1500 /tmp/morph256.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+      # Ronda-257: COMBAT orbital (combat.mid; 150 BPM, 25,60 s, loop, gain
+      # 1.25 — soundscape.js verbatim) cableado al asalto AC-01 del trayecto
+      # pagado: con legAir() vivo el slot 181 reproduce kCombat; al liquidarse
+      # cede a la selección por bioma/stop .1. Quedan 10 de los 146 cues.
+      - name: Run combat257 static contracts (round-257)
+        run: |
+          set +e
+          python3 tools/check-combat257.py >/tmp/combat257.log 2>&1
+          code=$?
+          cat /tmp/combat257.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-combat257.py,title=combat257 falló::$(tail -c 1500 /tmp/combat257.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+      # Ronda-258: las suites CPU 217–257 que el árbol YA possee pero CI nunca
+      # ejecutaba (riesgo de regresión silenciosa sobre el contenido publicado
+      # en v0.246.0). Todas verificadas localmente (JOURNEY79_CPU_PASS 982;
+      # inventory253 30; save 49; exchange 68; intro_music 14; reentry243;
+      # travel221/223/229, flames222, app_solar225, sail226/228, panorama227/
+      # 230/231/232). Excluidas con razón: suit217/flight218/terrain219
+      # (reference-*.hpp ausentes desde la poda del árbol, no compilan) y el
+      # corpus legado ≤216 (fixtures ausentes: assets/world.bin,
+      # reference/generation/manifest.txt, *-golden.txt — ronda-254).
+      - name: Run CI258 static contracts (round-258)
+        run: |
+          set +e
+          python3 tools/check-ci258.py >/tmp/ci258.log 2>&1
+          code=$?
+          cat /tmp/ci258.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-ci258.py,title=ci258 falló::$(tail -c 1500 /tmp/ci258.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+      # Ronda-259: barrido CPU legado — las 56 suites que esta ronda verificó
+      # EN VERDE EN LOCAL (build -O2 round-259 / -O1 round-260 + exit 0, cwd=raíz) y que CI nunca ejecutaba.
+      # ronda-260: cablea 9 suites más (catalog_selection, journey81, meadow_surface,
+      # ship_access_save, sky131, station75, station77, surface_state102, terrain122);
+      # handoff72/owner_staging109_regression excluidas (CI 30s×2; locales EXIT 0).
+      # ronda-261: cablea save_order261_tests (paridad «Continuar» ORDER2 vs oráculo 1.8.2; PASS local -O1/-O2, 1500 vectores).
+      # ronda-262: cablea edition262_tests (ediciones en guardados vs oráculo 1.8.2 edition.js/save_file.js; PASS local -O1/-O2, 6150 vectores).
+      # Exclusiones documentadas en tools/run-cpu-sweep.py + rounds/000260-cpu-map.json + rounds/000261-continuar-order2.json + rounds/000262-edition-saves.json.
+      # ZLIB_INCLUDE: en CI, zlib del sistema.
+      - name: Run CI261 static contracts (round-261)
+        run: |
+          set +e
+          python3 tools/check-ci261.py >/tmp/ci261.log 2>&1
+          code=$?
+          cat /tmp/ci261.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-ci261.py,title=ci261 falló::$(tail -c 1500 /tmp/ci261.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+      # Ronda-262: contratos estáticos de las ediciones en guardados (oráculo 1.8.2 edition.js/save_file.js, 6150 vectores).
+      - name: Run CI262 static contracts (round-262)
+        run: |
+          set +e
+          python3 tools/check-ci262.py >/tmp/ci262.log 2>&1
+          code=$?
+          cat /tmp/ci262.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-ci262.py,title=ci262 falló::$(tail -c 1500 /tmp/ci262.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+      # Ronda-263: contratos estáticos de cues 1.8.2 con call-sites reales (beaconPing/jumpCharge/uiCancel/uiConfirm/uiTick).
+      - name: Run CI263 static contracts (round-263)
+        run: |
+          set +e
+          python3 tools/check-ci263.py >/tmp/ci263.log 2>&1
+          code=$?
+          cat /tmp/ci263.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-ci263.py,title=ci263 falló::$(tail -c 1500 /tmp/ci263.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+      # Ronda-264: contratos estáticos del analog mapping de uiOpen (CargoOpen/OrbitOpen/AtlasOpen; NO 1:1).
+      - name: Run CI264 static contracts (round-264)
+        run: |
+          set +e
+          python3 tools/check-ci264.py >/tmp/ci264.log 2>&1
+          code=$?
+          cat /tmp/ci264.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-ci264.py,title=ci264 falló::$(tail -c 1500 /tmp/ci264.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+
+  full-validation:
+    # Nivel completo: builds SDL/GL, todas las suites CPU obligatorias, el barrido legado,
+    # SDL/GL bajo Xvfb+Mesa, compilación de cabeceras — todo lo que no es «fast».
+    # needs: fast-contracts — nada caro arranca con un contrato roto (§5.3).
+    name: full-validation (SDL/GL + CPU)
+    needs: fast-contracts
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -100,31 +445,6 @@ jobs:
       # Ronda-239: contratos de licencia y atribución 1.8.1 (solo estáticos, sin build).
       # Comprueba LICENSE byte-idéntica al tag v1.8.1, AUDIO-CREDITS.md verbatim y la
       # sección Licencias del README. No ejecuta el juego ni audio.
-      - name: Run license239 static contracts (round-239)
-        run: |
-          set +e
-          python3 tools/check-license239.py focused >/tmp/license239.log 2>&1
-          code=$?
-          cat /tmp/license239.log
-          if [ $code -ne 0 ]; then
-            echo "::error file=tools/check-license239.py,title=license239 falló::$(tail -c 1500 /tmp/license239.log | tr '\n' ' ' | tr '%' '_')"
-            exit $code
-          fi
-
-      # Ronda-240: contratos estáticos del audio 1.8.1 (manifest/provenance/SF3/MIDI/créditos).
-      - name: Run audio240 static contracts (round-240)
-        run: |
-          set +e
-          python3 tools/check-audio240.py >/tmp/audio240.log 2>&1
-          code=$?
-          cat /tmp/audio240.log
-          if [ $code -ne 0 ]; then
-            echo "::error file=tools/check-audio240.py,title=audio240 falló::$(tail -c 1500 /tmp/audio240.log | tr '\n' ' ' | tr '%' '_')"
-            exit $code
-          fi
-
-      # Ronda-240: contratos CPU-only del motor (decode 146/146, bank foley completo,
-      # tabla mineralCue 1.8.1, carga de los 13 MIDI en TinySoundFont). No usa SDL/GL.
       - name: Run audio240 CPU contracts (round-240)
         run: |
           set -e
@@ -133,37 +453,11 @@ jobs:
 
       # Ronda-241: contratos estáticos del audio 1.8.1 cableado (manifiesto/provenance/SF3/MIDI/
       # créditos, README 0.241.0, y el inventario de pending == 31 cues sin call-site).
-      - name: Run audio241 static contracts (round-241)
-        run: |
-          set +e
-          python3 tools/check-audio241.py >/tmp/audio241.log 2>&1
-          code=$?
-          cat /tmp/audio241.log
-          if [ $code -ne 0 ]; then
-            echo "::error file=tools/check-audio241.py,title=audio241 falló::$(tail -c 1500 /tmp/audio241.log | tr '\n' ' ' | tr '%' '_')"
-            exit $code
-          fi
-
-      # Ronda-241: contratos CPU-only del cableado (decode 146/146, bank foley completo,
-      # canales 1.8.1 field bus, máquinas de borde de hábitat/radarRisk/lava/agua). Sin SDL/GL.
       - name: Run audio241 CPU contracts (round-241)
         run: |
           set -e
           g++ -std=c++17 -O2 -ffp-contract=off -I src tests/audio241_tests.cpp -o /tmp/audio241_tests -lz
           /tmp/audio241_tests assets
-      - name: Run audio242 static contracts (round-242)
-        run: |
-          set +e
-          python3 tools/check-audio242.py >/tmp/audio242.log 2>&1
-          code=$?
-          cat /tmp/audio242.log
-          if [ $code -ne 0 ]; then
-            echo "::error file=tools/check-audio242.py,title=audio242 falló::$(tail -c 1500 /tmp/audio242.log | tr '\n' ' ' | tr '%' '_')"
-            exit $code
-          fi
-
-      # Ronda-242: contratos CPU-only del plumb drillBeam/robotBeam (bed de la broca
-      # .36/.9+.28·progreso, lease .19, slots de grano dedicados 16/17; robotBeam wheel .16).
       - name: Run audio242 CPU contracts (round-242)
         run: |
           set -e
@@ -189,213 +483,56 @@ jobs:
           set -e
           g++ -std=c++17 -O2 -ffp-contract=off -I src tests/portal243_tests.cpp -o /tmp/portal243_tests -lz
           /tmp/portal243_tests
-      - name: Run audio243 static contracts (round-243)
-        run: |
-          set +e
-          python3 tools/check-audio243.py >/tmp/audio243.log 2>&1
-          code=$?
-          cat /tmp/audio243.log
-          if [ $code -ne 0 ]; then
-            echo "::error file=tools/check-audio243.py,title=audio243 falló::$(tail -c 1500 /tmp/audio243.log | tr '\n' ' ' | tr '%' '_')"
-            exit $code
-          fi
-      # Ronda-244: visor NOVEDADES 1.8.x (contenido verbatim 1.8.2/1.8.1/1.8.0 desde
-      # changelog.js, saneado documentado). CPU puro; sin SDL/GL, sin ejecución del juego.
       - name: Run changelog244 CPU contracts (round-244)
         run: |
           set -e
           g++ -std=c++17 -O2 -ffp-contract=off -I src tests/changelog244_tests.cpp -o /tmp/changelog244_tests -lz
           /tmp/changelog244_tests
-      - name: Run changelog244 static contracts (round-244)
-        run: |
-          set +e
-          python3 tools/check-changelog244.py >/tmp/changelog244.log 2>&1
-          code=$?
-          cat /tmp/changelog244.log
-          if [ $code -ne 0 ]; then
-            echo "::error file=tools/check-changelog244.py,title=changelog244 falló::$(tail -c 1500 /tmp/changelog244.log | tr '\n' ' ' | tr '%' '_')"
-            exit $code
-          fi
-      # Ronda-245: módulo AC-01/Alcaudón (comprable en M-01 página shrike, instalable
-      # en cabina Alondra) + secuencia morph Alondra↔Alcaudón como módulo CPU puro.
-      # CPU puro; sin SDL/GL, sin sortie, sin cablear cues morph (rounds 246+).
       - name: Run alcaudon245 CPU contracts (round-245)
         run: |
           set -e
           g++ -std=c++17 -O2 -ffp-contract=off -I src tests/alcaudon245_tests.cpp -o /tmp/alcaudon245_tests -lz
           /tmp/alcaudon245_tests
-      - name: Run alcaudon245 static contracts (round-245)
-        run: |
-          set +e
-          python3 tools/check-alcaudon245.py >/tmp/alcaudon245.log 2>&1
-          code=$?
-          cat /tmp/alcaudon245.log
-          if [ $code -ne 0 ]; then
-            echo "::error file=tools/check-alcaudon245.py,title=alcaudon245 falló::$(tail -c 1500 /tmp/alcaudon245.log | tr '\n' ' ' | tr '%' '_')"
-            exit $code
-          fi
-      # Ronda-246: motor del sorteo AC-01 CPU puro (vuelos, contacto 25%,
-      # flyTick completo, restore tolerante). Sin wiring, sin GL, sin bump.
       - name: Run sortie246 CPU contracts (round-246)
         run: |
           set -e
           g++ -std=c++17 -O2 -ffp-contract=off -I src tests/sortie246_tests.cpp -o /tmp/sortie246_tests
           /tmp/sortie246_tests
-      - name: Run sortie246 static contracts (round-246)
-        run: |
-          set +e
-          python3 tools/check-sortie246.py >/tmp/sortie246.log 2>&1
-          code=$?
-          cat /tmp/sortie246.log
-          if [ $code -ne 0 ]; then
-            echo "::error file=tools/check-sortie246.py,title=sortie246 falló::$(tail -c 1500 /tmp/sortie246.log | tr '\n' ' ' | tr '%' '_')"
-            exit $code
-          fi
-      # Ronda-247: libro de cuentas de la liquidación AC-01 CPU puro (shareLoot,
-      # settleLeg/beginBoarding transaccionales con checkpoint inyectado,
-      # readReceipt, unloadSalvage). Sin wiring, sin GL, sin bump.
       - name: Run sortie247 CPU contracts (round-247)
         run: |
           set -e
           g++ -std=c++17 -O2 -ffp-contract=off -I src tests/sortie247_tests.cpp -o /tmp/sortie247_tests
           /tmp/sortie247_tests
-      - name: Run sortie247 static contracts (round-247)
-        run: |
-          set +e
-          python3 tools/check-sortie247.py >/tmp/sortie247.log 2>&1
-          code=$?
-          cat /tmp/sortie247.log
-          if [ $code -ne 0 ]; then
-            echo "::error file=tools/check-sortie247.py,title=sortie247 falló::$(tail -c 1500 /tmp/sortie247.log | tr '\n' ' ' | tr '%' '_')"
-            exit $code
-          fi
-      # Ronda-248: wiring del sorteo AC-01 (owner de pierna, checkpoint real en
-      # repo, save/restore del leg y liquidación DURABLE — byte-exacta tras el
-      # swap: el repositorio publica *live; syncPaidLegBack al Session persistido
-      # y al recibo). Sin GL, sin cues, sin asedio, sin bump.
       - name: Run sortie248 CPU contracts (round-248)
         run: |
           set -e
           g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/sortie248_tests.cpp -o /tmp/sortie248_tests -lz
           /tmp/sortie248_tests
-      - name: Run sortie248 static contracts (round-248)
-        run: |
-          set +e
-          python3 tools/check-sortie248.py >/tmp/sortie248.log 2>&1
-          code=$?
-          cat /tmp/sortie248.log
-          if [ $code -ne 0 ]; then
-            echo "::error file=tools/check-sortie248.py,title=sortie248 falló::$(tail -c 1500 /tmp/sortie248.log | tr '\n' ' ' | tr '%' '_')"
-            exit $code
-          fi
-      # Ronda-249: recorrido del sorteo AC-01 por el controlador (acciones
-      # AlcaudonContact/SettleLeg/BeginBoarding; frontera transaccional con
-      # fence + blocked_ en throw; suitable Flight/Return/Transit). Sin GL,
-      # sin cues, sin asedio, sin bump.
       - name: Run sortie249 CPU contracts (round-249)
         run: |
           set -e
           g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/sortie249_tests.cpp -o /tmp/sortie249_tests -lz
           /tmp/sortie249_tests
-      - name: Run sortie249 static contracts (round-249)
-        run: |
-          set +e
-          python3 tools/check-sortie249.py >/tmp/sortie249.log 2>&1
-          code=$?
-          cat /tmp/sortie249.log
-          if [ $code -ne 0 ]; then
-            echo "::error file=tools/check-sortie249.py,title=sortie249 falló::$(tail -c 1500 /tmp/sortie249.log | tr '\n' ' ' | tr '%' '_')"
-            exit $code
-          fi
-      # Ronda-250: el asalto vive en el warp — sortieTick por-frame desde el
-      # controlador (auto-arma en el .55, alarma/morph por reloj nativo, el
-      # trayecto se congela mientras el asalto viva), teclado 1/2/3 (contacto/
-      # abordaje/liquidar), mini-panel ASALTO AC-01 solo lectura en GL, y
-      # syncPaidLegBack pre-decode en settleLegInto/beginBoardingInto.
       - name: Run sortie250 CPU contracts (round-250)
         run: |
           set -e
           g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/sortie250_tests.cpp -o /tmp/sortie250_tests -lz
           /tmp/sortie250_tests
-      - name: Run sortie250 static contracts (round-250)
-        run: |
-          set +e
-          python3 tools/check-sortie250.py >/tmp/sortie250.log 2>&1
-          code=$?
-          cat /tmp/sortie250.log
-          if [ $code -ne 0 ]; then
-            echo "::error file=tools/check-sortie250.py,title=sortie250 falló::$(tail -c 1500 /tmp/sortie250.log | tr '\n' ' ' | tr '%' '_')"
-            exit $code
-          fi
-      # Ronda-251: audio del asalto/abordaje — port verbatim de
-      # encounter_score.js (sortieSounds/boardingBeat): los bordes del
-      # encuentro se platean en Result::sortieCues desde el controlador y
-      # JourneyAudio los reproduce bajo el gate audible. 9 de los 25 cues
-      # heredados cableados (acRay/acSeeker/acIncoming/reactorBurst/acImpact/
-      # boardApproach/boardClamp/boardTransfer/manifestSeal); 10 restantes tras la ronda-256.
       - name: Run sortie251 CPU contracts (round-251)
         run: |
           set -e
           g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/sortie251_tests.cpp -o /tmp/sortie251_tests -lz
           /tmp/sortie251_tests
-      - name: Run sortie251 static contracts (round-251)
-        run: |
-          set +e
-          python3 tools/check-sortie251.py >/tmp/sortie251.log 2>&1
-          code=$?
-          cat /tmp/sortie251.log
-          if [ $code -ne 0 ]; then
-            echo "::error file=tools/check-sortie251.py,title=sortie251 falló::$(tail -c 1500 /tmp/sortie251.log | tr '\n' ' ' | tr '%' '_')"
-            exit $code
-          fi
-      # Ronda-256: suite morph del asalto AC-01 cableada en el trayecto
-      # pagado — morphSeal (.85/0) en la arista alert→morph; morphWings/
-      # morphDrum/morphRail/morphLock (.25/.50/.75/.885 verbatim) en las
-      # fracciones del reloj morph del leg (.9 s); morphFold (.76/0) en
-      # SettleLeg Applied. Quedan 10 de los 146 cues pendientes.
       - name: Run morph256 CPU contracts (round-256)
         run: |
           set -e
           g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/morph256_tests.cpp -o /tmp/morph256_tests -lz
           /tmp/morph256_tests
-      - name: Run morph256 static contracts (round-256)
-        run: |
-          set +e
-          python3 tools/check-morph256.py >/tmp/morph256.log 2>&1
-          code=$?
-          cat /tmp/morph256.log
-          if [ $code -ne 0 ]; then
-            echo "::error file=tools/check-morph256.py,title=morph256 falló::$(tail -c 1500 /tmp/morph256.log | tr '\n' ' ' | tr '%' '_')"
-            exit $code
-          fi
-      # Ronda-257: COMBAT orbital (combat.mid; 150 BPM, 25,60 s, loop, gain
-      # 1.25 — soundscape.js verbatim) cableado al asalto AC-01 del trayecto
-      # pagado: con legAir() vivo el slot 181 reproduce kCombat; al liquidarse
-      # cede a la selección por bioma/stop .1. Quedan 10 de los 146 cues.
       - name: Run combat257 CPU contracts (round-257)
         run: |
           set -e
           g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/combat257_tests.cpp -o /tmp/combat257_tests -lz
           /tmp/combat257_tests
-      - name: Run combat257 static contracts (round-257)
-        run: |
-          set +e
-          python3 tools/check-combat257.py >/tmp/combat257.log 2>&1
-          code=$?
-          cat /tmp/combat257.log
-          if [ $code -ne 0 ]; then
-            echo "::error file=tools/check-combat257.py,title=combat257 falló::$(tail -c 1500 /tmp/combat257.log | tr '\n' ' ' | tr '%' '_')"
-            exit $code
-          fi
-      # Ronda-258: las suites CPU 217–257 que el árbol YA possee pero CI nunca
-      # ejecutaba (riesgo de regresión silenciosa sobre el contenido publicado
-      # en v0.246.0). Todas verificadas localmente (JOURNEY79_CPU_PASS 982;
-      # inventory253 30; save 49; exchange 68; intro_music 14; reentry243;
-      # travel221/223/229, flames222, app_solar225, sail226/228, panorama227/
-      # 230/231/232). Excluidas con razón: suit217/flight218/terrain219
-      # (reference-*.hpp ausentes desde la poda del árbol, no compilan) y el
-      # corpus legado ≤216 (fixtures ausentes: assets/world.bin,
-      # reference/generation/manifest.txt, *-golden.txt — ronda-254).
       - name: Run journey79 CPU contracts (round-79, prep station faults)
         run: |
           set -e
@@ -486,25 +623,6 @@ jobs:
           set -e
           g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/intro_music_254_tests.cpp -o /tmp/intro_music_254_tests -lz
           /tmp/intro_music_254_tests
-      - name: Run CI258 static contracts (round-258)
-        run: |
-          set +e
-          python3 tools/check-ci258.py >/tmp/ci258.log 2>&1
-          code=$?
-          cat /tmp/ci258.log
-          if [ $code -ne 0 ]; then
-            echo "::error file=tools/check-ci258.py,title=ci258 falló::$(tail -c 1500 /tmp/ci258.log | tr '\n' ' ' | tr '%' '_')"
-            exit $code
-          fi
-      # Ronda-259: barrido CPU legado — las 56 suites que esta ronda verificó
-      # EN VERDE EN LOCAL (build -O2 round-259 / -O1 round-260 + exit 0, cwd=raíz) y que CI nunca ejecutaba.
-      # ronda-260: cablea 9 suites más (catalog_selection, journey81, meadow_surface,
-      # ship_access_save, sky131, station75, station77, surface_state102, terrain122);
-      # handoff72/owner_staging109_regression excluidas (CI 30s×2; locales EXIT 0).
-      # ronda-261: cablea save_order261_tests (paridad «Continuar» ORDER2 vs oráculo 1.8.2; PASS local -O1/-O2, 1500 vectores).
-      # ronda-262: cablea edition262_tests (ediciones en guardados vs oráculo 1.8.2 edition.js/save_file.js; PASS local -O1/-O2, 6150 vectores).
-      # Exclusiones documentadas en tools/run-cpu-sweep.py + rounds/000260-cpu-map.json + rounds/000261-continuar-order2.json + rounds/000262-edition-saves.json.
-      # ZLIB_INCLUDE: en CI, zlib del sistema.
       - name: Run legacy CPU sweep (round-259+261+262)
         env:
           SWEEP_JOBS: 4
@@ -513,49 +631,6 @@ jobs:
           set -e
           python3 tools/run-cpu-sweep.py --ci
       # Ronda-261: contratos estáticos de la paridad «Continuar» (oráculo 1.8.2, 1500 vectores).
-      - name: Run CI261 static contracts (round-261)
-        run: |
-          set +e
-          python3 tools/check-ci261.py >/tmp/ci261.log 2>&1
-          code=$?
-          cat /tmp/ci261.log
-          if [ $code -ne 0 ]; then
-            echo "::error file=tools/check-ci261.py,title=ci261 falló::$(tail -c 1500 /tmp/ci261.log | tr '\n' ' ' | tr '%' '_')"
-            exit $code
-          fi
-      # Ronda-262: contratos estáticos de las ediciones en guardados (oráculo 1.8.2 edition.js/save_file.js, 6150 vectores).
-      - name: Run CI262 static contracts (round-262)
-        run: |
-          set +e
-          python3 tools/check-ci262.py >/tmp/ci262.log 2>&1
-          code=$?
-          cat /tmp/ci262.log
-          if [ $code -ne 0 ]; then
-            echo "::error file=tools/check-ci262.py,title=ci262 falló::$(tail -c 1500 /tmp/ci262.log | tr '\n' ' ' | tr '%' '_')"
-            exit $code
-          fi
-      # Ronda-263: contratos estáticos de cues 1.8.2 con call-sites reales (beaconPing/jumpCharge/uiCancel/uiConfirm/uiTick).
-      - name: Run CI263 static contracts (round-263)
-        run: |
-          set +e
-          python3 tools/check-ci263.py >/tmp/ci263.log 2>&1
-          code=$?
-          cat /tmp/ci263.log
-          if [ $code -ne 0 ]; then
-            echo "::error file=tools/check-ci263.py,title=ci263 falló::$(tail -c 1500 /tmp/ci263.log | tr '\n' ' ' | tr '%' '_')"
-            exit $code
-          fi
-      # Ronda-264: contratos estáticos del analog mapping de uiOpen (CargoOpen/OrbitOpen/AtlasOpen; NO 1:1).
-      - name: Run CI264 static contracts (round-264)
-        run: |
-          set +e
-          python3 tools/check-ci264.py >/tmp/ci264.log 2>&1
-          code=$?
-          cat /tmp/ci264.log
-          if [ $code -ne 0 ]; then
-            echo "::error file=tools/check-ci264.py,title=ci264 falló::$(tail -c 1500 /tmp/ci264.log | tr '\n' ' ' | tr '%' '_')"
-            exit $code
-          fi
       - name: Run portal243_sdl_tests (round-243, portal título↔expedición)
         env:
           SDL_VIDEODRIVER: x11

@@ -25,7 +25,12 @@ rounds/000239-license-attribution.json.
 from pathlib import Path
 import hashlib,json,subprocess,sys
 R=Path(__file__).resolve().parents[1]
-MODE=sys.argv[1] if len(sys.argv)>1 else 'focused'
+# ronda-265: separación (control de ámbito) / (validación técnica) / (control de entrega).
+#   --scope   revisión de ámbito: git status vs allowlist de la ronda-240 (review-time, no bloquea CI).
+#   default   validación técnica: licencia/atribución/hashes; funciona con árbol modificado.
+ARGV=[a for a in sys.argv[1:] if a!='--scope']
+SCOPE='--scope' in sys.argv[1:]
+MODE=ARGV[0] if ARGV else 'focused'
 assert MODE in ('focused','native'),MODE
 sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 plan=json.loads((R/'rounds/000240-audio-181.json').read_text())
@@ -34,6 +39,8 @@ head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=R,text=True).strip()
 # HEAD debe descender de origin/main (la ronda parte del main publicado).
 if subprocess.run(['git','merge-base','--is-ancestor','origin/main','HEAD'],cwd=R).returncode!=0:
     assert False,f'HEAD {head} no desciende de origin/main'
+if not SCOPE:
+    print('nota: control de ámbito omitido (use --scope); validación técnica sobre árbol actual')
 dirty=set()
 # git status porcelain with -uall lists whole untracked directories (e.g. assets/audio/);
 # expand them to file leaves so every untracked asset is matched against the allowlist.
@@ -47,8 +54,10 @@ for ln in subprocess.check_output(['git','status','--porcelain','-uall'],cwd=R,t
  name=ln[3:]
  if ' -> ' in name: name=name.split(' -> ',1)[1]
  if name: dirty.update(expand_untracked(name))
-for name in dirty:
- assert name in allowed,f'cambio local no previsto: {name}'
+if SCOPE:
+ for name in dirty:
+  assert name in allowed,f'cambio local no previsto: {name}'
+ print('ok: control de ámbito (allowlist ronda-240) conforme:',sorted(dirty))
 LICENSE_SHA='72d0a85480443253624d1e4a9a8028f182c7ddafea907568a7d11a32516b1e65'
 CREDITS_SHA='6fc00de2290d0ee60ee089b26685537f1a6d9485bbc36b56a9d6a19e9fb5cade'
 def require(cond,msg):

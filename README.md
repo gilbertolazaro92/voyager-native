@@ -26,6 +26,18 @@ Port Linux en C++17, SDL2 y OpenGL 1.4. Sin navegador ni JavaScript al jugar. **
 - **F0, fortalezas, oleadas y asedio orbital: EXCLUIDOS por orden del usuario.** Sin selector ni cambio de renderer.
 - **Versión vigente: `0.246.0`** (bump en v0.246.0; v0.245.0 publicada el 2026-12-18 con el contenido de rondas 217–245, sin 252–254). Release/tag/merge sólo con orden expresa.
 
+## Proceso de rondas (ronda-265)
+
+El proceso de rondas está automatizado sin eliminar garantías: mismas verificaciones, menos pasos manuales. Todo vive en `tools/` y es auditable.
+
+- **Una batería local, un comando**: `python3 tools/check-all.py` ejecuta el registro explícito de verificaciones (27 entradas) con orden determinista, logs y duración por checker, estados PASS/FAIL/SKIP/BLOCKED y exit code ≠ 0 si falla cualquier obligatoria. `--static` = contratos rápidos (< 3 s, sin compilar); `--self-test` = auto-tests del orquestador (incluye fixtures negativos); funciona con el árbol modificado.
+- **Bootstrap**: `bash tools/setup-local-env.sh` — comprueba herramientas, reutiliza zlib del sistema o construye la fijada (madler/zlib v1.3.1, commit `51b7f2ab…`) en `.local/` (git-ignored), sin sudo y sin tocar el entorno global. SDL2/GL se verifican **sólo en CI** (Xvfb + Mesa), nunca en local.
+- **Inventario central de cues**: `tools/wired-cues.json` (146 entradas: camas 5 / efectos 120 / tonos 21; estados `wired`/`pending`; evidencia: ronda + call-site + manifiesto de origen) y `tools/check-wired.py` (dups/desconocidos/cobertura 146, pendientes sin call-site, coherencia con manifiestos 243/263/264, identidad). Sustituye las copias duplicadas de estado `WIRED_*` en los checkers heredados (todos ya importan de `wired_core.py`).
+- **CI en dos niveles**: `fast-contracts` (self-test + inventario central + manifiestos + 23 contratos incl. ci259/ci260 (ausentes de CI hasta la ronda-265), < 2 min) y `full-validation` (`needs: fast-contracts`: builds SDL/GL, todas las suites CPU obligatorias, barrido legado, Xvfb+Mesa). Push a `main` y tags `ronda-*` validan main; las actualizaciones de PR ejecutan la batería del PR; un push nuevo al mismo PR cancela la batería obsoleta (clave por número de PR); la validación de main nunca se cancela.
+- **Coherencia canónica**: `python3 tools/check-manifests.py` — build_identity ↔ README ↔ `reference/active-version.json` ↔ oráculo 1.8.2 ↔ inventario central (contradicciones = FALLO; nunca se auto-reescribe nada).
+- **Revisión de ámbito (pre-commit)**: `python3 tools/check-travel238.py focused --scope` y `... check-license239.py focused --scope` — allowlist histórica por ronda, consultiva, nunca bloquea CI.
+- Detalle completo: `INFORME-OPTIMIZACION-PROCESO-265.md`.
+
 ## Historial condensado
 
 El detalle por ronda está en `rounds/000NNN-*.json` (manifiesto máquina) y la narrativa en el historial Git. Por etapas:

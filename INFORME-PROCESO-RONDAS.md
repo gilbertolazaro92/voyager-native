@@ -333,3 +333,6 @@ README desde esqueleto validado, eliminando copias/errores de manifiesto y docst
 4. ¿Interesa además un informe por ronda en `rounds/` (formato METRICS, P2.1), o basta con el log
    del commit + CI?
 5. ¿El merge de PR #24 al pasar CI + tu validación en hardware es la orden de cierre, o todavía no?
+---
+
+**Actualización (ronda-265, 2026-12-21):** este informe describía el proceso tal como era hasta la ronda-264. A partir de la ronda-265 el proceso cambia según `INSTRUCCIONES-IA-OPTIMIZACION-PROCESO-VOYAGER.md`: `tools/check-all.py` como entrada única local, inventario central `tools/wired-cues.json` + `check-wired.py` (los checkers heredados ya importan de `wired_core.py`, sin perder cobertura), CI en dos niveles (`fast-contracts` → `full-validation`), `setup-local-env.sh` y `check-manifests.py`. Detalle completo y evidencia en `INFORME-OPTIMIZACION-PROCESO-265.md`.
