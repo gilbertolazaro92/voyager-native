@@ -50,6 +50,8 @@ require('editionLocked' in repo, 'save_repository marca editionLocked')
 
 surf = read('src/surface_state.hpp')
 require('bornEdition' in surf, 'surface_state StateData roundtrip de bornEdition')
+require('m.bornEdition=bornEdition;return m;' in surf,
+        'surface_state capture() devuelve m (regression: 62982b6 perdió el `return m;` → UB/SEGV en travel223 y CI rojo)')
 
 script = read('tools/run-cpu-sweep.py')
 require("'edition262_tests'" in script, 'edition262_tests cableada en el barrido CPU')

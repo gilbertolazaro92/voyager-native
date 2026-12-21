@@ -102,7 +102,7 @@ public:
   m.rooms=rooms;m.ruins=ruins;m.geodes=geodes;m.probes=probeField;m.meadow=meadowWatch;m.iolite=ioliteVeins;m.heat=heatVeins;m.water=surfaceWater;m.lava=surfaceLava;
   m.inLava=thermalContact.in;m.scorch=thermalMarks;m.combat=encounter;m.returns=std::make_pair(rescue,vital);m.surfaceShipX=surfaceShipX;
   auto a=access;a.y=ship::floor(world,a.x);m.access=ship::AccessState::capture(a,player);
-  m.timestamp=timestamp;m.clock=clock;m.played=played;m.cameraX=cameraX;m.cameraY=cameraY;if(!bornEdition.empty())m.bornEdition=bornEdition;
+  m.timestamp=timestamp;m.clock=clock;m.played=played;m.cameraX=cameraX;m.cameraY=cameraY;if(!bornEdition.empty())m.bornEdition=bornEdition;return m;
  }
  std::string save(bool relief,uint64_t timestamp)const{
   auto m=capture(relief,timestamp);int counts[5]{};for(int i=0;i<5;++i)counts[i]=inventory.count(bagItemIds[i]);
