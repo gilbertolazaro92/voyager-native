@@ -1,0 +1,37 @@
+{
+  "id": 269,
+  "round": "ronda-269",
+  "title": "Generador de esqueletos de ronda: tools/new-round.py (P1, spec §7.3; orden del usuario «implementarlo ya»)",
+  "date": "2026-12-21",
+  "branch": "arena/901cef20-voyager-native",
+  "order": "Orden del usuario 2026-12-21 (tras revisión de cierre): ronda-267 (ci259 repair) → Fase B(2) ecology/flora (ronda-268) → P1 tools/new-round.py «implementarlo ya» → Fase C (gráficos) APLAZADA. P2 METRICS.jsonl NO aprobado. Sin asedio/fortaleza/F0/oleadas. Sin bump (0.246.0 / VY_BASE_VERSION 1.8.2); merge/tag/release sólo con orden expresa; un push por entrega.",
+  "scope": [
+    "Implementar tools/new-round.py según la spec archivada docs/instrucciones-ia-optimizacion-proceso-voyager.md §7.3 (P1): «un generador (por ejemplo tools/new-round.py) que prepare el esqueleto del manifiesto, checker específico si realmente sigue siendo necesario y entrada documental».",
+    "El generador NO inventa evidencia: los esqueletos marcan cada campo con «PENDIENTE_EVIDENCIA», nunca publican PASS no observado, y el esqueleto de checker FALLA ADREDE hasta que la ronda lo complete con datos verificados.",
+    "Excepciones explícitas por ronda: --allow-dirty / --allow-not-arena / --allow-gap (la sobrescritura de destinos y el id ya usado NO admiten excepción); --force sobrescribe destinos existentes; --dry-run nunca escribe.",
+    "src/ INTACTO (herramienta de proceso; cero cambios de juego). Sin asedio/fortaleza/F0/oleadas. Sin bump/tag/release."
+  ],
+  "changed": "(1) tools/new-round.py — NUEVO: generador del esqueleto de ronda con puertas de seguridad (árbol sucio, rama, id ≤ máx, hueco de ids ⇒ negativa salvo excepción explícita; id repetido JAMÁS exento) y las excepciones nombradas. Comandos: --self-test (árbol TEMPORAL: no toca el repo; 11 comprobaciones), --dry-run (imprime, cero escrituras), generación con --checker (esqueleto tools/check-ci<id>.py que FALLA ADREDE con secciones PENDIENTE_EVIDENCIA auto-documentadas), impresión de la entrada documental sugerida para README (NUNCA edita README — edición humana, spec §7.1). (2) tools/check-ci269.py — NUEVO: contratos de esta entrega (self-test verde real; dry-run byte-inalterable sobre tools/ y rounds/; manifiesto 269; README 269; 4 pendientes; identidad). (3) tools/check-all.py — registro gana ci269 (31 entradas). (4) .github/workflows/sdl-tests.yml — paso CI269 en fast-contracts (tras CI268). (5) Convivencia: check-ci258/259/260/261/262/263/264/266/267/268/check-manifests (contador 238–269). (6) README.md — ronda-269 documentada (Estado actual + Historial), contador 238–269, 27 contratos, 238–269 en estructura. (7) reference/active-version.json — current_priority reescrito. (8) rounds/000269-new-round-p1.json — este manifiesto. src/ INTACTO; spec VERBATIM intacta; docs/ intacto (sólo se referencia como fuente).",
+  "not_tested": "SDL/GL: no aplican (herramienta Python de proceso; cero C++ de juego). El generador se probó contra un ÁRBOL TEMPORAL sintético (self-test) y contra el árbol real en --dry-run (byte-idéntico antes/después); la generación real en el repo NO se ejecutó para dejar el esqueleto 269 pendiente-de-evidencia (es el contrato del propio generador: sus artefactos copiados solo valen como plantilla). CI es el árbitro final (fast-contracts ejecuta check-ci269 vía paso CI269).",
+  "risks": "El esqueleto de checker generado por defecto FALLA adrede: sesiones futuras que lo copien sin completarlo tendrán CI rojo por diseño (mejor que verde vacío). El campo `date` se fija a la fecha de generación (es responsable de la plantilla). `git status --porcelain` cuenta deletions no stageadas como sucio (correcto). --allow-* documentadas como excepciones; cualquier relajación futura de las puertas debe pasar por esta misma disciplina de nombres explícitos. Ningún código de juego cambió.",
+  "tests": "python3 tools/new-round.py --self-test ⇒ NEW-ROUND_SELFTEST_PASS 11/11 (generación con --checker; manifiesto coherente; marca PENDIENTE_EVIDENCIA; sin resultados inventados; esqueleto de checker exit 1 con secciones PENDIENTE; sobrescritura rechazada; id repetido rechazado; hueco rechazado; dry-run byte-idéntico). python3 tools/new-round.py 269 --title … --slug new-round-p1 --dry-run ⇒ imprime plan, árbol byte-idéntico (sha256 verificado). python3 tools/check-ci269.py ⇒ CI269_STATIC_PASS. python3 tools/check-all.py --static ⇒ 28/28 · batería completa ⇒ 29/29 (esta entrega). Sin ejecutar: SDL/GL (N/A), la generación real en el repo (contradice el contrato del generador).",
+  "checker": "tools/check-ci269.py (CI269_STATIC_PASS). Convivencia: check-ci258..268 (allow-list 238–269), check-manifests (238–269), run-cpu-sweep.py intacto (69 suites).",
+  "pending_heredados": [
+    "chartStamp", "drillTick", "hazardBurn", "mineOre"
+  ],
+  "identidad": {
+    "vy_port_version": "0.246.0",
+    "vy_base_version": "1.8.2",
+    "fuente": "src/build_identity.hpp (intacto)"
+  },
+  "results": {
+    "self_test": "NEW-ROUND_SELFTEST_PASS 11/11 (árbol temporal; el repo no se toca)",
+    "dry_run_repo": "exit 0; árboles tools/ y rounds/ byte-idénticos antes/después (sha256 8dc0605e…)",
+    "check_ci269": "CI269_STATIC_PASS",
+    "static_battery": "PASS 28 (esta ronda)",
+    "full_battery": "PASS 29 (esta ronda)",
+    "no_claims_invented": "los esqueletos sólo contienen PENDIENTE_EVIDENCIA; exceptúan: fecha (fecha real de generación), rama (git real), identidad leída de src/build_identity.hpp (real) y máx. id existente (real)"
+  },
+  "next": "P1 completado. Fase B restantes (mining/cultivation) a orden expresa. Fase C APLAZADA (método «exactamente igual» sin decidir; no tocarlo sin instrucción). METRICS.jsonl NO aprobado. NO autoriza tag/release/merge.",
+  "changes": "Release/tag/merge NO en esta ronda (0.246.0 intacto). Merge queda a orden expresa del usuario; esta entrega se fusiona bajo la orden vigente «mergea todo como estimes conveniente» (2026-12-21) tras observar ambos jobs verdes del PR."
+}
