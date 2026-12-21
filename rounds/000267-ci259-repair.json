@@ -1,0 +1,39 @@
+{
+  "id": 267,
+  "round": "ronda-267",
+  "title": "Reparación de auditoría: slice vacuo de tools/check-ci259.py (CIs que pasaban en vacío) reparado y divulgado en INFORME-OPTIMIZACION-PROCESO-265.md",
+  "date": "2026-12-21",
+  "branch": "arena/901cef20-voyager-native",
+  "order": "Orden del usuario 2026-12-21 (tras revisión ronda-266): opción «Reparar checker + divulgar en el informe» (con renombrar el step del workflow). Micro-ronda de auditoría. Sin cambios de juego; sin bump (0.246.0 / 1.8.2); merge/tag/release sólo con orden expresa; un push por entrega.",
+  "defect": {
+    "description": "tools/check-ci259.py localizó el «Bloque ronda-259 del workflow» con wf.find('# Ronda-259') == -1 (el workflow NO contiene ese literal; su comentario era «# ronda-259», en minúscula). El slice wf[start:end] quedaba en '' y los seis require(bad not in '') — F0, fortress, siege, oleadas, asedio, fortaleza — eran TAUTOLÓGICOS: pasaron sin verificar nada desde la ronda-259 inclusive, en todo el historial de CI259_STATIC_PASS, incluidas entregas fusionadas. El defecto no era detectable desde CI: el PASS afirmaba haber revisado un bloque inexistente. La detección vino de la revisión post-266, no de CI.",
+    "root_cause": "find() == -1 ⇒ slicing silenciosamente vacío ⇒ require() sobre texto vacío siempre true. Patrón prohibido en auditoría: toda localización debe autolocalizarse y fallar duro si no aparece.",
+    "first_seen": "ronda-259 (creación del checker); fusionado a main vía PR #24/#25",
+    "discovered": "2026-12-21, revisión del informe 265 y check-ci259 durante la entrega ronda-266"
+  },
+  "fix": {
+    "method": "ancla autolocalizada sobre el marcador estable «Run legacy CPU sweep» (prefijo común preservado por el renombrado del paso) + ancla fin localizada «Run portal243_sdl_tests» + guardas duras: ancla inicio ausente ⇒ FALLO; ancla fin ausente ⇒ FALLO; inicio ≥ fin ⇒ FALLO; slice vacío o sin «run-cpu-sweep.py» ⇒ FALLO. El slice cubre EXACTAMENTE el paso del barrido (no comentarios), que es lo auditable.",
+    "workflow_rename": "- name: Run legacy CPU sweep (round-259+261+262) → «Run legacy CPU sweep (68 suites, rondas 259-266)» (prefijo estable intacto)",
+    "negative_control": "ancla rota en una copia ⇒ CI259_STATIC_FAIL×5 (paso ausente, orden inverso, ancla ausente, precede-fin, slice vacío); repo real restaurado ⇒ CI259_STATIC_PASS. La EXCLUSIÓN DE ASEDIO del barrido vuelve a ser verificable por CI.",
+    "disclosure": "INFORME-OPTIMIZACION-PROCESO-265.md §7 ítem 10 y §8 segunda nota, fechadas «(Añadido en ronda-267, 2026-12-21)» — divulgación honesta del defecto y de su remedio; las secciones históricas no se reescriben"
+  },
+  "scope_out": [
+    "fortalezas/asedio/F0/oleadas: EXCLUIDAS (orden del usuario; puerta de paridad 1×1 en vigor)",
+    "los demás slices de auditoría potencialmente vacuos en el árbol: NO auditados byte a byte en esta micro-ronda (se recomienda una pasada única en una ronda futura; check-ci266 nació libre del patrón)",
+    "cambios de juego / simulación / UI / audio / guardado: ninguno",
+    "bump de versión / tag / release / merge: NO (merge requiere orden expresa del usuario)"
+  ],
+  "changed": "(1) tools/check-ci259.py — slice vacuo reparado + docstring actualizado + mensaje final actualizado (ancla ronda-267, pending 4). (2) .github/workflows/sdl-tests.yml — paso renombrado a «Run legacy CPU sweep (68 suites, rondas 259-266)»; paso CI267 añadido en fast-contracts (28 steps). (3) tools/check-ci267.py — NUEVO recibo de la reparación. (4) tools/check-all.py — registro gana ci267 (29 entradas). (5) tools/check-ci258..264/check-ci266.py — allow-list de contador extendida a 238–267. (6) tools/check-manifests.py — contador vigente 238–267. (7) README.md — bullet ronda-267 (Estado actual + Historial), contador 238–267, 25 contratos. (8) INFORME-OPTIMIZACION-PROCESO-265.md — divulgación del defecto (§7 ítem 10 + §8 nota). (9) rounds/000267-ci259-repair.json — este manifiesto. (10) reference/active-version.json — current_priority reescrito.",
+  "not_tested": "SDL/GL: no aplican (micro-ronda de contratos estáticos; cero código de juego). La reparación queda demostrada en local (control negativo + repo real); CI la ejercitará en el workflow fast-contracts vía los pasos CI259/CI267.",
+  "risks": "Renombrar el paso del workflow invalida referencias a '(round-259+261+262)' que pudieran existir en docs externas (grep: ninguna en el árbol; el prefijo estable mantiene válidos los enlaces internos). Los allow-lists de contador en 8 checkers heredados se extendieron mecánicamente (verificado verde). El informe histórico NO se reescribe: la divulgación viaja en dos bloques fechados.",
+  "tests": "check-ci259.py: CI259_STATIC_PASS (repo) y CI259_STATIC_FAIL×5 (ancla rota — control negativo). check-ci267.py: CI267_STATIC_PASS. check-all --static 26/26 · --self-test SELFTEST_PASS · batería completa (esta entrega) 27/27. Integrity/licencia: intactas.",
+  "next": "Fase B(2): oráculo ecology vs JS 1.8.2 (reservas atómicas chop/collect/floraPlan/undermine de la ronda-253) — aprobada por el usuario (2026-12-21). P1 tools/new-round.py — aprobada («implementarlo ya»). Fase C (gráficos) APLAZADA sin método. METRICS.jsonl NO aprobado. NO autoriza tag/release.",
+  "changes": "Release/tag/merge NO en esta ronda (0.246.0 intacto). Merge queda a orden expresa del usuario; esta entrega se fusiona bajo la orden vigente «mergea todo como estimes conveniente» (2026-12-21) tras observar ambos jobs verdes del PR.",
+  "checker": "tools/check-ci267.py (CI267_STATIC_PASS) + tools/check-ci259.py reparado (CI259_STATIC_PASS). Convivencia: check-ci258..266 (allow-list 238–267), check-manifests, run-cpu-sweep.py intacto (68 suites, sin re-cablear).",
+  "results": {
+    "local_ci259_real": "CI259_STATIC_PASS",
+    "local_ci259_negative": "CI259_STATIC_FAIL 5",
+    "local_ci267": "CI267_STATIC_PASS",
+    "local_static_all": "PASS 26"
+  }
+}

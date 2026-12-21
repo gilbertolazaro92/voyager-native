@@ -2,8 +2,8 @@
 """259: contratos estáticos de la ronda-259 (barrido CPU legado a CI).
 
 Comprueba, sin ejecutar el juego ni SDL/GL:
-  * .github/workflows/sdl-tests.yml contiene el paso «legacy CPU sweep (round-259+261+262)»
-    que ejecuta tools/run-cpu-sweep.py --ci (con SWEEP_JOBS);
+  * .github/workflows/sdl-tests.yml contiene el paso «legacy CPU sweep (68 suites, rondas 259-266)»
+    que ejecuta tools/run-cpu-sweep.py --ci (con SWEEP_JOBS); (ronda-267: slice vacuo reparado — ancla autolocalizada)
   * tools/run-cpu-sweep.py existe, compila las 56+9 suites y las 65 fuentes existen
   * (ronda-260 admitió 9 suites más a SUITES: ver tools/check-ci260.py)
     y cada una conserva un marcador de salida verificado localmente (RUN);
@@ -41,7 +41,7 @@ suite_block = m_list.group(1) if m_list else ''
 SUITES = re.findall(r"'([a-z0-9_]+)'", suite_block)
 
 # --- El paso nuevo está presente, en el orden correcto y con SWEEP_JOBS ---
-require('- name: Run legacy CPU sweep (round-259' in wf, 'paso «legacy CPU sweep» presente en CI')
+require('- name: Run legacy CPU sweep ' in wf, 'paso «legacy CPU sweep» presente en CI (prefijo estable)')
 require('python3 tools/run-cpu-sweep.py --ci' in wf, 'paso ejecuta tools/run-cpu-sweep.py --ci')
 require('SWEEP_JOBS' in wf, 'paso fija SWEEP_JOBS (paralelismo de compilación)')
 print(f'    paso legacy CPU sweep listo (SWEEP_JOBS declarado)')
@@ -113,18 +113,26 @@ require('m.tx = -1;' in act or 'm.tx=-1;' in act, 'action_sound.hpp conserva el 
 # --- README ---
 readme = read('README.md')
 require('ronda-259' in readme, 'README documenta la ronda-259')
-require(any(c in readme for c in ('238–260', '238–261', '238–262', '238–263', '238–264', '238–265', '238–266')), 'README pasa el contador a 238–260/266')
+require(any(c in readme for c in ('238–260', '238–261', '238–262', '238–263', '238–264', '238–265', '238–266', '238–267')), 'README pasa el contador a 238–260/266')
 
 # --- Manifiesto ---
 plan = json.loads(read('rounds/000259-cpu-sweep-coverage.json'))
 require(str(plan.get('id')) == '259', 'rounds/000259-cpu-sweep-coverage.json declara id=259')
 
-# --- Bloque ronda-259 del workflow sin asedio/fortaleza/F0/oleadas ---
-start = wf.find('# Ronda-259')
+# --- Bloque «legacy CPU sweep» del workflow sin asedio/fortaleza/F0/oleadas ---
+# ronda-267: reparación del slice vacuo. El `find('# Ronda-259')` original devolvía -1
+# (el comentario no existe) y el slice quedaba en '' haciendo TAUTOLÓGICOS estos require.
+# Ahora: el ancla debe localizarse; si falta, FALLO explícito — nunca una taza vacía.
+start = wf.find('Run legacy CPU sweep')
 end = wf.find('Run portal243_sdl_tests')
-block = wf[start:end] if start != -1 and end != -1 else ''
+require(start != -1, 'ancla «Run legacy CPU sweep» localizada en el workflow (ronda-267)')
+require(end != -1, 'ancla fin «Run portal243_sdl_tests» localizada en el workflow (ronda-267)')
+require(start != -1 and end != -1 and start < end, 'el ancla de inicio precede a la de fin (ronda-267)')
+block = wf[start:end] if (start != -1 and end != -1 and start < end) else ''
+require(len(block) > 0 and 'run-cpu-sweep.py' in block,
+        'el slice localizado contiene el paso del barrido (no vacío, ronda-267)')
 for bad in ['F0', 'fortress', 'siege', 'oleadas', 'asedio', 'fortaleza']:
-    require(bad not in block, f'bloque ronda-259 del workflow sin «{bad}»')
+    require(bad not in block, f'bloque legacy CPU sweep del workflow sin «{bad}»')
 require('fortress' not in script and 'asedio' not in script, 'script sin rastro de asedio')
 
 # --- Los 10 cues pendientes heredados siguen SIN call-site en src ---
@@ -144,5 +152,5 @@ require('"1.8.2"' in identity, 'VY_BASE_VERSION sigue en 1.8.2')
 if fails:
     print('CI259_STATIC_FAIL ' + str(len(fails)))
     sys.exit(1)
-print('CI259_STATIC_PASS contracts verified (legacy CPU sweep cableado; exclusiones documentadas; 5 pendientes (263); sin asedio)')
+print('CI259_STATIC_PASS contracts verified (legacy CPU sweep cableado; ancla autolocalizada ronda-267; exclusiones documentadas; 4 pendientes (264); sin asedio)')
 sys.exit(0)
