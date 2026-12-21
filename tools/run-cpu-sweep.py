@@ -55,6 +55,8 @@ SUITES = [
     'save_order261_tests',
     # ronda-262: edición de guardados (edition.js) — kernel + camino web + .vyn real
     'edition262_tests',
+    # ronda-266: inventario vs oráculo inventory.js 1.8.2 (canAddAll/addAll compartidos, move/organize/remove/transfer)
+    'inventory266_tests',
 ]
 
 if sys.argv[1:] == ['list']:

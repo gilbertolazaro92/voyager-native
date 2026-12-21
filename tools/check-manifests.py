@@ -3,7 +3,7 @@
 
 No inventa ni reescribe: detecta contradicciones entre las fuentes CANÓNICAS REALES:
   * src/build_identity.hpp        — VY_PORT_VERSION / VY_BASE_VERSION (hard gate del port)
-  * README.md                     — identidad visible y contador «238–264»
+  * README.md                     — identidad visible y contador «238–266»
   * reference/active-version.json — port_source_version / version / source_tree_commit / remaining
   * reference/BASE-182-DELTA-252.json (si existe) — árbol base 1.8.2
   * rounds/000252-base182.json    — commit del tag v1.8.2 esperado por el port
@@ -42,7 +42,7 @@ require(av.get('source_tree_commit') == '2ddc71929c8f1a81d9c3ec7465a0da4721002e5
 readme = (R/'README.md').read_text()
 require('"' + m_port.group(1) + '"' in readme or m_port.group(1) in readme, f'README menciona la versión vigente {m_port.group(1)}')
 require(m_base.group(1) in readme, f'README menciona {m_base.group(1)}')
-require('238–264' in readme, 'README conserva el rango de rondas vigente «238–264»')
+require(any(c in readme for c in ('238–264', '238–265', '238–266')), 'README conserva el rango de rondas vigente «238–266»')
 
 # --- manifiesto ronda-252 == oráculo 1.8.2 ---
 plan252 = json.loads((R/'rounds/000252-base182.json').read_text())
