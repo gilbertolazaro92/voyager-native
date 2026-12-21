@@ -110,7 +110,7 @@ require('m.tx = -1;' in act or 'm.tx=-1;' in act, 'action_sound.hpp conserva el 
 # --- README ---
 readme = read('README.md')
 require('ronda-259' in readme, 'README documenta la ronda-259')
-require(any(c in readme for c in ('238–260', '238–261', '238–262')), 'README pasa el contador a 238–260/261 (ronda-261)')
+require(any(c in readme for c in ('238–260', '238–261', '238–262', '238–263')), 'README pasa el contador a 238–260/261 (ronda-261)')
 
 # --- Manifiesto ---
 plan = json.loads(read('rounds/000259-cpu-sweep-coverage.json'))
@@ -129,8 +129,9 @@ plan243 = json.loads(read('rounds/000243-audio-portal-181.json'))
 WIRED_251 = {'acRay','acSeeker','acIncoming','reactorBurst','acImpact',
              'boardApproach','boardClamp','boardTransfer','manifestSeal'}
 WIRED_256 = {'morphWings','morphDrum','morphRail','morphLock','morphSeal','morphFold'}
-pending = [p['id'] for p in plan243['pending'] if p['id'] not in WIRED_251 and p['id'] not in WIRED_256]
-require(len(pending) == 10, f'el pending heredado queda en 10 (tiene {len(pending)})')
+WIRED_263 = {'beaconPing','jumpCharge','uiCancel','uiConfirm','uiTick'}  # ronda-263: cableados con call-sites reales
+pending = [p['id'] for p in plan243['pending'] if p['id'] not in WIRED_251 and p['id'] not in WIRED_256 and p['id'] not in WIRED_263]
+require(len(pending) == 5, f'el pending heredado queda en 5 tras 263 (tiene {len(pending)})')
 import glob
 src_files = [Path(p) for p in glob.glob(str(R/'src'/'*.hpp')) + glob.glob(str(R/'src'/'*.cpp'))]
 allowed_names = {'recorded_data.hpp', 'audio241.hpp', 'foley_audio.hpp', 'journey_audio_data.hpp',
@@ -150,5 +151,5 @@ require('"1.8.2"' in identity, 'VY_BASE_VERSION sigue en 1.8.2')
 if fails:
     print('CI259_STATIC_FAIL ' + str(len(fails)))
     sys.exit(1)
-print('CI259_STATIC_PASS contracts verified (legacy CPU sweep cableado; exclusiones documentadas; 10 pendientes; sin asedio)')
+print('CI259_STATIC_PASS contracts verified (legacy CPU sweep cableado; exclusiones documentadas; 5 pendientes (263); sin asedio)')
 sys.exit(0)

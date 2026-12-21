@@ -12,7 +12,10 @@ public:
  struct Pointer {bool present=false,left=false,right=false;double x=0,y=0;int wheel=0;};
  struct Frame {Panel::Stamp stamp;double dt=0;Keys keys;Pointer mouse;pc::Snapshot pad;std::string text;};
  enum class Kind {Fenced,Rejected,Model,Interface,Failure};
- struct Outcome {Kind kind=Kind::Fenced;Controller::Result result;};
+ //252 Additive (audio): one-shot tag that the interstellar paid crossing was just
+ //committed and published. Never serialized; consumed by the host→audio bridge for
+ //the engageDrive jumpCharge cue. 1.8.2 jump_drive.js plays jumpCharge at confirm.
+ struct Outcome {Kind kind=Kind::Fenced;Controller::Result result;bool jumpCommit=false;};
 private:
  std::unique_ptr<Controller>controller_;std::string sourceDirectory202_;
  pc::Controls controls_;
@@ -69,7 +72,7 @@ private:
  Outcome perform(const Panel::Button&button,Controller::Fault fault){
   const auto generation=controller_->view().generation;
   try{
-   Controller::Result result;
+   Controller::Result result;bool jumpCommit=false;
    switch(button.kind){
     case Panel::Kind::NameChar:case Panel::Kind::NameSpace:case Panel::Kind::NameDelete:{
      auto v=controller_->view();if(!acceptsText())break;auto draft=nameDraft_?*nameDraft_:controller_->journey().surface().habitatName().value_or("");if(button.kind==Panel::Kind::NameDelete)draft=habitat167::erased(draft);else{auto ch=button.kind==Panel::Kind::NameSpace?std::string(" "):button.id;if(draft.size()+ch.size()<=256)draft+=ch;}nameDraft_=std::move(draft);break;
@@ -167,7 +170,7 @@ private:
       else if(result.code==Controller::Code::Applied&&command.action==Controller::Action::BuyCore)benchNotice_="NUCLEO EN MOCHILA / NO INSTALADO";
       else if(result.code==Controller::Code::Applied&&command.action==Controller::Action::ReactorRecharge)benchNotice_="RECARGA +"+std::to_string(result.amount);
      }
-     if((command.action==Controller::Action::RecoverySelect||command.action==Controller::Action::RecoveryCollect)&&(result.code==Controller::Code::Applied||result.code==Controller::Code::NoEffect)){returnBook_.close();panelFocus_=true;}if(command.action==Controller::Action::Jump&&result.published){atlas_.close();orbitMap_.close();panelFocus_=true;}if(button.action==Controller::Action::SystemsOpen&&result.code==Controller::Code::Applied)panelFocus_=true;break;
+     if((command.action==Controller::Action::RecoverySelect||command.action==Controller::Action::RecoveryCollect)&&(result.code==Controller::Code::Applied||result.code==Controller::Code::NoEffect)){returnBook_.close();panelFocus_=true;}if(command.action==Controller::Action::Jump&&result.published){atlas_.close();orbitMap_.close();panelFocus_=true;jumpCommit=true;}if(button.action==Controller::Action::SystemsOpen&&result.code==Controller::Code::Applied)panelFocus_=true;break;
     }
    }
    // Writes/recovery/boundaries already fenced BEFORE publication in079. Only
@@ -176,7 +179,7 @@ private:
    selected_=(button.kind==Panel::Kind::AskDiscard||button.kind==Panel::Kind::BodyPlan||button.kind==Panel::Kind::AtlasOpen||button.kind==Panel::Kind::AtlasCommand)?1:button.kind==Panel::Kind::CargoOpen?4:(cargoOpen_||JourneyBenchData::accepts(controller_->journey())||JourneyTradeLayout::accepts(controller_->journey().modal())||controller_->journey().modal()=="passcode"||controller_->journey().modal()=="name")?selected_:0; // cancel outside a persistent code selection
    if(button.kind==Panel::Kind::OrbitPrevious||button.kind==Panel::Kind::OrbitNext||button.kind==Panel::Kind::OrbitSelect)selected_=3;
    if(result.code==Controller::Code::Reloaded){benchNotice_.clear();benchReceipt_=false;benchRow_=0;benchSoil_=4;tradeRow_=0;if(JourneyTradeLayout::accepts(controller_->journey().modal()))selected_=4;exchangeOne_=false;library_.close();gear_.close();atlas_.close();orbitMap_.close();returnBook_.close();survey_.close();panelFocus_=false;}
-   sync();release();return {Kind::Interface,std::move(result)};
+   sync();release();Outcome out;out.kind=Kind::Interface;out.result=std::move(result);out.jumpCommit=jumpCommit;return out;
   }catch(const std::exception&e){
    if(controller_->view().generation==generation)controller_->releaseInput();
    sync();release();Outcome out;out.kind=Kind::Failure;out.result.code=Controller::Code::Refused;out.result.message=e.what();return out;

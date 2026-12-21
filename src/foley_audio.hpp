@@ -120,6 +120,9 @@ inline int recordedFamily(const std::string &id) {
       id == "pursuitServo" || id == "wall" || id == "shieldHit" || id == "shieldBreak" ||
       id == "suitHit" || id == "toolReady" || id == "robotBeam")
     return 6;
+  //252 beaconPing travels the 1.8.2 'field' bus (ice_beacon.js: tone ... "world",
+  //"field", "beaconPing"); the recorded clip is decoded, family 6 like toolReady.
+  if (id == "beaconPing") return 6;
   return 7; // interface/alerts (documented default for anything unmapped)
 }
 inline const std::vector<Sample> &bank() {

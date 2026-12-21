@@ -1,0 +1,65 @@
+{
+  "id": 263,
+  "round": "ronda-263",
+  "title": "Cues 1.8.2 con call-sites reales cableados al bus decodificado: beaconPing (swap oscilador→asset en beaconNew), jumpCharge (commit del Jump interestelar, tag aditivo), y los acks del diálogo de sobrescritura de guardado (uiTick/uiCancel/uiConfirm en el menú clásico)",
+  "date": "2026-12-21",
+  "branch": "arena/901cef20-voyager-native",
+  "order": "Orden del usuario (ronda-263): Fase A(3) del roadmap aprobado «wire the 10 pending cues» — alcance acotado por evidencia: SOLO cues con call-sites reales y análogo nativo verificable; fuera los que no existen en 1.8.2 ni tienen gemelo nativo. Sin fortaleza/asedio/F0/oleadas; sin bump; merge/tag/release sólo con orden expresa; un push por entrega.",
+  "oracle_provenance": {
+    "source": "tag público v1.8.2 vía codeload.github.com/gilbertolazaro92/voyager-xdc (byte-idéntico al zip Drive; árbol local /tmp/voyager-182/1.8.2, SOLO lectura)",
+    "zip_sha256": "bd54fade586613413014ee62143427f7cb5f2005c8e6ae490649bdcbdc2796a9",
+    "commit": "2ddc71929c8f1a81d9c3ec7465a0da4721002e5c",
+    "files_verified": 796,
+    "verification": "mismo método de verificación sha256 que las rondas 261/262 (796/796 vs reference/BASE-182-DELTA-252.json)",
+    "js_callsites_verified": {
+      "beaconPing": "ice_beacon.js:253 — tone(at==='bFit'?760:490, 0.1, 'triangle', 0.16, 'world', 'field', 'beaconPing'); alcanzable solo en bLift/bFit/bMast/bRead (nunca bDig)",
+      "jumpCharge": "jump_drive.js:127 — tone(180, 0.32, 'sine', 0.18, 'ui', 'ship', 'jumpCharge') en engageDrive (confirm del cruce interestelar pagado)",
+      "chartStamp": "jump_drive.js:174 (play 0.4, crew fresh edge) · scene_game.js:968 (play .36, primer landfall) · scene_game.js:1698 (play .40, interstellar newEdge) · scene_game.js:1701 (play .42, local new leg) — requiere ledger de piernas/course (ausente en nativo)",
+      "uiTick": "scene_game.js:1975 (520 square .10/.04, y/n nav diálogo sobrescritura) · headlamp.js:36 (lampara 650/405 triangle .11/.035) · scene_title.js:247 (banco 720/420 square .12)",
+      "uiCancel": "scene_game.js:2025 (300 square .2/.07, apertura diálogo sobrescritura) · scene_game.js:928 rama else (390 triangle .22/.15 world/field 'siteLit' inverso) · scene_game.js:960 (196 square .18 ship, aterrizaje denegado) · scene_title.js:253 (360 square .12 banco) · slots_ui.js eraseDialog yes (220 square .2/.08)",
+      "uiConfirm": "scene_game.js:726 (740 triangle .25/.09, guardar OK) · scene_game.js:928 rama siteLit (880 triangle .22/.15 world/field) · scene_game.js:1445 (660 triangle .18/.08, plantar) · supply_ui.js:267 (590 triangle .16/.09, nombre)",
+      "uiOpen": "scene_game.js:808 (620 square .18/.06, inventario) · scene_game.js:1545 (720 triangle .22/.09, mapa estelar)",
+      "drillTick": "0 matches en el src completo de 1.8.2 — hueco en el banco; no cableable sin inventar trigger",
+      "hazardBurn": "0 matches en el src completo de 1.8.2 — hueco en el banco; no cableable sin inventar trigger",
+      "mineOre": "definida en foley_bank.js, nunca despachada (mineralCue(q) no la emite) — hueco"
+    }
+  },
+  "method": {
+    "wiring_rule": "El cue 1.8.2 con cue≠null DECODIFICA el asset (no suena el oscilador) — regla de core/audio.js tone(). Por tanto el portar sustituye el emisor oscilador por el asset YA DEL POR, vía foley::Mixer::play(), con los mismos puntos de decisión que el JS (acept if/skip, sin duplicados). Los amps nativos son la ganancia JS con bound(master·vol/0.28, 0..1.2) a master=1: beaconPing .571→.57; jumpCharge .643→.64; uiCancel .714→.71; uiConfirm .893→.89; uiTick .357→.36. El bus nativo reaprovecha recordedFamily: beaconPing→6 (field 'world'/'field' del JS; convención //241 del canal 6), jumpCharge→4 (jet, ya mapeado), ui*→7 (ui, default documentado).",
+    "beaconPing": "src/journey_audio.hpp — bloque beaconNew (Applied + generation match + beaconReceiver_.accept, camino ya cargado por el 1.8.1): el oscilador ground_.tone(hz,.1,...) se SUSTITUYE por ground_.play(\"beaconPing\",.57). La puerta hz≠0 (Online→760 / Follow|Lifted|Listening→490) es EXACTAMENTE la condición del JS (nunca bDig, nunca station): el asset suena exactamente en los mismos cuatro eventos que 1.8.2. beaconTones_/beaconHz_ intactos (telemetry interna, no serializada).",
+    "jumpCharge": "src/journey_scene.hpp — Outcome gana jumpCommit (aditivo, nunca serializado): se marca sólo en Panel::Kind::Game → command.action==Controller::Action::Jump && result.published (el commit del cruce interestelar PAGADO = análogo engageDrive). src/journey_audio.hpp sync() — one-shot nuevo jumpCommit && device_ && !closing && !mixer_.muted && !v.blocked → ground_.play(\"jumpCharge\",.64) (mismo shape que el one-shot returnLatch/toolSwitched; suena aunque el panel siga abierto, por ser EL momento del confirm; nuevo Stat jumpCharges, aditivo). full gate: no published ⇒ no cue (paridad con el return false del engageDrive).",
+    "slot_dialog_uiAcks": "src/frontend.hpp — el dialogo clasico de sobrescritura (Page::Confirm, confirmBox de startup_data overwriteTitle«¿SOBRESCRIBIR?» / askErase «¿BORRAR PARTIDA?»). askConfirmation(erase=false) al abrir → playMenu('uiCancel',.71) (JS: dialogo de guardar-en-ocupado abre con uiCancel 300); askConfirmation(erase=true) NO suena (JS: eraseDialog abre en silencio). move() en Page::Confirm && !deleting → playMenu('uiTick',.36) (JS: nav y/n con uiTick 520; el erase nav queda en silencio, como el JS). Activación en Confirm i==1: !deleting → writeManual(...,true) → uiConfirm .89 en exito (JS revolverSobreescribir→saveToSlot → uiConfirm 740; compartido con el save en ranura vacía, línea 846); deleting → uiCancel .71 tras saves.erase con exito (JS eraseDialog yes → uiCancel 220). playMenu() abre world solo en el ámbito del call-site (mismo patrón que los one-shots jourey_audio); el diálogo CANCELAR (i==0) NO suena (paridad JS). Excepción ⇒ página Pending sin cue (paridad: el save fallido no emite uiConfirm).",
+    "what_this_closes": "Wireados EN ESTA RONDA (5): beaconPing, jumpCharge, uiCancel, uiConfirm, uiTick. NO wireados (con razón, permanente hasta que el JS los tenga o aparezca su análogo): chartStamp (sin gemelo nativo: no existe ledger de piernas/course ni flag de landfall; PROHIBIDO inventarlo), drillTick, hazardBurn (0 call-sites en 1.8.2), mineOre (nunca despachada), uiOpen (sin análogo 1:1 verificable en esta ronda: los dos call-sites 1.8.2 (620 inventario / 720 mapa) no tienen gemelo nativo idéntico — el port abre inventario/mapa por otras puertas; se deja para una ronda propia con su analog mapping; NO se forzó).",
+    "remaining_unwired": [
+      {
+        "id": "chartStamp",
+        "reason": "sin gemelo nativo (ni course.space/localLeg ni flag de landfall/newEdge); wirear sería fabricar"
+      },
+      {
+        "id": "uiOpen",
+        "reason": "sin call-site nativo 1:1 verificado para los 2 momentos 1.8.2 (inventario 620, mapa 720); ronda propia con analog mapping"
+      },
+      {
+        "id": "drillTick",
+        "reason": "0 matches en el src de 1.8.2 — hueco; no hay trigger"
+      },
+      {
+        "id": "hazardBurn",
+        "reason": "0 matches en el src de 1.8.2 — hueco; no hay trigger"
+      },
+      {
+        "id": "mineOre",
+        "reason": "nunca despachada (mineralCue(q) es el único dispatcher, y no la emite) — hueco"
+      }
+    ],
+    "observations_not_wired": [
+      "scene_game.js:928 — tone('siteLit'?880:390, .15, 'triangle', .22, 'world', 'field', 'siteLit'?'uiConfirm':'uiCancel'): el análogo nativo ES el bloque seleneNew (Lit→880 + 1174 embellecido nativo / else→390), de los cues específicos de Selene (1.8.1 heritage), taggeado como cue de campo en 1.8.2. NO se tocó en esta ronda: requiere ronda propia con su analog mapping explícito (sustituir las parejas de osciladores por los assets uiConfirm/uiCancel y decidir el embellecido 1174 que el nativo añade y el JS no tiene).",
+      "headlamp.js:36 — headlamp toggle JS suena uiTick (650/405 triangle .035). El nativo suena 650/405 triangle .035 via lampCue/startup lampTone en JourneyAudio/I/O (espejo exacto de frecuencia/duración/amp .11). Renombrar a uiTick asset sería un swap fiel pero fuera del scope ordenado (diálogo + 1:1 verificables) — no se tocó.",
+      "Interior one-shots con tag ui en 1.8.2 (p.ej. switchOn banco 1.8.1→ 1.8.2 banco uiTick 720/420): los swapeos de banco quedan para la ronda del banco 1.8.2 (Introduccion/settings analog mapping)."
+    ]
+  },
+  "checks": "Estaticos: tools/check-ci263.py. Barrido CPU intacto (67 suites, edition262_tests checks=12789). SDL/GL compile-check + barrido en CI (únicos árbitros; no hay headers SDL locales).",
+  "next": "Fase A(3) cerrado con alcance acotado. Sigue Fase A/B según orden (sin fortaleza/asedio/F0/oleadas; puerta de paridad 1×1 inalterada; merge/tag/release sólo con orden expresa).",
+  "changes": "Release/tag/merge NO en esta ronda (0.246.0 intacto). Merge queda a orden expresa del usuario.",
+  "checker": "tools/check-ci263.py (CI263_STATIC_PASS). Convivencia: 258..262 con permiso de contador extendido a 238–263."
+}
