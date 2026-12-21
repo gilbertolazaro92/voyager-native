@@ -7,10 +7,10 @@ Comprueba, sin ejecutar el juego ni SDL/GL:
   * check-ci259 localiza su slice por el ancla estable «Run legacy CPU sweep»,
     exige el ancla fin «Run portal243_sdl_tests» y falla duro si el slice queda vacío;
   * .github/workflows/sdl-tests.yml renombró el paso a
-    «Run legacy CPU sweep (68 suites, rondas 259-266)» (sin el viejo «(round-259+261+262)»);
+    «Run legacy CPU sweep» (sin el viejo «(round-259+261+262)»);
   * INFORME-OPTIMIZACION-PROCESO-265.md divulga el defecto y la reparación
     (§7 ítem 10 y §8 nota, fechadas «ronda-267»);
-  * README documenta la ronda-267 y el contador 238–267;
+  * README documenta la ronda-267 y el contador 238–268 (allow-list 266–268);
   * los 4 pendientes heredados siguen SIN call-site en src; identidad 0.246.0 / 1.8.2.
 """
 import sys
@@ -39,8 +39,10 @@ require("ronda-267" in ci259 and "slice" in ci259, 'check-ci259 documenta la rep
 
 # --- El workflow renombró el paso (prefijo estable intacto) ---
 wf = read('.github/workflows/sdl-tests.yml')
-require('Run legacy CPU sweep (68 suites, rondas 259-266)' in wf,
-        'paso «legacy CPU sweep» renombrado a «68 suites, rondas 259-266»')
+require('Run legacy CPU sweep (' in wf,
+        'paso «legacy CPU sweep» presente en el workflow')
+require(' rondas 259-266' in wf or ' rondas 259-268' in wf,
+        'paso «legacy CPU sweep» con rondas 259-266/268 (dígitos evolutivos)')
 require('Run legacy CPU sweep (round-259+261+262)' not in wf, 'el nombre viejo del paso ya no aparece')
 i259 = wf.find('legacy CPU sweep')
 print(f'    paso localizado en byte {i259}')
@@ -54,7 +56,7 @@ require('ancla autolocalizada' in informe, 'el informe documenta la técnica (an
 # --- README y contador ---
 readme = read('README.md')
 require('ronda-267' in readme, 'README documenta la ronda-267')
-require(any(c in readme for c in ('238–266', '238–267')), 'README pasa el contador a 238–267')
+require(any(c in readme for c in ('238–266', '238–267', '238–268')), 'README pasa el contador a 238–267')
 
 # --- Pendientes, identidad e histórico intactos ---
 pending = WC.pending_inherited()

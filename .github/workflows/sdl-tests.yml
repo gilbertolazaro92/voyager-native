@@ -377,6 +377,17 @@ jobs:
             echo "::error file=tools/check-ci267.py,title=ci267 falló::$(tail -c 1500 /tmp/ci267.log | tr '\n' ' ' | tr '%' '_')"
             exit $code
           fi
+      # Ronda-268: contratos estáticos del oráculo ecology/flora (1.8.2) vs port.
+      - name: Run CI268 static contracts (round-268)
+        run: |
+          set +e
+          python3 tools/check-ci268.py >/tmp/ci268.log 2>&1
+          code=$?
+          cat /tmp/ci268.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-ci268.py,title=ci268 falló::$(tail -c 1500 /tmp/ci268.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
 
   full-validation:
     # Nivel completo: builds SDL/GL, todas las suites CPU obligatorias, el barrido legado,
@@ -646,7 +657,7 @@ jobs:
           set -e
           g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/intro_music_254_tests.cpp -o /tmp/intro_music_254_tests -lz
           /tmp/intro_music_254_tests
-      - name: Run legacy CPU sweep (68 suites, rondas 259-266)
+      - name: Run legacy CPU sweep (69 suites, rondas 259-268)
         env:
           SWEEP_JOBS: 4
           SWEEP_TIMEOUT: 180

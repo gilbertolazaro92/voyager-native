@@ -93,6 +93,8 @@ REGISTRY = [
      "obligatorio": True, "deps": [], "timeout": 300, "ci_only": False, "desc": "inventario vs oráculo 1.8.2 inventory.js (ronda-266)"},
     {"id": "ci267", "path": "tools/check-ci267.py", "args": [], "category": "estatico", "fast": True,
      "obligatorio": True, "deps": [], "timeout": 300, "ci_only": False, "desc": "reparación slice vacuo ci259 (ronda-267)"},
+    {"id": "ci268", "path": "tools/check-ci268.py", "args": [], "category": "estatico", "fast": True,
+     "obligatorio": True, "deps": [], "timeout": 300, "ci_only": False, "desc": "ecology/flora vs oráculo 1.8.2 (ronda-268)"},
     {"id": "wired", "path": "tools/check-wired.py", "args": [], "category": "integridad", "fast": True,
      "obligatorio": True, "deps": [], "timeout": 300, "ci_only": False,
      "desc": "inventario central de los 146 cues + coherencia manifiestos (ronda-265)"},
