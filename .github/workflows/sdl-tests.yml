@@ -309,6 +309,7 @@ jobs:
       # handoff72/owner_staging109_regression excluidas (CI 30s×2; locales EXIT 0).
       # ronda-261: cablea save_order261_tests (paridad «Continuar» ORDER2 vs oráculo 1.8.2; PASS local -O1/-O2, 1500 vectores).
       # ronda-262: cablea edition262_tests (ediciones en guardados vs oráculo 1.8.2 edition.js/save_file.js; PASS local -O1/-O2, 6150 vectores).
+      # ronda-266: cablea inventory266_tests (inventario vs oráculo 1.8.2 inventory.js; PASS local -O1/-O2, 2147 vectores).
       # Exclusiones documentadas en tools/run-cpu-sweep.py + rounds/000260-cpu-map.json + rounds/000261-continuar-order2.json + rounds/000262-edition-saves.json.
       # ZLIB_INCLUDE: en CI, zlib del sistema.
       - name: Run CI261 static contracts (round-261)
@@ -352,6 +353,17 @@ jobs:
           cat /tmp/ci264.log
           if [ $code -ne 0 ]; then
             echo "::error file=tools/check-ci264.py,title=ci264 falló::$(tail -c 1500 /tmp/ci264.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+      # Ronda-266: contratos estáticos del inventario vs oráculo inventory.js 1.8.2 (2147 vectores, canAddAll/addAll compartidos).
+      - name: Run CI266 static contracts (round-266)
+        run: |
+          set +e
+          python3 tools/check-ci266.py >/tmp/ci266.log 2>&1
+          code=$?
+          cat /tmp/ci266.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-ci266.py,title=ci266 falló::$(tail -c 1500 /tmp/ci266.log | tr '\n' ' ' | tr '%' '_')"
             exit $code
           fi
 
