@@ -24,11 +24,11 @@ def build(n):
     src = R/'tests'/f'{n}.cpp'
     out = f'/tmp/diag-{n}'
     try:
-        b = subprocess.run(['g++','-std=c++17','-O2','-ffp-contract=off','-I','src','-I','tests',
+        b = subprocess.run(['g++','-std=c++17','-O1','-ffp-contract=off','-I','src','-I','tests',
                             str(src),'-o',out,'-lz'], cwd=R,
-                           capture_output=True, text=True, timeout=600)
+                           capture_output=True, text=True, timeout=300)
     except subprocess.TimeoutExpired:
-        return (n, 'BUILD-TIMEOUT', None, 'g++ >600s')
+        return (n, 'BUILD-TIMEOUT', None, 'g++ -O1 >300s')
     if b.returncode != 0:
         err = b.stderr
         m = re.search(r'(error|fatal error|internal compiler)[^\n]{0,200}', err)
@@ -36,30 +36,34 @@ def build(n):
         return (n, 'BUILD-FAIL', None, ' '.join(reason.split()))
     return (n, 'BUILD-OK', out, '')
 
+def report(n, stat, tail):
+    print(f'{stat} {n} :: {tail}', flush=True)
+    if stat != 'PASS':
+        print(f'::error file=tests/{n}.cpp,title=cpu-corpus {n} [{stat}]::{tail[:900]}', flush=True)
+
 def run(t):
     n, stat, binary, breason = t
     if stat != 'BUILD-OK':
-        return (n, stat, breason)
+        return (n, stat, breason)  # ya reportado en el bucle post-builds
     try:
-        r = subprocess.run([binary], cwd=R, capture_output=True, text=True, timeout=60)
+        r = subprocess.run([binary], cwd=R, capture_output=True, text=True, timeout=30)
     except subprocess.TimeoutExpired:
-        return (n, 'RUN-TIMEOUT', 'timeout 60s')
+        report(n, 'RUN-TIMEOUT', 'timeout 30s'); return (n, 'RUN-TIMEOUT', 'timeout 30s')
     if r.returncode == 0:
         tail = (r.stdout.strip().splitlines() or [''])[-1][:110]
-        return (n, 'PASS', tail)
+        report(n, 'PASS', tail); return (n, 'PASS', tail)
     tail = ((r.stdout + r.stderr).strip().splitlines() or [''])[-1][:110]
-    return (n, f'RUN-{r.returncode}', tail)
+    report(n, f'RUN-{r.returncode}', tail); return (n, f'RUN-{r.returncode}', tail)
 
 with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
     builds = list(ex.map(build, candidates))
+for n, stat, _, breason in builds:
+    if stat != 'BUILD-OK':
+        report(n, stat, breason)
 print('builds terminadas', flush=True)
 with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
     results = list(ex.map(run, builds))
 print('runs terminados', flush=True)
-for n, stat, tail in results:
-    print(f'{stat} {n} :: {tail}', flush=True)
 fails = [(n, s) for n, s, _ in results if s != 'PASS']
-for n, s in fails:
-    print(f'::error file=tests/{n}.cpp,title=cpu-corpus {n} [{s}]::fallo diagnosticado por diagnose-cpu-corpus.py', flush=True)
 print(f'DIAG_DONE total={len(results)} pass={len(results)-len(fails)} fail={len(fails)}', flush=True)
 sys.exit(0)  # continue-on-error en CI; el censo viaja en las líneas y anotaciones
