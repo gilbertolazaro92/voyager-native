@@ -10,6 +10,7 @@
 // futuras (paridad con save_file.js: la web rechaza leerlas).
 #include "../src/save_repository.hpp"
 #include "../src/web_save.hpp"
+#include "../src/build_identity.hpp" // VY_BASE_VERSION (edición actual del port)
 #include "edition262_vectors.hpp"
 #include <filesystem>
 #include <fstream>
@@ -148,8 +149,10 @@ int main() {
     std::ifstream f(dir / "slot1.vyn", std::ios::binary);
     bytes.assign(std::istreambuf_iterator<char>(f), {});
   }
-  check(bytes.find("BASE 1.8.2\n") != std::string::npos, "El guardado estampa BASE 1.8.2");
-  check(bytes.find("CREATED 1.8.2\n") != std::string::npos, "El guardado estampa CREATED 1.8.2");
+  check(bytes.find(std::string("BASE ") + VY_BASE_VERSION + "\n") != std::string::npos,
+        "El guardado estampa BASE en la edición actual");
+  check(bytes.find(std::string("CREATED ") + VY_BASE_VERSION + "\n") != std::string::npos,
+        "El guardado estampa CREATED en la edición actual");
   // Reescritura conserva createdWith (nació 1.7.57 simulado vía .vyn manufacturado)
   SaveMeta born;
   born.timestamp = 1000; // ts histórico seguro
@@ -160,7 +163,7 @@ int main() {
   born.thumb.resize(53 * 30 * 3);
   for (size_t i = 0; i < born.thumb.size(); i++)
     born.thumb[i] = uint8_t(i % 251);
-  std::string bornOwn = serializePrototype(w, p, bag, &born); // sellos 1.8.2/1.8.2
+  std::string bornOwn = serializePrototype(w, p, bag, &born); // sellos de la edición actual
   std::string legacyOld = withEditions(bornOwn, std::string("1.7.57"), std::string("1.8.2"));
   writeFile(dir / "slot2.vyn", legacyOld);
   {
@@ -179,7 +182,8 @@ int main() {
     std::ifstream f(dir / "slot2.vyn", std::ios::binary);
     std::string after((std::istreambuf_iterator<char>(f)), {});
     check(after.find("CREATED 1.7.57\n") != std::string::npos, "createdWith sobrevive a la reescritura");
-    check(after.find("BASE 1.8.2\n") != std::string::npos, "writerEdition queda en la edición actual");
+    check(after.find(std::string("BASE ") + VY_BASE_VERSION + "\n") != std::string::npos,
+          "writerEdition queda en la edición actual");
   }
   // Guardado de una edición FUTURA: el .vyn manufacturado con sellos rotos debe
   // quedar inválido, no seleccionable, no cargable, no re-escribible ni exportable.

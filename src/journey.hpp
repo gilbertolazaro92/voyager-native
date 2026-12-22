@@ -4,6 +4,7 @@
 #include "jump_quote.hpp"
 #include "flight_fields.hpp"
 #include "journey_recovery_index.hpp"
+#include "workshop.hpp"
 
 namespace vy::expedition {
 class JourneyArchive;
@@ -15,6 +16,9 @@ class Journey {
  std::unique_ptr<YardTransit>transit_;
  std::unique_ptr<StationExpedition>station_;
  std::unique_ptr<ReturnFlight>return_;
+ //254 Dev banco: semilla transitoria del taller. NUNCA serializa; vive sólo
+ //hasta la primera síntesis de taller tras esta entrada.
+ std::optional<vy::workshop::DevSeed>devBenchSeed_;
  //118 Parked full Native environments are inert, stock-empty. Only flight_ (or
  // existing station/return resource owner) is spendable. Pending arrival is private.
  std::map<std::string,std::string>parked_;
@@ -68,6 +72,19 @@ public:
   if(!candidate->activateInitialSurface())throw std::runtime_error("Native no admite EVA inicial completa");
   return candidate;
  }
+ //254 Dev banco (entrada a la expedición; jamás en marcha): concesiones en
+ //memoria, sólo para lo que el propietario actual admite + la semilla para el
+ //primer taller. Lo estructurado fuera del propietario vive en esta semilla.
+ void devBenchGrant(const vy::workshop::DevSeed&seed){
+  if(transit_){
+   if(transit_->arrived()){transit_->yard().devGrant(seed);return;} // ya hay taller vivo: directo, sin semilla
+   devBenchSeed_=seed;return; // en vuelo hacia el taller: la síntesis lo necesita
+  }
+  if(flight_){flight_->devGrant(seed.ammo,seed.work.credits);devBenchSeed_=seed;return;}// semilla para el primer taller
+  if(station_){station_->devGrant(seed);return;} // taller abierto: directo, sin semilla
+  if(return_){return_->devGrant(seed);return;} // recibo del taller en memoria: directo
+ }
+ std::optional<vy::workshop::DevSeed>&devBenchSeed(){return devBenchSeed_;}
  Phase phase()const{
   if(bodyLeg_)return bodyLeg_->elapsed>=YardTransit::DURATION?Phase::Arrival:Phase::Transit;
   if(return_)return return_->outbound()?(return_->outboundArrived()?Phase::Arrival:Phase::Transit):Phase::Return;
@@ -205,7 +222,7 @@ public:
    auto next=prepareBody(destination);bodyLeg_.swap(next);issueTicket(destination);return;
   }
   flying();auto presence=flight_->orbit();auto system=presence?catalog::originSystem(presence->systemSeed,presence->stellar):catalog::System{};
-  if(system.yard&&destination==system.yard->id){auto next=YardTransit::depart(flight_,destination);transit_.swap(next);return;}
+  if(system.yard&&destination==system.yard->id){const auto*seed=devBenchSeed_?&*devBenchSeed_:nullptr;auto next=YardTransit::depart(flight_,destination,seed);transit_.swap(next);return;}// la semilla muere en acceptArrival (sintetizada ya)
   auto next=prepareBody(destination);bodyLeg_.swap(next);issueTicket(destination);
  }
  bool stepTransit(double dt,bool suspended=false){if(bodyLeg_){if(!std::isfinite(dt)||dt<=0||dt>1)throw std::runtime_error("Invalid natural transit tick");if(suspended||bodyLeg_->elapsed>=YardTransit::DURATION)return false;bodyLeg_->elapsed=std::min(YardTransit::DURATION,bodyLeg_->elapsed+dt);return bodyLeg_->elapsed>=YardTransit::DURATION;}if(repeatPassage())return return_->stepOutbound(dt,suspended);travelling();return transit_->step(dt,suspended);}

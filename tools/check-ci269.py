@@ -10,7 +10,7 @@ Comprueba, sin SDL/GL ni assets:
     orden del usuario (P1, spec §7.3) — con evidencia real o PENDIENTE_EVIDENCIA;
   * README documenta la ronda-269 y el contador 238–269;
   * los 4 pendientes heredados siguen SIN call-site en src;
-  * identidad 0.247.0 / VY_BASE_VERSION 1.8.2 (sin bump).
+  * identidad 0.247.0 / VY_BASE_VERSION 1.8.4 (sin bump).
 """
 import json, subprocess, sys
 from pathlib import Path
@@ -65,13 +65,13 @@ require('P1' in blob and '§7.3' in blob, 'manifiesto registra orden P1 (spec §
 
 readme = read('README.md')
 require('ronda-269' in readme, 'README documenta la ronda-269')
-require(any(c in readme for c in ('238–266', '238–267', '238–268', '238–269', '238–270', '238–271')), 'README pasa el contador a 238–269')
+require(any(c in readme for c in ('238–266', '238–267', '238–268', '238–269', '238–270', '238–271', '238–272')), 'README pasa el contador a 238–269')
 
 pending = WC.pending_inherited()
 require(len(pending) == 4, f'el pending heredado sigue en 4 (tiene {len(pending)})')
 identity = read('src/build_identity.hpp')
 require('"0.247.0"' in identity, 'VY_PORT_VERSION sigue en 0.247.0 (sin bump)')
-require('"1.8.2"' in identity, 'VY_BASE_VERSION sigue en 1.8.2')
+require('"1.8.4"' in identity, 'VY_BASE_VERSION sigue en 1.8.4')
 
 if fails:
     print('CI269_STATIC_FAIL ' + str(len(fails)))

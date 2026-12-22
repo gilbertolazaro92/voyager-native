@@ -422,6 +422,30 @@ jobs:
             exit $code
           fi
 
+      # Ronda-272: contratos estáticos del banco de pruebas DEV (banco.js 1.8.2).
+      - name: Run CI272 static contracts (round-272)
+        run: |
+          set +e
+          python3 tools/check-ci272.py >/tmp/ci272.log 2>&1
+          code=$?
+          cat /tmp/ci272.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-ci272.py,title=ci272 falló::$(tail -c 1500 /tmp/ci272.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+
+      # Ronda-273: contratos estáticos de la base 1.8.4 (conmutación + mix273).
+      - name: Run CI273 static contracts (round-273)
+        run: |
+          set +e
+          python3 tools/check-ci273.py >/tmp/ci273.log 2>&1
+          code=$?
+          cat /tmp/ci273.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-ci273.py,title=ci273 falló::$(tail -c 1500 /tmp/ci273.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+
   full-validation:
     # Nivel completo: builds SDL/GL, todas las suites CPU obligatorias, el barrido legado,
     # SDL/GL bajo Xvfb+Mesa, compilación de cabeceras — todo lo que no es «fast».
@@ -447,11 +471,21 @@ jobs:
       # no están versionados en el repo (sólo report.json). Se compila el resto.
       - name: Build SDL/GL checks
         run: |
-          set -eux
-          g++ -std=c++17 -O0 -g0 -ffp-contract=off -I src $(pkg-config --cflags sdl2) tests/eva220_sdl_tests.cpp -o /tmp/eva220_sdl_tests $(pkg-config --libs sdl2 gl) -lz
-          g++ -std=c++17 -O0 -g0 -ffp-contract=off $(pkg-config --cflags sdl2) tests/suit125_sdl_tests.cpp -o /tmp/suit125_sdl_tests $(pkg-config --libs sdl2 gl) -lz
-          g++ -std=c++17 -O2 -ffp-contract=off -I src $(pkg-config --cflags sdl2) tests/journey_panorama_gl_tests.cpp -o /tmp/journey_panorama_gl_tests $(pkg-config --libs sdl2 gl) -lz
-          g++ -std=c++17 -O0 -g0 -ffp-contract=off -I src $(pkg-config --cflags sdl2) tests/portal243_sdl_tests.cpp -o /tmp/portal243_sdl_tests $(pkg-config --libs sdl2 gl) -lz
+          set -u
+          build() {
+            name="$1"; shift
+            echo "== build $name =="
+            if ! "$@" >/tmp/build-$name.log 2>&1; then
+              echo "::error title=Build $name no compila::$(grep -E 'error:' /tmp/build-$name.log | head -n 12 | tr '\n' ' ' | tr '%' '_')"
+              cat /tmp/build-$name.log
+              exit 1
+            fi
+          }
+          build eva220_sdl_tests g++ -std=c++17 -O0 -g0 -ffp-contract=off -I src $(pkg-config --cflags sdl2) tests/eva220_sdl_tests.cpp -o /tmp/eva220_sdl_tests $(pkg-config --libs sdl2 gl) -lz
+          build suit125_sdl_tests g++ -std=c++17 -O0 -g0 -ffp-contract=off $(pkg-config --cflags sdl2) tests/suit125_sdl_tests.cpp -o /tmp/suit125_sdl_tests $(pkg-config --libs sdl2 gl) -lz
+          build journey_panorama_gl_tests g++ -std=c++17 -O2 -ffp-contract=off -I src $(pkg-config --cflags sdl2) tests/journey_panorama_gl_tests.cpp -o /tmp/journey_panorama_gl_tests $(pkg-config --libs sdl2 gl) -lz
+          build portal243_sdl_tests g++ -std=c++17 -O0 -g0 -ffp-contract=off -I src $(pkg-config --cflags sdl2) tests/portal243_sdl_tests.cpp -o /tmp/portal243_sdl_tests $(pkg-config --libs sdl2 gl) -lz
+          build banco272_sdl_tests g++ -std=c++17 -O0 -g0 -ffp-contract=off -I src $(pkg-config --cflags sdl2) tests/banco272_sdl_tests.cpp -o /tmp/banco272_sdl_tests $(pkg-config --libs sdl2 gl) -lz
 
       # Los logs de paso no son descargables vía API en este host (EOF); si un test
       # falla, la última línea relevante se publica como anotación ::error:: legible.
@@ -475,7 +509,13 @@ jobs:
       # journey_host.hpp no se ejecuta aquí (needs fixtures de partidas), pero su
       # compilación syntax-only verifica la pasada completa del mundo (fachada glPano).
       - name: Compile-check journey_host.hpp (cabecera completa, syntax-only)
-        run: g++ -std=c++17 -O0 -g0 -fsyntax-only -I src -I tests $(pkg-config --cflags sdl2) tests/journey82_tests.cpp
+        run: |
+          set -u
+          if ! g++ -std=c++17 -O0 -g0 -fsyntax-only -I src -I tests $(pkg-config --cflags sdl2) tests/journey82_tests.cpp >/tmp/compilecheck.log 2>&1; then
+            echo "::error title=Compile-check journey_host no compila::$(grep -E 'error:' /tmp/compilecheck.log | head -n 12 | tr '\n' ' ' | tr '%' '_')"
+            cat /tmp/compilecheck.log
+            exit 1
+          fi
 
       - name: Run journey_panorama_gl_tests (230 Fase1 §5.1 A/B byte)
         env:
@@ -555,6 +595,16 @@ jobs:
           set -e
           g++ -std=c++17 -O2 -ffp-contract=off -I src tests/changelog244_tests.cpp -o /tmp/changelog244_tests -lz
           /tmp/changelog244_tests
+      - name: Run mix273 CPU contracts (round-273)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src tests/mix273_tests.cpp -o /tmp/mix273_tests -lz
+          /tmp/mix273_tests
+      - name: Run space274 CPU contracts (round-274)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src tests/space274_tests.cpp -o /tmp/space274_tests -lz
+          /tmp/space274_tests
       - name: Run alcaudon245 CPU contracts (round-245)
         run: |
           set -e
@@ -690,7 +740,7 @@ jobs:
           set -e
           g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/intro_music_254_tests.cpp -o /tmp/intro_music_254_tests -lz
           /tmp/intro_music_254_tests
-      - name: Run legacy CPU sweep (69 suites, rondas 259-268)
+      - name: Run legacy CPU sweep (72 suites, rondas 259-274)
         env:
           SWEEP_JOBS: 4
           SWEEP_TIMEOUT: 180
@@ -713,6 +763,27 @@ jobs:
           cat /tmp/portal243.log
           if [ $code -ne 0 ]; then
             echo "::error file=tests/portal243_sdl_tests.cpp,title=portal243_sdl_tests falló::$(tail -c 1200 /tmp/portal243.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+
+      # Ronda-272: banco DEV ejercitado en pantalla — gesto de 5 toques sobre la
+      # Alondra (≤3 s), interruptores, TODAS/BORRAR/VOLVER, persistencia en
+      # voyager.banco.v1 y frames GL limpios. Scratch exclusivo por run.
+      - name: Run banco272_sdl_tests (round-272, dev banco runtime)
+        env:
+          SDL_VIDEODRIVER: x11
+          SDL_AUDIODRIVER: dummy
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          MESA_GL_VERSION_OVERRIDE: "1.4"
+          MESA_SHADER_CACHE_DISABLE: "true"
+          SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS: "1"
+        run: |
+          set +e
+          xvfb-run -a /tmp/banco272_sdl_tests /tmp/banco272-scratch-"$GITHUB_RUN_ID" >/tmp/banco272.log 2>&1
+          code=$?
+          cat /tmp/banco272.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tests/banco272_sdl_tests.cpp,title=banco272_sdl_tests falló::$(tail -c 1200 /tmp/banco272.log | tr '\n' ' ' | tr '%' '_')"
             exit $code
           fi
 

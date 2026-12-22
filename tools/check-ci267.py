@@ -11,7 +11,7 @@ Comprueba, sin ejecutar el juego ni SDL/GL:
   * INFORME-OPTIMIZACION-PROCESO-265.md divulga el defecto y la reparación
     (§7 ítem 10 y §8 nota, fechadas «ronda-267»);
   * README documenta la ronda-267 y el contador 238–268 (allow-list 266–268);
-  * los 4 pendientes heredados siguen SIN call-site en src; identidad 0.247.0 / 1.8.2.
+  * los 4 pendientes heredados siguen SIN call-site en src; identidad 0.247.0 / 1.8.4.
 """
 import sys
 from pathlib import Path
@@ -41,8 +41,8 @@ require("ronda-267" in ci259 and "slice" in ci259, 'check-ci259 documenta la rep
 wf = read('.github/workflows/sdl-tests.yml')
 require('Run legacy CPU sweep (' in wf,
         'paso «legacy CPU sweep» presente en el workflow')
-require(' rondas 259-266' in wf or ' rondas 259-268' in wf,
-        'paso «legacy CPU sweep» con rondas 259-266/268 (dígitos evolutivos)')
+require(any(c in wf for c in (' rondas 259-266', ' rondas 259-268', ' rondas 259-272', ' rondas 259-273', ' rondas 259-274')),
+        'paso «legacy CPU sweep» con rondas 259-266/268/272/273/274 (dígitos evolutivos)')
 require('Run legacy CPU sweep (round-259+261+262)' not in wf, 'el nombre viejo del paso ya no aparece')
 i259 = wf.find('legacy CPU sweep')
 print(f'    paso localizado en byte {i259}')
@@ -56,14 +56,14 @@ require('ancla autolocalizada' in informe, 'el informe documenta la técnica (an
 # --- README y contador ---
 readme = read('README.md')
 require('ronda-267' in readme, 'README documenta la ronda-267')
-require(any(c in readme for c in ('238–266', '238–267', '238–268', '238–269', '238–270', '238–271')), 'README pasa el contador a 238–267')
+require(any(c in readme for c in ('238–266', '238–267', '238–268', '238–269', '238–270', '238–271', '238–272')), 'README pasa el contador a 238–267')
 
 # --- Pendientes, identidad e histórico intactos ---
 pending = WC.pending_inherited()
 require(len(pending) == 4, f'el pending heredado sigue en 4 (tiene {len(pending)})')
 identity = read('src/build_identity.hpp')
 require('"0.247.0"' in identity, 'VY_PORT_VERSION sigue en 0.247.0 (sin bump)')
-require('"1.8.2"' in identity, 'VY_BASE_VERSION sigue en 1.8.2')
+require('"1.8.4"' in identity, 'VY_BASE_VERSION sigue en 1.8.4')
 
 if fails:
     print('CI267_STATIC_FAIL ' + str(len(fails)))

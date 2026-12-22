@@ -2,7 +2,7 @@
 """270: contratos estáticos de la ronda-270 (bump VY_PORT_VERSION 0.246.0 → 0.247.0).
 
 Comprueba, sin SDL/GL ni assets:
-  * src/build_identity.hpp declara VY_PORT_VERSION "0.247.0" y VY_BASE_VERSION intacta (1.8.2);
+  * src/build_identity.hpp declara VY_PORT_VERSION "0.247.0" y VY_BASE_VERSION conmutada a 1.8.4 (ronda-273);
   * tests/portal243_sdl_tests.cpp exige la identidad vigente (el bump lo actualiza, no lo relaja);
   * reference/active-version.json declara port_source_version 0.247.0;
   * README declara la versión vigente 0.247.0 y conserva el rango 238–270;
@@ -28,7 +28,7 @@ read = lambda rel: (R/rel).read_text(encoding='utf-8', errors='ignore')
 
 identity = read('src/build_identity.hpp')
 require('#define VY_PORT_VERSION "0.247.0"' in identity, 'VY_PORT_VERSION bump a 0.247.0')
-require('#define VY_BASE_VERSION "1.8.2"' in identity, 'VY_BASE_VERSION intacta en 1.8.2')
+require('#define VY_BASE_VERSION "1.8.4"' in identity, 'VY_BASE_VERSION conmutada a 1.8.4 (ronda-273)')
 
 portal = read('tests/portal243_sdl_tests.cpp')
 require('"0.247.0"' in portal and '"0.246.0"' not in portal, 'portal243 exige la identidad vigente 0.247.0')
@@ -40,7 +40,7 @@ readme = read('README.md')
 require('Voyager Native 0.247.0' in readme, 'README título en 0.247.0')
 vigentes = [ln for ln in readme.splitlines() if 'Versión vigente' in ln]
 require(any('0.247.0' in ln for ln in vigentes), 'README declara la versión vigente 0.247.0')
-require(any(c in readme for c in ('238–270', '238–271')), 'README documenta el contador 238–270 (o posterior 238–271)')
+require(any(c in readme for c in ('238–270', '238–271', '238–272')), 'README documenta el contador 238–270 (o posterior 238–271)')
 
 rel = read('.github/workflows/build-release.yml')
 require('v0.247.0' in rel, 'build-release.yml apunta a v0.247.0')
@@ -57,5 +57,5 @@ require(len(pending) == 4, f'el pending heredado sigue en 4 (tiene {len(pending)
 if fails:
     print('CI270_STATIC_FAIL ' + str(len(fails)))
     sys.exit(1)
-print('CI270_STATIC_PASS contracts verified (bump 0.246.0 → 0.247.0; base 1.8.2 intacta; pending 4)')
+print('CI270_STATIC_PASS contracts verified (bump 0.246.0 → 0.247.0; base 1.8.4 tras ronda-273; pending 4)')
 sys.exit(0)

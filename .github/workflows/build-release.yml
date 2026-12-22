@@ -91,7 +91,7 @@ jobs:
             cp jugar.sh "dist/${STAGE}/"
             chmod 755 "dist/${STAGE}/jugar.sh"
             printf '%s\n' \
-              "Voyager Native — port parcial en progreso (no es la versión 1.8.2 original completa)." \
+              "Voyager Native — port parcial en progreso (no es la versión 1.8.4 original completa)." \
               "" \
               "Ejecutar: ./jugar.sh   (o ./bin/voyager-native-<arquitectura>)" \
               "Requisitos en tiempo de ejecución (Debian/Ubuntu):" \
@@ -118,7 +118,7 @@ jobs:
         run: |
           V="${{ steps.version.outputs.version }}"
           {
-            echo "Jugable parcial de **Voyager Native ${V}** (referencia 1.8.2 PARCIAL, no paridad global)."
+            echo "Jugable parcial de **Voyager Native ${V}** (referencia 1.8.4 PARCIAL, no paridad global)."
             echo ""
             echo "## Contenido"
             echo "- \`voyager-native-${V}-i686.tar.gz\` — binario 32 bits (-march=i686 -mtune=atom -msse2 -mfpmath=sse), objetivo EM250/Linux i686."

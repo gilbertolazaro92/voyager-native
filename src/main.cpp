@@ -287,7 +287,7 @@ struct Painter {
 #include "field_book_ui.hpp"
 #include "visual_renderer.hpp"
 #include "lighting_renderer.hpp"
-#include "cave_relief_renderer.hpp"
+#include "cave_relief_session.hpp"
 #include "prairie_art.hpp"
 #include "sail_art.hpp"
 #include "action_sound.hpp"
@@ -327,16 +327,17 @@ struct App {
     candidate.fieldBook.holdEpoch=candidate.cargoHold.stockEpoch;
     feedback::FX nextFX;nextFX.reset(candidate.world.seed);
     sound::Field nextSound;nextSound.reset(candidate.world.seed);
-    relief::Field nextRelief;
+    relief::Session nextRelief;
     nextRelief.build(planet.world,candidate.crust,planet.biomes,meta.relief.value_or(false));
     // Shared immutable atlas is staged before any playable state is committed.
-    reliefArt.init(ink,ink.assetBase/"relief.rgba.gz");
+    nextRelief.attach(ink,ink.assetBase/"relief.rgba.gz");
     SceneArt staged;
     try {
       staged.init(candidate.world, planet, ink);
       staged.bindVegetation(candidate.vegetation);
     } catch (...) {
       staged.destroy(ink);
+      nextRelief.destroy(ink);
       throw;
     }
     ground.swap(candidate); // Stable member addresses keep host references valid.
@@ -354,7 +355,7 @@ struct App {
     catalogConsole.reset();
     syncBag();
     packUI.close();
-    caveRelief=std::move(nextRelief);lamp=false;lightArt.invalidate();
+    relief=std::move(nextRelief);lamp=false;lightArt.invalidate();
     clock = meta.clock;
     played = meta.played;
     lightRig.reset(lighting::nightSurface(hour()));
@@ -424,7 +425,11 @@ struct App {
   bool soundWasOpen=false;
   std::vector<float>&crust=ground.crust;
   lighting::Renderer lightArt;
-  relief::Field caveRelief;
+  relief::Session relief;
+  //274 compat: nombres históricos de App para los harnesses (incluyen
+  //main.cpp): caveRelief->field, reliefArt->renderer de la misma sesión.
+  relief::Field& caveRelief=relief.field;
+  relief::Renderer& reliefArt=relief.renderer;
   prairie::Life&prairieLife=ground.prairieLife;
   sail::Flock&sailLife=ground.sailLife;
   sail::Habitat&sailHabitat=ground.sailHabitat;
@@ -433,10 +438,8 @@ struct App {
   sound::AccessSounds accessSound;
   sound::ToolSounds toolSound;
   int prairieDraws=0;
-  relief::Renderer reliefArt;
   std::optional<relief::Eye> reliefEye() const {
-    if(!caveRelief.enabled||lampArea()!=lighting::Area::Cave)return std::nullopt;
-    return relief::Eye{player.x,player.y-player.h*.67,lamp,player.facing};
+    return relief.eyeFor(player.x,player.y,player.h,lamp,player.facing,lampArea()==lighting::Area::Cave);
   }
   lighting::Rig lightRig;
   lighting::Area lampArea() const {return lighting::area(world,crust,player,access.free(),hour());}
@@ -553,7 +556,7 @@ struct App {
   double noticeLife = 0, bagNoticeCooldown = 0;
   SDL_Window *win = nullptr;
   SaveMeta snapshot() {
-    auto meta=ground.capture(caveRelief.enabled,utcMilliseconds());
+    auto meta=ground.capture(relief.enabled(),utcMilliseconds());
     ink.begin(win);
     glViewport(0, 0, W, H);
     drawWorld();
@@ -1203,7 +1206,7 @@ struct App {
                  },front.graphics214.value(3)<0?-1:q.maxParticles);
     if (environmentOnly)
       return;
-    reliefArt.draw(ink,caveRelief,world,reliefEye(),cameraX,cameraY,view().width(),view().height());
+    relief.draw(ink,world,reliefEye(),cameraX,cameraY,view().width(),view().height());
     // Cave helmet light belongs behind the actors and before the global day tint.
     auto area=lampArea();
     if(lamp && area==lighting::Area::Cave)drawHelmet();
@@ -1268,7 +1271,7 @@ struct App {
       if (drillRun.firing) {
         auto grip = eva::grip(pose, px, py);
         auto start = tool::tip(tool::get(drillRun.swing, 0), grip, player.facing);
-        SceneArt::drawDrillBeam(start, {tx + 8, ty + 8}, clock, ink);
+        SceneArt::drawDrillBeam(start, {tx + 8, ty + 8}, clock, ink, true, drillRun.progress, true);
       }
       art.drawQuarry(near, drillRun.progress, goal.x, goal.y, tx, ty, ink);
     }
@@ -1281,7 +1284,14 @@ struct App {
       if (floraTool.firing) {
         auto grip = eva::grip(pose, px, py);
         auto start = tool::tip(tool::get(drillRun.swing, 0), grip, player.facing);
-        SceneArt::drawDrillBeam(start, {tx, ty}, clock, ink);
+        SceneArt::drawDrillBeam(start, {tx, ty}, clock, ink, true, floraTool.progress, false);
+        if (!near) { //274 Ítem 2: cruz apagada fuera del alcance (drawToolAim 1.8.4).
+          auto cruz = SceneArt::color(startup::rgb("#ff8f6b"), .55);
+          for (int i = -4; i <= 4; ++i) {
+            ink.rect(jr(tx + i), jr(ty + i), 1, 1, cruz);
+            ink.rect(jr(tx + i), jr(ty - i), 1, 1, cruz);
+          }
+        }
       } else {
         Color col = near ? Color{.494f, .906f, .937f, .55f} : Color{.541f, .576f, .659f, .55f};
         ink.rect(jr(tx - 5), jr(ty - 5), 11, 1, col);
@@ -1744,7 +1754,7 @@ int voyagerAppEntry(int argc, char **argv, bool returnTitle=false, std::string*f
     {auto audio=app.front.audio.effectsSnapshot();auto n=[&](const char*id){int k=foley::index(id);return k>=0?audio.started[k]:uint64_t(0);};
     std::cout<<"ACTION_SOUND_FINAL hoof="<<n("hoof")<<" wings="<<n("wingsUp")+n("wingsRest")<<" minerals="<<n("mineSoil")+n("mineStone")+n("mineIce")+n("mineOre")+n("mineCrystal")+n("mineIolite")<<" access="<<n("rampMove")+n("hatchOpen")+n("hatchSeal")+n("bootMetal")<<" pack="<<n("panel")+n("packClose")+n("stack")+n("mark")+n("send")+n("receive")+n("partial")+n("deny")<<" tones="<<audio.toneStarts<<'\n';}
     {auto audio=app.front.audio.effectsSnapshot();std::cout<<"BOOK_FINAL known="<<app.fieldBook.data.known.size()<<" unread="<<app.fieldBook.data.unread.size()<<" open="<<app.bookUI.open<<" logs="<<audio.started[foley::index("logEntry")]<<" pages="<<audio.started[foley::index("pageTurn")]<<'\n';}
-    std::cout << "RELIEF_FINAL enabled=" << app.caveRelief.enabled << " anchors=" << app.caveRelief.count << " draws=" << app.reliefArt.draws << " uploads=" << app.reliefArt.uploads << '\n';
+    std::cout << "RELIEF_FINAL enabled=" << app.relief.enabled() << " anchors=" << app.relief.count() << " draws=" << app.relief.draws() << " uploads=" << app.relief.uploads() << '\n';
     std::cout << "LIGHTING_FINAL lamp=" << app.lamp << " rig=" << app.lightRig.travel << " uploads=" << app.lightArt.uploads << " rebuilds=" << app.lightArt.rebuilds << '\n';
     std::cout << "FEEDBACK_FINAL marks=" << app.trail.marks.size() << " fx=" << app.actorFX.items.size()
               << " sound_starts=" << app.front.audio.world.starts << " jet_grains=" << app.front.audio.world.grains
@@ -1755,7 +1765,7 @@ int voyagerAppEntry(int argc, char **argv, bool returnTitle=false, std::string*f
     app.front.destroy(app.ink);
     if (app.gameInitialized)
       app.art.destroy(app.ink);
-    app.reliefArt.destroy(app.ink);
+    app.relief.destroy(app.ink);
     app.lightArt.destroy(app.ink);
     app.ink.destroyFrame();
     glDeleteTextures(1, &app.ink.tex);

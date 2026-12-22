@@ -7,6 +7,7 @@
 #include "scorch_art.hpp"
 #include "ship_art.hpp"
 #include "tool_art.hpp"
+#include "drill_beam.hpp"
 #include "tree_art.hpp"
 #include "water.hpp"
 #include "surface_state.hpp"
@@ -271,21 +272,14 @@ struct SceneArt {
     }
     ink.textureQuad(quarryTexture, 32, 32, 0, 0, 16, 16, jr(x), jr(y), 16, 16);
   }
-  static void drawDrillBeam(eva::Point start, eva::Point end, double time, Painter &ink) {
-    double dx = end[0] - start[0], dy = end[1] - start[1];
-    int steps = std::max(1, jr(std::hypot(dx, dy) * 2));
-    double tremor = std::sin(time * 47) * .6;
-    const Color colors[] = {{19 / 255.f, 232 / 255.f, 232 / 255.f, .35f},
-                            {126 / 255.f, 231 / 255.f, 239 / 255.f, .75f},
-                            {1, 1, 1, 1}};
-    const int widths[] = {5, 3, 1};
-    for (int j = 0; j < 3; ++j)
-      for (int i = 0; i <= steps; ++i) {
-        double t = double(i) / steps;
-        int w = widths[j];
-        ink.rect(jr(start[0] + dx * t + (j == 2 ? tremor : 0) - w / 2.),
-                 jr(start[1] + dy * t - w / 2.), w, w, colors[j]);
-      }
+  //274 Ítem 2: haz completo 1.8.4 (núcleo en drill_beam.hpp): paleta
+  //apagada si !fuerte y disco de contacto si !fisura.
+  static void drawDrillBeam(eva::Point start, eva::Point end, double time, Painter &ink,
+                            bool fuerte = true, double progreso = 0, bool fisura = false) {
+    drillBeam(start[0], start[1], end[0], end[1], time, fuerte, progreso, fisura,
+              [&](double x, double y, int w, int h, BeamColor c) {
+                ink.rect(jr(x), jr(y), w, h, Color{c.r, c.g, c.b, c.a});
+              });
   }
   struct PageSlot {
     int key = -1;

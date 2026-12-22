@@ -13,6 +13,19 @@ struct State {
  bool toolAvailable=true;std::vector<int>fitRequests; // boundary requests, not tool simulation
  double millCount=0;Context ctx;reactor::Record core;parts::Sources storage;alcaudon::Record alcaudon;
 };
+//254 Dev banco (entrada a la expedición; jamás en marcha): aplica las mejoras
+//del taller, créditos y Alcaudón. Función pura sobre el registro, sin efectos
+//ni publicaciones; los dueños la llaman en memoria o al sintetizar.
+inline void devBenchGrantState(State&s,const workshop::DevSeed&seed){
+ auto&w=s.work;
+ for(int i=0;i<6;++i)w.levels[i]=std::max(w.levels[i],seed.work.levels[i]);
+ w.mine=std::max(w.mine,seed.work.mine);
+ for(int i=0;i<3;++i)w.env[i]=w.env[i]||seed.work.env[i];
+ w.credits=std::max(w.credits,seed.work.credits);
+ s.stats=workshop::suitStats(w);
+ if(seed.ac){auto&a=s.alcaudon;a.issued=true;a.installed=true;a.hull=vy::alcaudon::HULL;a.shield=vy::alcaudon::SHIELD;a.laser=vy::alcaudon::LASER;a.missiles=vy::alcaudon::MISSILES;a.delay=0;}
+ else if(seed.ammo){auto&a=s.alcaudon;if(a.installed){a.hull=vy::alcaudon::HULL;a.shield=vy::alcaudon::SHIELD;a.laser=vy::alcaudon::LASER;a.missiles=vy::alcaudon::MISSILES;a.delay=0;}}
+}
 inline bool atFixture(const State&s,const char*room,const char*target){return s.ctx.walk&&s.ctx.node==room&&s.ctx.near==target;}
 inline bool atOrbe(const State&s){return atFixture(s,"A-01","drum");}
 inline bool blocked(const State&s){return s.ctx.paused||s.ctx.invOpen||s.ctx.inside||s.ctx.travel||s.ctx.map;}

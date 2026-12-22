@@ -3,9 +3,16 @@
 // Ronda-252 · Bloque 1.8.2 añadido verbatim al conmutar la base (tag v1.8.2,
 // commit 2ddc71929c8f1a81d9c3ec7465a0da4721002e5c; árbol byte-idéntico al zip
 // de Drive voyager-1.8.2-github.zip, md5 bf52d16af0244bd9770a70f029ad4d81).
+// Ronda-273 · Bloques 1.8.4 y 1.8.3 añadidos verbatim al conmutar la base
+// (tag v1.8.4, commit 77324049b9b20b6ffefd0fa1eff5d886070adad3; árbol
+// byte-idéntico al espejo de Drive voyager-1.8.4-github.zip, md5
+// 7232316569b6d0900891c2d979536bba, sha256 b0495d5851d43bc2c7abc41b1d3e3bbd4ce5c170f998594ebbce0c2e915249de;
+// la web 1.8.4 ya no incluye el changelog en el build ni en el menú, pero el
+// visor del port lo conserva por orden del usuario — ver rounds/000273-base184.json).
 //
-// Contenido: los bloques 1.8.2, 1.8.1 y 1.8.0 del changelog OFICIAL de la
-// referencia (1.8.2: referencia/base182-source252/src/game/changelog.js;
+// Contenido: los bloques 1.8.4, 1.8.3, 1.8.2, 1.8.1 y 1.8.0 del changelog
+// OFICIAL de la referencia (1.8.4/1.8.3: referencia/base184-source273/src/game/changelog.js;
+// 1.8.2: referencia/base182-source252/src/game/changelog.js;
 // 1.8.1/1.8.0: referencia/base181-source235/src/game/changelog.js,
 // tag v1.8.1, commit 4605987be79c2310478f4210b800c3429ff92702), verbatim en es y en.
 // El port es PARCIAL: no se reivindica paridad con la web; el historial
@@ -29,6 +36,16 @@ struct Entry {
 };
 inline const Entry *entries(bool es) {
   static const Entry es_[] = {
+    {"1.8.4", "16 Dec 2026",
+     "Optimización de texto, biomas y consultas de flora",
+     {"El texto bitmap cachea glifos normalizados y agrupa trazos horizontales en contextos seguros, conservando acentos, alfa, transformaciones y el recorrido píxel a píxel como fallback.",
+      "La mezcla de biomas y las consultas espaciales y de flora reducen trabajo repetido, con pruebas de equivalencia, selección, orden y estado.",
+      "Se añaden regresiones específicas y un banco A/B de coste; la documentación y la versión se sincronizan para esta entrega."}},
+    {"1.8.3", "21 Dec 2026",
+     "Robustez MIDI, pruebas web y documentación",
+     {"La intro coordina la carga asíncrona MIDI, reinicia su estado al repetir, invalida cargas al cambiar de AudioContext y calcula posición y fundido con AudioContext.currentTime; los fallos conservan el respaldo procedural.",
+      "compress_sf3.py registra el SF3 final, su hash, calidad y el SF2 intermedio. Cuatro arneses web extraen el XDC completo y sirven sus assets relativos offline, incluido el iframe aislado.",
+      "Documentación y créditos actualizados a 146 recursos, 13 MIDI y SF3. Se retiran dos informes y nueve utilidades/pruebas 0.x aprobadas, conservando ZIP fuente, fixtures y compatibilidad histórica."}},
     {"1.8.2", "16 Dec 2026",
      "Correcciones de botín, guardados y presentación",
      {"La recolección de flora y la excavación comprueban la capacidad conjunta antes de mutar el mundo: si no caben todos los recursos, no se tala, recoge ni excava.",
@@ -46,6 +63,16 @@ inline const Entry *entries(bool es) {
       "Cargador offline endurecido con validación SHA-256 de salida, comprobación de licencias y degradación segura sin red ni errores en frío."}},
   };
   static const Entry en_[] = {
+    {"1.8.4", "16 Dec 2026",
+     "Text, Biome and Flora Query Optimization",
+     {"Bitmap text caches normalized glyphs and merges horizontal runs in safe contexts, preserving accents, alpha, transforms, and the pixel-by-pixel fallback path.",
+      "Biome blending and spatial/flora queries reduce repeated work, with equivalence, selection, ordering, and state regression tests.",
+      "Specific regressions and an A/B cost benchmark are added; documentation and the version are synchronized for this release."}},
+    {"1.8.3", "21 Dec 2026",
+     "MIDI Robustness, Web Tests and Documentation",
+     {"The intro coordinates asynchronous MIDI loading, resets when replaying, invalidates loads across AudioContext changes, and uses AudioContext.currentTime for position and fades; failures retain procedural fallback.",
+      "compress_sf3.py records the final SF3, its hash, quality, and the intermediate SF2. Four web harnesses extract the complete XDC and serve relative assets offline, including the sandboxed iframe.",
+      "Documentation and credits updated for 146 assets, 13 MIDI tracks, and SF3. Two reports and nine approved 0.x utilities/tests were removed while preserving source ZIPs, fixtures, and historical compatibility."}},
     {"1.8.2", "16 Dec 2026",
      "Harvest, Save and Intro Fixes",
      {"Flora harvesting and excavation check shared capacity before mutating the world: if every resource does not fit, nothing is chopped, gathered, or excavated.",
@@ -67,16 +94,16 @@ inline const Entry *entries(bool es) {
 // Líneas listas para pintar (es ya con "- " en bullets). Determinista.
 inline std::vector<std::string> lines(bool es) {
   std::vector<std::string> v;
-  v.reserve(40);
+  v.reserve(64);
   v.push_back(es ? "Acerca de la referencia 1.8.x (el port es PARCIAL):"
                  : "About the 1.8.x reference (this port is PARTIAL):");
-  for (const auto &e : {entries(es)[0], entries(es)[1], entries(es)[2]}) {
+  for (const auto &e : {entries(es)[0], entries(es)[1], entries(es)[2], entries(es)[3], entries(es)[4]}) {
     v.push_back(std::string(e.version) + " · " + e.name + " · " + e.date);
     for (int i = 0; i < 3; ++i)
       v.push_back(std::string("- ") + e.changes[i]);
   }
-  v.push_back(es ? "PORT: historial completo en reference/base182-source252/src/game/changelog.js"
-                 : "PORT: full history at reference/base182-source252/src/game/changelog.js");
+  v.push_back(es ? "PORT: historial completo en reference/base184-source273/src/game/changelog.js"
+                 : "PORT: full history at reference/base184-source273/src/game/changelog.js");
   return v;
 }
 inline size_t lineCount(bool es) { return lines(es).size(); }

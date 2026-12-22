@@ -60,6 +60,13 @@ public:
  }
  void reset(){active();epochAvailable();auto candidate=std::make_unique<Frame>(*origin_);live_.swap(candidate);++epoch_;}
  void close(){transact([](Frame&f){f.yard.close();return true;});}
+ //254 Dev banco (entrada a la expedición; jamás en marcha): mejoras del
+ //taller, créditos y Alcaudón al máximo. En sitio, antes de la primera venta.
+ void devGrant(const vy::workshop::DevSeed&seed){
+  supply::devBenchGrantState(live_->yard.state_,seed);
+  auto&w=live_->yard.state_.work;
+  if(live_->tool){auto&t=*live_->tool;if(seed.ammo||seed.work.levels[5])t.cap_=workshop::shotLimit(w);t.heat_=0;t.lock_=0;t.delay_=0;t.angle_=0;t.flash_=0;}
+ }
  bool counter(const std::string&id){return transact([&](Frame&f){return f.yard.counter(id);});}
  std::string buyLot(){return transact([](Frame&f){return f.yard.buyLot();});}
  int buyMetal(const std::string&id){return transact([&](Frame&f){return f.yard.buyMetal(id);});}

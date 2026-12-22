@@ -36,7 +36,8 @@ enum class Page {
   FullSlots,
   FullConfirm,
   Game,
-  Changelog
+  Changelog,
+  Banco
 };
 inline const char *pageName(Page p) {
   switch (p) {
@@ -74,6 +75,8 @@ inline const char *pageName(Page p) {
     return "game";
   case Page::Changelog:
     return "changelog";
+  case Page::Banco:
+    return "banco";
   }
   return "?";
 }
@@ -182,6 +185,8 @@ struct Navigation {
       return 4;
     case Page::Changelog:
       return 1;
+    case Page::Banco:
+      return 16;
     case Page::Slots:
       return 4;
     default:

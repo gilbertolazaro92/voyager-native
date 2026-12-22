@@ -392,7 +392,7 @@ inline bool Journey::acceptArrival(){
   if(!next)return false;station_.swap(next);return_.reset();markDocked();return true;
  }
  travelling();auto next=StationArchive::stageArrival(*transit_);if(!next)return false;
- station_.swap(next);transit_.reset();markDocked();return true;
+ station_.swap(next);transit_.reset();devBenchSeed_.reset();markDocked();return true;
 }
 inline bool Journey::beginReturn(){
  if(!station_)return false;auto next=JourneyArchive::stageReturn(*station_);if(!next)return false;

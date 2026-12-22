@@ -67,6 +67,13 @@ public:
  uint32_t systemSeed()const{return systemSeed_;}
  const std::string&body()const{return body_;}
  uint64_t visitNumber()const{return visitNumber_;}
+ //254 Dev banco (entrada a la expedición; jamás en marcha): concesiones sobre
+ //el taller actual (visita activa o egreso liquidado). Nunca toca el historial
+ //helado de la superficie.
+ void devGrant(const vy::workshop::DevSeed&seed){
+  if(session_){session_->devGrant(seed);return;}
+  if(held_){const auto&d=*held_;auto&state=const_cast<vy::supply::State&>(d.state());supply::devBenchGrantState(state,seed);return;}
+ }
  bool holding()const{return bool(held_);}
  const SurfaceFlight&retainedSurfaceHistory()const{return *surfaceHistory_;}
  const yard::Session&session()const{return *session_;}

@@ -1,6 +1,7 @@
 #pragma once
 #include "cave_relief.hpp"
 #include <zlib.h>
+#include <filesystem>
 namespace vy::relief {
 inline std::vector<uint8_t> readAtlas(const std::filesystem::path &file) {
   gzFile f = gzopen(file.c_str(), "rb");

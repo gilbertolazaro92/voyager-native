@@ -13,7 +13,7 @@ Comprueba, sin ejecutar el juego ni SDL/GL:
   * los 10 cues pendientes heredados siguen SIN call-site en src;
   * README documenta la ronda-258 y el contador 238–258;
   * rounds/000258-ci-coverage.json declara id=258;
-  * build_identity.hpp sigue en 0.247.0 y VY_BASE_VERSION en 1.8.2;
+  * build_identity.hpp sigue en 0.247.0 y VY_BASE_VERSION en 1.8.4;
   * sin asedio/fortaleza/F0/oleadas en el bloque nuevo del workflow ni en el
     manifiesto;
   * tests/... no se toca: el cambio es de CI/documentación.
@@ -87,7 +87,7 @@ require('reference-*.hpp ausentes' in wf or 'reference217' in wf, 'workflow docu
 readme = read('README.md')
 require('ronda-258' in readme, 'README documenta la ronda-258')
 # ronda-259 avanzó el contador del README a 238–259; ronda-260 lo avanzó a 238–260; ambos siguen documentando ronda-258.
-require(any(c in readme for c in ('238–258', '238–259', '238–260', '238–261', '238–262', '238–263', '238–264', '238–265', '238–266', '238–267', '238–268', '238–269', '238–270', '238–271')), 'README documenta el contador 238–25x/26x')
+require(any(c in readme for c in ('238–258', '238–259', '238–260', '238–261', '238–262', '238–263', '238–264', '238–265', '238–266', '238–267', '238–268', '238–269', '238–270', '238–271', '238–272')), 'README documenta el contador 238–25x/26x')
 
 # --- Manifiesto ---
 plan258 = json.loads(read('rounds/000258-ci-coverage.json'))
@@ -120,7 +120,7 @@ for pid in pending:
 # --- Identidad INTACTA (sin bump esta ronda) ---
 identity = read('src/build_identity.hpp')
 require('"0.247.0"' in identity, 'VY_PORT_VERSION sigue en 0.247.0 (sin bump esta ronda)')
-require('"1.8.2"' in identity, 'VY_BASE_VERSION sigue en 1.8.2')
+require('"1.8.4"' in identity, 'VY_BASE_VERSION sigue en 1.8.4')
 
 if fails:
     print('CI258_STATIC_FAIL ' + str(len(fails)))

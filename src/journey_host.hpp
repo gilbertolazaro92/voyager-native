@@ -26,6 +26,7 @@
 #include "journey_rect_alpha.hpp"
 #include "save_exchange.hpp"
 #include "build_identity.hpp"
+#include "dev_banco.hpp"
 #include "journey_scene.hpp"
 #include "sdl_pad.hpp"
 #include "startup_canvas.hpp"
@@ -39,6 +40,7 @@
 #include "journey_sky_altitude.hpp"
 #include "journey_surface_fx_gl.hpp"
 #include "journey_suit_art.hpp"
+#include "drill.hpp"
 #include "journey_clouds_gl.hpp"
 #include "journey_panorama_gl.hpp"
 #include "journey_harvest_gl.hpp"
@@ -59,7 +61,7 @@ class JourneyHost {
  pc::Devices devices_;
  JourneyRectBatchGL rectBatch_;
  JourneyDiagnostics diagnostics_;
- JourneyVisual visual_;JourneyVisual::Sprite bookSprite_,gearSprite_,atlasSprite_,orbitSprite_,signalSprite_,suitSprite_;uint64_t suitFlames_=0;
+ JourneyVisual visual_;JourneyVisual::Sprite bookSprite_,gearSprite_,atlasSprite_,orbitSprite_,signalSprite_,suitSprite_,quarrySprite_;std::array<int,3>quarryKey_{{-1,-1,-1}};uint64_t suitFlames_=0;
  JourneyHarvestFX harvest_;JourneyHarvestGL harvestGL_;JourneyMaterialFX materials_;
  JourneyCloudsGL clouds_;JourneyPanoramaGL panoramaGl_;JourneySky sky_;JourneySolarLight solar_;JourneyBackground background_;JourneyTerrainGL terrain_;JourneyLightingGL lighting_;JourneySurfaceFXGL surfaceFX_;JourneyLamp lamp_;bool lampGesture_=false;int visualQuality_=1;
  JourneyStationGL stationGL_;JourneyDeckGL deckGL_;
@@ -222,6 +224,9 @@ public:
   SDL_StopTextInput();SDL_GetWindowSize(window_,&width_,&height_);scene_->resize(width_,height_);scene_->focus((SDL_GetWindowFlags(window_)&SDL_WINDOW_INPUT_FOCUS)!=0);devices_.init();audio_.init(options,levels);audio_.sync(*scene_);syncSkyAltitude();
  }
  JourneyHost(const JourneyHost&)=delete;JourneyHost&operator=(const JourneyHost&)=delete;
+ //254 Dev banco: aviso de entrada (HUD + terminal); sólo lo llama el host tras
+ //conceder mejoras al crear/cargar.
+ void benchToast(const std::string&text){setNotice(text,false);try{hudMessages_.push(text,0xffcd80ff,4.2);}catch(const std::bad_alloc&){hudMessages_.clear();}}
  const JourneyScene&scene()const{return *scene_;}
  JourneyDiagnostics&diagnostics208(){return diagnostics_;}
  const JourneyDiagnostics&diagnostics208()const{return diagnostics_;}
@@ -528,6 +533,18 @@ public:
      auto toolRect=[&](double x,double y,double ww,double hh,RGB c,double a){rect(x,y,ww,hh,uint32_t(c.r)<<24|uint32_t(c.g)<<16|uint32_t(c.b)<<8|uint32_t(a*255));};
      auto hand=JourneySuitArt::hand(t,pose,ep.first,ep.second,scale,wet,hot,cx,cy,&suitArtStats_);
      combat::rgba(hand.data.data(),hand.w,hand.h,jr(grip[0])-24*e.facing,jr(grip[1])-26,e.facing,toolRect);
+     //274 Ítem 3: marca de cantera bajo el objetivo (quarryMark web). Se pinta
+     //siempre que el taladro tiene objetivo de tile: disparando o solo apuntando
+     //con el puntero; el progreso solo cuenta las grietas del tile en curso.
+     const auto&run=v.drill();
+     if(run.ray){
+      bool near=inMiningRange(w,e.x,e.y,run.ray->x,run.ray->y,e.facing);
+      double prog=run.target&&run.target->x==run.ray->x&&run.target->y==run.ray->y?run.progress:0;
+      std::array<int,3>key{{int(near),near&&prog>.08?std::min(7,int(std::ceil(prog*7))):0,(run.ray->x^run.ray->y)&1}};
+      if(key!=quarryKey_){quarrySprite_.set(tool::quarry(near,prog,run.ray->x,run.ray->y));quarryKey_=key;}
+      auto c=camera.point((run.ray->x+.5)*16,(run.ray->y+.5)*16);
+      quarrySprite_.draw(rect,jr(c.first)-8,jr(c.second)-8,1);
+     }
     }
    }
    rectBatch_.end();if(!s.inOrbit)JourneyLightingGL::solar(daylight,backgroundClock,s.spaceBlend,layout,width_,height_,dw,dh);
@@ -672,12 +689,21 @@ inline int journeyEntry(int argc,char**argv){
   // Validate data/create-only before device setup. Opening a saved record never
   // falls back to Native, and no new profile/slot migrates implicitly.
   auto scene=create.empty()?JourneyScene::resume(resume):JourneyScene::create(directory,readJourneyNative(create));
+  //254 Dev banco: lo marcado en el menú principal se aplica aquí, al empezar o
+  //cargar, nunca a una expedición ya en marcha. Las marcas se consumen al
+  //entrar (sólo cuentan para la próxima expedición). Persistencia aparte
+  //(voyager.banco.v1).
+  std::string bancoToast;
+  try {
+    auto dir=userDir(true);
+    if(auto b=dev::load(dir); b.any()){ bancoToast=dev::apply(scene->controllerMut().journeyMut(),b); scene->controllerMut().devMarkDirty(); dev::consume(dir); }
+  } catch(const std::exception&e){ bancoToast.clear(); std::cerr<<"BANCO_ERROR "<<e.what()<<'\n'; }
   if(SDL_Init(SDL_INIT_VIDEO|SDL_INIT_GAMECONTROLLER))throw std::runtime_error(SDL_GetError());
   SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION,1);SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION,4);SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER,1);SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE,0);
   window=SDL_CreateWindow(VY_BUILD_TITLE " / Expedicion",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,960,540,SDL_WINDOW_OPENGL|SDL_WINDOW_RESIZABLE|SDL_WINDOW_ALLOW_HIGHDPI);
   if(!window)throw std::runtime_error(SDL_GetError());SDL_SetWindowMinimumSize(window,320,180);context=SDL_GL_CreateContext(window);if(!context)throw std::runtime_error(SDL_GetError());SDL_GL_SetSwapInterval(1);
   {
-   auto levels=JourneyAudio::settingsLevels();JourneyHost host(window,std::move(scene),sound,levels);Uint64 before=SDL_GetPerformanceCounter();int rendered=0;uint64_t glErrorCheckFrames222=0;PresentationPacer pacing211;PresentationTicks ticks211;int swap211=frameSwapInterval(host.fpsLimit202());SDL_GL_SetSwapInterval(swap211);double updatePending211=0;
+   auto levels=JourneyAudio::settingsLevels();JourneyHost host(window,std::move(scene),sound,levels);if(!bancoToast.empty())host.benchToast(bancoToast);Uint64 before=SDL_GetPerformanceCounter();int rendered=0;uint64_t glErrorCheckFrames222=0;PresentationPacer pacing211;PresentationTicks ticks211;int swap211=frameSwapInterval(host.fpsLimit202());SDL_GL_SetSwapInterval(swap211);double updatePending211=0;
    std::optional<hardware::Report> report;
    if(!hardwarePath.empty())report.emplace(window,"journey_host",frameOption?"deterministic_frame_budget":probeSeconds>0?"render_only_wall_clock_probe":"interactive");
    while(!host.quitting()){

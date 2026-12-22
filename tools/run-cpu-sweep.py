@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""257→261: barrido CPU legado. Compila y ejecuta las 69 suites CPU (antes 56→68) que la
+"""257→268/272: barrido CPU. Compila y ejecuta las 72 suites CPU (antes 56→68, +banco272 en 272, +mix273 en 273, +space274 en 274) que la
 ronda-259 verificó EN VERDE localmente (build -O2 + exit 0, repo root) y que el
 árbol contiene desde rondas anteriores pero CI nunca ejecutaba.
 
@@ -22,7 +22,7 @@ Sólo entran suites runtime-verificadas en este árbol. Quedan FUERA con razón:
   * station75/76/77, gate_tests: DISAMBIGUADAS para compilar (::tool,
     vy::watchroom::Drop) — siguen excluidas por runtime (timeout/fixture).
 
-Uso: `python3 tools/run-cpu-sweep.py list`   imprime las 69
+Uso: `python3 tools/run-cpu-sweep.py list`   imprime las 71
      `python3 tools/run-cpu-sweep.py --ci`   compila+ejecuta; exit 1 si alguna falla
 ZLIB_INCLUDE fija el -I de zlib (por defecto /tmp/zlib-fresh si existe; en CI,
 el zlib del sistema — zlib1g-dev — y zinc queda vacío). SWEEP_JOBS controla el
@@ -59,6 +59,12 @@ SUITES = [
     'inventory266_tests',
     # ronda-268: ecología/flora vs oráculo 1.8.2 (floraPlan/applyFloraPlan/derribarSinSuelo/chop/recogerPlanta)
     'flora268_tests',
+    # ronda-272: banco de pruebas DEV (banco.js 1.8.2): flags/avisos/semilla/archivo voyager.banco.v1/concesión de taller
+    'banco272_tests',
+    # ronda-273: biomeBlend 1.8.4 (commit 97433c2f) — Strata::mixAt y JourneyBiomeContext::calculate bit-a-bit
+    'mix273_tests',
+    # ronda-274: ítems visuales 1–4 — drawSpace orbital, haz con disco de contacto, quarry en journey, sesión de relieve
+    'space274_tests',
 ]
 
 if sys.argv[1:] == ['list']:

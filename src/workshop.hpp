@@ -9,6 +9,10 @@ inline constexpr const char* BRANCHES[]={"health","shield","walk","flight","tank
 inline constexpr const char* CHANNELS[]={"cold","heat","rad"};
 inline int rank(const J&j){return j.type==J::Number&&std::isfinite(j.number)&&std::floor(j.number)==j.number?int(std::clamp(j.number,0.,3.)):0;}
 struct Record {int64_t credits=0;std::array<int,6>levels{};std::array<bool,3>env{};int mine=0;};
+//254 Semilla transitoria del taller para el banco de pruebas DEV: nunca se
+//serializa; se siembra en la síntesis del taller (primer taller tras la
+//primera estación local) o se aplica en memoria sobre un registro vivo.
+struct DevSeed {Record work;bool ac=false,ammo=false;};
 inline Record record(const J&raw){Record r;auto&c=raw.get(u"credits");if(c.type==J::Number&&safeInteger(c.number)&&c.number>0)r.credits=int64_t(c.number);for(int i=0;i<6;++i)r.levels[i]=rank(raw.get(u"levels").get(web::u16(BRANCHES[i])));for(int i=0;i<3;++i){auto&e=raw.get(u"env").get(web::u16(CHANNELS[i]));r.env[i]=raw.get(u"v").type==J::Number&&raw.get(u"v").number==3&&e.type==J::Bool&&e.boolean;}r.mine=rank(raw.get(u"levels").get(u"mine"));r.mine=std::min(2,r.mine);return r;}
 inline J json(const Record&r){if(r.mine<0||r.mine>2)throw std::runtime_error("Invalid mining upgrade rank");auto j=catalog::object(),e=catalog::object(),l=catalog::object();catalog::put(j,"v",catalog::json(r.mine?4:3));for(int i=0;i<3;++i)catalog::put(e,CHANNELS[i],catalog::json(r.env[i]));catalog::put(j,"env",e);catalog::put(j,"credits",catalog::json(double(r.credits)));for(int i=0;i<6;++i)catalog::put(l,BRANCHES[i],catalog::json(r.levels[i]));if(r.mine)catalog::put(l,"mine",catalog::json(r.mine));catalog::put(j,"levels",l);return j;}
 inline int branch(const std::string&id){for(int i=0;i<6;++i)if(id==BRANCHES[i])return i;return -1;}

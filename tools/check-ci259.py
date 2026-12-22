@@ -9,12 +9,13 @@ Comprueba, sin ejecutar el juego ni SDL/GL:
     y cada una conserva un marcador de salida verificado localmente (RUN);
   * ninguna de las suites EXCLUIDAS aparece en SUITES del script ni en su lista (SDL/GL
     70, reference-*.hpp ausentes, qa/*-adapted ausentes, ambiguous legados, flora209,
+    (las cifras del docstring son históricas; 71 suites tras mix273 en ronda-273)
     corpus legado ≤216 sin fixtures, timeout sin verificar) — se verifican por ausencia;
   * src/action_sound.hpp ya NO contiene «m = Memory{}» (workaround del ICE de GCC 12.2)
     y conserva asignaciones campo a campo;
   * README documenta la ronda-259 y (desde ronda-261) el contador 238–260/261;
   * rounds/000259-cpu-sweep-coverage.json declara id=259;
-  * build_identity.hpp sigue en 0.247.0 y VY_BASE_VERSION en 1.8.2;
+  * build_identity.hpp sigue en 0.247.0 y VY_BASE_VERSION en 1.8.4;
   * los 10 cues pendientes heredados siguen SIN call-site en src;
   * el paso nuevo corre ANTES del bloque SDL/GL y DESPUÉS de check-ci258;
   * sin asedio/fortaleza/F0/oleadas en el bloque ronda-259 del workflow ni en el script.
@@ -77,8 +78,11 @@ EXPECTED_261_ADDED = ['save_order261_tests']
 EXPECTED_262_ADDED = ['edition262_tests']
 EXPECTED_266_ADDED = ['inventory266_tests']
 EXPECTED_268_ADDED = ['flora268_tests']
-require(SUITES == EXPECTED + EXPECTED_260_ADDED + EXPECTED_261_ADDED + EXPECTED_262_ADDED + EXPECTED_266_ADDED + EXPECTED_268_ADDED,
-        f'el script lista exactamente las 56 de ronda-259 + las 9 de ronda-260 + save_order261_tests de ronda-261 + edition262_tests de ronda-262 + inventory266_tests de ronda-266 + flora268_tests de ronda-268 (tiene {len(SUITES)})')
+EXPECTED_272_ADDED = ['banco272_tests']
+EXPECTED_273_ADDED = ['mix273_tests']
+EXPECTED_274_ADDED = ['space274_tests']
+require(SUITES == EXPECTED + EXPECTED_260_ADDED + EXPECTED_261_ADDED + EXPECTED_262_ADDED + EXPECTED_266_ADDED + EXPECTED_268_ADDED + EXPECTED_272_ADDED + EXPECTED_273_ADDED + EXPECTED_274_ADDED,
+        f'el script lista exactamente las 56 de ronda-259 + las 9 de ronda-260 + save_order261_tests de ronda-261 + edition262_tests de ronda-262 + inventory266_tests de ronda-266 + flora268_tests de ronda-268 + banco272_tests de ronda-272 + mix273_tests de ronda-273 + space274_tests de ronda-274 (tiene {len(SUITES)})')
 for n in EXPECTED:
     require((R/'tests'/f'{n}.cpp').exists(), f'tests/{n}.cpp existe')
     require((R/'tests'/f'{n}.cpp').read_text(encoding='utf-8', errors='ignore').strip() != '',
@@ -115,7 +119,7 @@ require('m.tx = -1;' in act or 'm.tx=-1;' in act, 'action_sound.hpp conserva el 
 # --- README ---
 readme = read('README.md')
 require('ronda-259' in readme, 'README documenta la ronda-259')
-require(any(c in readme for c in ('238–260', '238–261', '238–262', '238–263', '238–264', '238–265', '238–266', '238–267', '238–268', '238–269', '238–270', '238–271')), 'README pasa el contador a 238–260/266')
+require(any(c in readme for c in ('238–260', '238–261', '238–262', '238–263', '238–264', '238–265', '238–266', '238–267', '238–268', '238–269', '238–270', '238–271', '238–272', '238–273')), 'README pasa el contador a 238–273')
 
 # --- Manifiesto ---
 plan = json.loads(read('rounds/000259-cpu-sweep-coverage.json'))
@@ -149,7 +153,7 @@ for pid in pending:
 # --- Identidad INTACTA (sin bump esta ronda) ---
 identity = read('src/build_identity.hpp')
 require('"0.247.0"' in identity, 'VY_PORT_VERSION sigue en 0.247.0 (sin bump esta ronda)')
-require('"1.8.2"' in identity, 'VY_BASE_VERSION sigue en 1.8.2')
+require('"1.8.4"' in identity, 'VY_BASE_VERSION sigue en 1.8.4')
 
 if fails:
     print('CI259_STATIC_FAIL ' + str(len(fails)))

@@ -20,7 +20,7 @@ Comprueba, sin ejecutar el juego ni GL:
   * tests/sortie250_tests.cpp existe, imprime SORTIE250_CPU_PASS y ejercita el
     recorrido A–E (pacífico, combate real, alarma en seco con abordaje,
     llegada, settlement→reanudar→llegada);
-  * build_identity.hpp sigue en 0.247.0 y VY_BASE_VERSION en 1.8.2 (bump v0.247.0);
+  * build_identity.hpp sigue en 0.247.0 y VY_BASE_VERSION en 1.8.4 (bump v0.247.0);
   * el workflow ejecuta SORTIE250_CPU + este estático con -ffp-contract=off
     y zlib;
   * README documenta la ronda-250 y rounds/000250-sorteo-warp.json declara
@@ -129,7 +129,7 @@ for bad in ['siegeOf', 'blockadePlan', '"F0"', 'markPhase']:
 identity = read('src/build_identity.hpp')
 require(re.search(r'VY_PORT_VERSION\s+"0\.247\.0"', identity) is not None,
         'build_identity.hpp sigue en 0.247.0 (bump v0.247.0)')
-require('"1.8.2"' in identity, 'VY_BASE_VERSION sigue en 1.8.2')
+require('"1.8.4"' in identity, 'VY_BASE_VERSION sigue en 1.8.4')
 
 # --- Workflow: CPU + estático con -ffp-contract=off y zlib ---
 wf = read('.github/workflows/sdl-tests.yml')

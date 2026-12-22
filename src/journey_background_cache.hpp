@@ -16,19 +16,26 @@ class JourneyBiomeContext {
  static void validIds(const std::vector<generation::Biome>&biomes){
   for(auto b:biomes)if(int(b)<0||int(b)>=10)throw std::runtime_error("Invalid background biome ID");
  }
- static BiomeMix calculate(const World&w,const std::vector<generation::Biome>&biomes,double x){
+  static BiomeMix calculate(const World&w,const std::vector<generation::Biome>&biomes,double x){
   constexpr uint8_t ids[]={BIO_TEMPLATE,BIO_DESERT,BIO_TUNDRA,BIO_VOLCANIC,BIO_CRYSTAL,BIO_BARREN,BIO_PRAIRIE,BIO_HOT_WASTE,BIO_ICE_WASTE,BIO_REGOLITH};
-  // Same traversal, arithmetic and stable tie order as Strata::mixAt(radius8).
+  // 1.8.4 (commit 97433c2f, "Optimiza texto, biomas y consultas de flora"):
+  // selección de los dos máximos en una pasada O(n), como Strata::mixAt; sin
+  // ordenación completa. Los empates conservan la primera inserción, como
+  // hacía el insertion sort por peso desc. Misma fórmula y misma semántica.
   std::array<std::pair<int,double>,10>weights{};size_t count=0;double width=w.width(),R=8*16.;
   for(int i=int(std::floor((x-R)/16));i<=int(std::floor((x+R)/16));++i){
    int c=wrapi(i,w.cols);double d=std::abs((c+.5)*16-x);if(d>width/2)d=width-d;if(d>=R)continue;
    int b=ids[int(biomes[c])];size_t j=0;while(j<count&&weights[j].first!=b)++j;
    if(j==count)weights[count++]={b,1-d/R};else weights[j].second+=1-d/R;
   }
-  // Strict comparison preserves first-encountered biome in exact weight ties.
-  for(size_t i=1;i<count;++i){auto v=weights[i];size_t j=i;while(j&&weights[j-1].second<v.second){weights[j]=weights[j-1];--j;}weights[j]=v;}
-  int a=count?weights[0].first:ids[int(biomes[0])],b=count>1?weights[1].first:a;
-  double t=count>1?clamp(weights[1].second/(weights[0].second+weights[1].second),0.,.5):0;
+  size_t iFirst=size_t(-1),iSecond=size_t(-1);
+  for(size_t i=0;i<count;++i){
+   if(iFirst==size_t(-1)||weights[i].second>weights[iFirst].second){iSecond=iFirst;iFirst=i;}
+   else if(iSecond==size_t(-1)||weights[i].second>weights[iSecond].second)iSecond=i;
+  }
+  int a=iFirst==size_t(-1)?ids[int(biomes[0])]:weights[iFirst].first,
+      b=iSecond==size_t(-1)?a:weights[iSecond].first;
+  double t=iSecond==size_t(-1)?0.:clamp(weights[iSecond].second/(weights[iFirst].second+weights[iSecond].second),0.,.5);
   return {a,b,t};
  }
  public:
