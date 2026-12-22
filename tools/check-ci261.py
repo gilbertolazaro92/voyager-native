@@ -11,7 +11,7 @@ Comprueba, sin ejecutar el juego ni SDL/GL:
     796/796 sha256 del árbol verificados);
   * README documenta la ronda-261 y el contador 238–261/238–262;
   * los 10 cues pendientes heredados siguen SIN call-site en src;
-  * identidad 0.246.0 / VY_BASE_VERSION 1.8.2 (sin bump);
+  * identidad 0.247.0 / VY_BASE_VERSION 1.8.2 (sin bump);
   * sin asedio/fortaleza/F0/oleadas en los ficheros nuevos.
 """
 import json, sys
@@ -49,13 +49,13 @@ require(plan.get('results', {}).get('checks') == 2258, 'manifiesto registra 2258
 
 readme = read('README.md')
 require('ronda-261' in readme, 'README documenta la ronda-261')
-require(any(c in readme for c in ('238–261', '238–262', '238–263', '238–264', '238–265', '238–266', '238–267', '238–268', '238–269')), 'README pasa el contador a 238–261/266')
+require(any(c in readme for c in ('238–261', '238–262', '238–263', '238–264', '238–265', '238–266', '238–267', '238–268', '238–269', '238–270')), 'README pasa el contador a 238–261/266')
 
 pending = WC.pending_inherited()
 require(len(pending) == 4, f'el pending heredado queda en 4 tras 264 (tiene {len(pending)})')
 
 identity = read('src/build_identity.hpp')
-require('"0.246.0"' in identity, 'VY_PORT_VERSION sigue en 0.246.0 (sin bump)')
+require('"0.247.0"' in identity, 'VY_PORT_VERSION sigue en 0.247.0 (sin bump)')
 require('"1.8.2"' in identity, 'VY_BASE_VERSION sigue en 1.8.2')
 
 for rel in ('tests/save_order261_tests.cpp', 'tests/save_order261_vectors.hpp'):

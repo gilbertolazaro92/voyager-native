@@ -31,7 +31,7 @@ Comprueba, sin ejecutar el juego:
     documentados; chartStamp excluido además por orden del usuario);
   * el manifiesto rounds/000264-ui-open-cues.json declara id=264 y la lista de
     excluidos (4) coherente con el pending heredado;
-  * README documenta la ronda-264; identidad 0.246.0 / VY_BASE_VERSION 1.8.2
+  * README documenta la ronda-264; identidad 0.247.0 / VY_BASE_VERSION 1.8.2
     (sin bump);
   * sin fortaleza/asedio/F0/oleadas en los ficheros tocados.
 """
@@ -93,10 +93,10 @@ require(set(wired) | remain == pending243, 'wired ∪ remaining == pending hered
 
 readme = read('README.md')
 require('ronda-264' in readme, 'README documenta la ronda-264')
-require(any(c in readme for c in ('238–264', '238–265', '238–266', '238–267', '238–268', '238–269')), 'README pasa el contador a 238–264/266')
+require(any(c in readme for c in ('238–264', '238–265', '238–266', '238–267', '238–268', '238–269', '238–270')), 'README pasa el contador a 238–264/266')
 
 identity = read('src/build_identity.hpp')
-require('"0.246.0"' in identity, 'VY_PORT_VERSION sigue en 0.246.0 (sin bump)')
+require('"0.247.0"' in identity, 'VY_PORT_VERSION sigue en 0.247.0 (sin bump)')
 require('"1.8.2"' in identity, 'VY_BASE_VERSION sigue en 1.8.2')
 
 # exclusion gate: no fortress/siege/F0/waves mechanics landed.

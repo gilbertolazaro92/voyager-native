@@ -15,7 +15,7 @@ Comprueba, sin ejecutar el juego:
     módulo (ni progreso ni registro de fases): el asedio sigue fuera del port;
   * tests/sortie247_tests.cpp existe y el workflow ejecuta CPU + estático con
     -ffp-contract=off;
-  * build_identity.hpp sigue en 0.246.0 (bump v0.246.0);
+  * build_identity.hpp sigue en 0.247.0 (bump v0.247.0);
   * README documenta la ronda-247 y rounds/000247-liquidacion-sorteo.json declara id=247;
   * los 25 cues pendientes heredados siguen sin call-site en src (no se tocó audio).
 """
@@ -67,10 +67,10 @@ for bad in ['blockadePlan', 'siegeOf', 'markPhase(', '"ships"', '"sats"', '"guns
             '"fortress"', 'blockade']:
     require(bad not in src, f'módulo sin rastro de fortaleza: {bad}')
 
-# --- Versión (bump v0.246.0) ---
+# --- Versión (bump v0.247.0) ---
 identity = (R/'src'/'build_identity.hpp').read_text()
-require(re.search(r'VY_PORT_VERSION\s+"0\.246\.0"', identity) is not None,
-        'build_identity.hpp sigue en 0.246.0 (bump v0.246.0)')
+require(re.search(r'VY_PORT_VERSION\s+"0\.247\.0"', identity) is not None,
+        'build_identity.hpp sigue en 0.247.0 (bump v0.247.0)')
 require('"1.8.2"' in identity, 'VY_BASE_VERSION sigue en 1.8.2')
 
 # --- Test CPU existe y CI lo ejecuta (CPU + estático con -O2 -ffp-contract=off) ---

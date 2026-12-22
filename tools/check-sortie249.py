@@ -18,7 +18,7 @@ Comprueba, sin ejecutar el juego ni GL:
     - sin includes SDL/GL/window en el controlador; sin asedio/fortaleza;
   * tests/sortie249_tests.cpp existe, imprime SORTIE249_CPU_PASS y ejercita
     fault injection BeforeRename + recuperación DiscardLocal + craft artesanal;
-  * build_identity.hpp sigue en 0.246.0 y VY_BASE_VERSION en 1.8.2 (bump v0.246.0);
+  * build_identity.hpp sigue en 0.247.0 y VY_BASE_VERSION en 1.8.2 (bump v0.247.0);
   * el workflow ejecuta SORTIE249_CPU + este estático con -ffp-contract=off
     y zlib;
   * README documenta la ronda-249 y rounds/000249-sorteo-controller.json
@@ -107,10 +107,10 @@ for panel in ['src/journey_panel.hpp', 'src/pc_controls.hpp', 'src/pc_input.hpp'
     for a in ['AlcaudonContact', 'SettleLeg', 'BeginBoarding']:
         require(a not in text, f'{panel} aún no emite Action::{a}')
 
-# --- Versión (bump v0.246.0) ---
+# --- Versión (bump v0.247.0) ---
 identity = read('src/build_identity.hpp')
-require(re.search(r'VY_PORT_VERSION\s+"0\.246\.0"', identity) is not None,
-        'build_identity.hpp sigue en 0.246.0 (bump v0.246.0)')
+require(re.search(r'VY_PORT_VERSION\s+"0\.247\.0"', identity) is not None,
+        'build_identity.hpp sigue en 0.247.0 (bump v0.247.0)')
 require('"1.8.2"' in identity, 'VY_BASE_VERSION sigue en 1.8.2')
 
 # --- Workflow: CPU + estático con -ffp-contract=off y zlib ---

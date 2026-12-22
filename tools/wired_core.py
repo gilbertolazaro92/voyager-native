@@ -93,8 +93,8 @@ def identity_problems(root=None):
     root = root or R
     probs = []
     bi = (root/'src/build_identity.hpp').read_text()
-    if not re.search(r'VY_PORT_VERSION\s+"0\.246\.0"', bi):
-        probs.append('build_identity.hpp: VY_PORT_VERSION != "0.246.0"')
+    if not re.search(r'VY_PORT_VERSION\s+"0\.247\.0"', bi):
+        probs.append('build_identity.hpp: VY_PORT_VERSION != "0.247.0"')
     if not re.search(r'VY_BASE_VERSION\s+"1\.8\.2"', bi):
         probs.append('build_identity.hpp: VY_BASE_VERSION != "1.8.2"')
     return probs

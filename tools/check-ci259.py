@@ -14,7 +14,7 @@ Comprueba, sin ejecutar el juego ni SDL/GL:
     y conserva asignaciones campo a campo;
   * README documenta la ronda-259 y (desde ronda-261) el contador 238–260/261;
   * rounds/000259-cpu-sweep-coverage.json declara id=259;
-  * build_identity.hpp sigue en 0.246.0 y VY_BASE_VERSION en 1.8.2;
+  * build_identity.hpp sigue en 0.247.0 y VY_BASE_VERSION en 1.8.2;
   * los 10 cues pendientes heredados siguen SIN call-site en src;
   * el paso nuevo corre ANTES del bloque SDL/GL y DESPUÉS de check-ci258;
   * sin asedio/fortaleza/F0/oleadas en el bloque ronda-259 del workflow ni en el script.
@@ -114,7 +114,7 @@ require('m.tx = -1;' in act or 'm.tx=-1;' in act, 'action_sound.hpp conserva el 
 # --- README ---
 readme = read('README.md')
 require('ronda-259' in readme, 'README documenta la ronda-259')
-require(any(c in readme for c in ('238–260', '238–261', '238–262', '238–263', '238–264', '238–265', '238–266', '238–267', '238–268', '238–269')), 'README pasa el contador a 238–260/266')
+require(any(c in readme for c in ('238–260', '238–261', '238–262', '238–263', '238–264', '238–265', '238–266', '238–267', '238–268', '238–269', '238–270')), 'README pasa el contador a 238–260/266')
 
 # --- Manifiesto ---
 plan = json.loads(read('rounds/000259-cpu-sweep-coverage.json'))
@@ -147,7 +147,7 @@ for pid in pending:
 
 # --- Identidad INTACTA (sin bump esta ronda) ---
 identity = read('src/build_identity.hpp')
-require('"0.246.0"' in identity, 'VY_PORT_VERSION sigue en 0.246.0 (sin bump esta ronda)')
+require('"0.247.0"' in identity, 'VY_PORT_VERSION sigue en 0.247.0 (sin bump esta ronda)')
 require('"1.8.2"' in identity, 'VY_BASE_VERSION sigue en 1.8.2')
 
 if fails:
