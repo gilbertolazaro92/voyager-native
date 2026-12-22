@@ -1,20 +1,20 @@
 # Voyager Native — Informe de estado y progreso (2026-12-22)
 
-> Identidad: **0.247.0 / VY_BASE_VERSION 1.8.2** · `main` = `bfbd9cf` · Release **Latest**: `v0.247.0` (2026-12-22) · Rama de trabajo: `arena/901cef20-voyager-native` · Pending heredado: **4** (cues sin call-site)
+> Identidad: **0.247.0 / VY_BASE_VERSION 1.8.4** · `main` = `bfbd9cf` · Release **Latest**: `v0.247.0` (2026-12-22) · Rama de trabajo: `arena/901cef20-voyager-native` · Pending heredado: **4** (cues sin call-site)
 > Leyenda: `█` = completo · `░` = fracción · `○` = no iniciado/no aprobado · `—` = excluido por orden (no falta, decisión) · **(est.)** = estimación, no métrica automatizada
 
 ## 1. Resumen ejecutivo
 
-Lo que el proyecto **es hoy**: un port jugable (i686/x86_64) de *Voyager* sobre la base del tag público **v1.8.2**, con identidad semántica propia, build/release por GitHub Actions (Debian 13, glibc ≤ 2.41) y un **oráculo de paridad** 1×1 contra el código real de 1.8.2 sólo en dos subsistemas (inventario y ecología) demostrados con vectores volcados del JS original.
+Lo que el proyecto **es hoy**: un port jugable (i686/x86_64) de *Voyager* sobre la base del tag público **v1.8.4** (conmutada en la ronda-273), con identidad semántica propia, build/release por GitHub Actions (Debian 13, glibc ≤ 2.41) y un **oráculo de paridad** 1×1 contra el código real de 1.8.2 sólo en dos subsistemas (inventario y ecología) demostrados con vectores volcados del JS original.
 
-Lo que **no es todavía**: una verificación 1×1 del juego completo contra 1.8.2. No hay suite de paridad para GL, UI, física, clima, encuentros ni guardas de exclusión; no hay medición en hardware real (EM250/GMA950/i686 físico). La etiqueta del build sigue siendo honesta: `Voyager Native 0.247.0 - base 1.8.2 (migracion parcial)`.
+Lo que **no es todavía**: una verificación 1×1 del juego completo contra 1.8.2. No hay suite de paridad para GL, UI, física, clima, encuentros ni guardas de exclusión; no hay medición en hardware real (EM250/GMA950/i686 físico). La etiqueta del build sigue siendo honesta: `Voyager Native 0.247.0 - base 1.8.4 (migracion parcial)`.
 
 ## 2. Barras por bloque (observado, no estimado, salvo indicación)
 
 ### 2.1 Proceso, herramientas y CI — **100%** (de lo aprobado)
 `████████████████████████████████████████`
-- 33 verificaciones en `check-all.py` (`--static` 30/30 · `--full` 31/31 obligatorios).
-- 29 pasos «contratos» en `fast-contracts` (+ self-test + inventario central) en `sdl-tests.yml`, y `full-validation` (SDL/GL + CPU, Xvfb+Mesa).
+- 35 verificaciones en `check-all.py` (`--static` 31/32 · único FALLO heredado: `license239` por clone superficial, decisión del usuario: documentar, no relajar).
+- 30 pasos «contratos» en `fast-contracts` (+ self-test + inventario central) en `sdl-tests.yml`, y `full-validation` (SDL/GL + CPU, Xvfb+Mesa).
 - Slices vacuos cerrados: ronda-267 reparó ci259; ronda-271 barrió los 25 localizadores `.find()` (5 vulnerables reparados). `tools/check-ci271.py` fija la regresión.
 
 ### 2.2 Conmutación de base 1.8.2 — **100%**
@@ -58,6 +58,18 @@ Lo que **no es todavía**: una verificación 1×1 del juego completo contra 1.8.
 - `○` **Revisión humana de juego** — nadie ha revisado en pantalla lo que ve el jugador byte a byte contra 1.8.2.
 - `○` **Criterio «terminado»** — spec archivada §7.3 pide: oráculo 1×1 del juego completo + 0 exclusiones sin razón escrita. El primer port no lo cumple; esta serie de rondas es el camino, no el destino.
 
+### 2.10 Conmutación de base 1.8.4 (ronda-273) — **ENTREGADA en árbol (commit en PR #33; CI PENDIENTE de observación)**
+`████████████████████████░░░░░░░░░░░░░░` ~80% (código + contratos CPU/estáticos/cableado/docs en árbol; **evidencia de CI del PR #33 pendiente de observación; merge sólo con tu orden**)
+- El Drive del usuario **no** contenía un proyecto 1.8.4 (la carpeta `1.8` solo tiene 1.8.1/1.8.2); con tu autorización se usó el **espejo del tag público v1.8.4** (codeload; `voyager-1.8.4-github.zip`, md5 `72323165…`), verificado byte a byte contra un clone `--depth 1` (commit `77324049b9b20b6ffefd0fa1eff5d886070adad3`, merge PR #6; `diff -rq` vacío).
+- Snapshot curado `reference/base184-source273/` + manifiesto `reference/BASE-184-DELTA-273.json` (**802** entradas: 751 iguales / **34 cambiadas** / **6 nuevas** / **11 eliminadas**; `texts.js` idéntico a 1.8.2).
+- `VY_BASE_VERSION` = **1.8.4** (etiqueta honesta: `Voyager Native 0.247.0 - base 1.8.4 (migracion parcial)`); `VY_PORT_VERSION` 0.247.0 intacta.
+- **NOVEDADES** gana los bloques **1.8.4** y **1.8.3** verbatim saneados (la web 1.8.4 ya no muestra changelog; el port lo conserva por tu orden); `CHANGELOG244_CPU_PASS entries=5`; contratos estáticos `blocks=10`.
+- **Ítem 6** (commit upstream `97433c2f` «Optimiza texto, biomas y consultas de flora»): `Strata::mixAt` y `JourneyBiomeContext::calculate` a **selección de dos máximos en una pasada O(n)** (sin ordenación); contrato `tests/mix273_tests.cpp` (**MIX273_CPU_PASS checks=202811**; equivalencia bit-a-bit vs las implementaciones previas, wrap/empates/bandas y ruido) cableado en el barrido CPU (**71 suites**) y en el workflow (paso «Run mix273 CPU contracts»).
+- Intro MIDI: fundido a 0 en los **últimos 0,65 s** de la película (32 s) portado (`kFilmSeconds`/`kIntroFadeSeconds`); el respaldo procedural ya fundía igual; `startAt` rearma al repetir.
+- AUDIO-CREDITS regenerado desde el doc 1.8.4 (banco 146 clips y SF3 byte-idénticos a 1.8.2) + nota del port refrescada; `check-license239.py` repinned (LICENSE `72d0a854…` intacta; CREDITS `e90d8d63…`); `check-manifests.py` ancla el tag v1.8.4; `tools/check-ci273.py` nuevo (**CI273_STATIC_PASS**, check-all **35 entradas**, paso «Run CI273 static contracts»).
+- **Diferido por alcance**: `plantInReach`/índice espacial de flora en el port (el contexto de fondo y la mezcla de biomas SÍ están) — llega con el port de `vegetation.js`/`scene_game.js` 1.8.4 en las rondas UX.
+- `check-all --static`: **31/32 PASS** (único FALLO: `license239`, por clone superficial — decisión tuya: documentar, no relajar; en CI con `fetch-depth: 0` la ancestría sí es demostrable).
+
 ### 2.9 Banco de pruebas («Banco», port de `banco.js` 1.8.2) — **ronda-272 entregada en PR #33 (commit `b12dee4`); harness SDL/GL cableado en CI (evidencia PENDIENTE)**
 `████████████████████████░░░░░░░░░░░░░░` ~75% (código + suite CPU cableada + contrato CI272 verde en local; **harness SDL/GL cableado en CI — evidencia pendiente del PR #33**; «Nueva F0» fuera por orden)
 - Port de los **13 interruptores** de 1.8.2 (`src/dev_banco.hpp`): ramas EVA health…charger + mine, 3 filtros (frío/calor/radiación), AC-01, munición+combustible, 5000 CR de taller. Contenido y forma del archivo verbatim de `voyager.banco.v1` (JSON, `{"eva:health":true,…}`), cargador tolerante (JSON ilegible ⇒ nada marcado), escritura atómica (patrón `atomicWrite`).
@@ -77,6 +89,7 @@ Lo que **no es todavía**: una verificación 1×1 del juego completo contra 1.8.
 | 270 | Bump 0.247.0 + release | CI270_STATIC_PASS | PR #30 (d6a6972) run 50940730020 |
 | 270 | Registro evidencia observada | — | PR #31 (f7f2fc8→dd25fc6) run 50946577541 |
 | 271 | Auditoría slices vacuos | CI271_STATIC_PASS · static 30/30 · full 31/31 | PR #32 (e615e6c→bfbd9cf) run 50993490421 |
+| 273 | **Base 1.8.4** (bump base; ítem 6 biomas/flora; fundido INTRO MIDI) | **MIX273_CPU_PASS checks=202811** · CHANGELOG244_CPU_PASS entries=5 · CI273_STATIC_PASS · `main.cpp` compila (SDL2 2.32.10 headers) · static 31/32 (FALLO heredado license239) | PR #33 abierto (commits de la ronda-273); merge sólo con tu orden tras CI |
 | 272 | **Banco de pruebas** (port de `banco.js` 1.8.2) | **BANCO272_CPU_PASS checks=69** (suite cableada; 70 suites) · **CI272_STATIC_PASS** (check-all 34 entradas) · regresión CPU verde · `check-all --static` 30/31 (único FALLO: `license239`) · main.cpp compila · **harness SDL/GL cableado en CI (evidencia PENDIENTE_EVIDENCIA)** | PR #33 abierto (`b12dee4`); merge sólo con tu orden tras CI |
 
 ## 4. Pendientes y decisiones tuyas
@@ -89,9 +102,9 @@ Lo que **no es todavía**: una verificación 1×1 del juego completo contra 1.8.
 
 ## 5. Fuentes
 
-- `rounds/000252..000271-*.json` — manifiestos por ronda (evidencia, no narrativa inventada).
+- `rounds/000252..000273-*.json` — manifiestos por ronda (evidencia, no narrativa inventada).
 - `INFORME-OPTIMIZACION-PROCESO-265.md` y `docs/instrucciones-ia-optimizacion-proceso-voyager.md` — contexto/spec archivada VERBATIM.
-- `tools/wired-cues.json`, `tools/check-all.py` (registro v1, 33 entradas), `sdl-tests.yml` (2 niveles).
+- `tools/wired-cues.json`, `tools/check-all.py` (registro v1, 33 entradas), `sdl-tests.yml` (2 niveles). `reference/BASE-184-DELTA-273.json` (manifiesto 1.8.2→1.8.4).
 - Release `v0.247.0` publicada (runs 50940730020 · 50945816213 · 50946577541 · 50993490421).
 
 *Este informe describe el estado observado el 2026-12-22. Ninguna cifra aquí es inventada; las estimaciones llevan (est.) y los flujos sin medir constan como «no definido».*

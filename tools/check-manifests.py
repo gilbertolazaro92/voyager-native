@@ -5,8 +5,9 @@ No inventa ni reescribe: detecta contradicciones entre las fuentes CANÓNICAS RE
   * src/build_identity.hpp        — VY_PORT_VERSION / VY_BASE_VERSION (hard gate del port)
   * README.md                     — identidad visible y contador «238–266»
   * reference/active-version.json — port_source_version / version / source_tree_commit / remaining
-  * reference/BASE-182-DELTA-252.json (si existe) — árbol base 1.8.2
-  * rounds/000252-base182.json    — commit del tag v1.8.2 esperado por el port
+  * reference/BASE-184-DELTA-273.json (si existe) — árbol base 1.8.4
+  * rounds/000252-base182.json    — commit del tag v1.8.2 esperado por el port (histórico)
+  * rounds/000273-base184.json    — commit del tag v1.8.4 esperado por el port
   * rounds/000264-ui-open-cues.json — remaining_unwired (4 pendientes) == inventario central
   * tools/wired-cues.json         — 146 ids == banco de assets (5 camas + 120 efectos + 21 tonos)
 
@@ -35,19 +36,24 @@ require(m_port is not None and m_base is not None, 'build_identity.hpp declara V
 av = json.loads((R/'reference/active-version.json').read_text())
 require(m_port.group(1) == av.get('port_source_version'), f'VY_PORT_VERSION ({m_port.group(1)}) == active-version.json port_source_version ({av.get("port_source_version")})')
 require(m_base.group(1) == av.get('version'), f'VY_BASE_VERSION ({m_base.group(1)}) == active-version.json version ({av.get("version")})')
-require(av.get('source_tree_commit') == '2ddc71929c8f1a81d9c3ec7465a0da4721002e5c',
-        'active-version.json ancla el tag v1.8.2 (commit 2ddc7192…)')
+require(av.get('source_tree_commit') == '77324049b9b20b6ffefd0fa1eff5d886070adad3',
+        'active-version.json ancla el tag v1.8.4 (commit 77324049…)')
 
 # --- README coherente con identidad ---
 readme = (R/'README.md').read_text()
 require('"' + m_port.group(1) + '"' in readme or m_port.group(1) in readme, f'README menciona la versión vigente {m_port.group(1)}')
 require(m_base.group(1) in readme, f'README menciona {m_base.group(1)}')
-require(any(c in readme for c in ('238–264', '238–265', '238–266', '238–267', '238–268', '238–269', '238–270', '238–271', '238–272')), 'README conserva el rango de rondas vigente «238–272»')
+require(any(c in readme for c in ('238–264', '238–265', '238–266', '238–267', '238–268', '238–269', '238–270', '238–271', '238–272', '238–273')), 'README conserva el rango de rondas vigente «238–273»')
 
-# --- manifiesto ronda-252 == oráculo 1.8.2 ---
+# --- manifiesto ronda-252 == oráculo 1.8.2 (histórico) ---
 plan252 = json.loads((R/'rounds/000252-base182.json').read_text())
 found = '2ddc71929c8f1a81d9c3ec7465a0da4721002e5c' in json.dumps(plan252)
 require(found, 'rounds/000252-base182.json ancla el commit 2ddc7192… del tag v1.8.2')
+
+# --- manifiesto ronda-273 == oráculo 1.8.4 ---
+plan273 = json.loads((R/'rounds/000273-base184.json').read_text())
+found273 = '77324049b9b20b6ffefd0fa1eff5d886070adad3' in json.dumps(plan273)
+require(found273, 'rounds/000273-base184.json ancla el commit 77324049… del tag v1.8.4')
 
 # --- inventario central == banco == manifiesto de assets ---
 inv = json.loads((R/'tools/wired-cues.json').read_text())['cues']
@@ -73,12 +79,12 @@ require(len(plan241.get('pending') or []) == 31, 'pending histórico de 000241 i
 plan243 = json.loads((R/'rounds/000243-audio-portal-181.json').read_text())
 require(len(plan243.get('pending') or []) == 25, 'pending histórico de 000243 intacto (25)')
 
-# --- delta 1.8.2 presente (si existe) ---
-delta = R/'reference/BASE-182-DELTA-252.json'
+# --- delta 1.8.4 presente (si existe) ---
+delta = R/'reference/BASE-184-DELTA-273.json'
 if delta.is_file():
-    print('ok: BASE-182-DELTA-252.json presente (base 1.8.2)')
+    print('ok: BASE-184-DELTA-273.json presente (base 1.8.4)')
 else:
-    warns.append('BASE-182-DELTA-252.json no está en el árbol (referencia externa según active-version.json)')
+    warns.append('BASE-184-DELTA-273.json no está en el árbol (referencia externa según active-version.json)')
 
 for w in warns:
     print('AVISO:', w)

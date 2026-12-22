@@ -25,7 +25,7 @@ expediciones nativo. Esta ronda codifica el contrato:
   * workflow: fast-contracts ejecuta este checker en
     fast-contracts (paso CI272; 30 contratos);
   * README documenta la ronda-272 y el contador 238–272;
-  * pending heredado sigue en 4; identidad intacta (0.247.0 / 1.8.2).
+  * pending heredado sigue en 4; identidad intacta (0.247.0 / 1.8.4).
 """
 import json, sys
 from pathlib import Path
@@ -122,12 +122,12 @@ require(int(plan.get('id')) == 272, 'manifiesto declara id=272')
 readme = read('README.md')
 require('ronda-272' in readme, 'README documenta la ronda-272')
 require(any(c in readme for c in ('238–270', '238–271', '238–272', '238–272')), 'README documenta el contador 238–27x')
-require('70 suites' in readme, 'README documenta las 70 suites CPU')
+require(any(c in readme for c in ('70 suites', '71 suites')), 'README documenta las suites CPU (70 en 272; 71 tras mix273 en 273)')
 pending = WC.pending_inherited()
 require(len(pending) == 4, f'el pending heredado sigue en 4 (tiene {len(pending)})')
 identity = read('src/build_identity.hpp')
 require('"0.247.0"' in identity, 'VY_PORT_VERSION sigue en 0.247.0 (sin bump)')
-require('"1.8.2"' in identity, 'VY_BASE_VERSION sigue en 1.8.2')
+require('"1.8.4"' in identity, 'VY_BASE_VERSION sigue en 1.8.4')
 
 if fails:
     print(f'CI272_STATIC_FAIL n={len(fails)} -> {"; ".join(fails)}')

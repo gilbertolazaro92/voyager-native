@@ -19,7 +19,7 @@ Comprueba, sin ejecutar el juego ni SDL/GL:
   * el manifiesto rounds/000263-ui-beacon-cues.json declara id=263, la lista de
     cableados y la de excluidos (5+5) y coherencia con rounds/000243 (pending=10);
   * README documenta la ronda-263 (la ronda-264 extiende el contador a 238–264);
-  * identidad 0.247.0 / VY_BASE_VERSION 1.8.2 (sin bump);
+  * identidad 0.247.0 / VY_BASE_VERSION 1.8.4 (sin bump);
   * sin asedio/fortaleza/F0/oleadas en los ficheros nuevos.
 """
 import json, sys
@@ -98,7 +98,7 @@ require(any(c in readme for c in ('238–264', '238–265', '238–266', '238–
 
 identity = read('src/build_identity.hpp')
 require('"0.247.0"' in identity, 'VY_PORT_VERSION sigue en 0.247.0 (sin bump)')
-require('"1.8.2"' in identity, 'VY_BASE_VERSION sigue en 1.8.2')
+require('"1.8.4"' in identity, 'VY_BASE_VERSION sigue en 1.8.4')
 
 # exclusion gate: no fortress/siege/F0/waves mechanics landed. frontend.hpp is
 # excluded from this scan because it already contains the pre-existing UI string

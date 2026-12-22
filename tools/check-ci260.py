@@ -10,7 +10,7 @@ Comprueba, sin ejecutar el juego ni SDL/GL:
   * el artefacto del censo rounds/000260-cpu-map.json existe y declara id=260;
   * README documenta la ronda-260 y el contador 238–260/261;
   * los 10 cues pendientes heredados siguen SIN call-site en src;
-  * build_identity.hpp sigue en 0.247.0 / VY_BASE_VERSION en 1.8.2;
+  * build_identity.hpp sigue en 0.247.0 / VY_BASE_VERSION en 1.8.4;
   * sin asedio/fortaleza/F0/oleadas en los ficheros nuevos de la ronda.
 """
 import json, re, sys
@@ -85,7 +85,7 @@ require(len(pending) == 4, f'el pending heredado queda en 4 tras 264 (tiene {len
 
 identity = read('src/build_identity.hpp')
 require('"0.247.0"' in identity, 'VY_PORT_VERSION sigue en 0.247.0 (sin bump esta ronda)')
-require('"1.8.2"' in identity, 'VY_BASE_VERSION sigue en 1.8.2')
+require('"1.8.4"' in identity, 'VY_BASE_VERSION sigue en 1.8.4')
 
 if fails:
     print('CI260_STATIC_FAIL ' + str(len(fails)))

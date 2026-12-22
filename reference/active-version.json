@@ -1,18 +1,18 @@
 {
-  "version": "1.8.2",
-  "source_directory": "reference/base182-source252",
+  "version": "1.8.4",
+  "source_directory": "reference/base184-source273",
   "port_source_version": "0.247.0",
-  "source_drive_id": "1JCPyF3AB6XLCqB8Mguc0Y_ny2O2mtSTw",
-  "source_drive_name": "voyager-1.8.2-github.zip",
-  "source_drive_md5": "bf52d16af0244bd9770a70f029ad4d81",
-  "source_drive_bytes": 16593804,
-  "source_tree_ref": "refs/tags/v1.8.2",
-  "source_tree_commit": "2ddc71929c8f1a81d9c3ec7465a0da4721002e5c",
-  "source_tree_note": "El árbol del zip de Drive se verificó byte a byte idéntico al tag público v1.8.2 (codeload); sin diferencias. Los SHA-256 del manifiesto se computaron sobre ese árbol.",
-  "scope": "A182_CONTINUE_INTRO_254",
-  "delta_manifest": "reference/BASE-182-DELTA-252.json",
+  "source_drive_id": "1-TqnOdQ8kjFYadkHVEEUEFYEcoUyncLD",
+  "source_drive_name": "voyager-1.8.4-github.zip",
+  "source_drive_md5": "7232316569b6d0900891c2d979536bba",
+  "source_drive_bytes": 16615830,
+  "source_tree_ref": "refs/tags/v1.8.4",
+  "source_tree_commit": "77324049b9b20b6ffefd0fa1eff5d886070adad3",
+  "source_tree_note": "El zip espejo de Drive (voyager-1.8.4-github.zip, 16 615 830 B, md5 7232316569b6d0900891c2d979536bba, sha256 b0495d5851d43bc2c7abc41b1d3e3bbd4ce5c170f998594ebbce0c2e915249de) se descargó de codeload para el tag público v1.8.4 y se verificó byte a byte contra un clone --depth 1 --branch v1.8.4 del repo (commit 77324049b9b20b6ffefd0fa1eff5d886070adad3, merge PR #6): `diff -rq` del árbol extraído del zip vs el clone (excluyendo .git) sin diferencias (verificado 2026-12-22). Los SHA-256 del manifiesto se computaron sobre ese árbol. El Drive del usuario NO contiene un proyecto 1.8.4; el espejo fue autorizado por el usuario el 2026-12-22 (ver rounds/000273-base184.json). Si aparece un 1.8.4 interno con contenido distinto, el manifiesto, el snapshot y los contratos deben recomputarse.",
+  "scope": "A184_BASE_273",
+  "delta_manifest": "reference/BASE-184-DELTA-273.json",
   "guide_plan": "rounds/ (manifiestos JSON por ronda); el historial narrativo hasta la ronda-244 vive en el historial Git (cierres/ se retiró en la ronda-252)",
-  "current_priority": "Ronda-272 ENTREGADA EN ÁRBOL (orden del usuario 2026-12-22): Banco de pruebas DEV portado de banco.js 1.8.2 al menú de expediciones nativo — 13 interruptores verbatim (EVA health…mine, filtros frío/calor/radiación, AC-01, munición, 5000 CR), archivo voyager.banco.v1 (JSON tolerante, escritura atómica), panel oculto sólo desde el título (5 toques de puntero ≤3 s sobre la Alondra), marcas que SE CONSUMEN al entrar (sólo próxima expedición; corrección del usuario: en 1.8.2 era sólo un comentario), semilla workshop::DevSeed en memoria sembrada en la síntesis del primer taller (YardTransit::depart) y consumida en acceptArrival; concesiones en memoria por propietario (SurfaceFlight, YardSession, StationExpedition, ReturnFlight); Suite CPU tests/banco272_tests.cpp (BANCO272_CPU_PASS checks=69) cableada en run-cpu-sweep.py (70 suites); Contrato tools/check-ci272.py (CI272_STATIC_PASS); check-all 34 entradas; paso CI272 en fast-contracts (30 contratos); contador 238–272. BANCO272_CPU_PASS checks=69 re-verificado localmente sobre el árbol combinado (post-cherry-pick); compilación -fsyntax-only del harness SDL/GL con headers reales SDL2 2.30.10 (exit 0); harness SDL/GL cableado en CI (`tests/banco272_sdl_tests.cpp`) y OBSERVADO VERDE: run 51112849219 (2026-12-22, 78bd8d7 — fast-contracts y full-validation SUCCESS; paso «Run banco272_sdl_tests» SUCCESS bajo Xvfb+Mesa); el commit de la ronda (`b12dee4`) también observó VERDE (run 51082528203). «Nueva F0» NO portado (exclusión vigente). src/ de juego tocado (banco) — por orden del usuario. pending 4; Fase C aplazada; METRICS.jsonl NO aprobado; sin bump; v0.247.0 Latest; merge/review sólo con orden.",
+  "current_priority": "Ronda-273 ENTREGADA EN ÁRBOL (orden del usuario 2026-12-22): base conmutada a 1.8.4 (tag público v1.8.4, commit 77324049b9…; espejo de Drive autorizado como fuente — no existía 1.8.4 en el Drive). BLOQUES 1.8.3/1.8.4 añadidos verbatim al visor NOVEDADES (sanetizados; la web 1.8.4 ya no muestra changelog). Ítem 6 (commit 97433c2f «Optimiza texto, biomas y consultas de flora»): Strata::mixAt y JourneyBiomeContext::calculate reescritos a selección de dos máximos en una pasada O(n) (sin vector/sort); contrato tests/mix273_tests.cpp (MIX273_CPU_PASS, 202811 checks de equivalencia bit a bit vs la implementación previa, incl. wrap/empates/fuzz) cableado en run-cpu-sweep.py (71 suites) y en el workflow. Fundido del MIDI INTRO a 0 en los últimos 0,65 s de la película de 32 s (midi_music.js startIntro 1.8.4) portado y constantes kFilmSeconds/kIntroFadeSeconds extraídas. VY_BASE_VERSION 1.8.2→1.8.4; VY_PORT_VERSION 0.247.0 intacto (sin bump). plantInReach/flora espacial: DIFERIDO a 274/275. pending heredado = 4; merge/tag/release sólo con orden expresa.",
   "resolutions": [
     {
       "id": 3,
@@ -45,5 +45,5 @@
     "waves",
     "F0 and associated systems"
   ],
-  "historical_metadata": "Git:ronda-260:reference/active-version.json"
+  "historical_metadata": "Git:ronda-273:reference/active-version.json"
 }

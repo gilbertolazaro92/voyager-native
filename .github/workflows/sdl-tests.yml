@@ -434,6 +434,18 @@ jobs:
             exit $code
           fi
 
+      # Ronda-273: contratos estáticos de la base 1.8.4 (conmutación + mix273).
+      - name: Run CI273 static contracts (round-273)
+        run: |
+          set +e
+          python3 tools/check-ci273.py >/tmp/ci273.log 2>&1
+          code=$?
+          cat /tmp/ci273.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-ci273.py,title=ci273 falló::$(tail -c 1500 /tmp/ci273.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+
   full-validation:
     # Nivel completo: builds SDL/GL, todas las suites CPU obligatorias, el barrido legado,
     # SDL/GL bajo Xvfb+Mesa, compilación de cabeceras — todo lo que no es «fast».
@@ -568,6 +580,11 @@ jobs:
           set -e
           g++ -std=c++17 -O2 -ffp-contract=off -I src tests/changelog244_tests.cpp -o /tmp/changelog244_tests -lz
           /tmp/changelog244_tests
+      - name: Run mix273 CPU contracts (round-273)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src tests/mix273_tests.cpp -o /tmp/mix273_tests -lz
+          /tmp/mix273_tests
       - name: Run alcaudon245 CPU contracts (round-245)
         run: |
           set -e
@@ -703,7 +720,7 @@ jobs:
           set -e
           g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/intro_music_254_tests.cpp -o /tmp/intro_music_254_tests -lz
           /tmp/intro_music_254_tests
-      - name: Run legacy CPU sweep (70 suites, rondas 259-272)
+      - name: Run legacy CPU sweep (71 suites, rondas 259-273)
         env:
           SWEEP_JOBS: 4
           SWEEP_TIMEOUT: 180

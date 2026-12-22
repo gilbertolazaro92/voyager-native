@@ -16,7 +16,7 @@ Comprueba, sin ejecutar el juego ni SDL/GL:
   * README documenta la ronda-268 y el contador 238–268;
   * workflow: paso «legacy CPU sweep (69 suites, rondas 259-268)»;
   * los 4 pendientes heredados siguen SIN call-site en src;
-  * identidad 0.247.0 / VY_BASE_VERSION 1.8.2 (sin bump);
+  * identidad 0.247.0 / VY_BASE_VERSION 1.8.4 (sin bump);
   * sin asedio/fortaleza/F0/oleadas en los ficheros nuevos.
 """
 import json, sys
@@ -61,8 +61,8 @@ require("'flora268_tests'" in script, 'flora268_tests cableada en el barrido CPU
 
 # --- workflow: nombre del paso con los 69 suites ---
 wf = read('.github/workflows/sdl-tests.yml')
-require(any(c in wf for c in ('Run legacy CPU sweep (69 suites, rondas 259-268)', 'Run legacy CPU sweep (70 suites, rondas 259-272)')),
-        'paso «legacy CPU sweep» a «69 suites, rondas 259-268» (ronda-272 lo renombró a 70)')
+require(any(c in wf for c in ('Run legacy CPU sweep (69 suites, rondas 259-268)', 'Run legacy CPU sweep (70 suites, rondas 259-272)', 'Run legacy CPU sweep (71 suites, rondas 259-273)')),
+        'paso «legacy CPU sweep» presente (ronda-273 lo renombró a 71 suites, rondas 259-273)')
 require('Run legacy CPU sweep (68 suites, rondas 259-266)' not in wf,
         'el nombre viejo del paso ya no aparece')
 
@@ -87,7 +87,7 @@ require(len(pending) == 4, f'el pending heredado sigue en 4 (tiene {len(pending)
 
 identity = read('src/build_identity.hpp')
 require('"0.247.0"' in identity, 'VY_PORT_VERSION sigue en 0.247.0 (sin bump)')
-require('"1.8.2"' in identity, 'VY_BASE_VERSION sigue en 1.8.2')
+require('"1.8.4"' in identity, 'VY_BASE_VERSION sigue en 1.8.4')
 
 for rel in ('tests/flora268_tests.cpp', 'tests/flora268_vectors.hpp'):
     text = read(rel).lower()

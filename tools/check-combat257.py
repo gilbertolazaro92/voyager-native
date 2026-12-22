@@ -15,7 +15,7 @@ Comprueba, sin ejecutar el juego ni GL:
   * README documenta la ronda-257 y pasa a `COMBAT257_CPU_PASS`;
   * rounds/000257-combat-wiring.json declara id=257;
   * el workflow SDL Tests ejecuta tests/combat257_tests.cpp y este checker;
-  * build_identity.hpp sigue en 0.247.0 y VY_BASE_VERSION en 1.8.2;
+  * build_identity.hpp sigue en 0.247.0 y VY_BASE_VERSION en 1.8.4;
   * sin asedio/fortaleza/F0/oleadas en el perímetro tocado;
   * tests/combat257_tests.cpp imprime COMBAT257_CPU_PASS.
 """
@@ -102,7 +102,7 @@ require('combat257_tests.cpp' in wf, 'workflow ejecuta tests/combat257_tests.cpp
 # --- Identidad de versión INTACTA (sin bump esta ronda) + sin asedio ---
 identity = read('src/build_identity.hpp')
 require('"0.247.0"' in identity, 'VY_PORT_VERSION sigue en 0.247.0 (sin bump esta ronda)')
-require('"1.8.2"' in identity, 'VY_BASE_VERSION sigue en 1.8.2')
+require('"1.8.4"' in identity, 'VY_BASE_VERSION sigue en 1.8.4')
 for f in ['src/journey_audio.hpp', 'tests/combat257_tests.cpp']:
     for bad in ['blockadePlan', 'siegeOf(', '"fortress"', '"siege"', '"F0"', '"waves"', '"oleadas"', '"bastion"', '"asedio"']:
         require(bad not in read(f), f'{f} sin rastro de asedio: {bad}')

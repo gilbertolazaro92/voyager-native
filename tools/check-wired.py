@@ -6,7 +6,7 @@ tracked|pre-tracked|pending). Este checker sustituye, A NIVEL CENTRAL, el
 pasticado duplicado de WIRED_251/256/263/264 en los checkers heredados:
 
   * IDs duplicados, desconocidos o ausentes vs el banco (recorded_data.hpp);
-  * estados/evidence/categorías válidos e identidad 0.247.0 / 1.8.2;
+  * estados/evidence/categorías válidos e identidad 0.247.0 / 1.8.4;
   * todo cue pendiente (chartStamp/drillTick/hazardBurn/mineOre) sin call-site
     en src/ (misma regla que los checkers heredados, ahora una sola vez);
   * coherencia inventario ↔ manifiestos históricos: el pending de 000243 menos
@@ -82,7 +82,7 @@ require(not bad, f'ningún pendiente con call-site en src ({bad})')
 for prob in WC.identity_problems(R):
     print('FALLO:', prob); fails.append(prob)
 if not WC.identity_problems(R):
-    print('ok: build_identity.hpp 0.247.0 / VY_BASE_VERSION 1.8.2')
+    print('ok: build_identity.hpp 0.247.0 / VY_BASE_VERSION 1.8.4')
 
 if fails:
     print('WIRED_FAIL ' + str(len(fails)))

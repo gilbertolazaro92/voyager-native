@@ -13,7 +13,7 @@ Comprueba, sin ejecutar el juego ni SDL/GL:
   * los 10 cues pendientes heredados siguen SIN call-site en src;
   * README documenta la ronda-258 y el contador 238–258;
   * rounds/000258-ci-coverage.json declara id=258;
-  * build_identity.hpp sigue en 0.247.0 y VY_BASE_VERSION en 1.8.2;
+  * build_identity.hpp sigue en 0.247.0 y VY_BASE_VERSION en 1.8.4;
   * sin asedio/fortaleza/F0/oleadas en el bloque nuevo del workflow ni en el
     manifiesto;
   * tests/... no se toca: el cambio es de CI/documentación.
@@ -120,7 +120,7 @@ for pid in pending:
 # --- Identidad INTACTA (sin bump esta ronda) ---
 identity = read('src/build_identity.hpp')
 require('"0.247.0"' in identity, 'VY_PORT_VERSION sigue en 0.247.0 (sin bump esta ronda)')
-require('"1.8.2"' in identity, 'VY_BASE_VERSION sigue en 1.8.2')
+require('"1.8.4"' in identity, 'VY_BASE_VERSION sigue en 1.8.4')
 
 if fails:
     print('CI258_STATIC_FAIL ' + str(len(fails)))

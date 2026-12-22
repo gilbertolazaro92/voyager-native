@@ -179,7 +179,12 @@ struct Strata {
   }
   BiomeMix mixAt(double px, int radius = 8) const {
     double width = p->width(), x = wrap(px, width), R = radius * 16.;
-    std::vector<std::pair<int, double>> weights;
+    // 1.8.4 (commit 97433c2f, "Optimiza texto, biomas y consultas de flora"):
+    // selección de los dos máximos en una pasada O(n) sin vector temporal ni
+    // ordenación completa. Los empates conservan la primera inserción, como
+    // hacía el stable_sort por peso desc; BIOME_COUNT acota los distintos.
+    std::array<std::pair<int, double>, BIOME_COUNT> weights{};
+    size_t count = 0;
     for (int i = int(std::floor((x - R) / 16)); i <= int(std::floor((x + R) / 16)); i++) {
       int c = wrapi(i, p->cols);
       double d = std::abs((c + .5) * 16 - x);
@@ -188,19 +193,27 @@ struct Strata {
       if (d >= R)
         continue;
       int b = biomes[c];
-      auto it = std::find_if(weights.begin(), weights.end(), [&](auto v) { return v.first == b; });
-      if (it == weights.end())
-        weights.push_back({b, 1 - d / R});
+      size_t j = 0;
+      while (j < count && weights[j].first != b)
+        j++;
+      if (j == count)
+        weights[count++] = {b, 1 - d / R};
       else
-        it->second += 1 - d / R;
+        weights[j].second += 1 - d / R;
     }
-    std::stable_sort(weights.begin(), weights.end(),
-                     [](auto a, auto b) { return a.second > b.second; });
-    int a = weights.empty() ? biomes[0] : weights[0].first,
-        b = weights.size() > 1 ? weights[1].first : a;
-    double t = weights.size() > 1
-                   ? clamp(weights[1].second / (weights[0].second + weights[1].second), 0., .5)
-                   : 0;
+    size_t iFirst = SIZE_MAX, iSecond = SIZE_MAX;
+    for (size_t i = 0; i < count; i++) {
+      if (iFirst == SIZE_MAX || weights[i].second > weights[iFirst].second) {
+        iSecond = iFirst;
+        iFirst = i;
+      } else if (iSecond == SIZE_MAX || weights[i].second > weights[iSecond].second)
+        iSecond = i;
+    }
+    int a = iFirst == SIZE_MAX ? biomes[0] : weights[iFirst].first,
+        b = iSecond == SIZE_MAX ? a : weights[iSecond].first;
+    double t = iSecond == SIZE_MAX
+                   ? 0.
+                   : clamp(weights[iSecond].second / (weights[iFirst].second + weights[iSecond].second), 0., .5);
     return {a, b, t};
   }
   std::array<int8_t, 324> patch(int x0, int y0) const {

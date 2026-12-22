@@ -12,6 +12,9 @@ namespace vy::startup {
 // Intro score, oscillator patches, gain envelopes and stereo panning from 1.6.7.
 // Bandlimited Web Audio triangle equivalence is NOT claimed; native wavetable synthesis.
 struct IntroAudio {
+  // La película del prólogo dura 32 s en la web (intro_film.js). El MIDI INTRO
+  // (1.8.4) y el respaldo procedural se funden a cero en los últimos 0,65 s.
+  static constexpr double kFilmSeconds = 32.0, kIntroFadeSeconds = 0.65;
   SDL_AudioDeviceID device = 0;
   foley::Mixer world;
   double uiTime = -1, uiHz = 650;
@@ -230,6 +233,14 @@ struct IntroAudio {
     constexpr double pi = 3.14159265358979323846;
     double from = double(sample) / rate;
     if (playing && midiOwnsMusic()) {
+      // 1.8.4 (midi_music.js startIntro): fundido del INTRO a cero durante
+      // los últimos 0,65 s de la película (32 s), como ya hacía el respaldo
+      // procedural con su master. El arranque (startAt) rearma target/gain,
+      // así que al repetir la película el fundido se rearma solo.
+      if (from >= kFilmSeconds - kIntroFadeSeconds && midi.target > 0) {
+        midi.target = 0;
+        midi.fadeOutSeconds = std::max(0.05, kFilmSeconds - from);
+      }
       for (int i = 0; i < frames; i++) {
         float f = midi.nextFrame(); // posición del MIDI = reloj de la película
         out[i * 2] += f;
@@ -254,7 +265,7 @@ struct IntroAudio {
           for (int i = begin; i < stop; i++) {
             double t = from + double(i) / rate,
                    nativeMaster = .66 * std::min(1., std::max(0., t / .025)) *
-                                  std::min(1., std::max(0., (32 - t) / .65));
+                                  std::min(1., std::max(0., (kFilmSeconds - t) / kIntroFadeSeconds));
             double value = oscillator(phase, l.triangle) * envelope(n, t - n.beat) * volume *
                            l.amp * nativeMaster;
             out[i * 2] += float(value * left);

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""257→268/272: barrido CPU. Compila y ejecuta las 70 suites CPU (antes 56→68, +banco272 en 272) que la
+"""257→268/272: barrido CPU. Compila y ejecuta las 71 suites CPU (antes 56→68, +banco272 en 272, +mix273 en 273) que la
 ronda-259 verificó EN VERDE localmente (build -O2 + exit 0, repo root) y que el
 árbol contiene desde rondas anteriores pero CI nunca ejecutaba.
 
@@ -22,7 +22,7 @@ Sólo entran suites runtime-verificadas en este árbol. Quedan FUERA con razón:
   * station75/76/77, gate_tests: DISAMBIGUADAS para compilar (::tool,
     vy::watchroom::Drop) — siguen excluidas por runtime (timeout/fixture).
 
-Uso: `python3 tools/run-cpu-sweep.py list`   imprime las 70
+Uso: `python3 tools/run-cpu-sweep.py list`   imprime las 71
      `python3 tools/run-cpu-sweep.py --ci`   compila+ejecuta; exit 1 si alguna falla
 ZLIB_INCLUDE fija el -I de zlib (por defecto /tmp/zlib-fresh si existe; en CI,
 el zlib del sistema — zlib1g-dev — y zinc queda vacío). SWEEP_JOBS controla el
@@ -61,6 +61,8 @@ SUITES = [
     'flora268_tests',
     # ronda-272: banco de pruebas DEV (banco.js 1.8.2): flags/avisos/semilla/archivo voyager.banco.v1/concesión de taller
     'banco272_tests',
+    # ronda-273: biomeBlend 1.8.4 (commit 97433c2f) — Strata::mixAt y JourneyBiomeContext::calculate bit-a-bit
+    'mix273_tests',
 ]
 
 if sys.argv[1:] == ['list']:
