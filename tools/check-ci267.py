@@ -11,7 +11,7 @@ Comprueba, sin ejecutar el juego ni SDL/GL:
   * INFORME-OPTIMIZACION-PROCESO-265.md divulga el defecto y la reparación
     (§7 ítem 10 y §8 nota, fechadas «ronda-267»);
   * README documenta la ronda-267 y el contador 238–268 (allow-list 266–268);
-  * los 4 pendientes heredados siguen SIN call-site en src; identidad 0.246.0 / 1.8.2.
+  * los 4 pendientes heredados siguen SIN call-site en src; identidad 0.247.0 / 1.8.2.
 """
 import sys
 from pathlib import Path
@@ -56,13 +56,13 @@ require('ancla autolocalizada' in informe, 'el informe documenta la técnica (an
 # --- README y contador ---
 readme = read('README.md')
 require('ronda-267' in readme, 'README documenta la ronda-267')
-require(any(c in readme for c in ('238–266', '238–267', '238–268', '238–269')), 'README pasa el contador a 238–267')
+require(any(c in readme for c in ('238–266', '238–267', '238–268', '238–269', '238–270')), 'README pasa el contador a 238–267')
 
 # --- Pendientes, identidad e histórico intactos ---
 pending = WC.pending_inherited()
 require(len(pending) == 4, f'el pending heredado sigue en 4 (tiene {len(pending)})')
 identity = read('src/build_identity.hpp')
-require('"0.246.0"' in identity, 'VY_PORT_VERSION sigue en 0.246.0 (sin bump)')
+require('"0.247.0"' in identity, 'VY_PORT_VERSION sigue en 0.247.0 (sin bump)')
 require('"1.8.2"' in identity, 'VY_BASE_VERSION sigue en 1.8.2')
 
 if fails:

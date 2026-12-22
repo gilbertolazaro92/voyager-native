@@ -10,7 +10,7 @@ Comprueba, sin ejecutar el juego ni SDL/GL:
   * el artefacto del censo rounds/000260-cpu-map.json existe y declara id=260;
   * README documenta la ronda-260 y el contador 238–260/261;
   * los 10 cues pendientes heredados siguen SIN call-site en src;
-  * build_identity.hpp sigue en 0.246.0 / VY_BASE_VERSION en 1.8.2;
+  * build_identity.hpp sigue en 0.247.0 / VY_BASE_VERSION en 1.8.2;
   * sin asedio/fortaleza/F0/oleadas en los ficheros nuevos de la ronda.
 """
 import json, re, sys
@@ -77,13 +77,13 @@ require(plan.get('totals', {}).get('fail_visible_in_census') == 225, '225 fallos
 
 readme = read('README.md')
 require('ronda-260' in readme, 'README documenta la ronda-260')
-require(any(c in readme for c in ('238–260', '238–261', '238–262', '238–263', '238–264', '238–265', '238–266', '238–267', '238–268', '238–269')), 'README pasa el contador a 238–260/266')
+require(any(c in readme for c in ('238–260', '238–261', '238–262', '238–263', '238–264', '238–265', '238–266', '238–267', '238–268', '238–269', '238–270')), 'README pasa el contador a 238–260/266')
 
 pending = WC.pending_inherited()
 require(len(pending) == 4, f'el pending heredado queda en 4 tras 264 (tiene {len(pending)})')
 
 identity = read('src/build_identity.hpp')
-require('"0.246.0"' in identity, 'VY_PORT_VERSION sigue en 0.246.0 (sin bump esta ronda)')
+require('"0.247.0"' in identity, 'VY_PORT_VERSION sigue en 0.247.0 (sin bump esta ronda)')
 require('"1.8.2"' in identity, 'VY_BASE_VERSION sigue en 1.8.2')
 
 if fails:

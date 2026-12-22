@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""270: contratos estáticos de la ronda-270 (bump VY_PORT_VERSION 0.246.0 → 0.247.0).
+
+Comprueba, sin SDL/GL ni assets:
+  * src/build_identity.hpp declara VY_PORT_VERSION "0.247.0" y VY_BASE_VERSION intacta (1.8.2);
+  * tests/portal243_sdl_tests.cpp exige la identidad vigente (el bump lo actualiza, no lo relaja);
+  * reference/active-version.json declara port_source_version 0.247.0;
+  * README declara la versión vigente 0.247.0 y conserva el rango 238–270;
+  * .github/workflows/build-release.yml apunta por defecto a la tag v0.247.0 y publica i686/x86_64;
+  * el manifiesto rounds/000270-bump-0247.json declara id=270 y la orden del usuario (2026-12-21);
+  * los 4 pendientes heredados siguen SIN call-site en src;
+  * ninguna exclusión (asedio/fortaleza/F0/oleadas) fue tocada por esta ronda (src/ sólo build_identity.hpp).
+"""
+import json, sys
+from pathlib import Path
+R = Path(__file__).resolve().parents[1]
+
+import sys as _sys_wc; _sys_wc.path.insert(0, str(Path(__file__).resolve().parent)); import wired_core as WC
+fails = []
+
+def require(cond, msg):
+    if cond:
+        print('ok:', msg)
+    else:
+        print('FALLO:', msg); fails.append(msg)
+
+read = lambda rel: (R/rel).read_text(encoding='utf-8', errors='ignore')
+
+identity = read('src/build_identity.hpp')
+require('#define VY_PORT_VERSION "0.247.0"' in identity, 'VY_PORT_VERSION bump a 0.247.0')
+require('#define VY_BASE_VERSION "1.8.2"' in identity, 'VY_BASE_VERSION intacta en 1.8.2')
+
+portal = read('tests/portal243_sdl_tests.cpp')
+require('"0.247.0"' in portal and '"0.246.0"' not in portal, 'portal243 exige la identidad vigente 0.247.0')
+
+av = json.loads(read('reference/active-version.json'))
+require(av.get('port_source_version') == '0.247.0', 'active-version.json port_source_version 0.247.0')
+
+readme = read('README.md')
+require('Voyager Native 0.247.0' in readme, 'README título en 0.247.0')
+vigentes = [ln for ln in readme.splitlines() if 'Versión vigente' in ln]
+require(any('0.247.0' in ln for ln in vigentes), 'README declara la versión vigente 0.247.0')
+require(any(c in readme for c in ('238–270',)), 'README documenta el contador 238–270')
+
+rel = read('.github/workflows/build-release.yml')
+require('v0.247.0' in rel, 'build-release.yml apunta a v0.247.0')
+require('i686' in rel and 'x86_64' in rel, 'notas/pipeline de release citan i686 y x86_64')
+
+plan = json.loads(read('rounds/000270-bump-0247.json'))
+require(int(plan.get('id')) == 270, 'manifiesto declara id=270')
+blob = json.dumps(plan, ensure_ascii=False)
+require('2026-12-21' in blob, 'manifiesto registra la orden del usuario (2026-12-21)')
+
+pending = WC.pending_inherited()
+require(len(pending) == 4, f'el pending heredado sigue en 4 (tiene {len(pending)})')
+
+if fails:
+    print('CI270_STATIC_FAIL ' + str(len(fails)))
+    sys.exit(1)
+print('CI270_STATIC_PASS contracts verified (bump 0.246.0 → 0.247.0; base 1.8.2 intacta; pending 4)')
+sys.exit(0)

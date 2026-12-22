@@ -1,7 +1,7 @@
 {
   "version": "1.8.2",
   "source_directory": "reference/base182-source252",
-  "port_source_version": "0.246.0",
+  "port_source_version": "0.247.0",
   "source_drive_id": "1JCPyF3AB6XLCqB8Mguc0Y_ny2O2mtSTw",
   "source_drive_name": "voyager-1.8.2-github.zip",
   "source_drive_md5": "bf52d16af0244bd9770a70f029ad4d81",
@@ -12,7 +12,7 @@
   "scope": "A182_CONTINUE_INTRO_254",
   "delta_manifest": "reference/BASE-182-DELTA-252.json",
   "guide_plan": "rounds/ (manifiestos JSON por ronda); el historial narrativo hasta la ronda-244 vive en el historial Git (cierres/ se retiró en la ronda-252)",
-  "current_priority": "Ronda-269 ENTREGA (P1, spec §7.3): tools/new-round.py — generador del esqueleto de una ronda que NUNCA inventa evidencia: todos los campos de valor real quedan «PENDIENTE_EVIDENCIA»; el esqueleto de checker (--checker) FALLA ADREDE hasta completarse con datos verificados; README NO se edita (entrada documental sugerida, edición humana). Puertas de seguridad nombradas (--allow-dirty/--allow-not-arena/--allow-gap; id repetido y sobrescritura jamás exentos; --dry-run byte-idéntico verificado). NEW-ROUND_SELFTEST_PASS 11/11 en árbol temporal. Contrato tools/check-ci269.py (CI269_STATIC_PASS); check-all 31 entradas; paso CI269 en fast-contracts; contador 238–269. «un push por entrega». Identidad 0.246.0 / VY_BASE_VERSION 1.8.2; pending 4; sin bump; merge/tag/release sólo con orden expresa del usuario. P1 completado; Fase C APLAZADA; METRICS.jsonl NO aprobado.",
+  "current_priority": "Ronda-270 ENTREGA (orden del usuario 2026-12-21, «bump_now»): bump VY_PORT_VERSION 0.246.0 → 0.247.0 — release v0.247.0 con binarios i686/x86_64 del árbol vía build-release.yml; tag sobre el merge commit; ambos jobs de CI observados en verde en el PR antes del tag. Contenido heredado (rondas 256–269): COMBAT 257; CI 18 pasos CPU 258 y barrido legado 259–268 (69 suites); censo auditable 260; Fase A (265–265: proceso + inventario central 265; cues 263/264; Fase A(3) atendida; Fase A en esencia completa); Fase B(1) inventario 1.8.2 oráculo (2147 vectores, 2026-12-21) y Fase B(2) ecología/flora 1.8.2 oráculo (1040 vectores, 2026-12-21), cero divergencias; ronda-267 reparación del slice vacuo de check-ci259 + divulgación en INFORME-OPTIMIZACION-PROCESO-265.md; ronda-269 P1 tools/new-round.py (generador de esqueletos, spec §7.3). src/ intacto salvo build_identity.hpp (bump) y portal243_sdl_tests.cpp (asserción); exclusiones (asedio/fortaleza/F0/oleadas; hazardBurn/chartStamp/drillTick/mineOre sin call-site) intactas; pending heredado = 4; sin Fase C (APLAZADA); METRICS.jsonl NO aprobado. Identidad 0.247.0 / VY_BASE_VERSION 1.8.2.",
   "resolutions": [
     {
       "id": 3,

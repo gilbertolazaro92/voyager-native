@@ -243,12 +243,12 @@ for forbidden in ["acRay", "acSeeker", "acIncoming"]:
             and forbidden in p.read_text(encoding="utf-8", errors="replace")]
     need(not hits, f"rounds must not wire combat audio ({forbidden}): {hits}")
 
-# ---------- Versión (release v0.246.0) ----------
+# ---------- Versión (release v0.247.0) ----------
 identity = read("src/build_identity.hpp")
-need('#define VY_PORT_VERSION "0.246.0"' in identity, "VY_PORT_VERSION must be 0.246.0 (release v0.246.0)")
+need('#define VY_PORT_VERSION "0.247.0"' in identity, "VY_PORT_VERSION must be 0.247.0 (release v0.247.0)")
 need('#define VY_BASE_VERSION "1.8.2"' in identity, "VY_BASE_VERSION changed from 1.8.1")
 meta = read("README.md")
-need("0.246.0" in meta, "README declara la versión vigente 0.246.0")
+need("0.247.0" in meta, "README declara la versión vigente 0.247.0")
 need("ronda-245" in meta or "AC-01" in meta, "README has no ronda-245/AC-01 note")
 
 if FAIL:

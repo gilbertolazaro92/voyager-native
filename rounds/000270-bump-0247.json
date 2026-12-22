@@ -1,0 +1,34 @@
+{
+  "id": 270,
+  "round": "ronda-270",
+  "title": "Bump 0.246.0 → 0.247.0 y tag/release v0.247.0 (orden del usuario 2026-12-21, «bump_now»)",
+  "date": "2026-12-21",
+  "branch": "arena/901cef20-voyager-native",
+  "order": "Orden del usuario 2026-12-21 tras pregunta explícita de por qué no se avanza de la 0.246.0: opción «bump 0.247.0 ahora (recomendada)» — bump + tag v0.247.0 + release con binarios i686/x86_64 del árbol vía build-release.yml; ambos jobs de CI observados en verde antes del tag. Bump/tag/release históricamente restringidos a orden expresa del usuario — ésta es la orden.",
+  "defect": null,
+  "fix": "VY_PORT_VERSION 0.246.0 → 0.247.0 en src/build_identity.hpp (título y namespace vy::build); tests/portal243_sdl_tests.cpp exige la identidad vigente; aserciones de identidad de tools/*.py e integración (wired_core) pasan a 0.247.0; reference/active-version.json port_source_version → 0.247.0; build-release.yml apunta por defecto a v0.247.0 y su bloque de notas describe rondas 217–270; README (título 0.247.0, Versión vigente, bullets Estado actual/Historial, contadores 32 entradas / 28 contratos / 238–270); check-all.py gana la entrada ci270; sdl-tests.yml gana el paso «Run CI270 static contracts (round-270)» en fast-contracts; convivencia de los checkers históricos extendida a 238–270.",
+  "scope_out": [
+    "cambios de juego / simulación / UI / audio / guardado: NINGUNO (sólo identidad + aserción de test)",
+    "fortalezas/asedio/F0/oleadas: EXCLUIDOS (orden del usuario; puerta de paridad 1×1)",
+    "Fase C: APLAZADA (sin especificación; no iniciada)",
+    "METRICS.jsonl: NO aprobado",
+    "ITA 1.8.2 (inventory/ecology oráculos): sin cambios en esta ronda"
+  ],
+  "changed": "(1) src/build_identity.hpp — 0.247.0. (2) tests/portal243_sdl_tests.cpp — asserción de identidad 0.246.0 → 0.247.0 (el bump la actualiza, no la relaja). (3) tools/check-*.py + wired_core.py/check-wired.py — aserciones de identidad vigente a 0.247.0. (4) tools/check-all.py — registro gana ci270 (32 entradas). (5) tools/check-ci270.py — NUEVO contrato de la entrega. (6) .github/workflows/sdl-tests.yml — paso CI270 en fast-contracts (28 contratos). (7) .github/workflows/build-release.yml — default tag v0.247.0 y notas de release para v0.247.0. (8) reference/active-version.json — port_source_version 0.247.0 + current_priority de la entrega. (9) README.md — título, versión vigente, viñetas Estado actual/Historial ronda-270, contadores 238–270 / 32 entradas / 28 contratos. (10) tools/check-ci258..269/check-manifests — allow-list de contador extendida a 238–270. (11) rounds/000270-bump-0247.json — este manifiesto.",
+  "not_tested": "SDL/GL local: no aplica (herramienta estática + identidad). Compilación SDL/GL y suite CPU vía CI (fast-contracts + full-validation). El release solo se publica si ambos jobs verdes, en el orden observado: PR (ambos jobs) → merge → tag v0.247.0 sobre el merge commit → workflow build-release.yml.",
+  "risks": "El bump obliga a que CI quede verde con la identidad nueva en todas las aserciones actualizadas; el primer CI post-bump es el árbitro. El release (build-release.yml) compila en Debian 13 con glibc ≤ 2.41 en i686 y x86_64; si alguno de los dos builds falla, el workflow debe investigarse antes del tag. La tag se crea DESPUÉS de observar ambos jobs verdes en el PR (orden del usuario 2026-12-21).",
+  "tests": "OBSERVADO durante la entrega (2026-12-21): tools/check-ci270.py ⇒ CI270_STATIC_PASS; tools/check-wired.py ⇒ WIRED_PASS; tools/check-travel238.py native (con .local/zlib exportado) ⇒ TRAVEL238_NATIVE_PASS (compiló+corrió travel221/223/229 + journey79/80 + ancestría baseline OK; duración ~10 min); tools/check-all.py --static ⇒ PASS 29/29; tools/check-all.py ⇒ PASS 30/30 (todos los obligatorios del registro de 32 entradas; sólo travel238-scope y license239-scope son consultivos y no obligatorios). CI PR: PENDIENTE_EVIDENCIA — se observa antes del merge. Tag v0.247.0 y build-release.yml: PENDIENTE_EVIDENCIA — tras el merge; el resultado se reporta al usuario en el turno (nunca se afirma aquí antes de observarlo).",
+  "next": "Release v0.247.0 (Latest a publicar por build-release.yml si el workflow sale verde). Pending heredado sigue en 4. Fase C aplazada. METRICS.jsonl no aprobado. Sin tag/release ni bump adicional sin orden expresa.",
+  "changes": "BOM sin cambios de juego. La tag v0.247.0 se crea sobre el merge commit (no sobre la rama del PR) y dispara el workflow de release. Sin bump adicional; pending 4.",
+  "checker": "tools/check-ci270.py (CI270_STATIC_PASS). Convivencia: check-ci258..269 + check-manifests (allow-list 238–270).",
+  "results": {
+    "ci270_local": "CI270_STATIC_PASS",
+    "wired": "WIRED_PASS",
+    "travel238_native": "TRAVEL238_NATIVE_PASS",
+    "local_static_all": "PASS 29/29",
+    "local_full_all": "PASS 30/30",
+    "ci_pr": "PENDIENTE_EVIDENCIA (se observa antes del merge)",
+    "tag_release": "PENDIENTE_EVIDENCIA (tras el merge)"
+  },
+  "changes_note": "Ningún archivo de juego cambia; sólo identidad y aserciones de verificación."
+}
