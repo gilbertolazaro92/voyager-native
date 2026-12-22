@@ -471,12 +471,21 @@ jobs:
       # no están versionados en el repo (sólo report.json). Se compila el resto.
       - name: Build SDL/GL checks
         run: |
-          set -eux
-          g++ -std=c++17 -O0 -g0 -ffp-contract=off -I src $(pkg-config --cflags sdl2) tests/eva220_sdl_tests.cpp -o /tmp/eva220_sdl_tests $(pkg-config --libs sdl2 gl) -lz
-          g++ -std=c++17 -O0 -g0 -ffp-contract=off $(pkg-config --cflags sdl2) tests/suit125_sdl_tests.cpp -o /tmp/suit125_sdl_tests $(pkg-config --libs sdl2 gl) -lz
-          g++ -std=c++17 -O2 -ffp-contract=off -I src $(pkg-config --cflags sdl2) tests/journey_panorama_gl_tests.cpp -o /tmp/journey_panorama_gl_tests $(pkg-config --libs sdl2 gl) -lz
-          g++ -std=c++17 -O0 -g0 -ffp-contract=off -I src $(pkg-config --cflags sdl2) tests/portal243_sdl_tests.cpp -o /tmp/portal243_sdl_tests $(pkg-config --libs sdl2 gl) -lz
-          g++ -std=c++17 -O0 -g0 -ffp-contract=off -I src $(pkg-config --cflags sdl2) tests/banco272_sdl_tests.cpp -o /tmp/banco272_sdl_tests $(pkg-config --libs sdl2 gl) -lz
+          set -u
+          build() {
+            name="$1"; shift
+            echo "== build $name =="
+            if ! "$@" >/tmp/build-$name.log 2>&1; then
+              echo "::error title=Build $name no compila::$(grep -E 'error:' /tmp/build-$name.log | head -n 12 | tr '\n' ' ' | tr '%' '_')"
+              cat /tmp/build-$name.log
+              exit 1
+            fi
+          }
+          build eva220_sdl_tests g++ -std=c++17 -O0 -g0 -ffp-contract=off -I src $(pkg-config --cflags sdl2) tests/eva220_sdl_tests.cpp -o /tmp/eva220_sdl_tests $(pkg-config --libs sdl2 gl) -lz
+          build suit125_sdl_tests g++ -std=c++17 -O0 -g0 -ffp-contract=off $(pkg-config --cflags sdl2) tests/suit125_sdl_tests.cpp -o /tmp/suit125_sdl_tests $(pkg-config --libs sdl2 gl) -lz
+          build journey_panorama_gl_tests g++ -std=c++17 -O2 -ffp-contract=off -I src $(pkg-config --cflags sdl2) tests/journey_panorama_gl_tests.cpp -o /tmp/journey_panorama_gl_tests $(pkg-config --libs sdl2 gl) -lz
+          build portal243_sdl_tests g++ -std=c++17 -O0 -g0 -ffp-contract=off -I src $(pkg-config --cflags sdl2) tests/portal243_sdl_tests.cpp -o /tmp/portal243_sdl_tests $(pkg-config --libs sdl2 gl) -lz
+          build banco272_sdl_tests g++ -std=c++17 -O0 -g0 -ffp-contract=off -I src $(pkg-config --cflags sdl2) tests/banco272_sdl_tests.cpp -o /tmp/banco272_sdl_tests $(pkg-config --libs sdl2 gl) -lz
 
       # Los logs de paso no son descargables vía API en este host (EOF); si un test
       # falla, la última línea relevante se publica como anotación ::error:: legible.
@@ -500,7 +509,13 @@ jobs:
       # journey_host.hpp no se ejecuta aquí (needs fixtures de partidas), pero su
       # compilación syntax-only verifica la pasada completa del mundo (fachada glPano).
       - name: Compile-check journey_host.hpp (cabecera completa, syntax-only)
-        run: g++ -std=c++17 -O0 -g0 -fsyntax-only -I src -I tests $(pkg-config --cflags sdl2) tests/journey82_tests.cpp
+        run: |
+          set -u
+          if ! g++ -std=c++17 -O0 -g0 -fsyntax-only -I src -I tests $(pkg-config --cflags sdl2) tests/journey82_tests.cpp >/tmp/compilecheck.log 2>&1; then
+            echo "::error title=Compile-check journey_host no compila::$(grep -E 'error:' /tmp/compilecheck.log | head -n 12 | tr '\n' ' ' | tr '%' '_')"
+            cat /tmp/compilecheck.log
+            exit 1
+          fi
 
       - name: Run journey_panorama_gl_tests (230 Fase1 §5.1 A/B byte)
         env:
