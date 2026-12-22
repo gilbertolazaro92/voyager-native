@@ -49,7 +49,7 @@ require(plan.get('results', {}).get('checks') == 2258, 'manifiesto registra 2258
 
 readme = read('README.md')
 require('ronda-261' in readme, 'README documenta la ronda-261')
-require(any(c in readme for c in ('238–261', '238–262', '238–263', '238–264', '238–265', '238–266', '238–267', '238–268', '238–269', '238–270')), 'README pasa el contador a 238–261/266')
+require(any(c in readme for c in ('238–261', '238–262', '238–263', '238–264', '238–265', '238–266', '238–267', '238–268', '238–269', '238–270', '238–271')), 'README pasa el contador a 238–261/266')
 
 pending = WC.pending_inherited()
 require(len(pending) == 4, f'el pending heredado queda en 4 tras 264 (tiene {len(pending)})')

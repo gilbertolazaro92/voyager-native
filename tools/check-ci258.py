@@ -87,16 +87,24 @@ require('reference-*.hpp ausentes' in wf or 'reference217' in wf, 'workflow docu
 readme = read('README.md')
 require('ronda-258' in readme, 'README documenta la ronda-258')
 # ronda-259 avanzó el contador del README a 238–259; ronda-260 lo avanzó a 238–260; ambos siguen documentando ronda-258.
-require(any(c in readme for c in ('238–258', '238–259', '238–260', '238–261', '238–262', '238–263', '238–264', '238–265', '238–266', '238–267', '238–268', '238–269', '238–270')), 'README documenta el contador 238–25x/26x')
+require(any(c in readme for c in ('238–258', '238–259', '238–260', '238–261', '238–262', '238–263', '238–264', '238–265', '238–266', '238–267', '238–268', '238–269', '238–270', '238–271')), 'README documenta el contador 238–25x/26x')
 
 # --- Manifiesto ---
 plan258 = json.loads(read('rounds/000258-ci-coverage.json'))
 require(str(plan258.get('id')) == '258', 'rounds/000258-ci-coverage.json declara id=258')
 
 # --- Bloque nuevo del workflow sin rastro de asedio ---
+# ronda-271: mismo defecto de ronda-267 pero latente. El `find('# Ronda-258')` podía
+# devolver -1 y el slice quedaba en '' haciendo tautológicos estos require.
+# Ahora el ancla DEBE localizarse; si falta, FALLO explícito — nunca un bloque vacío.
 start = wf.find('# Ronda-258')
 end = wf.find('Run portal243_sdl_tests')
-block = wf[start:end] if start != -1 and end != -1 else ''
+require(start != -1, 'ancla «# Ronda-258» localizada en el workflow (ronda-271)')
+require(end != -1, 'ancla fin «Run portal243_sdl_tests» localizada en el workflow (ronda-271)')
+require(start != -1 and end != -1 and start < end, 'el ancla de inicio precede a la de fin (ronda-271)')
+block = wf[start:end] if (start != -1 and end != -1 and start < end) else ''
+require(len(block) > 0 and 'Run CI258 static contracts' in block,
+        'el slice localizado contiene el paso del barrido (no vacío, ronda-271)')
 for bad in ['F0', 'fortress', 'siege', 'oleadas', 'asedio', 'fortaleza']:
     require(bad not in block, f'bloque ronda-258 sin «{bad}»')
 

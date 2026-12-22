@@ -96,7 +96,10 @@ require('SDL_SCANCODE_1' in h and 'SDL_SCANCODE_2' in h and 'SDL_SCANCODE_3' in 
 # --- GL warp: mini-panel ASALTO AC-01, SOLO LECTURA ---
 require('ASALTO AC-01' in h, 'el warp GL pinta el panel ASALTO AC-01')
 require('j.legAir()' in h, 'el panel lee legAir() (solo lectura)')
-warp_seg = h[h.find('ASALTO AC-01') - 2000:h.find('ASALTO AC-01') + 2500]
+_warp_at = h.find('ASALTO AC-01')
+require(_warp_at != -1, 'ancla «ASALTO AC-01» localizada para el perímetro GL (ronda-271)')
+warp_seg = h[max(0, _warp_at - 2000):_warp_at + 2500] if _warp_at != -1 else ''
+require(len(warp_seg) > 0, 'el slice del panel ASALTO AC-01 no queda vacío (ronda-271)')
 assign = re.compile(r'(legAir\(\)|sortie|air|f)->(phase|down|foes|stock|result|x|y)\s*=[^=]')
 require(assign.search(warp_seg) is None, 'el panel GL no escribe el modelo (sin asignaciones)')
 require('alcaudonMut()' not in warp_seg, 'el panel GL no pide el mutable del bastimento')

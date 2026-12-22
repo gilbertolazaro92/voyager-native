@@ -56,7 +56,7 @@ require('ancla autolocalizada' in informe, 'el informe documenta la técnica (an
 # --- README y contador ---
 readme = read('README.md')
 require('ronda-267' in readme, 'README documenta la ronda-267')
-require(any(c in readme for c in ('238–266', '238–267', '238–268', '238–269', '238–270')), 'README pasa el contador a 238–267')
+require(any(c in readme for c in ('238–266', '238–267', '238–268', '238–269', '238–270', '238–271')), 'README pasa el contador a 238–267')
 
 # --- Pendientes, identidad e histórico intactos ---
 pending = WC.pending_inherited()

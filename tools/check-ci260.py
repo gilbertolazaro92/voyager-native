@@ -31,6 +31,7 @@ read = lambda rel: (R/rel).read_text(encoding='utf-8', errors='ignore')
 wf = read('.github/workflows/sdl-tests.yml')
 script = read('tools/run-cpu-sweep.py')
 m_list = re.search(r'SUITES = \[(.*?)\]\n', script, re.S)
+require(m_list is not None, 'run-cpu-sweep.py localiza el bloque SUITES fuera del oráculo vacío (ronda-271)')
 SUITES = re.findall(r"'([a-z0-9_]+)'", m_list.group(1) if m_list else '')
 
 EXPECTED_R259 = [
@@ -77,7 +78,7 @@ require(plan.get('totals', {}).get('fail_visible_in_census') == 225, '225 fallos
 
 readme = read('README.md')
 require('ronda-260' in readme, 'README documenta la ronda-260')
-require(any(c in readme for c in ('238–260', '238–261', '238–262', '238–263', '238–264', '238–265', '238–266', '238–267', '238–268', '238–269', '238–270')), 'README pasa el contador a 238–260/266')
+require(any(c in readme for c in ('238–260', '238–261', '238–262', '238–263', '238–264', '238–265', '238–266', '238–267', '238–268', '238–269', '238–270', '238–271')), 'README pasa el contador a 238–260/266')
 
 pending = WC.pending_inherited()
 require(len(pending) == 4, f'el pending heredado queda en 4 tras 264 (tiene {len(pending)})')

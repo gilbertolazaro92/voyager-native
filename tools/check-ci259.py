@@ -37,6 +37,7 @@ read = lambda rel: (R/rel).read_text(encoding='utf-8', errors='ignore')
 wf = read('.github/workflows/sdl-tests.yml')
 script = read('tools/run-cpu-sweep.py')
 m_list = re.search(r'SUITES = \[(.*?)\]\n', script, re.S)
+require(m_list is not None, 'run-cpu-sweep.py localiza el bloque SUITES fuera del oráculo vacío (ronda-271)')
 suite_block = m_list.group(1) if m_list else ''
 SUITES = re.findall(r"'([a-z0-9_]+)'", suite_block)
 
@@ -114,7 +115,7 @@ require('m.tx = -1;' in act or 'm.tx=-1;' in act, 'action_sound.hpp conserva el 
 # --- README ---
 readme = read('README.md')
 require('ronda-259' in readme, 'README documenta la ronda-259')
-require(any(c in readme for c in ('238–260', '238–261', '238–262', '238–263', '238–264', '238–265', '238–266', '238–267', '238–268', '238–269', '238–270')), 'README pasa el contador a 238–260/266')
+require(any(c in readme for c in ('238–260', '238–261', '238–262', '238–263', '238–264', '238–265', '238–266', '238–267', '238–268', '238–269', '238–270', '238–271')), 'README pasa el contador a 238–260/266')
 
 # --- Manifiesto ---
 plan = json.loads(read('rounds/000259-cpu-sweep-coverage.json'))
