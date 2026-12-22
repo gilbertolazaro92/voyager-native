@@ -17,18 +17,16 @@
   "changed": "(1) src/build_identity.hpp — 0.247.0. (2) tests/portal243_sdl_tests.cpp — asserción de identidad 0.246.0 → 0.247.0 (el bump la actualiza, no la relaja). (3) tools/check-*.py + wired_core.py/check-wired.py — aserciones de identidad vigente a 0.247.0. (4) tools/check-all.py — registro gana ci270 (32 entradas). (5) tools/check-ci270.py — NUEVO contrato de la entrega. (6) .github/workflows/sdl-tests.yml — paso CI270 en fast-contracts (28 contratos). (7) .github/workflows/build-release.yml — default tag v0.247.0 y notas de release para v0.247.0. (8) reference/active-version.json — port_source_version 0.247.0 + current_priority de la entrega. (9) README.md — título, versión vigente, viñetas Estado actual/Historial ronda-270, contadores 238–270 / 32 entradas / 28 contratos. (10) tools/check-ci258..269/check-manifests — allow-list de contador extendida a 238–270. (11) rounds/000270-bump-0247.json — este manifiesto.",
   "not_tested": "SDL/GL local: no aplica (herramienta estática + identidad). Compilación SDL/GL y suite CPU vía CI (fast-contracts + full-validation). El release solo se publica si ambos jobs verdes, en el orden observado: PR (ambos jobs) → merge → tag v0.247.0 sobre el merge commit → workflow build-release.yml.",
   "risks": "El bump obliga a que CI quede verde con la identidad nueva en todas las aserciones actualizadas; el primer CI post-bump es el árbitro. El release (build-release.yml) compila en Debian 13 con glibc ≤ 2.41 en i686 y x86_64; si alguno de los dos builds falla, el workflow debe investigarse antes del tag. La tag se crea DESPUÉS de observar ambos jobs verdes en el PR (orden del usuario 2026-12-21).",
-  "tests": "OBSERVADO durante la entrega (2026-12-21): tools/check-ci270.py ⇒ CI270_STATIC_PASS; tools/check-wired.py ⇒ WIRED_PASS; tools/check-travel238.py native (con .local/zlib exportado) ⇒ TRAVEL238_NATIVE_PASS (compiló+corrió travel221/223/229 + journey79/80 + ancestría baseline OK; duración ~10 min); tools/check-all.py --static ⇒ PASS 29/29; tools/check-all.py ⇒ PASS 30/30 (todos los obligatorios del registro de 32 entradas; sólo travel238-scope y license239-scope son consultivos y no obligatorios). CI PR: PENDIENTE_EVIDENCIA — se observa antes del merge. Tag v0.247.0 y build-release.yml: PENDIENTE_EVIDENCIA — tras el merge; el resultado se reporta al usuario en el turno (nunca se afirma aquí antes de observarlo).",
+  "tests": "OBSERVADO 2026-12-21/22: check-ci270.py ⇒ CI270_STATIC_PASS; check-all.py --static ⇒ 29/29; check-all.py ⇒ 30/30; check-travel238.py native (monz zlib local) ⇒ TRAVEL238_NATIVE_PASS; «ci_pr»: PR #30 run 50940730020, fast-contracts success + full-validation success (gh run watch --exit-status ⇒ 0); «tag_release»: tag v0.247.0 creada anotada sobre el merge d6a6972 (2026-12-22); build-release.yml run 50945816213 ⇒ success (i686 5406512 B, x86_64 5192118 B, SHA256SUMS.txt; glibc ≤ 2.41); release «Voyager Native 0.247.0 — jugable i686 y x86_64» (Latest, publicada 2026-12-22T01:38:35Z). PR #29 mergeado antes (de5674d→2738f30).",
   "next": "Release v0.247.0 (Latest a publicar por build-release.yml si el workflow sale verde). Pending heredado sigue en 4. Fase C aplazada. METRICS.jsonl no aprobado. Sin tag/release ni bump adicional sin orden expresa.",
   "changes": "BOM sin cambios de juego. La tag v0.247.0 se crea sobre el merge commit (no sobre la rama del PR) y dispara el workflow de release. Sin bump adicional; pending 4.",
   "checker": "tools/check-ci270.py (CI270_STATIC_PASS). Convivencia: check-ci258..269 + check-manifests (allow-list 238–270).",
   "results": {
     "ci270_local": "CI270_STATIC_PASS",
-    "wired": "WIRED_PASS",
-    "travel238_native": "TRAVEL238_NATIVE_PASS",
     "local_static_all": "PASS 29/29",
     "local_full_all": "PASS 30/30",
-    "ci_pr": "PENDIENTE_EVIDENCIA (se observa antes del merge)",
-    "tag_release": "PENDIENTE_EVIDENCIA (tras el merge)"
+    "ci_pr": "PR #30 run 50940730020 ⇒ fast-contracts success + full-validation success",
+    "tag_release": "tag v0.247.0 anotada sobre d6a6972; build-release.yml 50945816213 success; release Latest publicada 2026-12-22T01:38:35Z"
   },
   "changes_note": "Ningún archivo de juego cambia; sólo identidad y aserciones de verificación."
 }
