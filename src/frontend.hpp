@@ -12,6 +12,7 @@
 #include "world_generation.hpp"
 #include "title_game.hpp"
 #include "portal_transition.hpp"
+#include "dev_banco.hpp"
 namespace vy::startup {
 struct Frontend {
   PresentationPreferences presentation;
@@ -23,6 +24,11 @@ struct Frontend {
   SaveRepository saves;
   bool sessionActive = false, saving = false, deleting = false;
   bool expeditionRequested=false,journeyReturnFence=false;
+  //254 Dev banco: flags persistentes (voyager.banco.v1 junto a settings.txt).
+  //El contador de pulsaciones sobre la Alondra es transitorio (5 en ≤3 s).
+  vy::dev::Bench banco_; // banderas cargadas/guardadas junto a settings.txt
+  int bancoTapCount_ = 0;
+  double bancoTapStart_ = -1; // SDL_GetPerformanceCounter() en segundos
   expedition::TitleGame fullGame;
   bool fullNew=false;
   int fullSlot=-1;
@@ -119,6 +125,7 @@ struct Frontend {
     if(nav.page==Page::FullSlots)return (fullNew?3:4)+1;
     if(nav.page==Page::FullConfirm)return 2;
     if(nav.page==Page::Title)return 7;
+    if(nav.page==Page::Banco)return 16;
     if (nav.page == Page::ExportSelect)
       return 7;
     if (nav.page == Page::TransferPath)
@@ -657,7 +664,17 @@ struct Frontend {
       changelogScroll = 0;
     holding = 0;
     nav.hold = 0;
+    bancoTapReset();
     std::cout << "FRONTEND=" << pageName(p) << '\n';
+  }
+  //254 Dev banco: entrar/salir del panel y taps sobre la Alondra del título.
+  //5 toques de ratón en <=3 s (es un gesto de puntero; teclado y pads no cuentan).
+  void board(Page p,int index){nav.returnPage=p;nav.page=Page::Banco;nav.index=index;bancoTapReset();SDL_StopTextInput();banco_=vy::dev::load(userDir(true));std::cout<<"FRONTEND=banco\n";}
+  void bancoTapReset(){bancoTapCount_=0;bancoTapStart_=-1;}
+  void bancoTap(double now){
+    if(bancoTapStart_<0||now-bancoTapStart_>3.0){bancoTapStart_=now;bancoTapCount_=1;return;}
+    ++bancoTapCount_;
+    if(bancoTapCount_>=5){board(nav.page,nav.index);playMenu("uiConfirm",.89);}
   }
   template <class App> bool autosave(App &a) {
     if (!sessionActive || diagnostic)
@@ -919,6 +936,12 @@ struct Frontend {
     }
     if (page == Page::Changelog)
       change(Page::Credits, 2);
+    else if (page == Page::Banco) {
+      if (i >= 0 && i < int(vy::dev::COUNT)) bancoToggle(i);
+      else if (i == 13) bancoAll();
+      else if (i == 14) bancoClear();
+      else bancoBack();
+    }
     else if (page == Page::Pending)
       change(nav.returnPage, nav.returnPage == Page::Slots ? selectedSlot : 0);
     else
@@ -928,6 +951,11 @@ struct Frontend {
     switch (nav.page) {
     case Page::FullSlots:return {56,56+24*i,368,21};
     case Page::FullConfirm:return {76+174*i,206,154,24};
+    case Page::Banco:
+      if (i < 13) return {18, 32 + i * 14, 444, 12};
+      if (i == 13) return {18, 224, 140, 30};
+      if (i == 14) return {170, 224, 140, 30};
+      return {322, 224, 140, 30};
     case Page::Seed:return SecondaryUI::seed(i);
     case Page::Controls:return SecondaryUI::controlsBack;
     case Page::Changelog:return SecondaryUI::controlsBack;
@@ -951,6 +979,31 @@ struct Frontend {
       return {164, 225, 152, 22};
     }
   }
+  void bancoToggle(int row) {
+    if (row >= 0 && row < int(vy::dev::COUNT)) {
+      banco_.flags[size_t(row)] = !banco_.flags[size_t(row)];
+      bancoSave();
+      playMenu("uiTick", .36);
+    }
+  }
+  void bancoSave() {
+    if (!vy::dev::save(banco_, userDir(true)))
+      std::cerr << "BANCO_ERROR escritura fallida\n";
+  }
+  void bancoAll() {
+    banco_ = vy::dev::Bench::all();
+    bancoSave();
+    playMenu("uiConfirm", .89);
+  }
+  void bancoClear() {
+    banco_ = vy::dev::Bench::none();
+    bancoSave();
+    playMenu("uiCancel", .71);
+  }
+  void bancoBack() {
+    change(nav.returnPage);
+  }
+
   template <class App> bool event(App &a, const SDL_Event &e) {
     if(e.type==SDL_CONTROLLERBUTTONDOWN)openingPad=true;
     else if((e.type==SDL_KEYDOWN&&!e.key.repeat)||(e.type==SDL_MOUSEMOTION&&(e.motion.xrel||e.motion.yrel))||e.type==SDL_MOUSEBUTTONDOWN)openingPad=false;
@@ -1047,6 +1100,13 @@ struct Frontend {
       double x, y;
       bool down;
       a.aim(x, y, down);
+      //254 Dev banco: cinco toques sobre la Alondra (lienzo del título) en
+      //menos de 3 s abren el panel. Teclado/pads no cuentan (es un gesto).
+      if (e.type == SDL_MOUSEBUTTONDOWN && e.button.button == SDL_BUTTON_LEFT &&
+          nav.page == Page::Title && x >= 14 && x < 242 && y >= 96 && y < 232) {
+        bancoTap(double(SDL_GetPerformanceCounter()) / double(SDL_GetPerformanceFrequency()));
+        return true;
+      }
       if (e.type == SDL_MOUSEBUTTONDOWN && e.button.button == SDL_BUTTON_LEFT &&
           nav.page == Page::Slots) {
         if (importedBank)
@@ -1191,6 +1251,8 @@ struct Frontend {
         change(Page::Title, 5);
       else if (nav.page == Page::Changelog)
         change(Page::Credits, 2);
+      else if (nav.page == Page::Banco)
+        bancoBack();
       else if (nav.page == Page::Slots)
         leaveSlots();
       else if (nav.page == Page::Confirm)
@@ -1340,6 +1402,31 @@ struct Frontend {
                      importedBank);
       if (nav.page == Page::Confirm)
         drawSlotConfirm(c, saves, slotIndex(selectedSlot), deleting, nav.index, es);
+      return c;
+    }
+    if (nav.page == Page::Banco) {
+      Canvas c(480, 270);
+      c.R(0, 0, 480, 270, "#122128");
+      StartupConsole::plate(c, {8, 6, 464, 256});
+      uiText(c, es ? "BANCO / SOLO MAESTREO" : "BENCH / DEV ONLY", 240, 10, "#f8eac4", 1);
+      uiText(c, es ? "Se aplica al crear o cargar la expedición. Nunca en partida."
+                    : "Applies on create/load. Never mid-run.",
+             240, 21, "#bfd0c4", 1);
+      for (int i = 0; i < int(vy::dev::COUNT); ++i) {
+        Box b = rect(i);
+        bool on = banco_.flags[size_t(i)], sel = nav.index == i;
+        if (sel)
+          c.R(b.x - 1, b.y - 1, b.w + 2, b.h + 2, "#ffd582");
+        c.R(b.x, b.y, b.w, b.h, "#22333b");
+        c.R(b.x + 3, b.y + 2, 8, 8, on ? "#7bd88f" : "#111d23");
+        if (on)
+          c.R(b.x + 5, b.y + 4, 4, 4, "#0d1a12");
+        uiText(c, vy::dev::label(size_t(i), es), b.x + 15, b.y + 3, sel ? "#ffd582" : "#f2e5c5");
+        uiText(c, on ? "ON" : "OFF", b.x + b.w - 5, b.y + 3, on ? "#7bd88f" : "#8fa3ad", 2);
+      }
+      StartupConsole::button(c, rect(13), "all", es ? "TODAS" : "ALL", nav.index == 13);
+      StartupConsole::button(c, rect(14), "clear", es ? "BORRAR" : "CLEAR", nav.index == 14);
+      StartupConsole::button(c, rect(15), "back", es ? "VOLVER" : "BACK", nav.index == 15);
       return c;
     }
     if (nav.page == Page::Credits)

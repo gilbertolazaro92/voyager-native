@@ -20,7 +20,7 @@ public:
  static constexpr double DURATION=1.7;
  YardTransit(const YardTransit&)=delete;YardTransit&operator=(const YardTransit&)=delete;
  // Strong ownership transfer: all validation/allocation completes before consuming source.
- static std::unique_ptr<YardTransit>depart(std::unique_ptr<SurfaceFlight>&source,const std::string&destination){
+ static std::unique_ptr<YardTransit>depart(std::unique_ptr<SurfaceFlight>&source,const std::string&destination,const vy::workshop::DevSeed*seed=nullptr){
   if(!source)throw std::runtime_error("Missing physical flight owner");
   auto live=source->orbit();if(!live)throw std::runtime_error("Physical linked orbit required");
   auto system=catalog::originSystem(live->systemSeed,live->stellar);
@@ -29,6 +29,9 @@ public:
   const auto&m=current.retainedMeta();if(!m.inventory||!m.cargoHold||!m.returns||!m.combat)throw std::runtime_error("Incomplete crew resources");
   supply::State state;state.work.credits=m.credits.value_or(0);state.eva=*m.inventory;state.cargo=*m.cargoHold;state.health=m.returns->second.health;state.shield=m.combat->shield.value;state.shieldRechargeDelay=m.combat->shield.delay;state.jetFuel=source->passenger().fuel;
   state.storage.star="native-system-seed:"+std::to_string(live->systemSeed);state.storage.body=destination;
+  //254 Dev banco: el traje base nunca vuela con las mejoras; la síntesis del
+  //primer taller las recibe de la semilla transitoria marcada en el menú.
+  if(seed)supply::devBenchGrantState(state,*seed);
   auto session=std::make_unique<yard::Session>(live->systemSeed,std::move(state),source->ship().fuel,tool(m.combat->unit));
   auto out=std::unique_ptr<YardTransit>(new YardTransit(live->systemSeed,live->body,destination,std::move(session)));
   if(frozen){out->origin_=std::move(frozen);source.reset();}else out->origin_=std::move(source);return out;

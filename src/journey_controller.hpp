@@ -162,7 +162,14 @@ public:
   out->live_.swap(loaded.session);out->token_.swap(loaded.token);return out;
  }
  const Journey&journey()const{return *live_;}
+ //254 Dev banco (DEV ENTRY ONLY): concesión en memoria ANTES del primer frame
+ //(entrada a la expedición). Cierra la entrada al primer frame; no es para
+ //vuelo en marcha. Ver dev_banco.hpp.
+ Journey&journeyMut(){return *live_;}
  View view()const{return {live_->phase(),dirty_,blocked_,input_.focused(),input_.paused(),input_.armed(),durability_,input_.generation(),input_.lastCommand()};}
+ //254 Dev banco (entrada): si lo marcado concede algo, la expedición debe
+ //publicarse como sucia para que F5/autoguardado persistent el cambio.
+ void devMarkDirty(){dirty_=true;}
  //080 Device/context changes may revoke queued input without toggling real focus.
  //164 Arm a verified neutral modal frame WITHOUT advancing the owner.
  void neutralInterface(){if(!blocked_)input_.sample({input_.generation(),.000001,0,0,false,false});}

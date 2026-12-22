@@ -70,7 +70,7 @@ plan = json.loads(read('rounds/000271-auditoria-slices.json'))
 require(int(plan.get('id')) == 271, 'manifiesto declara id=271')
 readme = read('README.md')
 require('ronda-271' in readme, 'README documenta la ronda-271')
-require(any(c in readme for c in ('238–271',)), 'README documenta el contador 238–271')
+require(any(c in readme for c in ('238–271', '238–272',)), 'README documenta el contador 238–271')
 
 pending = WC.pending_inherited()
 require(len(pending) == 4, f'el pending heredado sigue en 4 (tiene {len(pending)})')

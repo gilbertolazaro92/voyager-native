@@ -262,6 +262,14 @@ public:
  // settled y el sobre del trayecto persiste el AC completo (yard_archive::state
  // incluye alcaudon), así que las mutaciones del asalto viajan por el
  // checkpoint del journey. Privada: sólo Journey/JourneyArchive (amigas).
+ void devGrant(const vy::workshop::DevSeed&seed){
+  //254 Dev banco (entrada a la expedición; jamás en marcha): mejoras del taller
+  //al máximo sobre el registro del taller (estación egresada / actual) y
+  //recarga del hardware físico del propietario actual.
+  departure_->devGrant(seed);
+  trajectory_->devGrant(seed.ammo,0);
+  if(surfaceActive_&&surface_){surface_->encounter.unit.heat=0;surface_->encounter.unit.lock=0;surface_->encounter.unit.delay=0;if(seed.work.credits>0&&surface_->credits)surface_->credits=std::max(*surface_->credits,seed.work.credits);}
+ }
  alcaudon::Record&alcaudonMut()const{return const_cast<alcaudon::Record&>(departure_->resources().state().alcaudon);}
  //093 Closed landed cabin only; the historical trajectory bags are NEVER a target.
  bool cabinReady()const{

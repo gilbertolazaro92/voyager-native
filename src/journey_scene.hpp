@@ -220,6 +220,9 @@ public:
  bool acceptsText()const{auto v=controller_->view();return released_&&v.armed&&v.focused&&!v.paused&&!v.blocked&&controller_->journey().modal()=="name";}
  const std::string&sourceDirectory202()const{return sourceDirectory202_;}
  const Controller&controller()const{return *controller_;}
+ //254 Dev banco (entrada a la expedición): acceso no constante para el host
+ //(concesiones en memoria + marca de sucio). Nunca expone el estado al frame.
+ Controller&controllerMut(){return *controller_;}
  Panel panel()const{auto out=Panel::project(*controller_,revision_,released_,panelFocus_,confirming_,selected_,width_,height_,cargoOpen_,cargoHold_,cargoSlot_,cargoQty_,library_,bodyTarget_,gear_,atlas_,exchangeOne_,orbitMap_,returnBook_,survey_,nameDraft_?&*nameDraft_:nullptr,cargoActions_,tradeRow_,benchRow_,benchSoil_,benchNotice_,benchReceipt_);if(out.modal=="passcode"){const auto&d=*controller_->journey().surface().roomGate();if(!d.result.empty())out.selected=size_t(d.focus);else if(!gateChoice_)out.selected=out.buttons.size();}out.layout.zoom=zoom_;return out;}
  void worldZoom(int percent){zoom_=std::clamp(percent,75,180)/100.;}
  void experimental(){pause(false);const auto phase=controller_->view().phase;if(phase==Journey::Phase::Transit||phase==Journey::Phase::Arrival)return;panelFocus_=true;selected_=0;}

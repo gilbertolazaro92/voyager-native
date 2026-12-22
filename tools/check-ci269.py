@@ -65,7 +65,7 @@ require('P1' in blob and '§7.3' in blob, 'manifiesto registra orden P1 (spec §
 
 readme = read('README.md')
 require('ronda-269' in readme, 'README documenta la ronda-269')
-require(any(c in readme for c in ('238–266', '238–267', '238–268', '238–269', '238–270', '238–271')), 'README pasa el contador a 238–269')
+require(any(c in readme for c in ('238–266', '238–267', '238–268', '238–269', '238–270', '238–271', '238–272')), 'README pasa el contador a 238–269')
 
 pending = WC.pending_inherited()
 require(len(pending) == 4, f'el pending heredado sigue en 4 (tiene {len(pending)})')

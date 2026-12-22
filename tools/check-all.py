@@ -101,6 +101,8 @@ REGISTRY = [
      "obligatorio": True, "deps": [], "timeout": 300, "ci_only": False, "desc": "bump 0.246.0 → 0.247.0 (ronda-270)"},
     {"id": "ci271", "path": "tools/check-ci271.py", "args": [], "category": "estatico", "fast": True,
      "obligatorio": True, "deps": [], "timeout": 300, "ci_only": False, "desc": "auditoría slices vacuos (ronda-271)"},
+    {"id": "ci272", "path": "tools/check-ci272.py", "args": [], "category": "estatico", "fast": True,
+     "obligatorio": True, "deps": [], "timeout": 300, "ci_only": False, "desc": "banco de pruebas DEV vs banco.js 1.8.2 (ronda-272)"},
     {"id": "wired", "path": "tools/check-wired.py", "args": [], "category": "integridad", "fast": True,
      "obligatorio": True, "deps": [], "timeout": 300, "ci_only": False,
      "desc": "inventario central de los 146 cues + coherencia manifiestos (ronda-265)"},

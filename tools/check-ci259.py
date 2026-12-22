@@ -77,7 +77,8 @@ EXPECTED_261_ADDED = ['save_order261_tests']
 EXPECTED_262_ADDED = ['edition262_tests']
 EXPECTED_266_ADDED = ['inventory266_tests']
 EXPECTED_268_ADDED = ['flora268_tests']
-require(SUITES == EXPECTED + EXPECTED_260_ADDED + EXPECTED_261_ADDED + EXPECTED_262_ADDED + EXPECTED_266_ADDED + EXPECTED_268_ADDED,
+EXPECTED_272_ADDED = ['banco272_tests']
+require(SUITES == EXPECTED + EXPECTED_260_ADDED + EXPECTED_261_ADDED + EXPECTED_262_ADDED + EXPECTED_266_ADDED + EXPECTED_268_ADDED + EXPECTED_272_ADDED,
         f'el script lista exactamente las 56 de ronda-259 + las 9 de ronda-260 + save_order261_tests de ronda-261 + edition262_tests de ronda-262 + inventory266_tests de ronda-266 + flora268_tests de ronda-268 (tiene {len(SUITES)})')
 for n in EXPECTED:
     require((R/'tests'/f'{n}.cpp').exists(), f'tests/{n}.cpp existe')
@@ -115,7 +116,7 @@ require('m.tx = -1;' in act or 'm.tx=-1;' in act, 'action_sound.hpp conserva el 
 # --- README ---
 readme = read('README.md')
 require('ronda-259' in readme, 'README documenta la ronda-259')
-require(any(c in readme for c in ('238–260', '238–261', '238–262', '238–263', '238–264', '238–265', '238–266', '238–267', '238–268', '238–269', '238–270', '238–271')), 'README pasa el contador a 238–260/266')
+require(any(c in readme for c in ('238–260', '238–261', '238–262', '238–263', '238–264', '238–265', '238–266', '238–267', '238–268', '238–269', '238–270', '238–271', '238–272')), 'README pasa el contador a 238–260/266')
 
 # --- Manifiesto ---
 plan = json.loads(read('rounds/000259-cpu-sweep-coverage.json'))

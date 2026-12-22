@@ -110,6 +110,14 @@ public:
  int64_t credits()const{return ground_?ground_->credits.value_or(0):surface_->meta.credits.value_or(0);}
  //080 Unknown is not zero: a fresh import without credits metadata reports nullopt so the HUD shows CR / -- instead of fabricating 0.
  std::optional<int64_t> creditsOption()const{return ground_?ground_->credits:surface_->meta.credits;}
+ //254 Dev banco (entrada a la expedición; jamás en marcha): combustible y
+ //crédito al máximo + unidad EVA recargada. Las mejoras del taller (niveles,
+ //filtros, AC) viajan por work/alcaudon del propietario real (ver Journey);
+ //aquí viven el casco y la cuenta portátil.
+ void devGrant(bool ammo,int64_t creditFloor){
+  if(ammo){live_->ship.fuel=100.;if(ground_){ground_->encounter.unit.heat=0;ground_->encounter.unit.lock=0;ground_->encounter.unit.delay=0;}}
+  if(creditFloor>0&&ground_){auto current=ground_->credits.value_or(0);ground_->credits=std::max(current,creditFloor);}
+ }
  const Inventory&evaStock()const{return ground_?ground_->inventory:*surface_->meta.inventory;}
  const Inventory&holdStock()const{return ground_?ground_->cargoHold:*surface_->meta.cargoHold;}
  cargo::Context cargoContext()const{return cargo::ground(world(),ship(),passenger());}

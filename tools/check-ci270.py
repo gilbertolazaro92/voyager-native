@@ -40,7 +40,7 @@ readme = read('README.md')
 require('Voyager Native 0.247.0' in readme, 'README título en 0.247.0')
 vigentes = [ln for ln in readme.splitlines() if 'Versión vigente' in ln]
 require(any('0.247.0' in ln for ln in vigentes), 'README declara la versión vigente 0.247.0')
-require(any(c in readme for c in ('238–270', '238–271')), 'README documenta el contador 238–270 (o posterior 238–271)')
+require(any(c in readme for c in ('238–270', '238–271', '238–272')), 'README documenta el contador 238–270 (o posterior 238–271)')
 
 rel = read('.github/workflows/build-release.yml')
 require('v0.247.0' in rel, 'build-release.yml apunta a v0.247.0')

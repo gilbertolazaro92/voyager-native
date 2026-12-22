@@ -26,6 +26,7 @@
 #include "journey_rect_alpha.hpp"
 #include "save_exchange.hpp"
 #include "build_identity.hpp"
+#include "dev_banco.hpp"
 #include "journey_scene.hpp"
 #include "sdl_pad.hpp"
 #include "startup_canvas.hpp"
@@ -222,6 +223,9 @@ public:
   SDL_StopTextInput();SDL_GetWindowSize(window_,&width_,&height_);scene_->resize(width_,height_);scene_->focus((SDL_GetWindowFlags(window_)&SDL_WINDOW_INPUT_FOCUS)!=0);devices_.init();audio_.init(options,levels);audio_.sync(*scene_);syncSkyAltitude();
  }
  JourneyHost(const JourneyHost&)=delete;JourneyHost&operator=(const JourneyHost&)=delete;
+ //254 Dev banco: aviso de entrada (HUD + terminal); sólo lo llama el host tras
+ //conceder mejoras al crear/cargar.
+ void benchToast(const std::string&text){setNotice(text,false);try{hudMessages_.push(text,0xffcd80ff,4.2);}catch(const std::bad_alloc&){hudMessages_.clear();}}
  const JourneyScene&scene()const{return *scene_;}
  JourneyDiagnostics&diagnostics208(){return diagnostics_;}
  const JourneyDiagnostics&diagnostics208()const{return diagnostics_;}
@@ -672,12 +676,21 @@ inline int journeyEntry(int argc,char**argv){
   // Validate data/create-only before device setup. Opening a saved record never
   // falls back to Native, and no new profile/slot migrates implicitly.
   auto scene=create.empty()?JourneyScene::resume(resume):JourneyScene::create(directory,readJourneyNative(create));
+  //254 Dev banco: lo marcado en el menú principal se aplica aquí, al empezar o
+  //cargar, nunca a una expedición ya en marcha. Las marcas se consumen al
+  //entrar (sólo cuentan para la próxima expedición). Persistencia aparte
+  //(voyager.banco.v1).
+  std::string bancoToast;
+  try {
+    auto dir=userDir(true);
+    if(auto b=dev::load(dir); b.any()){ bancoToast=dev::apply(scene->controllerMut().journeyMut(),b); scene->controllerMut().devMarkDirty(); dev::consume(dir); }
+  } catch(const std::exception&e){ bancoToast.clear(); std::cerr<<"BANCO_ERROR "<<e.what()<<'\n'; }
   if(SDL_Init(SDL_INIT_VIDEO|SDL_INIT_GAMECONTROLLER))throw std::runtime_error(SDL_GetError());
   SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION,1);SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION,4);SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER,1);SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE,0);
   window=SDL_CreateWindow(VY_BUILD_TITLE " / Expedicion",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,960,540,SDL_WINDOW_OPENGL|SDL_WINDOW_RESIZABLE|SDL_WINDOW_ALLOW_HIGHDPI);
   if(!window)throw std::runtime_error(SDL_GetError());SDL_SetWindowMinimumSize(window,320,180);context=SDL_GL_CreateContext(window);if(!context)throw std::runtime_error(SDL_GetError());SDL_GL_SetSwapInterval(1);
   {
-   auto levels=JourneyAudio::settingsLevels();JourneyHost host(window,std::move(scene),sound,levels);Uint64 before=SDL_GetPerformanceCounter();int rendered=0;uint64_t glErrorCheckFrames222=0;PresentationPacer pacing211;PresentationTicks ticks211;int swap211=frameSwapInterval(host.fpsLimit202());SDL_GL_SetSwapInterval(swap211);double updatePending211=0;
+   auto levels=JourneyAudio::settingsLevels();JourneyHost host(window,std::move(scene),sound,levels);if(!bancoToast.empty())host.benchToast(bancoToast);Uint64 before=SDL_GetPerformanceCounter();int rendered=0;uint64_t glErrorCheckFrames222=0;PresentationPacer pacing211;PresentationTicks ticks211;int swap211=frameSwapInterval(host.fpsLimit202());SDL_GL_SetSwapInterval(swap211);double updatePending211=0;
    std::optional<hardware::Report> report;
    if(!hardwarePath.empty())report.emplace(window,"journey_host",frameOption?"deterministic_frame_budget":probeSeconds>0?"render_only_wall_clock_probe":"interactive");
    while(!host.quitting()){

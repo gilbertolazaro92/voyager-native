@@ -422,6 +422,18 @@ jobs:
             exit $code
           fi
 
+      # Ronda-272: contratos estáticos del banco de pruebas DEV (banco.js 1.8.2).
+      - name: Run CI272 static contracts (round-272)
+        run: |
+          set +e
+          python3 tools/check-ci272.py >/tmp/ci272.log 2>&1
+          code=$?
+          cat /tmp/ci272.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-ci272.py,title=ci272 falló::$(tail -c 1500 /tmp/ci272.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+
   full-validation:
     # Nivel completo: builds SDL/GL, todas las suites CPU obligatorias, el barrido legado,
     # SDL/GL bajo Xvfb+Mesa, compilación de cabeceras — todo lo que no es «fast».
@@ -690,7 +702,7 @@ jobs:
           set -e
           g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/intro_music_254_tests.cpp -o /tmp/intro_music_254_tests -lz
           /tmp/intro_music_254_tests
-      - name: Run legacy CPU sweep (69 suites, rondas 259-268)
+      - name: Run legacy CPU sweep (70 suites, rondas 259-272)
         env:
           SWEEP_JOBS: 4
           SWEEP_TIMEOUT: 180
