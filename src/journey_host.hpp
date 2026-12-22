@@ -538,7 +538,7 @@ public:
      //con el puntero; el progreso solo cuenta las grietas del tile en curso.
      const auto&run=v.drill();
      if(run.ray){
-      bool near=drill::inMiningRange(w,e.x,e.y,run.ray->x,run.ray->y,e.facing);
+      bool near=inMiningRange(w,e.x,e.y,run.ray->x,run.ray->y,e.facing);
       double prog=run.target&&run.target->x==run.ray->x&&run.target->y==run.ray->y?run.progress:0;
       std::array<int,3>key{{int(near),near&&prog>.08?std::min(7,int(std::ceil(prog*7))):0,(run.ray->x^run.ray->y)&1}};
       if(key!=quarryKey_){quarrySprite_.set(tool::quarry(near,prog,run.ray->x,run.ray->y));quarryKey_=key;}
