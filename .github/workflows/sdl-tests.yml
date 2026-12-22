@@ -464,6 +464,7 @@ jobs:
           g++ -std=c++17 -O0 -g0 -ffp-contract=off $(pkg-config --cflags sdl2) tests/suit125_sdl_tests.cpp -o /tmp/suit125_sdl_tests $(pkg-config --libs sdl2 gl) -lz
           g++ -std=c++17 -O2 -ffp-contract=off -I src $(pkg-config --cflags sdl2) tests/journey_panorama_gl_tests.cpp -o /tmp/journey_panorama_gl_tests $(pkg-config --libs sdl2 gl) -lz
           g++ -std=c++17 -O0 -g0 -ffp-contract=off -I src $(pkg-config --cflags sdl2) tests/portal243_sdl_tests.cpp -o /tmp/portal243_sdl_tests $(pkg-config --libs sdl2 gl) -lz
+          g++ -std=c++17 -O0 -g0 -ffp-contract=off -I src $(pkg-config --cflags sdl2) tests/banco272_sdl_tests.cpp -o /tmp/banco272_sdl_tests $(pkg-config --libs sdl2 gl) -lz
 
       # Los logs de paso no son descargables vía API en este host (EOF); si un test
       # falla, la última línea relevante se publica como anotación ::error:: legible.
@@ -725,6 +726,27 @@ jobs:
           cat /tmp/portal243.log
           if [ $code -ne 0 ]; then
             echo "::error file=tests/portal243_sdl_tests.cpp,title=portal243_sdl_tests falló::$(tail -c 1200 /tmp/portal243.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+
+      # Ronda-272: banco DEV ejercitado en pantalla — gesto de 5 toques sobre la
+      # Alondra (≤3 s), interruptores, TODAS/BORRAR/VOLVER, persistencia en
+      # voyager.banco.v1 y frames GL limpios. Scratch exclusivo por run.
+      - name: Run banco272_sdl_tests (round-272, dev banco runtime)
+        env:
+          SDL_VIDEODRIVER: x11
+          SDL_AUDIODRIVER: dummy
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          MESA_GL_VERSION_OVERRIDE: "1.4"
+          MESA_SHADER_CACHE_DISABLE: "true"
+          SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS: "1"
+        run: |
+          set +e
+          xvfb-run -a /tmp/banco272_sdl_tests /tmp/banco272-scratch-"$GITHUB_RUN_ID" >/tmp/banco272.log 2>&1
+          code=$?
+          cat /tmp/banco272.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tests/banco272_sdl_tests.cpp,title=banco272_sdl_tests falló::$(tail -c 1200 /tmp/banco272.log | tr '\n' ' ' | tr '%' '_')"
             exit $code
           fi
 
