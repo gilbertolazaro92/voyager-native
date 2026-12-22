@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""257→268/272: barrido CPU. Compila y ejecuta las 71 suites CPU (antes 56→68, +banco272 en 272, +mix273 en 273) que la
+"""257→268/272: barrido CPU. Compila y ejecuta las 72 suites CPU (antes 56→68, +banco272 en 272, +mix273 en 273, +space274 en 274) que la
 ronda-259 verificó EN VERDE localmente (build -O2 + exit 0, repo root) y que el
 árbol contiene desde rondas anteriores pero CI nunca ejecutaba.
 
@@ -63,6 +63,8 @@ SUITES = [
     'banco272_tests',
     # ronda-273: biomeBlend 1.8.4 (commit 97433c2f) — Strata::mixAt y JourneyBiomeContext::calculate bit-a-bit
     'mix273_tests',
+    # ronda-274: ítems visuales 1–4 — drawSpace orbital, haz con disco de contacto, quarry en journey, sesión de relieve
+    'space274_tests',
 ]
 
 if sys.argv[1:] == ['list']:

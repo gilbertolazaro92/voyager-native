@@ -32,6 +32,7 @@ class GroundSurfaceView {
   const water::Flow&lava()const{return s_.surfaceLava;}
   const std::vector<float>&crust()const{return s_.crust;}
   double swing()const{return s_.drillRun.swing;}
+  const drill::Run&drill()const{return s_.drillRun;}
   double clock()const{return s_.clock;}
   double played()const{return s_.played;}
   const recovery::State&recovery()const{return s_.rescue;}

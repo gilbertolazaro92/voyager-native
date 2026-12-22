@@ -8,6 +8,18 @@ struct JourneySky {
   if(!b||!band||!std::isfinite(b->dist)||b->dist<=0)return 7;
   return clamp(7*(type=="A"?1.35:type=="K"?.82:1)*std::max(1.,(band->inner+band->outer)/2)/b->dist,1.3,14.);
  }
+ //274 Ítem 1: pose orbital de drawMoon (drawSpace 1.8.4). La luna orbita el
+ //arco planetario; moonPose es la del cielo diurno y no sirve aquí.
+ //Devuelve {x,y,radio} o nada si cae fuera del margen ±60 de la vista.
+ static std::optional<std::array<double,3>>moonOrbitPose(const catalog::Celestial&m,double time,double parentR,int R,int topY){
+  double sp=m.speed!=0&&std::isfinite(m.speed)?m.speed:1.;
+  double ang=m.ang+time*sp*0.025;
+  double orbit=clamp((m.dist-parentR)/25,.55,1.);
+  double orbitR=R*1.25*orbit;
+  double x=337+std::cos(ang)*orbitR,y=topY+R*.55+std::sin(ang)*orbitR*.42;
+  if(x<-60||x>674+60||y<-60||y>445+60)return{};
+  return std::array<double,3>{x,y,clamp(4+m.r*.55,5.,7.)};
+ }
  static std::optional<std::pair<double,double>>moonPose(const catalog::Celestial&m,double hour,double time,int w=674,int h=445){
   if(!std::isfinite(m.ang))return {};double rate=(std::isfinite(m.speed)?m.speed:1.3)/1.3;
   double phase=m.ang*24/(2*3.141592653589793)+time*(2*3.141592653589793/(27.3*24*60))*rate*24/(2*3.141592653589793),local=wrap(hour+phase,24.);
@@ -35,7 +47,7 @@ struct JourneySky {
    if(color){size_t k=(size_t(70+yy)*141+70+xx)*4;out.data[k]=color->r;out.data[k+1]=color->g;out.data[k+2]=color->b;out.data[k+3]=255;}
   }return out;
  }
- bool ready=false,known=false,bodyAtmosphere=true,bodyMoon=false;uint32_t seed=0;std::string id;std::optional<catalog::StellarOrigin>stellar;catalog::Band band;std::optional<catalog::Celestial>solar,parent;std::vector<catalog::Celestial>moons;uint64_t resolves=0,builds=0,age=0,suns=0,parents=0,moonDraws=0;double lastRadius=7,lastAltitude=0;
+ bool ready=false,known=false,bodyAtmosphere=true,bodyMoon=false,fortress=false;uint32_t seed=0;std::string id;std::optional<catalog::StellarOrigin>stellar;catalog::Band band;std::optional<catalog::Celestial>solar,parent;std::vector<catalog::Celestial>moons;uint64_t resolves=0,builds=0,age=0,suns=0,parents=0,moonDraws=0;double lastRadius=7,lastAltitude=0;
  // Legacy keeps its literal G/tint.151 derives spectrum/tint ONLY from the
  // explicit saved stellar provenance, never from atlas inspection or terrain.
  RGB tint{255,219,143};std::string type="G";
@@ -46,7 +58,7 @@ struct JourneySky {
   auto system=catalog::originSystem(sysSeed,profile);auto*b=system.find(body);std::optional<catalog::Celestial>nextSolar,nextParent;std::vector<catalog::Celestial>nextMoons;
   if(b){nextSolar=*b;if(b->kind=="luna"&&b->parent){if(auto*p=system.find(*b->parent)){nextSolar=*p;nextParent=*p;}}else if(b->kind=="planeta")for(const auto&m:b->moons)if(auto*p=system.find(m))nextMoons.push_back(*p);}
   type=profile?std::string(1,"KGA"[catalog::originStar(sysSeed,*profile).spec]):"G";tint=profile?startup::rgb(system.starTint.c_str()):RGB{255,219,143};
-  seed=sysSeed;id=body;stellar=profile;known=bool(b);bodyMoon=b&&b->kind=="luna";bodyAtmosphere=!bodyMoon;band=system.band;solar=std::move(nextSolar);parent=std::move(nextParent);moons.swap(nextMoons);ready=true;++resolves;
+  seed=sysSeed;id=body;stellar=profile;known=bool(b);bodyMoon=b&&b->kind=="luna";bodyAtmosphere=!bodyMoon;fortress=b&&b->fortress.value_or(false);band=system.band;solar=std::move(nextSolar);parent=std::move(nextParent);moons.swap(nextMoons);ready=true;++resolves;
  }
  template<class Rect>void body(const catalog::Celestial&b,double x,double y,double r,double alpha,Rect rect){
   if(r<1)return;int size=std::max(3,jr(r*141/33));if(size>512)throw std::runtime_error("Celestial visual bounds");Key key{b.kind,b.seed,b.tint,b.rings.value_or(false),b.ringTilt,size};auto it=images.find(key);

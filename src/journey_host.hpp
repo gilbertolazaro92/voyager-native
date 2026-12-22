@@ -40,6 +40,7 @@
 #include "journey_sky_altitude.hpp"
 #include "journey_surface_fx_gl.hpp"
 #include "journey_suit_art.hpp"
+#include "drill.hpp"
 #include "journey_clouds_gl.hpp"
 #include "journey_panorama_gl.hpp"
 #include "journey_harvest_gl.hpp"
@@ -60,7 +61,7 @@ class JourneyHost {
  pc::Devices devices_;
  JourneyRectBatchGL rectBatch_;
  JourneyDiagnostics diagnostics_;
- JourneyVisual visual_;JourneyVisual::Sprite bookSprite_,gearSprite_,atlasSprite_,orbitSprite_,signalSprite_,suitSprite_;uint64_t suitFlames_=0;
+ JourneyVisual visual_;JourneyVisual::Sprite bookSprite_,gearSprite_,atlasSprite_,orbitSprite_,signalSprite_,suitSprite_,quarrySprite_;std::array<int,3>quarryKey_{{-1,-1,-1}};uint64_t suitFlames_=0;
  JourneyHarvestFX harvest_;JourneyHarvestGL harvestGL_;JourneyMaterialFX materials_;
  JourneyCloudsGL clouds_;JourneyPanoramaGL panoramaGl_;JourneySky sky_;JourneySolarLight solar_;JourneyBackground background_;JourneyTerrainGL terrain_;JourneyLightingGL lighting_;JourneySurfaceFXGL surfaceFX_;JourneyLamp lamp_;bool lampGesture_=false;int visualQuality_=1;
  JourneyStationGL stationGL_;JourneyDeckGL deckGL_;
@@ -532,6 +533,18 @@ public:
      auto toolRect=[&](double x,double y,double ww,double hh,RGB c,double a){rect(x,y,ww,hh,uint32_t(c.r)<<24|uint32_t(c.g)<<16|uint32_t(c.b)<<8|uint32_t(a*255));};
      auto hand=JourneySuitArt::hand(t,pose,ep.first,ep.second,scale,wet,hot,cx,cy,&suitArtStats_);
      combat::rgba(hand.data.data(),hand.w,hand.h,jr(grip[0])-24*e.facing,jr(grip[1])-26,e.facing,toolRect);
+     //274 Ítem 3: marca de cantera bajo el objetivo (quarryMark web). Se pinta
+     //siempre que el taladro tiene objetivo de tile: disparando o solo apuntando
+     //con el puntero; el progreso solo cuenta las grietas del tile en curso.
+     const auto&run=v.drill();
+     if(run.ray){
+      bool near=drill::inMiningRange(w,e.x,e.y,run.ray->x,run.ray->y,e.facing);
+      double prog=run.target&&run.target->x==run.ray->x&&run.target->y==run.ray->y?run.progress:0;
+      std::array<int,3>key{{int(near),near&&prog>.08?std::min(7,int(std::ceil(prog*7))):0,(run.ray->x^run.ray->y)&1}};
+      if(key!=quarryKey_){quarrySprite_.set(tool::quarry(near,prog,run.ray->x,run.ray->y));quarryKey_=key;}
+      auto c=camera.point((run.ray->x+.5)*16,(run.ray->y+.5)*16);
+      quarrySprite_.draw(rect,jr(c.first)-8,jr(c.second)-8,1);
+     }
     }
    }
    rectBatch_.end();if(!s.inOrbit)JourneyLightingGL::solar(daylight,backgroundClock,s.spaceBlend,layout,width_,height_,dw,dh);

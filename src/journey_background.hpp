@@ -14,6 +14,10 @@ class JourneyBackground {
  std::map<Key,Band>bands_;
  uint64_t age_=0;
  JourneyBiomeContext mixContext_;JourneySkyRows skyRows_;
+ //274 Ítem 1: filas geométricas del arco orbital (spaceArcRows web),
+ //cacheadas por (R,topY); el color se calcula por fila en cada llamada.
+ struct SpaceRow{int y=0,left=0,width=0;double depth=0;};
+ std::vector<SpaceRow>spaceRows_;int spaceRowsR_=-1,spaceRowsTopY_=-1;
  atmosphere::Field atmosphere_;
  bool atmosphereReady_=false;
  uint32_t atmosphereSeed_=0;
@@ -74,6 +78,81 @@ class JourneyBackground {
   {const uint64_t rev=panorama_.revisions;if(rev!=lastPanoramaRevisions_)++panoramaSetRebuilds_;else ++panoramaSetSkips_;lastPanoramaRevisions_=rev;}
   panoramaBottom_=bottom;lastA_=first;lastB_=second;lastMix_=t;
  }
+ const std::vector<SpaceRow>&spaceRows(int R,int topY){
+  if(spaceRowsR_==R&&spaceRowsTopY_==topY)return spaceRows_;
+  std::vector<SpaceRow>next;
+  const double cx=337,cy=topY+R;
+  for(int y=0;y<445;++y){
+   double dy=y-cy,rr=double(R)*R-dy*dy;
+   if(rr<=0)continue;
+   double half=std::sqrt(rr);
+   if(half<1)continue;
+   int x0=jr(cx-half),x1=jr(cx+half);
+   if(x1<0||x0>=674)continue;
+   int left=std::max(0,x0);
+   next.push_back({y,left,std::min(674,x1)-left,clamp((y-topY)/double(std::max(1,445-topY)),0.,1.)});
+  }
+  spaceRows_=std::move(next);spaceRowsR_=R;spaceRowsTopY_=topY;
+  return spaceRows_;
+ }
+ //274 Ítem 1: vista orbital drawSpace (render.js 1.8.4). Todo se emite con
+ //alpha multiplicado por `alpha` (=space): con space=1 es opaco sobre el
+ //fondo atenuado; parcial, se funde como el globalAlpha=blend de la web.
+ template<class Rect>void drawSpace(const World&w,BiomeMix mix,JourneySky*celestial,double altitude,double shipX,double time,int starCount,double alpha,Rect rect){
+  auto argb=[&](RGB c,double a){return rgba(c,alpha*a);};
+  rect(0,0,674,445,argb({5,6,15},1)); // #05060f
+  auto stars=[&](const std::vector<atmosphere::Star>&list,double offY,double a,double frac){
+   int n=std::min(int(list.size()),jr(starCount*frac));
+   for(int i=0;i<n;++i){const auto&s=list[size_t(i)];int y=jr(wrap(s.y-offY,445.));rect(s.x,y,s.size,s.size,argb(s.color,a));}
+  };
+  stars(atmosphere_.nearStars,0,.9,1);
+  stars(atmosphere_.farStars,shipX*.01,.5,.6);
+  double shrink=clamp((altitude-1150)/900,0.,1.);
+  int R=jr(900+(360-900)*shrink),topY=jr(445*.58+(445*.72-445*.58)*shrink);
+  if(celestial&&celestial->fortress){
+   //drawFortressStation: silueta de rects del fallback web (sin sprite orbital).
+   double cx=337,cy=topY+R;
+   int x=jr(cx+R*.52),y=jr(cy-R*.86),w=jr(clamp(R*.23,70.,98.)),h=jr(w*96/256.);
+   auto fr=[&](double fx,double fy,double fw,double fh,RGB c){rect(fx,fy,fw,fh,rgba(c,alpha*.92));};
+   const RGB hull{64,87,98},dark{36,56,66}; // #405762 / #243842
+   fr(x-w/2.,y-h*.15,w,h*.3,hull);
+   fr(x-w*.35,y-h*.35,w*.7,h*.7,hull);
+   fr(x-w*.48,y-h*.08,w*.18,h*.16,hull);
+   fr(x+w*.30,y-h*.08,w*.18,h*.16,hull);
+   fr(x-w*.22,y+h*.15,w*.44,h*.2,dark);
+   for(double dx:{-.26,-.08,.10,.28})rect(jr(x+w*dx),jr(y-1),2,1,rgba({255,200,120},alpha*.7)); // #ffc878
+  }
+  double parentR=celestial&&celestial->solar?celestial->solar->r:0;
+  bool hasParent=celestial&&celestial->parent.has_value();
+  if(hasParent){ // lunas/parent detrás del disco (o el parent solo)
+   auto p=JourneySky::parentPose(*celestial->parent,w.seed,w.width(),shipX-337,altitude);
+   celestial->body(*celestial->parent,p[0],p[1],p[2],alpha,rect);
+  }else if(celestial)for(const auto&mm:celestial->moons)
+   if(auto p=JourneySky::moonOrbitPose(mm,time,parentR,R,topY))celestial->body(mm,(*p)[0],(*p)[1],(*p)[2],alpha*.55,rect);
+  RGB rim=skyAt(0,mix.a);
+  if(mix.t>=.02)rim=colorMix(rim,skyAt(0,mix.b),mix.t);
+  RGB body=colorMix(rim,{16,20,38},.55),dark=colorMix(body,{5,7,15},.55); // #101426 / #05070f
+  RGB bandTint=colorMix(body,rim,.5);
+  double shipBand=std::sin(shipX*.004)*2;
+  for(const auto&row:spaceRows(R,topY)){
+   RGB col=colorMix(body,dark,row.depth);
+   double band=std::sin(row.y*.16+shipBand)*.5+.5;
+   col=colorMix(col,bandTint,band*.28);
+   rect(row.left,row.y,row.width,1,argb(col,1));
+  }
+  { // limbo: arco de luz superior, 3 filas a alpha .45
+   double cx=337,cy=topY+R;
+   for(int k=0;k<3;++k){
+    RGB col=colorMix(rim,{255,255,255},.35-k*.1);
+    int y=topY+k;double dy=y-cy,rr=double(R)*R-dy*dy;
+    if(rr<=0)continue;
+    double half=std::sqrt(rr);
+    rect(jr(cx-half),y,jr(half*2),1,argb(col,.45));
+   }
+  }
+  if(celestial&&!hasParent)for(const auto&mm:celestial->moons)
+   if(auto p=JourneySky::moonOrbitPose(mm,time,parentR,R,topY))celestial->body(mm,(*p)[0],(*p)[1],(*p)[2],alpha,rect);
+ }
  public:
  struct Stats {size_t bands;uint64_t bandBuilds,bandBytes,frameBuilds,frameBytes,blendBuilds,blendBytes,panoramaRevisions;size_t panoramaSpans;uint64_t mixBuilds,mixHits,skyBuilds,skyHits;
  //227 §5.1 paso1: desglose de atribución de las reconstrucciones del panorama.
@@ -104,7 +183,7 @@ class JourneyBackground {
   auto emit=[&](double x,double y,double width,double height,RGB c,double a){rect(x,y,width,height,rgba(c,a));};
   skyRows_.draw(m,day.light,space,rect); //206 Exact opaque gradient; stars remain a separate uncached pass.
   atmosphere_.starRects(674,445,cy,q.stars,std::max(day.stars,space),emit);
-  if(space>=1)return;
+  if(space<1){
   auto fade=[&](double x,double y,double width,double height,RGB c,double a){emit(x,y,width,height,c,a*(1-space));};
   if(celestial){auto skyRect=[&](double x,double y,double ww,double hh,uint32_t c){rect(x,y,ww,hh,(c&0xffffff00u)|uint32_t(jr((c&255)*(1-space))));};celestial->draw(w,cx,altitude,hour,clock,solarLight,q.sunHalo,skyRect);}
   else background::sun(674,445,fade,cx,m,hour,q);
@@ -130,6 +209,10 @@ class JourneyBackground {
    if(!glDrawn)panorama_.draw(fadedRect,0,y,1);
    if(y+160<445)fade(0,y+160,674,445-y-160,panoramaBottom_,1);
   }
+  }
+  //274 Ítem 1: vista orbital drawSpace sobre la escena ya difuminada; con
+  //space=1 sustituye al fondo atmosférico (globalAlpha=blend de la web).
+  if(space>0)drawSpace(w,m,celestial,altitude,focus,clock,q.stars,space,rect);
  }
 };
 } // namespace vy::expedition

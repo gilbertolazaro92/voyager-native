@@ -585,6 +585,11 @@ jobs:
           set -e
           g++ -std=c++17 -O2 -ffp-contract=off -I src tests/mix273_tests.cpp -o /tmp/mix273_tests -lz
           /tmp/mix273_tests
+      - name: Run space274 CPU contracts (round-274)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src tests/space274_tests.cpp -o /tmp/space274_tests -lz
+          /tmp/space274_tests
       - name: Run alcaudon245 CPU contracts (round-245)
         run: |
           set -e
@@ -720,7 +725,7 @@ jobs:
           set -e
           g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/intro_music_254_tests.cpp -o /tmp/intro_music_254_tests -lz
           /tmp/intro_music_254_tests
-      - name: Run legacy CPU sweep (71 suites, rondas 259-273)
+      - name: Run legacy CPU sweep (72 suites, rondas 259-274)
         env:
           SWEEP_JOBS: 4
           SWEEP_TIMEOUT: 180

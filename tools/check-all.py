@@ -105,6 +105,8 @@ REGISTRY = [
      "obligatorio": True, "deps": [], "timeout": 300, "ci_only": False, "desc": "banco de pruebas DEV vs banco.js 1.8.2 (ronda-272)"},
     {"id": "ci273", "path": "tools/check-ci273.py", "args": [], "category": "estatico", "fast": True,
      "obligatorio": True, "deps": [], "timeout": 300, "ci_only": False, "desc": "base 1.8.4 + mix273 (ronda-273)"},
+    {"id": "ci274", "path": "tools/check-ci274.py", "args": [], "category": "estatico", "fast": True,
+     "obligatorio": True, "deps": [], "timeout": 300, "ci_only": False, "desc": "visuales 1-4: drawSpace/haz/quarry/sesión relieve (ronda-274)"},
     {"id": "wired", "path": "tools/check-wired.py", "args": [], "category": "integridad", "fast": True,
      "obligatorio": True, "deps": [], "timeout": 300, "ci_only": False,
      "desc": "inventario central de los 146 cues + coherencia manifiestos (ronda-265)"},
