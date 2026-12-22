@@ -94,7 +94,7 @@ require(wired | remain == pending243, 'wired ∪ remaining == pending heredado (
 
 readme = read('README.md')
 require('ronda-263' in readme, 'README documenta la ronda-263')
-require(any(c in readme for c in ('238–264', '238–265', '238–266', '238–267', '238–268', '238–269', '238–270')), 'README pasa el contador a 238–264/266 (la ronda-266 lo extendió)')
+require(any(c in readme for c in ('238–264', '238–265', '238–266', '238–267', '238–268', '238–269', '238–270', '238–271')), 'README pasa el contador a 238–264/266 (la ronda-266 lo extendió)')
 
 identity = read('src/build_identity.hpp')
 require('"0.247.0"' in identity, 'VY_PORT_VERSION sigue en 0.247.0 (sin bump)')

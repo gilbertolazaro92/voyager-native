@@ -1,0 +1,51 @@
+{
+  "id": 271,
+  "round": "ronda-271",
+  "title": "Auditoría única de slices vacuos en los checkers de tools/ (recomendada por la ronda-267)",
+  "date": "2026-12-22",
+  "branch": "arena/901cef20-voyager-native",
+  "order": "Usuario 2026-12-21/22 («¿Cuál debería ser el siguiente paso?» → opción «ronda-271: auditoría de slices vacuos»): ejecutar la pasada única que dejó ordenada la ronda-267 en scope_out del 000267 («se recomienda una pasada única en una ronda futura; check-ci266 nació libre del patrón»). Remedio fijado: ancla autolocalizada + guardas duras (ancla ausente ⇒ FALLO explícito; slice vacío ⇒ FALLO), nunca una comprobación tautológica.",
+  "defect": "check-ci258.py heredaba el MISMO defecto vacuo que la ronda-267 reparó en check-ci259: bloque del workflow rebanado con `wf[start:end] if start != -1 and end != -1 else ''` y seis `require(bad not in block)` sobre un slice que podía ser '' en silencio (hoy el ancla «# Ronda-258» existe — sdl-tests.yml:286 — pero una retirada/renombre cola del workflow dejaría el check en PASS mudo, igual que el defecto histórico # Ronda-259). Variantes también endurecidas: check-sortie250.py (ancla «ASALTO AC-01» indexada sin guardar antes de rebanar el perímetro GL) y check-sortie251.py (ancla «sortieCues.size» ídem). Riesgo latente, sin falso histórico observado de estos tres (a diferencia de ci259).",
+  "fix": "(1) check-ci258.py: ancla «# Ronda-258» y ancla fin «Run portal243_sdl_tests» OBLIGATORIAS; orden y no-vacío OBLIGATORIOS (slice vacío ⇒ FALLO); el bloque debe contener «Run CI258 static contracts». (2) check-sortie250.py: _warp_at localizado antes de rebanar (max(0,..) + slices con guardas de no-vacío). (3) check-sortie251.py: _scues_at localizado antes de rebanar. (4) check-ci259.py / check-ci260.py: bloque SUITES de run-cpu-sweep.py — m_list obligatorio (ausente ⇒ FALLO explícito, mensaje legible), antes el fallback a '' pasaba y sólo fallaba por agotamiento del all(). (5) Resto del árbol: auditado (inventario completo abajo) — guardado o informativo, sin cambios.",
+  "scope_out": [
+    "cambios de juego / simulación / UI / audio / guardado: NINGUNO",
+    "fortalecimiento/asedio/F0/oleadas: EXCLUIDOS (orden del usuario)",
+    "gran refactor de los checkers o migración a otra forma de audtar: NUNCA inventado, solo endurecido",
+    "CI verde no garantizado por esta ronda: la batería local y el PR son los árbitros",
+    "METRICS.jsonl / Fase C: sin abordar (sin aprobación)"
+  ],
+  "changed": "(1) tools/check-ci258.py — slice reparado con guardas de ronda-271. (2) tools/check-sortie250.py — ancla GL guardada. (3) tools/check-sortie251.py — ancla del outcome guardada. (4) tools/check-ci259.py — SUITES: m_list obligatorio. (5) tools/check-ci260.py — SUITES: m_list obligatorio. (6) tools/check-ci271.py — NUEVO contrato de la entrega (codifica las guardas). (7) tools/check-all.py — registro gana ci271 (33 entradas). (8) .github/workflows/sdl-tests.yml — paso «Run CI271 static contracts (round-271)» en fast-contracts (29 contratos). (9) tools/check-ci258..269/check-manifests — allow-list de contador extendida a 238–271. (10) README.md — viñetas ronda-271 + contadores 238–271 / 33 entradas / 29 contratos. (11) reference/active-version.json — current_priority. (12) rounds/000271-auditoria-slices.json — este manifiesto.",
+  "not_tested": "SDL/GL local: no aplica (estático). Compilación SDL/GL y suites CPU vía CI. Local: observado durante la entrega: check-ci258 ⇒ CI258_STATIC_PASS (con las guardas nuevas); check-sortie250/251/ci259/260/ci271 ⇒ PASS local (ver «results»).",
+  "risks": "Los checkers endurecidos fallan explícitamente ante un ancla ausente donde antes pasaban en silencio — cambio de modo de fallo intencional. Si un renombre del workflow rompe un ancla en el futuro, CI golpea en ayunas y el log nombra la ancla exacta (mensaje accionable).",
+  "tests": "OBSERVADO 2026-12-22: check-ci271.py ⇒ CI271_STATIC_PASS; check-ci258.py ⇒ CI258_STATIC_PASS; check-sortie250.py ⇒ SORTIE250_STATIC_PASS; check-sortie251.py ⇒ SORTIE251_STATIC_PASS; check-ci259.py ⇒ CI259_STATIC_PASS; check-ci260.py ⇒ CI260_STATIC_PASS; check-all.py --static ⇒ PASS 30/30; check-all.py ⇒ PASS 31/31 (Todos los obligatorios del registro de 33 entradas; travel238 native PASS en local tras bootstrap zlib). CI PR: PENDIENTE_EVIDENCIA — se observa antes del merge; nunca se afirma aquí antes de observarlo.",
+  "next": "Release/tag intactos (v0.247.0 Latest). Pending heredado sigue en 4. Fase C aplazada; METRICS.jsonl no aprobado. Sin bump.",
+  "changes": "Sin cambios de juego. Sólo tools/ de auditoría y la documentación de la ronda.",
+  "checker": "tools/check-ci271.py (CI271_STATIC_PASS). Convivencia: check-ci258..270 + check-manifests (allow-list 238–271).",
+  "audit_inventory": {
+    "ci258.py:97-101": "VULNERABLE (else '' silencioso) → REPARADO (ronda-271)",
+    "sortie250.py:99": "VULNERABLE (idx sin localizar indexado -2000/+2500) → REPARADO (ronda-271)",
+    "sortie251.py:74": "VULNERABLE (idx sin localizar indexado) → REPARADO (ronda-271)",
+    "ci259.py:40 (suite_block)": "VULNERABLE (SUITES a [] en silencio; fallaba sólo vía all()) → REPARADO (ronda-271)",
+    "ci260.py:34 (SUITES)": "VULNERABLE (ídem) → REPARADO (ronda-271)",
+    "ci259.py:132 (block)": "YA REPARADO ronda-267 (ancla + orden + no-vacío; los requires previos localizan) — verificado, sin cambios",
+    "ci259.py:48-52 (i258<i259<iportal)": "YA GUARDADO (require -1 < cadena) — verídico, sin cambios",
+    "ci267.py:47": "informativo (print de offset) — sin alimentar require — sin cambios",
+    "ci267.py:33/36": "requires de PRESENCIA de pautas en el fuente — sin localizador vacío posible — sin cambios",
+    "morph256.py:62-64": "YA GUARDADO (begin != -1 and fold > begin) — sin cambios",
+    "sortie248.py:90/97/100/101": "YA GUARDADO (lm/fm/ai/si != -1 explícitos) — sin cambios",
+    "sortie249.py:70/74/75": "YA GUARDADO (sm/fence/call != -1 explícitos; bloque if-sm-!=-1) — sin cambios",
+    "sortie250.py:108-112": "YA GUARDADO (fno/dec/sync != -1 + cadena fno<sync<dec) — sin cambios",
+    "changelog244.py:39": "no vacuo por diseño (nxt==-1 corta al EOF; superficies lo bastante grandes para comparar; sin asedio ni vacío) — decisión consciente: sin cambios"
+  },
+  "results": {
+    "ci271_local": "CI271_STATIC_PASS",
+    "ci258_local": "CI258_STATIC_PASS",
+    "ci259_local": "CI259_STATIC_PASS",
+    "ci260_local": "CI260_STATIC_PASS",
+    "sortie250_local": "SORTIE250_STATIC_PASS",
+    "sortie251_local": "SORTIE251_STATIC_PASS",
+    "local_static_all": "PASS 30/30",
+    "local_full_all": "PASS 31/31",
+    "ci_pr": "PENDIENTE_EVIDENCIA (se observa antes del merge)"
+  }
+}

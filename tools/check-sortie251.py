@@ -71,7 +71,10 @@ require('"boardClamp",0.49,0.0' in c, 'beginBoarding canta boardClamp cuando boa
 a = read('src/journey_audio.hpp')
 require('outcome->result.sortieCues.size' in a, 'JourneyAudio reproduce Result::sortieCues')
 require('encounter_score' in a, 'journey_audio.hpp referencia encounter_score')
-seg = a[a.find('sortieCues.size'):a.find('sortieCues.size')+600]
+_scues_at = a.find('sortieCues.size')
+require(_scues_at != -1, 'ancla «sortieCues.size» localizada en journey_audio.hpp (ronda-271)')
+seg = a[_scues_at:_scues_at + 600] if _scues_at != -1 else ''
+require(len(seg) > 0, 'el slice de los cues del outcome no queda vacío (ronda-271)')
 require('ground_.play(c.id,c.gain,c.pan)' in seg, 'los cues del outcome suenan vía foley')
 require('audible&&!v.paused&&!v.blocked' in seg, 'gate audible/sin pausa/sin bloqueo')
 
