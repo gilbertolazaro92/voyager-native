@@ -1797,12 +1797,3 @@ int main(int argc,char**argv){
  });
 }
 // END86
-"voyager";
-  if(!fullRequest.empty()){
-    char resume[]="--journey-resume";auto path=std::move(fullRequest);fullRequest.clear();
-    char*args[]={program,resume,path.data()};return expedition::journeyEntry(3,args);
-  }
-  char menu[]="--journey-menu";char*args[]={program,menu};return expedition::journeyMenuEntry(2,args);
- });
-}
-// END86
