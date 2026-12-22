@@ -426,6 +426,10 @@ struct App {
   std::vector<float>&crust=ground.crust;
   lighting::Renderer lightArt;
   relief::Session relief;
+  //274 compat: nombres históricos de App para los harnesses (incluyen
+  //main.cpp): caveRelief->field, reliefArt->renderer de la misma sesión.
+  relief::Field& caveRelief=relief.field;
+  relief::Renderer& reliefArt=relief.renderer;
   prairie::Life&prairieLife=ground.prairieLife;
   sail::Flock&sailLife=ground.sailLife;
   sail::Habitat&sailHabitat=ground.sailHabitat;
