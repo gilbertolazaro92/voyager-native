@@ -301,14 +301,22 @@ def self_test():
     rc, out = run_wired()
     expect(rc != 0, 'fixtures: pendiente re-etiquetado como wired es detectado (FAIL)')
     shutil.copy2(src / 'tools/wired-cues.json', fx / 'tools/wired-cues.json')
-    # 3) call-site preciso añadido a un pendiente
+    # 3) call-site preciso añadido a un pendiente (276: el fixture re-etiqueta
+    # drillTick como pending para ejercitar la misma detección)
+    inv = json.loads((fx / 'tools/wired-cues.json').read_text())
+    for e in inv['cues']:
+        if e['id'] == 'drillTick':
+            e['state'] = 'pending'; e['tier'] = 'pending'; e['round'] = None
+    (fx / 'tools/wired-cues.json').write_text(json.dumps(inv))
     (fx / 'src/caller_fx.hpp').write_text('struct T { void f(); };\nvoid T::f(){ mixer.play("drillTick", .5); }\n')
     rc, out = run_wired()
     expect(rc != 0 and 'drillTick' in out, 'fixtures: call-site de cue pendiente es detectado (FAIL)')
     (fx / 'src/caller_fx.hpp').unlink()
-    # 4) manifiesto 264 reescrito (contradicción inventario↔manifiesto)
+    shutil.copy2(src / 'tools/wired-cues.json', fx / 'tools/wired-cues.json')
+    # 4) manifiesto 264 reescrito (contradicción inventario↔manifiesto): un
+    # remaining_unwired que NO fue cableado tras 264 ya no cuadra (276).
     plan = json.loads((fx / 'rounds/000264-ui-open-cues.json').read_text())
-    plan['method']['remaining_unwired'] = [{'id': 'mineOre'}]
+    plan['method']['remaining_unwired'] = [{'id': 'mineStone'}]
     (fx / 'rounds/000264-ui-open-cues.json').write_text(json.dumps(plan))
     rc, out = run_wired()
     expect(rc != 0 and '264' in out, 'fixtures: manifiesto contradicho es detectado (FAIL)')
