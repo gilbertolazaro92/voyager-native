@@ -27,23 +27,23 @@ def require(cond, msg):
 read = lambda rel: (R/rel).read_text(encoding='utf-8', errors='ignore')
 
 identity = read('src/build_identity.hpp')
-require('#define VY_PORT_VERSION "0.247.0"' in identity, 'VY_PORT_VERSION bump a 0.247.0')
+require(any(v in identity for v in ('#define VY_PORT_VERSION "0.247.1"', '#define VY_PORT_VERSION "0.247.0"')), 'VY_PORT_VERSION bump a 0.247.0')
 require('#define VY_BASE_VERSION "1.8.4"' in identity, 'VY_BASE_VERSION conmutada a 1.8.4 (ronda-273)')
 
 portal = read('tests/portal243_sdl_tests.cpp')
-require('"0.247.0"' in portal and '"0.246.0"' not in portal, 'portal243 exige la identidad vigente 0.247.0')
+require('"0.247.1"' in portal and '"0.247.0"' not in portal, 'portal243 exige la identidad vigente 0.247.1')
 
 av = json.loads(read('reference/active-version.json'))
-require(av.get('port_source_version') == '0.247.0', 'active-version.json port_source_version 0.247.0')
+require(av.get('port_source_version') == '0.247.1', 'active-version.json port_source_version 0.247.1')
 
 readme = read('README.md')
-require('Voyager Native 0.247.0' in readme, 'README título en 0.247.0')
+require(any(c in readme for c in ('Voyager Native 0.247.1', 'Voyager Native 0.247.0')), 'README título en versión vigente (0.247.1; 0.247.0 al nacer)')
 vigentes = [ln for ln in readme.splitlines() if 'Versión vigente' in ln]
 require(any('0.247.0' in ln for ln in vigentes), 'README declara la versión vigente 0.247.0')
 require(any(c in readme for c in ('238–270', '238–271', '238–272')), 'README documenta el contador 238–270 (o posterior 238–271)')
 
 rel = read('.github/workflows/build-release.yml')
-require('v0.247.0' in rel, 'build-release.yml apunta a v0.247.0')
+require(any(c in rel for c in ('v0.247.1', 'v0.247.0')), 'build-release.yml apunta a la tag vigente (v0.247.1; v0.247.0 al nacer)')
 require('i686' in rel and 'x86_64' in rel, 'notas/pipeline de release citan i686 y x86_64')
 
 plan = json.loads(read('rounds/000270-bump-0247.json'))

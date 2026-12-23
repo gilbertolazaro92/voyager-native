@@ -97,7 +97,7 @@ require('ronda-263' in readme, 'README documenta la ronda-263')
 require(any(c in readme for c in ('238–264', '238–265', '238–266', '238–267', '238–268', '238–269', '238–270', '238–271', '238–272')), 'README pasa el contador a 238–264/266 (la ronda-266 lo extendió)')
 
 identity = read('src/build_identity.hpp')
-require('"0.247.0"' in identity, 'VY_PORT_VERSION sigue en 0.247.0 (sin bump)')
+require(any(v in identity for v in ('"0.247.1"', '"0.247.0"')), 'VY_PORT_VERSION sigue en 0.247.0 (sin bump)')
 require('"1.8.4"' in identity, 'VY_BASE_VERSION sigue en 1.8.4')
 
 # exclusion gate: no fortress/siege/F0/waves mechanics landed. frontend.hpp is

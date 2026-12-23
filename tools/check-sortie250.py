@@ -127,7 +127,7 @@ for bad in ['siegeOf', 'blockadePlan', '"F0"', 'markPhase']:
 
 # --- Versión (bump v0.247.0) ---
 identity = read('src/build_identity.hpp')
-require(re.search(r'VY_PORT_VERSION\s+"0\.247\.0"', identity) is not None,
+require(re.search(r'VY_PORT_VERSION\s+"0\.247\.[01]"', identity) is not None,
         'build_identity.hpp sigue en 0.247.0 (bump v0.247.0)')
 require('"1.8.4"' in identity, 'VY_BASE_VERSION sigue en 1.8.4')
 

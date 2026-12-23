@@ -35,7 +35,7 @@ require('ronda-242' in readme.lower(), 'README documenta la ronda-242')
 require('29 de los 146 cues' in readme or '29 pendientes' in readme, 'README documenta 29 cues pendientes (ronda-242)')
 
 identity = (R/'src/build_identity.hpp').read_text()
-require(re.search(r'VY_PORT_VERSION\s+"0\.247\.0"', identity) is not None,
+require(re.search(r'VY_PORT_VERSION\s+"0\.247\.[01]"', identity) is not None,
         'build_identity.hpp declara VY_PORT_VERSION "0.247.0"')
 
 # --- Wiring markers ---

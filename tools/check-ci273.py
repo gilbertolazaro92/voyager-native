@@ -47,7 +47,7 @@ sha = lambda rel: hashlib.sha256((R/rel).read_bytes()).hexdigest()
 
 # --- identidad (sin bump) ---
 bi = read('src/build_identity.hpp')
-require('#define VY_PORT_VERSION "0.247.0"' in bi, 'VY_PORT_VERSION intacta en 0.247.0 (sin bump)')
+require(any(v in bi for v in ('#define VY_PORT_VERSION "0.247.1"', '#define VY_PORT_VERSION "0.247.0"')), 'VY_PORT_VERSION intacta en 0.247.0 (sin bump)')
 require('#define VY_BASE_VERSION "1.8.4"' in bi, 'VY_BASE_VERSION conmutada a 1.8.4')
 
 # --- active-version.json: ancla de la base ---

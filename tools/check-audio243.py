@@ -39,7 +39,7 @@ require('ronda-243' in readme.lower(), 'README documenta la ronda-243')
 require('10 de los 146 cues' in readme, 'README documenta 10 cues pendientes (ronda-256)')
 
 identity = (R/'src/build_identity.hpp').read_text()
-require(re.search(r'VY_PORT_VERSION\s+"0\.247\.0"', identity) is not None,
+require(re.search(r'VY_PORT_VERSION\s+"0\.247\.[01]"', identity) is not None,
         'build_identity.hpp en VY_PORT_VERSION "0.247.0"')
 
 plan = json.loads((R/'rounds/000243-audio-portal-181.json').read_text())

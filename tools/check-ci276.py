@@ -44,7 +44,7 @@ read = lambda rel: (R/rel).read_text(encoding='utf-8', errors='ignore')
 
 # --- identidad (sin bump) ---
 bi = read('src/build_identity.hpp')
-require('#define VY_PORT_VERSION "0.247.0"' in bi, 'VY_PORT_VERSION intacta en 0.247.0 (sin bump)')
+require(any(v in bi for v in ('#define VY_PORT_VERSION "0.247.1"', '#define VY_PORT_VERSION "0.247.0"')), 'VY_PORT_VERSION vigente (0.247.0 en la ronda; 0.247.1 tras el bump de release)')
 require('#define VY_BASE_VERSION "1.8.4"' in bi, 'VY_BASE_VERSION sigue en 1.8.4')
 
 # --- manifiesto de ronda ---
