@@ -1,5 +1,6 @@
 #pragma once
 #include "station_expedition.hpp"
+#include "journey_destination_scope.hpp"
 #include <charconv>
 #include <set>
 
@@ -164,7 +165,7 @@ class StationArchive {
   auto p=physical.orbit();need(bool(p)&&p->systemSeed==source.systemSeed_);
   need(p->stellar==source.surfaceHistory_->retainedMeta().origin->stellar);
   auto system=catalog::originSystem(p->systemSeed,p->stellar);auto body=system.find(p->body);
-  need(body&&!body->danger&&!body->fortress.value_or(false));
+  need(body&&JourneyDestinationScope::reachable(*body));
   auto out=stageHeld(source);out->surfaceHistory_=SurfaceFlight::stageHistory(physical);
   installFrozen(*out->surfaceHistory_,frozen(physical),out->resources().state().stats.maxJet);
   bind(*out);return out;
@@ -177,7 +178,7 @@ class StationArchive {
  static std::unique_ptr<StationExpedition>stageRegionalArrival(const StationExpedition&source,const SurfaceFlight&physical,const yard::Region*memory){
   bind(source);need(source.holding()&&source.session().yard().modal().empty());auto p=physical.orbit();need(p&&p->stellar);
   auto origin=source.retainedSurfaceHistory().retainedMeta().origin;need(origin&&origin->stellar&&origin->stellar->galaxySeed==p->stellar->galaxySeed&&origin->stellar!=p->stellar);
-  auto system=catalog::originSystem(p->systemSeed,p->stellar);need(system.yard&&system.yard->id=="S0"&&p->body!="S0");auto body=system.find(p->body);need(body&&!body->danger&&!body->fortress.value_or(false));
+  auto system=catalog::originSystem(p->systemSeed,p->stellar);need(system.yard&&system.yard->id=="S0"&&p->body!="S0");auto body=system.find(p->body);need(body&&JourneyDestinationScope::reachable(*body));
   if(memory&&memory->visits==std::numeric_limits<uint64_t>::max())throw std::runtime_error("Regional visit counter exhausted");
   auto out=std::unique_ptr<StationExpedition>(new StationExpedition(p->systemSeed,system.yard->id));out->surfaceHistory_=SurfaceFlight::stageHistory(physical);
   installFrozen(*out->surfaceHistory_,frozen(physical),source.resources().state().stats.maxJet);

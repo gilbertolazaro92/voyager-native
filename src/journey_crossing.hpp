@@ -10,9 +10,9 @@ inline std::string Journey::jumpReason(const std::string&id)const{
  auto q=stellar::jumpQuote(from,to,r);if(!q.why.empty())return q.why;
  if(crossed_&&galaxySeed_!=o->stellar->galaxySeed)return "galaxy-mismatch";
  if(return_->surface_->rescue.phase||s.hatch>.001||s.ramp>.001||s.pilot<.999)return "sealed-cabin";
- auto origin=catalog::originBody(*o);if(origin.danger||origin.fortress.value_or(false))return "hostile-origin-not-integrated";
+ auto origin=catalog::originBody(*o);if(!JourneyDestinationScope::reachable(origin))return "fortress-origin-not-integrated";
  auto sys=catalog::originSystem(to->seed,catalog::StellarOrigin{o->stellar->galaxySeed,to->i});auto dest=sys.find(sys.start);
- if(!dest||dest->danger||dest->fortress.value_or(false))return "hostile-arrival-not-integrated";
+ if(!dest||!JourneyDestinationScope::reachable(*dest))return "fortress-arrival-not-integrated";
  auto old=away_.find(to->i);bool known=old!=away_.end()&&old->second.count(dest->id);
  if(!known&&galacticWorlds()>=MAX_GALACTIC_WORLDS)return "galactic-world-limit";
  if(old!=away_.end()&&old->second.size()-size_t(known)>MAX_PARKED)return "visited-world-limit";

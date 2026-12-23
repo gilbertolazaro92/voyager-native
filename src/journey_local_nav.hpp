@@ -25,7 +25,9 @@ struct JourneyLocalNav {
   // its old sidebar instructions and replace only the header/status/controls.
   r(0,0,480,26,0x04050cff);label(t,"CARTA ORBITAL LOCAL",8,5,240,GOLD);label(t,"ORIGEN "+p.orbitMap.data->origin,290,5,182,CYAN);
   label(t,"Seleccionar no viaja / epoca fija 0",8,16,460,DIM);r(0,216,480,54,0x080a16ff);
-  auto id=p.orbitMap.target();const auto*b=p.orbitMap.data->system.find(id);label(t,id+(id==p.orbitMap.data->origin?" / ACTUAL":"")+(b?" / "+b->name:" / ORBE S0"),12,219,460,INK);
+  auto id=p.orbitMap.target();const auto*b=p.orbitMap.data->system.find(id);label(t,id+(id==p.orbitMap.data->origin?" / ACTUAL":"")+(b?" / "+b->name:" / ORBE S0"),12,219,b?216:460,INK);
+  //277 Lectura de hostiles antes de viajar, con los colores de la ficha original.
+  if(b){static constexpr uint32_t marker[]={0x91e1b8ff,0xffd081ff,0xff9378ff};auto q=JourneyDestinationScope::reachable(*b)?p.orbitRisk:JourneyDestinationScope::Risk{2,"FORTALEZA"};int level=std::clamp(q.level,0,2);for(int i=0;i<3;++i)r(233+i*3,224-i*2,2,3+i*2,i<=level?marker[level]:0x36536aff);label(t,q.text,244,219,228,marker[level]);}
   label(t,p.orbitNotice,12,231,460,CYAN);
   for(size_t i=0;i<p.buttons.size();++i){const auto&b=p.buttons[i];switch(b.kind){case K::OrbitClose:button(p,i,L::mapClose,"Cerrar",true,r,t);break;case K::OrbitPrevious:button(p,i,L::mapPrevious,"<",true,r,t);break;case K::OrbitNext:button(p,i,L::mapNext,">",true,r,t);break;case K::OrbitAccept:button(p,i,L::mapTravel,p.orbitOffer&&p.orbitOffer->kind==K::DeferredDestination?"Pendiente":"Viajar",true,r,t);break;default:break;}}
   label(t,std::to_string(p.orbitMap.selected+1)+" / "+std::to_string(p.orbitMap.data->ids.size())+" - Esc/B: cerrar",142,251,232,DIM);

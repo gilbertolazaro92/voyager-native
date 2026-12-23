@@ -11,7 +11,7 @@ static void round120(std::unique_ptr<J88>&j){auto b=Ar88::encode(*j);j=Ar88::dec
 static void local120(bool small){
  auto j=orbital120();auto source=*j->orbit();auto dest=destination118(*j);auto before=Ar88::encode(*j);auto bag=j->evaStock().slots,hold=j->holdStock().slots;auto resources=nonstock93(*j);auto fuel=ship120(*j).fuel;auto tiles=j->surface().world().tiles;
  for(auto id:{source.body,std::string("INVALID"),std::string("G0")}){bad([&]{j->beginTransit(id);});ck(Ar88::encode(*j)==before,"120 invalid target preserves paid owner");}
- auto sys=catalog::makeSystem(source.systemSeed);for(auto&b:sys.bodies)if(b.danger||b.fortress.value_or(false)){bad([&]{j->beginTransit(b.id);});ck(Ar88::encode(*j)==before,"120 no hostile bypass");}
+ auto sys=catalog::makeSystem(source.systemSeed);for(auto&b:sys.bodies)if(b.fortress.value_or(false)){bad([&]{j->beginTransit(b.id);});ck(Ar88::encode(*j)==before,"120 no fortress bypass");}
  ck(!j->bodyTravelReason(dest).size(),"120 natural departure allowed for paid orbit even before first EVA");
  j->beginTransit(dest);ck(j->naturalPassage()&&j->passage().from==source.body,"120 paid leg actual source");auto pending=Ar88::encode(*j);ck(pending.rfind("VY-JOURNEY-7\n",0)==0,"120 new pending extended-owner discriminator");
  ck(!j->primary()&&!j->surfaceContext()&&!j->systems(true)&&!j->reactorChange(false).changed&&!j->cargoChange(Op88::FavoriteEva,0).changed,"120 no resource/physics mutations while pending");bad([&]{j->stepFlight(.1);});bad([&]{surface::TickInput i;i.dt=.1;j->stepSurface(i);});bad([&]{j->beginTransit(dest);});ck(Ar88::encode(*j)==pending,"120 all denied APIs preserve pending bytes");

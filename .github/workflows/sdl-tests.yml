@@ -695,6 +695,13 @@ jobs:
           set -e
           g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/travel223_tests.cpp -o /tmp/travel223_tests -lz
           /tmp/travel223_tests
+      # Ronda-277: viajes a planetas con enemigos (el riesgo en suelo no cierra la
+      # orbita en 1.8.4) y mundos con labio de gruta construido.
+      - name: Run travel277 CPU contracts (round-277, viajes a planetas con enemigos)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/travel277_tests.cpp -o /tmp/travel277_tests -lz
+          /tmp/travel277_tests
       - name: Run app_solar_exposure CPU contracts (round-225, P02 solar56App)
         run: |
           set -e

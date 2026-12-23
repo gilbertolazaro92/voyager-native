@@ -1,0 +1,37 @@
+{
+  "id": 277,
+  "round": "ronda-277",
+  "title": "Viajes a planetas con enemigos en el modo expedición (en 1.8.4 el riesgo en suelo no cierra la órbita; sólo las fortalezas), lectura de hostiles antes de viajar y corrección del labio de gruta en las envolturas del guardado",
+  "date": "2026-12-23",
+  "branch": "arena/24d788ab-voyager-native",
+  "order": "Usuario 2026-12-23: «ok, vamos a hacer lo que sugieres», sobre el plan de tres pasos del informe: 1.º abrir los planetas con enemigos (esta ronda), 2.º gráficos del combate espacial, 3.º conectar la estación abandonada NÁCAR.",
+  "defect": "(Viaje) bodyTravelReason, el salto interestelar y la validación de S0 rehusaban todo cuerpo con danger>0 («hostile-*-not-integrated»). El original no lo hace: blockadePlan (blockade.js) sólo existe para fortalezas y danger decide únicamente la patrulla del suelo (patrol.js createRoster). En una muestra de 5000 sistemas, el 50,7 % de los planetas tiene enemigos y en ~99 % de los sistemas el único planeta visitable era el de inicio. (Guardado) serializePrototype aplicaba el labio de gruta construido (v43) sólo a la primera envoltura; las interiores (Selene, notas, baliza, nombre, taquilla, visita, hábitat, créditos) no lo recibían y fallaban con «Unsupported terrain mutation». Afectaba también a praderas EN CALMA: p. ej. galaxia 41, G3/P2, G7/P4 y G25/P3 no se podían generar.",
+  "fix": "(Viaje) JourneyDestinationScope::reachable(b) = no fortaleza, usado en journey.hpp (origen y destino), journey_crossing.hpp (origen y arribo), station_archive.hpp (×2) y las dos listas de destinos de journey_panel.hpp; motivos propios «fortress-origin/orbit/arrival-not-integrated». (Lectura) JourneyDestinationScope::risk() con las frases risk0/1/2 y riskMeadow de texts.js y watch::Survey::reading; Journey::patrolUnits(id) lee la patrulla de pradera ya registrada del cuerpo actual o de uno aparcado. Se muestra en el pie de la carta orbital (tres barras y color de la ficha original), en la confirmación del viaje y en la ficha de rumbo en lugar de «R0/R1/R2». (Guardado) las 8 envolturas interiores de serializePrototype y su relectura reciben rim, como ya hacía parsePrototype.",
+  "scope_out": [
+    "asedio orbital, fortalezas jugables, F0 como estación y oleadas: EXCLUIDO por orden del usuario; la fortaleza sigue visible y pendiente",
+    "sin cambios de formato de guardado ni de VY_PORT_VERSION (0.247.1)",
+    "riskMaybeMeadow se escribe «posible en claro»: la fuente de la interfaz no tiene el signo de apertura",
+    "el color del marcador hostil de la carta orbital es el mismo para riesgo 1 y 2; el nivel se lee en las barras y el texto"
+  ],
+  "changed": "src/journey_destination_scope.hpp, src/journey.hpp, src/journey_crossing.hpp, src/station_archive.hpp, src/journey_panel.hpp, src/journey_local_nav.hpp, src/journey_navigation.hpp, src/state.hpp, tests/travel277_tests.cpp (nuevo), tests/travel223_tests.cpp, tests/local118_tests.cpp, tests/local120_tests.cpp (esperaban el cierre por danger), tests/sortie248_tests.cpp (comentario), tools/check-ci277.py (nuevo), tools/check-all.py (39 entradas), tools/check-manifests.py (rango 238–277), .github/workflows/sdl-tests.yml (paso travel277), README.md",
+  "not_tested": [
+    "app SDL/GL en ejecución: en el entorno local no hay SDL2 ni OpenGL; las pruebas SDL/GL corren en CI",
+    "hardware objetivo (EM250/GMA950) y escucha real",
+    "tiempo de guardado/carga con muchos mundos visitados no comparado con el árbol anterior"
+  ],
+  "risks": "Los planetas con enemigos se abren también para partidas ya empezadas: el jugador llega a un suelo con robots sin haber pasado por uno en calma; por eso el riesgo se muestra antes de confirmar. Los mundos nuevos con riesgo guardan más patrullas, así que la partida crece algo más por mundo visitado (4 KB → 17 KB con cinco mundos en la prueba; cada guardado o carga tardó 2,6–4,5 s aquí con cinco mundos, medido con otra prueba en marcha y sin comparar con el árbol anterior). El labio de gruta cambia qué se escribe en praderas que antes fallaban; las partidas anteriores se leen igual.",
+  "tests": "LOCAL OBSERVADO 2026-12-23 (-std=c++17 -O1 -ffp-contract=off, zlib 1.3.1 estático): TRAVEL277_CPU_PASS checks=110. Regresión de viajes: travel221 41, travel223 63, travel229 50, journey80 1350, sortie248 95, sortie250 82, crossing153 72391, regional154 5306, navigation152 79258. Barrido: CPU_SWEEP_PASS n=76. Generación de mundos con riesgo: 97/97 locales y 67/67 de la galaxia 41 (antes del arreglo, 61 bien y 6 mal). YA FALLABAN en el árbol sin cambios (8e2c63f) y fallan con el mismo mensaje: local118 y local120 (comprobación de memoria agotada), navigation126, orbit149; no están en el CI. local120 en modo corto, que incluye local118 corto, PASA (321).",
+  "next": [
+    "Gráficos del combate espacial (naves, enemigos, efectos y abordaje del original)",
+    "Conectar la estación abandonada NÁCAR (src/orbital_wreck.hpp)"
+  ],
+  "checker": "tools/check-ci277.py",
+  "results": {
+    "travel277_cpu_local": "TRAVEL277_CPU_PASS checks=110",
+    "sweep_cpu_local": "CPU_SWEEP_PASS n=76",
+    "travel_regression_local": "9 suites PASS; 4 con fallo idéntico al del árbol base",
+    "local120_small": "LOCAL120_CPU_PASS checks=321",
+    "ci277_static": "CI277_STATIC_PASS",
+    "sdl_gl": "src/main.cpp pasa la comprobación de sintaxis con cabeceras SDL 2.26.5 y Mesa; la ejecución SDL/GL corre en CI"
+  }
+}

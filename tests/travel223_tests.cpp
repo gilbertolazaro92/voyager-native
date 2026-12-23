@@ -37,7 +37,7 @@ static std::unique_ptr<J88>orbital223(){
 static std::string peaceful223(const J88&j){
  auto o=j.orbit();if(!o)throw std::runtime_error("223 fixture has no linked orbit");
  auto sys=catalog::originSystem(o->systemSeed,o->stellar);
- for(const auto&b:sys.bodies)if(j.bodyTravelReason(b.id).empty())return b.id;
+ for(const auto&b:sys.bodies)if(!b.danger&&j.bodyTravelReason(b.id).empty())return b.id; //277 el riesgo ya no cierra: pedir calma explicitamente
  throw std::runtime_error("223 fixture has no reachable peaceful body");
 }
 static void arm223(Scene223&s){if(s.panel().releaseRequired){Scene223::Frame f;f.stamp=s.panel().stamp;f.dt=.02;s.tick(f);}ck(!s.panel().releaseRequired,"223 fixture release accepted");}
@@ -55,13 +55,15 @@ int main(){fs::path root;try{
   auto c=C88::resume(dir.string());c->neutralInterface();c->focus(true);
   Map223 map;ck(map.show(c->journey()),"223 map opens from the actual physical orbit");
   auto o=*c->journey().orbit();auto sys=catalog::originSystem(o.systemSeed,o.stellar);
-  std::string hostile;for(const auto&b:sys.bodies)if(b.danger){hostile=b.id;break;}
-  ck(!hostile.empty(),"223 fixture system carries a hostile body");
+  //277 El riesgo en suelo ya no cierra VIAJAR (paridad 1.8.4); solo la fortaleza.
+  std::string hostile,fortress;for(const auto&b:sys.bodies){if(b.fortress.value_or(false)){if(fortress.empty())fortress=b.id;}else if(b.danger&&hostile.empty())hostile=b.id;}
+  ck(!hostile.empty()&&!fortress.empty(),"223 fixture system carries a hostile body and a fortress");
   map.select(indexOf223(map,hostile));
   auto p=panel223(*c,map);
   const auto*accept=button223(p,Panel223::Kind::OrbitAccept);
-  ck(accept&&!accept->enabled,"223 VIAJAR stays disabled for the hostile destination");
-  ck(p.orbitNotice=="Orbita hostil no integrada. No se inicia viaje.","223 disabled VIAJAR shows the real reason, not the save notice");
+  ck(accept&&accept->enabled&&p.orbitNotice=="Preparar viaje: confirmacion con cancelar predeterminado.","223 hostile ground no longer closes the local route (277)");
+  map.select(indexOf223(map,fortress));auto closed=panel223(*c,map);
+  ck(closed.orbitOffer&&closed.orbitOffer->kind==Panel223::Kind::DeferredDestination&&closed.orbitNotice=="Fortaleza: no porteado / En construccion.","223 fortress keeps the real reason, not the save notice");
   map.select(indexOf223(map,map.data->origin));
   auto current=panel223(*c,map);
   ck(current.orbitNotice=="Cuerpo actual: cierra carta para maniobrar.","223 origin keeps the actual-body notice");
@@ -73,9 +75,9 @@ int main(){fs::path root;try{
   ck(Panel223::travelReasonText("return-not-ready").size()>0,"223 return-not-ready text");
   ck(Panel223::travelReasonText("physical-linked-orbit").size()>0,"223 physical-linked-orbit text");
   ck(Panel223::travelReasonText("sealed-cabin").size()>0,"223 sealed-cabin text");
-  ck(Panel223::travelReasonText("hostile-origin-not-integrated").size()>0,"223 hostile-origin text");
+  ck(Panel223::travelReasonText("fortress-origin-not-integrated").find("fortaleza")!=std::string::npos,"223 fortress-origin text");
   ck(Panel223::travelReasonText("different-natural-body").size()>0,"223 different-body text");
-  ck(Panel223::travelReasonText("hostile-orbit-not-integrated").find("hostil")!=std::string::npos,"223 hostile-orbit text");
+  ck(Panel223::travelReasonText("fortress-orbit-not-integrated").find("Fortaleza")!=std::string::npos,"223 fortress-orbit text");
   ck(Panel223::travelReasonText("visited-world-limit").size()>0,"223 visited-world-limit text");
   ck(Panel223::travelReasonText("unlisted-reason")=="unlisted-reason","223 unknown reason passes through unmodified");
  }

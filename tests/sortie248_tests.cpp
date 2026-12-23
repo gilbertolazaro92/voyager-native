@@ -16,8 +16,8 @@
 //   F saves anteriores al sorteo (sin flightLog) cargan con el registro fresco
 //
 // Fixture: nativo 25 (sistema 11, P4 — origen calmado; nativo 29/semilla 0 tiene
-// a P0 como fortaleza danger=2 y bodyTravelReason lo rehúsa: "hostile-origin-
-// not-integrated"). El AC-01 se instala EN EL ASTILLERO antes de la partida
+// a P0 como fortaleza danger=2 y bodyTravelReason lo rehúsa: "fortress-origin-
+// not-integrated" desde la 277). El AC-01 se instala EN EL ASTILLERO antes de la partida
 // pagada (tras release, EVA a bordo): es el único punto donde el owner vivo
 // puede encajar el módulo antes de que exista la pierna.
 #include "bench174_support.hpp"

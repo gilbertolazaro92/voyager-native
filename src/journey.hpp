@@ -4,6 +4,7 @@
 #include "jump_quote.hpp"
 #include "flight_fields.hpp"
 #include "journey_recovery_index.hpp"
+#include "journey_destination_scope.hpp"
 #include "workshop.hpp"
 
 namespace vy::expedition {
@@ -135,6 +136,20 @@ public:
   const SurfaceFlight* current=flight_.get();if(return_)current=&return_->trajectory();if(station_)current=&station_->retainedSurfaceHistory();if(transit_)current=&transit_->retainedOrigin();
   if(current&&current->retainedMeta().origin)out.push_back(*current->retainedMeta().origin);
   if(bodyLeg_){const auto* pending=bodyLeg_->next.get();if(bodyLeg_->paid)pending=&bodyLeg_->paid->trajectory();if(pending&&pending->retainedMeta().origin)out.push_back(*pending->retainedMeta().origin);}
+  return out;
+ }
+ //277 Patrulla de pradera YA registrada en el cuerpo actual o en uno visitado de
+ // este sistema (progreso.patrol.units en el original); nullopt = sin visita.
+ std::optional<std::vector<std::string>> patrolUnits(const std::string&id)const{
+  std::vector<std::string> out;
+  if(auto at=orbit();at&&at->body==id){
+   const surface::State*here=return_?return_->surface_.get():flight_?flight_->ground_.get():nullptr;if(!here)return {};
+   if(here->meadowWatch&&here->meadowWatch->plan)out.push_back(here->meadowWatch->plan->id);
+   return out;
+  }
+  auto found=parked_.find(id);if(found==parked_.end())return {};
+  const auto&raw=found->second;size_t pos=raw.find("\nMEADOW28 ");
+  if(pos!=std::string::npos){std::istringstream in(raw.substr(pos+1,160));std::string tag,unit;int rev=0,has=0;if(in>>tag>>rev>>has&&has==1&&in>>unit)out.push_back(unit);}
   return out;
  }
  std::string bodyTravelReason(const std::string&destination)const;
@@ -273,10 +288,11 @@ inline std::string Journey::bodyTravelReason(const std::string&destination)const
  bool rescue=return_?return_->surface_->rescue.phase:flight_->ground_->rescue.phase;
  if(!f.aboard()||f.hatch>.001||f.ramp>.001||f.pilot<.999||rescue)return "sealed-cabin";
  auto system=catalog::originSystem(live->systemSeed,live->stellar);auto body=system.find(destination);auto origin=system.find(live->body);
- if(!origin||origin->danger||origin->fortress.value_or(false))return "hostile-origin-not-integrated";
+ if(!origin||!JourneyDestinationScope::reachable(*origin))return "fortress-origin-not-integrated";
  if(!body||body->id==live->body)return "different-natural-body";
- // Orbital combat/blockades are not implemented by this peaceful leg.
- if(body->danger||body->fortress.value_or(false))return "hostile-orbit-not-integrated";
+ //277 Ground risk is not an orbital gate: 1.8.4 closes only fortress orbits
+ // (blockade.js). That siege is deferred, so fortresses alone stay refused.
+ if(!JourneyDestinationScope::reachable(*body))return "fortress-orbit-not-integrated";
  if(!parked_.count(destination)&&(parked_.size()>=MAX_PARKED||(crossed_&&galacticWorlds()>=MAX_GALACTIC_WORLDS)))return "visited-world-limit";
  return "";
 }
