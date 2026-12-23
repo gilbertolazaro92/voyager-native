@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""257→268/272: barrido CPU. Compila y ejecuta las 76 suites CPU (antes 56→68, +banco272 en 272, +mix273 en 273, +space274 en 274, +ui275 en 275, +flora276/cues276/relief276 en 276) que la
+"""257→268/272: barrido CPU. Compila y ejecuta las 77 suites CPU (antes 56→68, +banco272 en 272, +mix273 en 273, +space274 en 274, +ui275 en 275,  +flora276/cues276/relief276 en 276, +fort278 en 278) que la
 ronda-259 verificó EN VERDE localmente (build -O2 + exit 0, repo root) y que el
 árbol contiene desde rondas anteriores pero CI nunca ejecutaba.
 
@@ -73,6 +73,8 @@ SUITES = [
     'cues276_tests',
     # ronda-276: relieve de cueva en expedición (Field/atlas compartidos con el clásico; flag en meta)
     'relief276_tests',
+    # ronda-278: capas puras de fortaleza 1.8.4 (interior + bloqueo orbital + cuotas) vs oráculo JS real (1820 casos)
+    'fort278_tests',
 ]
 
 if sys.argv[1:] == ['list']:

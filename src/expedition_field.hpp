@@ -70,19 +70,31 @@ inline std::vector<Vein> seedVeins(generation::Planet &p,const catalog::System &
     w.tiles.at(size_t(ty)*w.cols+tx)=14;used.insert(tx);out.push_back({tx,ty,top,int(std::floor(r.next()*3)),x,top*TILE});
   }return out;
 }
-inline int fortQuota(bool fortress,int n){return fortress?std::min(15,n*5):n;}
+// fort_ground.js (1.8.4): cupo x5; tope 15 solo en zonas cave/surface (FORT_CAP),
+// sin tope en zonas desconocidas; la base se acota abajo a 0 (JS max(0,trunc(base))).
+inline int fortQuota(bool fortress,const std::string &zone,int n){
+ int m=std::max(0,n);if(!fortress)return m;
+ int top=(zone=="cave"||zone=="surface")?15:m*5;
+ return std::min(top,m*5);
+}
+inline int fortQuota(bool fortress,int n){return fortQuota(fortress,"surface",n);}
 inline int fortSiteBudget(bool fortress,int n){return std::max(0,n)+(fortress?2:0);}
+// fortGroundLine (fort_ground.js): renglón de ficha del mundo asediado.
+inline std::string fortGroundLine(bool fortress,bool en=false){
+ if(!fortress)return "";
+ return en?"Surface under siege: five times the sentries.":"Superficie en pie de guerra: cinco veces los centinelas.";
+}
 inline std::vector<combat::Robot> createRoster(const World &w,const catalog::Celestial &b,double ramp,const std::optional<combat::Post> &post){
   std::vector<combat::Robot> out;if(!b.danger)return out;bool fort=b.fortress.value_or(false);
   for(bool cave:{true,false}){
-    int n=fortQuota(fort,cave?(b.danger==1?2:3):(b.danger==2?3:0));
+    int n=fortQuota(fort,cave?"cave":"surface",cave?(b.danger==1?2:3):(b.danger==2?3:0));
     auto spots=combat::survey(w,cave,n,cave?0x49673219u:0x10539da7u,ramp,post);int i=0;
     for(const auto &s:spots)out.emplace_back(s,std::string("D/")+(cave?"cave/":"surface/")+std::to_string(i++));
   }
   for(bool cave:{true,false}){
     if(!cave&&b.danger!=2)continue;
     std::vector<combat::Site> reserved;for(const auto &a:out)if(a.cave==cave)reserved.push_back(a);
-    auto spots=combat::survey(w,cave,fortQuota(fort,1),cave?0x06c71ab3u:0x05fe1d92u,ramp,post,reserved);int i=0;
+    auto spots=combat::survey(w,cave,fortQuota(fort,cave?"cave":"surface",1),cave?0x06c71ab3u:0x05fe1d92u,ramp,post,reserved);int i=0;
     for(const auto &s:spots)out.emplace_back(s,std::string("R/")+(cave?"cave/":"surface/")+std::to_string(i++),true);
   }return out;
 }

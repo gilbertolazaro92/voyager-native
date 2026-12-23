@@ -23,6 +23,10 @@ public:
  int fit(const J&n){cap_=shotLimit(n);heat_=std::min(heat_,double(cap_));return cap_;}
  void interrupt(){waitRelease_=true;flash_=0;}
  void toggle(){fire_=!fire_;interrupt();}
+ // forceFortressWeapon (fort_inside.js 1.8.4): fuerza el modo FUEGO; solo interrumpe
+ // si cambia el modo y devuelve si cambió. (El padAim del JS vive en la memoria de
+ // puntería del host y lo resetea el futuro call-site de interior, no esta unidad.)
+ bool forceFire(){bool changed=!fire_;if(changed){fire_=true;interrupt();}return changed;}
  // External controller acknowledgement. Original step() does not clear waitRelease itself.
  void release(){waitRelease_=false;}
  bool step(double dt,bool held){

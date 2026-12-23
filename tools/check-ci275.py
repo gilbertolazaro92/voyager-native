@@ -101,10 +101,10 @@ st = read('tests/ui275_tests.cpp')
 require('UI275_CPU_PASS' in st, 'tests/ui275_tests.cpp imprime UI275_CPU_PASS')
 sweep = read('tools/run-cpu-sweep.py')
 require("'ui275_tests'" in sweep, 'ui275_tests cableada en run-cpu-sweep.py')
-require(any(c in sweep for c in ('73 suites', '75 suites', '76 suites')), 'run-cpu-sweep.py documenta las suites vigentes (73 al nacer; 76 desde la 276)')
+require(any(c in sweep for c in ('73 suites', '75 suites', '77 suites')), 'run-cpu-sweep.py documenta las suites vigentes (73 al nacer; 76 desde la 276)')
 wf = read('.github/workflows/sdl-tests.yml')
 require('Run ui275 CPU contracts' in wf, 'workflow ejecuta el paso ui275')
-require(any(c in wf for c in ('Run legacy CPU sweep (73 suites, rondas 259-275)', 'Run legacy CPU sweep (75 suites, rondas 259-276)', 'Run legacy CPU sweep (76 suites, rondas 259-276)')), 'workflow renombra el sweep legacy (73/259-275 al nacer; 76/259-276 desde la 276)')
+require(any(c in wf for c in ('Run legacy CPU sweep (73 suites, rondas 259-275)', 'Run legacy CPU sweep (75 suites, rondas 259-278)', 'Run legacy CPU sweep (77 suites, rondas 259-278)')), 'workflow renombra el sweep legacy (73/259-275 al nacer; 76/259-278 desde la 276)')
 
 # --- README ---
 readme = read('README.md')
