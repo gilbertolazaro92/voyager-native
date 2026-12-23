@@ -31,6 +31,7 @@ struct Frontend {
   double bancoTapStart_ = -1; // SDL_GetPerformanceCounter() en segundos
   expedition::TitleGame fullGame;
   bool fullNew=false;
+  bool fullDelete=false, fullOverwrite=false; //275 explicit erase / replace, confirmed in FullConfirm
   int fullSlot=-1;
   std::string fullToken,fullLaunch; // request path only; no live world across SDL teardown
   // ---- 243 · ExpeditionPortal (1.8.1 src/game/portal.js) — título↔expedición ----
@@ -40,7 +41,7 @@ struct Frontend {
   GLuint portalTex = 0, portalRimTex = 0;  // 512^2 POT (GL texture completeness)
   double portalLastTs = -1;
   template<class App>void openFull(App&a,bool create){
-    try{fullGame.open(a.config);fullNew=create;fullToken.clear();fullSlot=-1;
+    try{fullGame.open(a.config);fullNew=create;fullDelete=fullOverwrite=false;fullToken.clear();fullSlot=-1;
       int initial=create?fullGame.firstEmpty():fullGame.latest();
       change(Page::FullSlots,initial<0?(create?3:4):initial);journeyReturnFence=true;a.inputBarrier();
     }catch(const std::exception&e){pending=e.what();nav.returnPage=Page::Play;change(Page::Pending);}
@@ -49,7 +50,7 @@ struct Frontend {
     // Prepare every potentially allocating request field BEFORE publication.
     auto directory=fullGame.directory(slot);
     if(!autosave(a))throw std::runtime_error("No se guardo la superficie anterior; no se abre otra partida");
-    if(fullNew){auto result=fullGame.create(slot);if(!result.durable){
+    if(fullNew){auto result=fullGame.create(slot,expedition::JourneySlots::Fault::None,fullOverwrite);if(!result.durable){
       pending=result.message;nav.returnPage=Page::Play;change(Page::Pending);return;
     }}else fullGame.validateResume(slot,token);
     fullLaunch.swap(directory);sessionActive=false;audio.setWorld(false);a.running=false;
@@ -124,7 +125,7 @@ struct Frontend {
   int count() const {
     if(nav.page==Page::FullSlots)return (fullNew?3:4)+1;
     if(nav.page==Page::FullConfirm)return 2;
-    if(nav.page==Page::Title)return 7;
+    if(nav.page==Page::Title)return 6;
     if(nav.page==Page::Banco)return 16;
     if (nav.page == Page::ExportSelect)
       return 7;
@@ -246,6 +247,13 @@ struct Frontend {
     }
     if (settingsUI.page == SettingsPage::Home) {
       audio.stopPreview();
+      if (id == 3) {
+        //275 Expeditions moved here from the title root; finish the normal
+        //session before another SDL/App owner can be created, as before.
+        if(autosave(a)){sessionActive=false;expeditionRequested=true;audio.setWorld(false);a.running=false;}
+        else settingsUI.status=es?"No se guardo: expediciones NO abiertas.":"Save failed: expeditions NOT opened.";
+        return;
+      }
       settingsUI.page = id == 1 ? SettingsPage::Audio : SettingsPage::Graphics;
       settingsUI.focus = id == 1 ? 1 : a.config.quality + 1;
       settingsUI.status.clear();
@@ -734,12 +742,17 @@ struct Frontend {
         if(page==Page::FullSlots){
           if(i==(fullNew?3:4)){if(fullNew)change(Page::Play);else openSlots(false,Page::Play);return;}
           auto status=fullGame.rows().at(size_t(i)).status;
-          if(fullNew&&status!=expedition::JourneySlots::Status::Empty)throw std::runtime_error("Ranura ocupada; elige una VACIA. Nunca se reemplaza");
+          fullDelete=false;fullOverwrite=false;
+          if(fullNew&&status==expedition::JourneySlots::Status::Invalid)throw std::runtime_error("Ranura ocupada no valida; no se reemplaza. Reparala desde tu respaldo");
+          //275 Creating over an OCCUPIED valid slot is now allowed, but only
+          //through the explicit replace confirmation in FullConfirm below.
+          if(fullNew&&status==expedition::JourneySlots::Status::Valid)fullOverwrite=true;
           if(!fullNew&&status!=expedition::JourneySlots::Status::Valid)throw std::runtime_error("Partida vacia o no compatible; no se regenera ni sustituye");
           std::string token=fullNew?std::string{}:fullGame.preview(i);
           fullToken.swap(token);fullSlot=i;change(Page::FullConfirm,1);
           journeyReturnFence=true;a.inputBarrier();
         }else if(i==1){change(Page::FullSlots,fullSlot);journeyReturnFence=true;a.inputBarrier();}
+        else if(fullDelete){fullGame.remove(fullSlot);fullDelete=false;change(Page::FullSlots,fullSlot);journeyReturnFence=true;a.inputBarrier();}
         else requestFull(a,fullSlot,fullToken);
       }catch(const std::exception&e){pending=e.what();nav.returnPage=Page::Play;change(Page::Pending);journeyReturnFence=true;a.inputBarrier();}
       return;
@@ -808,11 +821,7 @@ struct Frontend {
       case 5:
         change(Page::Credits);
         break;
-      case 6:
-        // Finish the normal session before another SDL/App owner can be created.
-        if(autosave(a)){sessionActive=false;expeditionRequested=true;audio.setWorld(false);a.running=false;}
-        else{seedNotice=nav.es()?"No se guardo: expediciones NO abiertas.":"Save failed: expeditions NOT opened.";seedNoticeLife=5;}
-        break;
+      //275 "Expediciones" left the title root; it now lives in Ajustes (Home tile 3).
       }
       return;
     }
@@ -966,7 +975,7 @@ struct Frontend {
     case Page::Film:
       return i == 1 ? OpeningUI::keys(480,270,nav.es(),openingPad).sound : OpeningUI::keys(480,270,nav.es(),openingPad).skip;
     case Page::Title:
-      return StartupConsole::fit(480,270,7).rows.at(size_t(i));
+      return StartupConsole::fit(480,270,6).rows.at(size_t(i));
     case Page::Play:
       return StartupConsole::fit(480,270,6).rows.at(size_t(i));
     case Page::Credits:
@@ -1232,6 +1241,17 @@ struct Frontend {
       askDelete();
       return true;
     }
+    if (nav.page == Page::FullSlots && (k == SDLK_DELETE || b == SDL_CONTROLLER_BUTTON_X)) {
+      //275 Erase a manual expedition slot from the picker (never AUTOGUARDADO).
+      if (nav.index >= 0 && nav.index < 3 && fullGame.rows()[size_t(nav.index)].status == expedition::JourneySlots::Status::Valid) {
+        fullSlot = nav.index; fullDelete = true; fullOverwrite = false;
+        change(Page::FullConfirm, 1); journeyReturnFence = true; a.inputBarrier();
+      } else if (nav.index >= 0 && nav.index < 3) {
+        pending = nav.es() ? "Ranura vacia o no valida: nada que borrar." : "Empty or invalid slot: nothing to erase.";
+        nav.returnPage = Page::FullSlots; change(Page::Pending); journeyReturnFence = true; a.inputBarrier();
+      }
+      return true;
+    }
     bool confirm = k == SDLK_RETURN || k == SDLK_SPACE || b == SDL_CONTROLLER_BUTTON_A,
          back = k == SDLK_ESCAPE || k == SDLK_BACKSPACE || b == SDL_CONTROLLER_BUTTON_B;
     if (nav.page == Page::Film) {
@@ -1302,10 +1322,10 @@ struct Frontend {
       card = "glitch" + std::to_string(int(std::floor(signal.u * 12)));
     if (presentation.reducedTitle)
       card = ac ? "shipOpen" : "shipIdle";
-    // Original dynamic console: all seven native root operations are real rows,
-    // never a seventh overpaint outside a baked six-operation asset.
-    bool play=!frozen&&nav.page==Page::Play;int selected=frozen?0:clamp(nav.index,0,play?5:6);
-    auto f=StartupConsole::fit(480,270,play?6:7);
+    // Original dynamic console: all six native root operations are real rows
+    // (275: expeditions moved into Ajustes; no seventh row on the title).
+    bool play=!frozen&&nav.page==Page::Play;int selected=frozen?0:clamp(nav.index,0,5);
+    auto f=StartupConsole::fit(480,270,6);
     uiText(c,nav.es()?"Descubre el universo":"Discover the universe",f.m+8,22,"#d6d6bc");
     c.R(f.m+1,22,3,7,"#ce7546");pack.draw(c,"logo",f.m+1,43,222,55);
     pack.draw(c,card,16,102+(presentation.reducedTitle ? 0 : jr(std::sin(tm*.75))),224,118);
@@ -1330,17 +1350,17 @@ struct Frontend {
       if(nav.page==Page::FullSlots){
         uiText(c,es?"Tres manuales / autoguardado independiente":"Three manual / separate autosave",240,34,"#bfd0c4",1);
         for(int i=0;i<(fullNew?3:4);++i)StartupConsole::button(c,rect(i),fullNew?"new":"load",(i==3?std::string("AUTO"):std::to_string(i+1))+" / "+StartupConsole::slotTitle(fullGame.rows()[i].title,es),nav.index==i);
-        StartupConsole::button(c,rect(fullNew?3:4),"back",fullNew?(es?"VOLVER / NO REEMPLAZA PARTIDAS":"BACK / NEVER REPLACES SAVES"):(es?"ANTIGUAS / SOLO SUPERFICIE":"LEGACY / SURFACE ONLY"),nav.index==(fullNew?3:4));
+        StartupConsole::button(c,rect(fullNew?3:4),"back",fullNew?(es?"VOLVER":"BACK"):(es?"ANTIGUAS / SOLO SUPERFICIE":"LEGACY / SURFACE ONLY"),nav.index==(fullNew?3:4));
         auto detail=nav.index>=0&&nav.index<(fullNew?3:4)?StartupConsole::slotTitle(fullGame.rows()[nav.index].title,es)+(fullGame.rows()[nav.index].detail.empty()?"":" / "+fullGame.rows()[nav.index].detail):(es?"Acceso compatible a superficies antiguas.":"Compatible access to legacy surfaces.");
         StartupConsole::paragraph(c,detail,22,230,436,2,"#bfd0c4",10);
-        uiText(c,fullNew?(es?"Crear requiere confirmacion; elige VACIA.":"Creation needs confirmation; choose EMPTY."):(es?"Se reanuda la fase guardada, sin reiniciar.":"Resumes the saved phase, without resetting."),240,251,"#a5e6cf",1);
+        uiText(c,fullNew?(es?"Crear requiere confirmacion. SUPR/X: borrar ranura valida.":"Creation needs confirmation. DEL/X: erase a valid slot."):(es?"Se reanuda la fase guardada, sin reiniciar. SUPR/X: borrar.":"Resumes the saved phase, without resetting. DEL/X: erase."),240,251,"#a5e6cf",1);
       }else{
         uiText(c,(es?"RANURA ":"SLOT ")+std::to_string(fullSlot+1),240,54,"#ffffff",1);
         auto detail=fullNew?fullGame.summary():fullGame.rows()[fullSlot].title;
         StartupConsole::paragraph(c,detail,28,80,424,6,"#bfd0c4",12);
-        StartupConsole::paragraph(c,fullNew?(es?"Inicio natural. Sin demos ni recursos regalados.":"Natural start. No demo or free resources."):(es?"Mismo mundo, recursos y fase guardados.":"Same world, resources and saved phase."),28,162,424,2,"#f7ecd1",10);
-        uiText(c,es?"Cancelar predeterminado / no sobrescribe Native":"Cancel by default / never overwrites Native",240,187,"#ffd582",1);
-        StartupConsole::button(c,rect(0),fullNew?"new":"load",fullNew?(es?"CREAR Y JUGAR":"CREATE AND PLAY"):(es?"CARGAR":"LOAD"),nav.index==0);
+        StartupConsole::paragraph(c,fullDelete?(es?"La partida de esta ranura se borra del disco. No hay papelera.":"This slot's save is erased from disk. No trash bin."):fullOverwrite?(es?"La partida actual de la ranura se descarta y se crea una nueva desde cero.":"The slot's current save is discarded and a new one created from scratch."):fullNew?(es?"Inicio natural. Sin demos ni recursos regalados.":"Natural start. No demo or free resources."):(es?"Mismo mundo, recursos y fase guardados.":"Same world, resources and saved phase."),28,162,424,2,"#f7ecd1",10);
+        uiText(c,fullDelete?(es?"Cancelar predeterminado / accion irreversible":"Cancel by default / irreversible action"):fullOverwrite?(es?"Cancelar predeterminado / la partida actual se descarta":"Cancel by default / current save is discarded"):(es?"Cancelar predeterminado / no sobrescribe Native":"Cancel by default / never overwrites Native"),240,187,"#ffd582",1);
+        StartupConsole::button(c,rect(0),fullNew?"new":"load",fullDelete?(es?"BORRAR PARTIDA":"ERASE SAVE"):fullNew?(fullOverwrite?(es?"REEMPLAZAR Y CREAR":"REPLACE AND CREATE"):(es?"CREAR Y JUGAR":"CREATE AND PLAY")):(es?"CARGAR":"LOAD"),nav.index==0);
         StartupConsole::button(c,rect(1),"back",es?"CANCELAR":"CANCEL",nav.index==1);
       }return c;
     }

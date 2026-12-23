@@ -58,19 +58,19 @@ struct StartupConsole {
  static void paragraph(Canvas&c,const std::string&s,int x,int y,int w,size_t limit,const char*color="#bfd0c4",int stride=10){auto lines=words(s,w,limit);for(size_t i=0;i<lines.size();++i)uiText(c,lines[i],x,y+int(i)*stride,color);}
  static std::string slotTitle(const std::string&s,bool es){if(es)return s;if(s=="VACIA")return "EMPTY";if(s=="OCUPADA / NO ABRIR")return "OCCUPIED / DO NOT OPEN";if(s=="ERROR DE LECTURA")return "READ ERROR";return s;}
  static const char*label(bool play,int index,bool es){
-  static const char*rootEs[]={"JUGAR","SEMILLA / ORIGEN","IDIOMA: ESPANOL","AJUSTES","CONTROLES","CREDITOS","EXPEDICIONES / EXP."};
-  static const char*rootEn[]={"PLAY","SEED / ORIGIN","LANGUAGE: ENGLISH","SETTINGS","CONTROLS","CREDITS","EXPEDITIONS / EXP."};
+  static const char*rootEs[]={"JUGAR","SEMILLA / ORIGEN","IDIOMA: ESPANOL","AJUSTES","CONTROLES","CREDITOS"};
+  static const char*rootEn[]={"PLAY","SEED / ORIGIN","LANGUAGE: ENGLISH","SETTINGS","CONTROLS","CREDITS"};
   static const char*playEs[]={"NUEVA PARTIDA / ALONDRA","CONTINUAR / ULTIMA GUARDADA","CARGAR PARTIDA","EXPORTAR SUPERFICIES ANTIGUAS","IMPORTAR SUPERFICIES ANTIGUAS","VOLVER"};
   static const char*playEn[]={"NEW GAME / ALONDRA","CONTINUE / LAST SAVE","LOAD GAME","EXPORT LEGACY SURFACES","IMPORT LEGACY SURFACES","BACK"};
   return play?(es?playEs[index]:playEn[index]):(es?rootEs[index]:rootEn[index]);
  }
  static std::string menuHint(bool es,bool pad){return std::string(pad?(es?"CRUCETA / A":"D-PAD / A"):(es?"FLECHAS / ENTER":"ARROWS / ENTER"))+(pad?" / B":" / ESC");}
- static const char*id(bool play,int index){static const char*a[]={"play","seed","lang","settings","controls","credits","controls"};static const char*b[]={"new","continue","load","save","load","back"};return play?b[index]:a[index];}
+ static const char*id(bool play,int index){static const char*a[]={"play","seed","lang","settings","controls","credits"};static const char*b[]={"new","continue","load","save","load","back"};return play?b[index]:a[index];}
  static void menu(Canvas&c,bool play,int selected,bool es){
-  auto f=fit(480,270,play?6:7);auto r=rects(c);Ink::plate(r,f.cab.x,f.cab.y,f.cab.w,f.cab.h,Ink::caseInk,0xa7b2aaff);
+  auto f=fit(480,270,6);auto r=rects(c);Ink::plate(r,f.cab.x,f.cab.y,f.cab.w,f.cab.h,Ink::caseInk,0xa7b2aaff);
   auto b=f.cab;r(b.x+2,b.y+3,2,f.head-5,0x925540ff);r(b.x+6,b.y+6,2,5,Ink::orange);
   uiText(c,play?(es?"JUGAR":"PLAY"):(es?"CONSOLA DE VUELO":"FLIGHT CONSOLE"),b.x+12,b.y+6,"#f8eac4");
-  uiText(c,"0"+std::to_string(selected+1)+(play?"/06":"/07"),b.x+b.w-12,b.y+6,"#bfd0c4",2);
+  uiText(c,"0"+std::to_string(selected+1)+"/06",b.x+b.w-12,b.y+6,"#bfd0c4",2);
   r(b.x+b.w-7,b.y+6,3,3,0x374957ff);r(b.x+b.w-7,b.y+6,2,1,Ink::rim);r(b.x+b.w-6,b.y+7,2,1,Ink::night);r(b.x+5,b.y+f.head-3,b.w-10,1,Ink::well);
   for(size_t i=0;i<f.rows.size();++i)button(c,f.rows[i],id(play,int(i)),label(play,int(i),es),selected==int(i));
  }

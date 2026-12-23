@@ -79,24 +79,46 @@ public:
    catch(const std::exception&e){slots[i]={Status::Invalid,"OCUPADA / NO ABRIR",e.what()};}
   }return slots;
  }
- Imported import(int index,const Preview&p,Fault fault=Fault::None){
+ Imported import(int index,const Preview&p,Fault fault=Fault::None,bool overwrite=false){
   auto slot=name(index);auto current=inspect(p.path);
   need(p.sourceToken&&*p.sourceToken==*current.token,"El archivo fuente cambio: vuelve a previsualizar");
   auto checked=select(current,p.entry);need(!p.bytes.empty()&&checked.bytes==p.bytes&&checked.kind==p.kind,"La entrada seleccionada cambio durante la validacion");
   auto candidate=p.kind==SourceKind::Journey?JourneyArchive::decode(checked.bytes):Journey::openInitialSurface(checked.bytes);
-  return publish(index,std::move(candidate),fault,p.kind==SourceKind::Journey?&checked.bytes:nullptr);
+  return publish(index,std::move(candidate),fault,p.kind==SourceKind::Journey?&checked.bytes:nullptr,overwrite);
  }
- Imported create(int index,const surface::FreshOrigin&origin,Fault fault=Fault::None){
+ Imported create(int index,const surface::FreshOrigin&origin,Fault fault=Fault::None,bool overwrite=false){
   // Validate name/choice before expensive generation. Publication rechecks while
-  // locked, so a concurrent creator can never overwrite even a broken slot.
+  // locked, so a concurrent creator can never overwrite even a broken slot
+  // unless the caller explicitly confirmed replacing that exact slot.
   (void)name(index);auto candidate=Journey::openInitialSurface(origin.native());
-  return publish(index,std::move(candidate),fault,nullptr);
+  return publish(index,std::move(candidate),fault,nullptr,overwrite);
  }
 //119 Normal title uses the same complete recipe and exclusive publisher.
- Imported createGame(int index,const Config&config,Fault fault=Fault::None){
+ Imported createGame(int index,const Config&config,Fault fault=Fault::None,bool overwrite=false){
   (void)name(index);need(config.catalogStart,"Una partida con vuelo necesita origen de sistema");
   auto candidate=Journey::openInitialSurface(surface::freshNative(config));
-  return publish(index,std::move(candidate),fault,nullptr);
+  return publish(index,std::move(candidate),fault,nullptr,overwrite);
+ }
+ //275 Explicit erase of one slot under the bank lock. Mirrors scan(): only a
+ //canonical record is erasable unless the caller confirmed erasing a broken
+ //slot; a symlink slot is never followed or removed through this path.
+ void remove(int index,bool allowInvalid=false){
+  auto slot=name(index);
+  Lock lock(root_.n);struct stat s{};
+  if(::fstatat(root_.n,slot.c_str(),&s,AT_SYMLINK_NOFOLLOW)!=0){
+   if(errno==ENOENT)throw std::runtime_error("Ranura vacia: nada que borrar");
+   throw std::runtime_error("No se pudo inspeccionar la ranura");
+  }
+  need(!S_ISLNK(s.st_mode),"Ranura insegura (enlace simbolico): no se borra por esta via");
+  need(S_ISDIR(s.st_mode),"Ranura insegura: no es un directorio propio");
+  FD d(::openat(root_.n,slot.c_str(),O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC));need(d.n>=0,"Ranura inaccesible");
+  bool valid=false;
+  try{FD f(::openat(d.n,JourneyCodec::FILE_NAME,O_RDONLY|O_NOFOLLOW|O_NONBLOCK|O_CLOEXEC));auto raw=readFD(f.n,JourneyArchive::MAX_BYTES);auto j=JourneyArchive::decode(raw);valid=JourneyArchive::encode(*j)==raw;}catch(...){valid=false;}
+  need(valid||allowInvalid,"Ranura ocupada o invalida: no se borra; repara desde tu respaldo");
+  need(::unlinkat(d.n,JourneyCodec::FILE_NAME,0)==0||errno==ENOENT,"No se pudo borrar el registro de la ranura");
+  ::unlinkat(d.n,JourneyCodec::LOCK_NAME,0);
+  need(::unlinkat(root_.n,slot.c_str(),AT_REMOVEDIR)==0,"No se pudo retirar el directorio de la ranura");
+  need(::fsync(root_.n)==0,"Ranura borrada sin confirmar; revisa el listado");
  }
  //202 Explicit pause save: empty slots publish exclusively; occupied slots use
  // the displayed exact revision and repository CAS, never scan-then-overwrite.
@@ -117,10 +139,19 @@ public:
   auto n=name(index);Lock lock(root_.n);FD d(::openat(root_.n,n.c_str(),O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC));need(d.n>=0,"Ranura inaccesible");JourneyRepository repo("/proc/self/fd/"+std::to_string(d.n)+"/.");auto f=fault==Fault::RecordMidWrite?JourneyRepository::Fault::MidWrite:fault==Fault::BeforeStage||fault==Fault::BeforePublish||fault==Fault::AfterRecord?JourneyRepository::Fault::BeforeRename:fault==Fault::DirectorySync?JourneyRepository::Fault::DirectorySync:JourneyRepository::Fault::None;auto out=repo.save(*candidate,expected,f);return {out.published,out.durable,out.warning};
  }
 private:
- Imported publish(int index,std::unique_ptr<Journey>candidate,Fault fault,const std::string*exact){
+ //275 Explicit overwrite replaces a slot atomically (RENAME_EXCHANGE) only
+ //when the caller already showed a confirmation naming the discarded save.
+ //The default path stays exclusive: never overwrites, as before.
+ Imported publish(int index,std::unique_ptr<Journey>candidate,Fault fault,const std::string*exact,bool overwrite=false){
   auto slot=name(index);
-  Lock lock(root_.n);struct stat s{};need(::fstatat(root_.n,slot.c_str(),&s,AT_SYMLINK_NOFOLLOW)!=0&&errno==ENOENT,"Ranura ocupada: nunca se sobrescribe");
-  Imported result{false,false,"Ranura publicada, durabilidad del directorio sin confirmar. NO repetir creacion/importacion; reabrir para recuperar"};std::string success="Expedicion publicada; selecciona la ranura para entrar";
+  Lock lock(root_.n);struct stat s{};
+  if(overwrite){
+   if(::fstatat(root_.n,slot.c_str(),&s,AT_SYMLINK_NOFOLLOW)==0){
+    need(!S_ISLNK(s.st_mode),"Ranura insegura (enlace simbolico): no se reemplaza por esta via");
+    need(S_ISDIR(s.st_mode),"Ranura insegura: no es un directorio propio");
+   }else need(errno==ENOENT,"No se pudo inspeccionar la ranura destino");
+  }else need(::fstatat(root_.n,slot.c_str(),&s,AT_SYMLINK_NOFOLLOW)!=0&&errno==ENOENT,"Ranura ocupada: nunca se sobrescribe");
+  Imported result{false,false,"Ranura publicada, durabilidad del directorio sin confirmar. NO repetir creacion/importacion; reabrir para recuperar"};std::string success=overwrite?"Ranura reemplazada a proposito; la partida anterior se descarto. Selecciona la ranura para entrar":"Expedicion publicada; selecciona la ranura para entrar";
   need(fault!=Fault::BeforeStage,"Fallo antes de staging");static std::atomic<uint64_t>seq{0};auto serial=seq.fetch_add(1);need(serial<9007199254740991ull,"Contador de importacion agotado");auto temp=".import85-"+std::to_string(getpid())+"-"+std::to_string(serial);
   need(::mkdirat(root_.n,temp.c_str(),0700)==0,"No se pudo crear staging exclusivo");bool published=false;
   try{
@@ -131,7 +162,18 @@ private:
    need(written.durable&&written.token==expected,"Staging no coincide con copia completa");
    if(exact)need(written.token==*exact,"Staging Journey cambio el registro original");
    need(fault!=Fault::AfterRecord&&fault!=Fault::BeforePublish,"Fallo antes de publicar ranura");
-   need(::syscall(SYS_renameat2,root_.n,temp.c_str(),root_.n,slot.c_str(),RENAME_NOREPLACE)==0,"No se pudo publicar sin reemplazo");published=true;
+   if(overwrite){
+    if(::syscall(SYS_renameat2,root_.n,temp.c_str(),root_.n,slot.c_str(),RENAME_EXCHANGE)==0){
+     published=true; // temp now holds the discarded slot; the new record is live
+     FD old(::openat(root_.n,temp.c_str(),O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC));
+     if(old.n>=0){::unlinkat(old.n,JourneyCodec::FILE_NAME,0);::unlinkat(old.n,JourneyCodec::LOCK_NAME,0);}
+     ::unlinkat(root_.n,temp.c_str(),AT_REMOVEDIR);
+    }else if(errno==ENOENT){
+     need(::syscall(SYS_renameat2,root_.n,temp.c_str(),root_.n,slot.c_str(),RENAME_NOREPLACE)==0,"No se pudo publicar la ranura");published=true;
+    }else need(false,"No se pudo reemplazar la ranura de forma atomica");
+   }else{
+    need(::syscall(SYS_renameat2,root_.n,temp.c_str(),root_.n,slot.c_str(),RENAME_NOREPLACE)==0,"No se pudo publicar sin reemplazo");published=true;
+   }
    result.published=true;result.durable=fault!=Fault::DirectorySync&&::fsync(root_.n)==0;
    if(result.durable)result.message.swap(success);return result; // no allocation after publication
   }catch(...){if(!published){FD d(::openat(root_.n,temp.c_str(),O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC));if(d.n>=0){::unlinkat(d.n,JourneyCodec::FILE_NAME,0);::unlinkat(d.n,JourneyCodec::LOCK_NAME,0);}::unlinkat(root_.n,temp.c_str(),AT_REMOVEDIR);}throw;}

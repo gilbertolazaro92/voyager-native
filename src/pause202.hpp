@@ -16,12 +16,12 @@ struct Pause202 {
  static std::string slotLabel(size_t i,const JourneySlots::Slot&s){return std::to_string(i+1)+" / "+(s.status==JourneySlots::Status::Empty?"VACIA":s.status==JourneySlots::Status::Invalid?"NO COMPATIBLE":s.title);}
  std::vector<JourneyPause::Row>rows(const Config&cfg,bool muted,bool radar,const JourneyGraphics*effects=nullptr,const JourneyRenderSettings*render=nullptr,const JourneyRenderInfo*renderInfo=nullptr)const{
   switch(page){
-   case Page::Root:return {{"Continuar"},{"Guardar partida"},{"Cargar partida"},{"Ajustes"},{std::string("Radar: ")+(radar?"SI":"NO")},{"Volver al menu"},{"Experimental"}};
+   case Page::Root:return {{"Continuar"},{"Guardar partida"},{"Cargar partida"},{"Ajustes"},{std::string("Radar: ")+(radar?"SI":"NO")},{"Volver al menu"}};
    case Page::Save:case Page::Load:case Page::LegacyLoad:{std::vector<JourneyPause::Row>r;for(size_t i=0;i<(page==Page::LegacyLoad?6u:page==Page::Save?3u:4u);++i)r.push_back({i==3&&page!=Page::LegacyLoad?std::string("AUTOGUARDADO / ")+slots[i].title:slotLabel(i,slots[i]),slots[i].status!=JourneySlots::Status::Invalid&&(page==Page::Save||slots[i].status==JourneySlots::Status::Valid)});r.push_back({"Volver"});return r;}
    case Page::Overwrite:return {{"Cancelar"},{"Sobrescribir esta ranura"}};
    case Page::LoadConfirm:return {{"Cancelar"},{"Cargar / perder cambios sin guardar"}};
    case Page::Experimental:return {{"Acciones nativas"},{"Expediciones anteriores"},{"Volver"}};
-   case Page::Settings:return {{"Audio"},{"Graficos"},{"Volver"}};
+   case Page::Settings:return {{"Audio"},{"Graficos"},{"Experimental"},{"Volver"}};
    case Page::Audio:{std::vector<JourneyPause::Row>r{{std::string("Silencio: ")+(muted?"SI":"NO")}};const char*names[]={"General","Viento","Lluvia y tormentas","Nave","Mochila cohete","Pasos y fauna","Herramientas y combate","Interfaz y avisos","Musica"};for(int i=0;i<9;++i)r.push_back({std::string(names[i])+": "+std::to_string(cfg.levels[i])+"%"});r.push_back({"Restablecer niveles"});r.push_back({"Volver"});return r;}
    case Page::Graphics:return {{std::string("Calidad: ")+(effects&&effects->custom()?"personalizada":qualityLabel(cfg.quality))},{"Zoom: "+std::to_string(cfg.zoom)+"%"},{"Limite: "+frameLimitLabel(cfg.fps)},{"Volver"},{"Efectos independientes"},{"Resolucion y adaptativa"}};
    case Page::Rendering:{JourneyRenderSettings fallback;JourneyRenderInfo info;const auto&r=render?*render:fallback;const auto&i=renderInfo?*renderInfo:info;return {{"Escala mundo: "+std::to_string(r.percent)+"%"},{std::string("Adaptativa: ")+(r.adaptive?"SI":"NO")},{"Efectiva: "+std::to_string(i.width)+"x"+std::to_string(i.height),false},{std::string("Estado: ")+i.status(),false},{"Restablecer render"},{"Reintentar escala"},{"Volver"}};}

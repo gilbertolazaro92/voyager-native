@@ -107,6 +107,8 @@ REGISTRY = [
      "obligatorio": True, "deps": [], "timeout": 300, "ci_only": False, "desc": "base 1.8.4 + mix273 (ronda-273)"},
     {"id": "ci274", "path": "tools/check-ci274.py", "args": [], "category": "estatico", "fast": True,
      "obligatorio": True, "deps": [], "timeout": 300, "ci_only": False, "desc": "visuales 1-4: drawSpace/haz/quarry/sesión relieve (ronda-274)"},
+    {"id": "ci275", "path": "tools/check-ci275.py", "args": [], "category": "estatico", "fast": True,
+     "obligatorio": True, "deps": [], "timeout": 300, "ci_only": False, "desc": "UX 5 y 7: borrado/sobreescritura de ranuras + menús (ronda-275)"},
     {"id": "wired", "path": "tools/check-wired.py", "args": [], "category": "integridad", "fast": True,
      "obligatorio": True, "deps": [], "timeout": 300, "ci_only": False,
      "desc": "inventario central de los 146 cues + coherencia manifiestos (ronda-265)"},
