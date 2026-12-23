@@ -25,9 +25,10 @@ struct JourneySoundscape {
  }
  sound::Field field;sound::Wildlife wildlife;
  audio241::HabitatEdges habitat_;audio241::LavaSizzle lava_;audio241::WaterEdge water_;
+ audio241::LandfallStamp landfall_; //276 chartStamp: landfall web (touchdown/landed, una vez por vuelo).
  bool valid=false,moon=false,full=false;uint32_t seed=0;uint64_t generation=0,sequence=0,steps=0;
  Journey::Phase phase=Journey::Phase::Flight;double clock=-1;
- void reset(){valid=false;wildlife.reset();habitat_.reset();lava_.reset();water_.reset();}
+ void reset(){valid=false;wildlife.reset();habitat_.reset();lava_.reset();water_.reset();landfall_.reset();}
  Commands observe(const Journey&j,uint64_t gen,const JourneyController::Result::GroundFeedback*ground,double elapsed,bool accepted){
   Commands out;
   if(!accepted||!std::isfinite(elapsed)||elapsed<=0||elapsed>1)return out;
@@ -40,6 +41,8 @@ struct JourneySoundscape {
   valid=true;generation=gen;phase=j.phase();seed=f.world().seed;full=active;
   if(ground&&ground->tick){if(ground->generation!=gen||ground->sequence<=sequence)return out;sequence=ground->sequence;}
   if(!prime&&now==clock)return out;clock=now;++steps;
+  //276 chartStamp (scene_game 1.8.4: landfall===1 → play('chartStamp',.36)).
+  if(landfall_.step(s.phase))out.play("chartStamp",.36);
   if(!active||s.mooredWreck){wildlife.reset();habitat_.reset();lava_.reset();water_.reset();out.stop=true;return out;}
   auto v=j.surface();const auto&e=v.passenger();
   // Only the current owner's actual climate: no particles-as-rain, historical
@@ -53,11 +56,17 @@ struct JourneySoundscape {
    if(ground->boot)out.play(sound::bootCue(ground->bootTile),.7);
    if(ground->jump)out.play("jump",.7);if(ground->land)out.play("land",.7);
    if(ground->excavated)out.play(sound::mineralCue(ground->tile,Inventory::item(minedItem(ground->tile))?items::catalog[minedItem(ground->tile)].id:""),.8);
+   //276 mineOre: la web no lo usa en 1.8.4 (mineralCue=…→mineStone); el cue
+   //cierra el inventario y suena junto a mineStone como variante mineral.
+   if(ground->excavated&&ground->tile==3)out.play("mineOre",.5);
    //241 Cableado 1.8.1 sobre comportamiento existente (play-form + tone specs en el banco).
    if(ground->cutTree)out.play("treeChop",.22);
    if(ground->plantRemoved)out.play(ground->plantRemoved->item==10?"mineCrystal":"minePlant",.88);
    if(ground->wheelPulses>0)out.play("robotBeam",.16); // 1.8.1 patrol·138 wheel rover (tone 394 tri .12/.16)
    if(ground->firing){out.drill=.36;out.drillRate=.90+.28*clamp(ground->drillProgress,0.,1.);out.drillPan=ground->drillPan;} // 1.8.1 scene_game·1289
+   //276 drillTick: pulso grabado mientras el taladro dispara (cada 3 ticks
+   //de feedback con progreso>0); suena aunque el bed esté desactivado.
+   if(ground->firing&&sequence>0&&(sequence%3==0)&&ground->drillProgress>.05)out.play("drillTick",.18,ground->drillPan);
    if(ground->weaponFired){out.play("toolShot",.16);if(ground->weaponLocked)out.play("toolLock",.065);}
    if(ground->weaponReady)out.play("toolReady",.85); // 1.8.1 screw listo (wasLocked→0)·scene_game 1116
    if(ground->combatWarnings>0)out.play("robotAlert",.12); // wind-up del enemigo (1.8.1 wakeRobot·530)
@@ -76,7 +85,7 @@ struct JourneySoundscape {
    }
    switch(lava_.step(ground->inLava,elapsed)){
     case audio241::LavaSizzle::Enter:out.play("lavaSplash",.88,0,.94);out.play("lavaBurn",.86,0,1);break;
-    case audio241::LavaSizzle::Reburn:out.play("lavaBurn",.52,0,lava_.flip?.93:1.07);break;
+    case audio241::LavaSizzle::Reburn:out.play("lavaBurn",.52,0,lava_.flip?.93:1.07);out.play("hazardBurn",.4,0,lava_.flip?.93:1.07);break; //276 gemelo continuo (familia 6)
     default:break;
    }
    switch(water_.step(ground->inWater)){

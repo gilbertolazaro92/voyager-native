@@ -62,8 +62,12 @@ def pending_at(upto, root=None):
     return [pid for pid in seed_pending(root) if pid not in tracked_ids(root, 244, upto)]
 
 def pending_inherited(root=None):
-    """Resta del pending de 000243 los cues cableados rastreados (estado actual: 4)."""
-    return pending_at(10**9, root)
+    """Semántica histórica (checkers 258–275): pending tras la 264 (=4).
+
+    La ronda-276 cableó los 4 pendientes (tracked rnd 276), así que el estado
+    ACTUAL se lee con pending_at(10**9) == []. Los checkers históricos fijan
+    su propia época, por eso el defecto se congela en 264."""
+    return pending_at(264, root)
 
 # --- Escaneo compartido de call-sites (mismos patrones que los checkers heredados) ---
 ALLOWED_NAMES = {'recorded_data.hpp', 'audio241.hpp', 'foley_audio.hpp',

@@ -59,7 +59,7 @@ struct ToolView {
  drill::Run&drill;ecology::Tool&flora;water::Flow&water;water::Flow&lava;
  const heat::Record&heat;const std::optional<io::Record>&iolite;const vesper::Record*geodes=nullptr;const ruins::Record*ruins=nullptr;const habitat164::Record*habitat=nullptr;const beacon198::Record*beacon=nullptr;const std::vector<float>*crust=nullptr;const selene201::Record*selene=nullptr;
 };
-struct ToolInput {double dt=0;bool held=false,pointer=false;double x=0,y=0,drive=0;bool pad=false,free=true;};
+struct ToolInput {double dt=0;bool held=false,pointer=false;double x=0,y=0,drive=0;bool pad=false,free=true;bool tap=false;};
 struct ToolResult {
  bool floraOwned=false,firing=false,backpackFull=false;
  std::optional<ecology::Target>harvest;ecology::Loot loot;
@@ -77,6 +77,24 @@ template<class Yield>ToolResult tool(ToolView v,const ToolInput&i,Yield yield,do
  ToolResult out;auto&w=v.world;auto&p=v.player;auto&d=v.drill;auto&f=v.flora;
  if(!i.free){d.reset();f.reset();return out;}
  if(!i.held)d.clear();
+ //276 toolTapPressed sin puntero (scene_game 1.8.4): tala/recoge instantáneo
+ //por alcance (árbol primero, árbol de 20 como chopTree); si cosecha, el
+ //gesto no encadena al picado (drillRun stopped). Sin objetivo: flujo normal.
+ if(i.tap&&!i.pointer){
+  f.reset();
+  std::optional<ecology::Target>denied;ecology::Loot deniedLoot;
+  auto tryHarvest=[&](const std::optional<ecology::Target>&t)->bool{
+   if(!t)return false;
+   auto loot=t->tree?ecology::chop(v.trees.at(t->index),v.bag,p.onGround,v.random):ecology::collect(v.plants.at(t->index),v.bag);
+   if(loot.changed){out.floraOwned=true;out.harvest=t;out.loot=loot;d.stopped=true;return true;}
+   if(!denied){denied=t;deniedLoot=loot;}
+   return false;
+  };
+  bool done=tryHarvest(f.treeInReach(v.trees,w.width(),p.x,20));
+  if(!done)done=tryHarvest(f.plantInReach(v.plants,w.width(),p.x,20));
+  if(done)return out;
+  if(denied){out.floraOwned=true;out.harvest=denied;out.loot=deniedLoot;return out;}
+ }
  auto facet=v.geodes?(i.pointer?vesper::facet(w,*v.geodes,i.x,i.y):vesper::facet(w,*v.geodes,p.x+p.facing*13,p.y-3)):std::optional<drill::Target>{};
  if(!i.pointer&&!facet&&v.geodes)facet=vesper::facet(w,*v.geodes,p.x,p.y-2);
  if(v.selene){auto q=i.pointer?selene201::facet(w,*v.selene,i.x,i.y):selene201::facet(w,*v.selene,p.x+p.facing*13,p.y-3);if(!i.pointer&&!q)q=selene201::facet(w,*v.selene,p.x,p.y-2);if(q)facet=q;}

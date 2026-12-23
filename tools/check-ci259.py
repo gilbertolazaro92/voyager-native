@@ -82,8 +82,9 @@ EXPECTED_272_ADDED = ['banco272_tests']
 EXPECTED_273_ADDED = ['mix273_tests']
 EXPECTED_274_ADDED = ['space274_tests']
 EXPECTED_275_ADDED = ['ui275_tests']
-require(SUITES == EXPECTED + EXPECTED_260_ADDED + EXPECTED_261_ADDED + EXPECTED_262_ADDED + EXPECTED_266_ADDED + EXPECTED_268_ADDED + EXPECTED_272_ADDED + EXPECTED_273_ADDED + EXPECTED_274_ADDED + EXPECTED_275_ADDED,
-        f'el script lista exactamente las 56 de ronda-259 + las 9 de ronda-260 + save_order261_tests de ronda-261 + edition262_tests de ronda-262 + inventory266_tests de ronda-266 + flora268_tests de ronda-268 + banco272_tests de ronda-272 + mix273_tests de ronda-273 + space274_tests de ronda-274 + ui275_tests de ronda-275 (tiene {len(SUITES)})')
+EXPECTED_276_ADDED = ['flora276_tests', 'cues276_tests']
+require(SUITES == EXPECTED + EXPECTED_260_ADDED + EXPECTED_261_ADDED + EXPECTED_262_ADDED + EXPECTED_266_ADDED + EXPECTED_268_ADDED + EXPECTED_272_ADDED + EXPECTED_273_ADDED + EXPECTED_274_ADDED + EXPECTED_275_ADDED + EXPECTED_276_ADDED,
+        f'el script lista exactamente las 56 de ronda-259 + las 9 de ronda-260 + save_order261_tests de ronda-261 + edition262_tests de ronda-262 + inventory266_tests de ronda-266 + flora268_tests de ronda-268 + banco272_tests de ronda-272 + mix273_tests de ronda-273 + space274_tests de ronda-274 + ui275_tests de ronda-275 + flora276/cues276 de ronda-276 (tiene {len(SUITES)})')
 for n in EXPECTED:
     require((R/'tests'/f'{n}.cpp').exists(), f'tests/{n}.cpp existe')
     require((R/'tests'/f'{n}.cpp').read_text(encoding='utf-8', errors='ignore').strip() != '',
@@ -147,7 +148,7 @@ pending = WC.pending_inherited()
 require(len(pending) == 4, f'el pending heredado queda en 4 tras 264 (tiene {len(pending)})')
 game_src = WC.game_src_files()
 precise = lambda pid: re.compile(r'(\.play|oneShot|recorded::find|foley::find)\(\s*"' + re.escape(pid) + r'"')
-for pid in pending:
+for pid in WC.pending_at(10**9):  #276 cableó los 4 históricos; quedan 0 pendientes
     hit = any(precise(pid).search(p.read_text(encoding='utf-8', errors='ignore')) for p in game_src)
     require(not hit, f'pending {pid} sigue sin call-site en src')
 

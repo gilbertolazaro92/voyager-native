@@ -77,6 +77,52 @@ struct Tool {
     }
     return {};
   }
+  //276 plantInReach (vegetation.js 1.8.4): nearest uncut drop plant within
+  //range; ties keep the LAST candidate (d <= best), range edge inclusive.
+  std::optional<Target> plantInReach(const std::vector<generation::Plant> &plants, double width,
+                                     double px, double range = 20) {
+    if (!std::isfinite(width) || width <= 0 || !std::isfinite(px) || !std::isfinite(range) || range < 0)
+      return {};
+    const auto *candidates = plantIndex207.tryCandidates(plants, width, px - range, 2 * range);
+    std::optional<Target> best;
+    double bestD = range;
+    for (size_t k = 0; k < (candidates ? candidates->size() : plants.size()); ++k) {
+      size_t i = candidates ? (*candidates)[k] : k;
+      const auto &p = plants[i];
+      if (p.cut || p.drop.empty())
+        continue;
+      double d = std::abs(wrapDelta(px, p.x, width));
+      if (d <= bestD) {
+        bestD = d;
+        best = Target{false, i, int(std::floor(wrap(p.x, width) / TILE)), int(std::floor(p.y / TILE))};
+      }
+    }
+    return best;
+  }
+  //276 treeNear (world.js 1.8.4) behind treeInReach: nearest standing tree;
+  //ties keep the LOWEST original index (strict <, then index < bestIndex).
+  std::optional<Target> treeInReach(const std::vector<generation::Tree> &trees, double width,
+                                    double px, double range = 22) {
+    if (!std::isfinite(width) || width <= 0 || !std::isfinite(px) || !std::isfinite(range) || range < 0)
+      return {};
+    const auto *candidates = treeIndex207.tryCandidates(trees, width, px - range, 2 * range);
+    std::optional<Target> best;
+    double bestD = range;
+    size_t bestIndex = SIZE_MAX;
+    for (size_t k = 0; k < (candidates ? candidates->size() : trees.size()); ++k) {
+      size_t i = candidates ? (*candidates)[k] : k;
+      const auto &t = trees[i];
+      if (t.cut)
+        continue;
+      double d = std::abs(wrapDelta(px, t.x, width));
+      if (d < bestD || (best && d == bestD && i < bestIndex)) {
+        bestD = d;
+        bestIndex = i;
+        best = Target{true, i, int(std::floor(wrap(t.x, width) / TILE)), int(std::floor(t.y / TILE))};
+      }
+    }
+    return best;
+  }
   // Returns true when vegetation owns this gesture; terrain cannot chain into it.
   bool step(const World &w, const std::vector<generation::Tree> &trees,
             const std::vector<generation::Plant> &plants, const std::vector<bool> &forest,

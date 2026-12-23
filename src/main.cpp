@@ -291,6 +291,7 @@ struct Painter {
 #include "prairie_art.hpp"
 #include "sail_art.hpp"
 #include "action_sound.hpp"
+#include "audio241.hpp" //276 LandfallStamp (chartStamp clásico)
 struct Particle {
   double x, y, vx, vy, life;
 };
@@ -303,6 +304,7 @@ struct App {
   startup::PCGuide guide;
   survey::Console catalogConsole;
   bool padJump=false, refreshPadFence=false, packCapture=false;
+  bool toolKeyPrev=false; //276 flanco de E (KEY_ACT) para el tap de flora sin puntero
   int pauseIndex=0;
   uint64_t installedInputEpoch=0;
   auto inputContext() const {return std::make_tuple(int(front.nav.page),settings,help,paused,packUI.open,bookUI.open,returnUI.open,catalogConsole.open,rescue.phase,installedInputEpoch);}
@@ -346,7 +348,7 @@ struct App {
     staged.strata.p = &candidate.world;
     staged.destroy(ink); // releases its view, never clears either surface's flora
     front.audio.clearEffects();
-    wildlifeSound.reset();accessSound.reset();toolSound.reset(candidate.world.seed);
+    wildlifeSound.reset();accessSound.reset();landfallStamp.reset();toolSound.reset(candidate.world.seed);
     soundWasOpen=false;
     actorFX=std::move(nextFX);fieldSound=nextSound;
     returnUI={};
@@ -436,6 +438,7 @@ struct App {
   int sailDraws=0;
   sound::Wildlife wildlifeSound;
   sound::AccessSounds accessSound;
+  expedition::audio241::LandfallStamp landfallStamp; //276 chartStamp (landfall web)
   sound::ToolSounds toolSound;
   int prairieDraws=0;
   std::optional<relief::Eye> reliefEye() const {
@@ -923,6 +926,7 @@ struct App {
       if(result.backpackFull&&bagNoticeCooldown<=0){message("MOCHILA LLENA / BACKPACK FULL");front.audio.play("deny");bagNoticeCooldown=2.5;}
       if(result.excavated){const auto&q=*result.excavated;int soundItem=minedItem(result.tile);
         front.audio.play(sound::mineralCue(result.tile,Inventory::item(soundItem)?items::catalog[soundItem].id:""),.94);
+        if(result.tile==3)front.audio.play("mineOre",.5); //276 variante mineral (tile 3 = piedra base)
         art.edit(q.x,q.y);syncBag();mined++;
         const auto&quality=qualities[config.quality];int n=int(12*quality.particles);
         for(int i=0;i<n&&int(particles.size())<quality.maxParticles;++i)
@@ -1127,6 +1131,7 @@ struct App {
     if(controls.mode==pc::Mode::Pad){axis=std::abs(controls.sample.axes[1])>.18?controls.sample.axes[1]:0;axis=clamp(axis+controls.sample.buttons[13]-controls.sample.buttons[12],-1.,1.);}
     surface::TickInput input;input.dt=dt;input.drive=drive;input.thrust=thrust;input.swim=axis;input.jump=jump;
     input.toolHeld=held||keyboard;input.pointer=pointer;input.pad=controls.mode==pc::Mode::Pad;input.toolX=ax;input.toolY=ay;
+    {bool tapNow=k[SDL_SCANCODE_E]&&!toolKeyPrev;toolKeyPrev=k[SDL_SCANCODE_E];input.toolTap=tapNow&&!pointer;}
     input.fireHeld=(SDL_GetMouseState(nullptr,nullptr)&SDL_BUTTON_LMASK)||k[SDL_SCANCODE_X]||k[SDL_SCANCODE_L]||controls.sample.buttons[7];
     input.aim=fireInput();input.width=view().width();input.height=view().height();input.followY=view().followY();input.weatherParticles=qualities[config.quality].maxParticles;
     actorFX.step(world,dt);
@@ -1142,7 +1147,7 @@ struct App {
       if(e.boot)front.audio.play(sound::bootCue(tick.bootTile),.69,e.side&1?.075:-.075,e.side&1?1.02:.98);
       if(tick.freeMotion&&p.power)actorFX.jet(p.x-p.facing*11*.8,p.y-4*.8,p.vx,p.power,dt);
     }
-    if(tick.lavaEntry){message(front.nav.es()?"CONTACTO CON LAVA":"LAVA CONTACT");front.audio.tone(178,.11,true,.26,false,6);}
+    if(tick.lavaEntry){message(front.nav.es()?"CONTACTO CON LAVA":"LAVA CONTACT");front.audio.tone(178,.11,true,.26,false,6);front.audio.play("lavaSplash",.88,0,.94);front.audio.play("lavaBurn",.86,0,1);front.audio.play("hazardBurn",.4,0,1.07);}
     if(encounter.enabled){encounterFeedback(tick.encounter);fireFeedback(tick.fire);}
     const auto&vitals=tick.vitals;
     if(vitals.fallDamage)message("EVA / "+std::to_string(vitals.fallDamage)+(front.nav.es()?" DAÑO POR CAÍDA":" FALL DAMAGE"));
@@ -1153,6 +1158,7 @@ struct App {
     if(front.audio.usableWorld()){
       wildlifeSound.step(world,prairieLife,sailLife,access.free(),true,sound::Listener{access.aboard()?access.x:player.x,access.aboard()?access.y:player.y,access.aboard()?0:player.h},front.audio);
       accessSound.update(access,player,front.audio);
+      if(landfallStamp.step(access.phase))front.audio.play("chartStamp",.36); //276 landfall web una vez por vuelo
     }else{wildlifeSound.reset();accessSound.reset();}
     double crewX=access.aboard()?access.x:player.x,crewY=access.aboard()?access.y:player.y;
     double sky=clamp(1-std::max(0.,crewY-world.surface[int(std::floor(wrap(crewX,world.width())/TILE))]-14)/82,0.,1.)*(access.aboard()?.22:1.);

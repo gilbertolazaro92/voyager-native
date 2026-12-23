@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""257→268/272: barrido CPU. Compila y ejecuta las 73 suites CPU (antes 56→68, +banco272 en 272, +mix273 en 273, +space274 en 274, +ui275 en 275) que la
+"""257→268/272: barrido CPU. Compila y ejecuta las 75 suites CPU (antes 56→68, +banco272 en 272, +mix273 en 273, +space274 en 274, +ui275 en 275, +flora276/cues276 en 276) que la
 ronda-259 verificó EN VERDE localmente (build -O2 + exit 0, repo root) y que el
 árbol contiene desde rondas anteriores pero CI nunca ejecutaba.
 
@@ -67,6 +67,10 @@ SUITES = [
     'space274_tests',
     # ronda-275: ítems UX 5 y 7 — borrado/sobreescritura explícitos de ranuras y menús (título sin expediciones, experimental en ajustes)
     'ui275_tests',
+    # ronda-276: flora por alcance (plantInReach/treeInReach + gesto tap sin puntero en surface::tool)
+    'flora276_tests',
+    # ronda-276: los 4 cues pendientes cableados (chartStamp/drillTick/hazardBurn/mineOre)
+    'cues276_tests',
 ]
 
 if sys.argv[1:] == ['list']:

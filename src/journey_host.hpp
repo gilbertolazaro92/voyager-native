@@ -19,6 +19,7 @@
 #include "vestige_exterior_art.hpp"
 #include "beacon_art.hpp"
 #include "selene_art.hpp"
+#include "drill_beam.hpp"
 #include "journey_room_art.hpp"
 #include "journey_habitat_art.hpp"
 #include "hardware_report.hpp"
@@ -533,17 +534,46 @@ public:
      auto toolRect=[&](double x,double y,double ww,double hh,RGB c,double a){rect(x,y,ww,hh,uint32_t(c.r)<<24|uint32_t(c.g)<<16|uint32_t(c.b)<<8|uint32_t(a*255));};
      auto hand=JourneySuitArt::hand(t,pose,ep.first,ep.second,scale,wet,hot,cx,cy,&suitArtStats_);
      combat::rgba(hand.data.data(),hand.w,hand.h,jr(grip[0])-24*e.facing,jr(grip[1])-26,e.facing,toolRect);
-     //274 Ítem 3: marca de cantera bajo el objetivo (quarryMark web). Se pinta
-     //siempre que el taladro tiene objetivo de tile: disparando o solo apuntando
-     //con el puntero; el progreso solo cuenta las grietas del tile en curso.
+     //274 Ítem 3 + 276 drawToolAim completo (scene_game 1.8.4): haz al
+     //disparar (fisura sobre tile, disco sobre flora), quarryMark siempre
+     //sobre el tile, marco fino al señalar flora sin disparar y cruz
+     //apagada fuera de alcance. Precedencia única tile→flora, como el rayo.
      const auto&run=v.drill();
+     auto tip=tool::tip(t,grip,e.facing);
+     auto beamSink=[&](double x,double y,int bw,int bh,BeamColor c){
+      rect(jr(x),jr(y),bw,bh,(uint32_t(std::clamp(c.r,0.f,1.f)*255)<<24)|(uint32_t(std::clamp(c.g,0.f,1.f)*255)<<16)|(uint32_t(std::clamp(c.b,0.f,1.f)*255)<<8)|uint32_t(std::clamp(c.a,0.f,1.f)*255));
+     };
      if(run.ray){
       bool near=inMiningRange(w,e.x,e.y,run.ray->x,run.ray->y,e.facing);
       double prog=run.target&&run.target->x==run.ray->x&&run.target->y==run.ray->y?run.progress:0;
       std::array<int,3>key{{int(near),near&&prog>.08?std::min(7,int(std::ceil(prog*7))):0,(run.ray->x^run.ray->y)&1}};
       if(key!=quarryKey_){quarrySprite_.set(tool::quarry(near,prog,run.ray->x,run.ray->y));quarryKey_=key;}
       auto c=camera.point((run.ray->x+.5)*16,(run.ray->y+.5)*16);
+      if(run.firing)drillBeam(tip[0],tip[1],c.first,c.second,v.clock(),true,prog,true,beamSink);
       quarrySprite_.draw(rect,jr(c.first)-8,jr(c.second)-8,1);
+     }else if(const auto&fr=v.flora();fr.ray){
+      const auto&q=*fr.ray;
+      const auto&veg=v.vegetation();
+      bool inRange=q.tree?q.index<veg.nativeTrees.size():q.index<veg.nativePlants.size();
+      double sx=inRange?(q.tree?veg.nativeTrees[q.index].x:veg.nativePlants[q.index].x):(q.x+.5)*16;
+      double sy=inRange?(q.tree?veg.nativeTrees[q.index].y:veg.nativePlants[q.index].y):(q.y+.5)*16;
+      auto c=camera.point(sx,sy);
+      bool near=inMiningRange(w,e.x,e.y,q.x,q.y,e.facing);
+      double prog=fr.target&&fr.target->index==q.index&&fr.target->tree==q.tree?fr.progress:0;
+      if(fr.firing){
+       drillBeam(tip[0],tip[1],c.first,c.second,v.clock(),true,prog,false,beamSink);
+       if(!near){
+        uint32_t col=(uint32_t(0xff8f6b)<<8)|uint32_t(.55*255);
+        for(int i=-4;i<=4;++i){rect(jr(c.first)+i,jr(c.second)+i,1,1,col);rect(jr(c.first)+i,jr(c.second)-i,1,1,col);}
+       }
+      }else{
+       bool item=q.tree||(inRange&&!veg.nativePlants[q.index].drop.empty());
+       if(item){
+        uint32_t col=((near?0x7ee7efu:0x8a93a8u)<<8)|uint32_t(.55*255);
+        int cx=jr(c.first),cy=jr(c.second);
+        rect(cx-5,cy-5,11,1,col);rect(cx-5,cy+5,11,1,col);rect(cx-5,cy-5,1,11,col);rect(cx+5,cy-5,1,11,col);
+       }
+      }
      }
     }
    }

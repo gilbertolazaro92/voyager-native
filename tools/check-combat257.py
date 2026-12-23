@@ -76,7 +76,7 @@ pending = WC.pending_inherited()
 require(len(pending) == 4, f'el pending heredado queda en 4 tras 264 (tiene {len(pending)})')
 game_src = WC.game_src_files()
 precise = lambda pid: re.compile(r'(\.play|oneShot|recorded::find|foley::find)\(\s*"' + re.escape(pid) + r'"')
-for pid in pending:
+for pid in WC.pending_at(10**9):  #276 cableó los 4 históricos; quedan 0 pendientes
     hit = any(precise(pid).search(p.read_text(encoding='utf-8', errors='ignore')) for p in game_src)
     require(not hit, f'pending {pid} sigue sin call-site en src')
 

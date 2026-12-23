@@ -6,6 +6,7 @@
 #include <utility>
 #include <cmath>
 #include <array>
+#include <string>
 namespace vy::expedition::audio241 {
 // [0.07,"struts"] [0.3,"unfold"] [0.64,"pressure"] [1,"habReady"] —
 // 1.8.1 soundscape.js (tag v1.8.1): nearSound(s, id, hab.x, hab.y, 1.04, 270)
@@ -85,5 +86,22 @@ struct WaterEdge {
     return water ? Enter : Exit;
   }
   void reset() { in = false; }
+};
+// 1.8.4 scene_game.js (landfall): la primera observación de touchdown/landed
+// en un vuelo dispara chartStamp .36 una sola vez; salir de esas fases (vuelo/
+// ignición/...) rearma. Sin tocar guardado: es pura proyección de la fase de
+// nave ya existente (la «carta nueva» web no tiene estado porteño que leer).
+struct LandfallStamp {
+  bool done = false;
+  bool step(const std::string& phase) {
+    if (phase == "touchdown" || phase == "landed") {
+      if (done) return false;
+      done = true;
+      return true;
+    }
+    done = false;
+    return false;
+  }
+  void reset() { done = false; }
 };
 } // namespace vy::expedition::audio241

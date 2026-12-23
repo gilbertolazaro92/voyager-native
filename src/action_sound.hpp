@@ -89,7 +89,11 @@ struct ToolSounds {
     if (clock > .11) {
       clock = 0;
       double hz = 620 + noise.next() * 220;
-      if (bus.tone(hz, .03, false, .05, false, 6))
+      //276 drillTick: pulso grabado sobre el tick sintético mientras dispara;
+      //si el bus no tiene el clip admitido, el tone sigue como respaldo.
+      if (bus.play("drillTick", .18))
+        ++admitted;
+      else if (bus.tone(hz, .03, false, .05, false, 6))
         ++admitted;
     }
   }

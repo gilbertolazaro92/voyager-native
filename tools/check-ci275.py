@@ -101,15 +101,15 @@ st = read('tests/ui275_tests.cpp')
 require('UI275_CPU_PASS' in st, 'tests/ui275_tests.cpp imprime UI275_CPU_PASS')
 sweep = read('tools/run-cpu-sweep.py')
 require("'ui275_tests'" in sweep, 'ui275_tests cableada en run-cpu-sweep.py')
-require('73 suites' in sweep, 'run-cpu-sweep.py documenta las 73 suites')
+require(any(c in sweep for c in ('73 suites', '75 suites')), 'run-cpu-sweep.py documenta las suites vigentes (73 al nacer; 75 desde la 276)')
 wf = read('.github/workflows/sdl-tests.yml')
 require('Run ui275 CPU contracts' in wf, 'workflow ejecuta el paso ui275')
-require('Run legacy CPU sweep (73 suites, rondas 259-275)' in wf, 'workflow renombra el sweep legacy a 73/rondas 259-275')
+require(any(c in wf for c in ('Run legacy CPU sweep (73 suites, rondas 259-275)', 'Run legacy CPU sweep (75 suites, rondas 259-276)')), 'workflow renombra el sweep legacy (73/259-275 al nacer; 75/259-276 desde la 276)')
 
 # --- README ---
 readme = read('README.md')
 require('ronda-275' in readme, 'README documenta la ronda-275')
-require('238–275' in readme, 'README conserva el rango «238–275»')
+require(any(c in readme for c in ('238–275', '238–276')), 'README conserva el rango vigente («238–275» al nacer; «238–276» desde la 276)')
 
 # --- pending heredado = 4 ---
 pending = WC.pending_inherited()
