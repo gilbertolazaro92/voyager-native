@@ -620,6 +620,11 @@ jobs:
           set -e
           g++ -std=c++17 -O2 -ffp-contract=off -I src tests/cues276_tests.cpp -o /tmp/cues276_tests -lz || { echo "::error::cues276 compile failed"; exit 1; }
           /tmp/cues276_tests
+      - name: Run relief276 CPU contracts (round-276)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src tests/relief276_tests.cpp -o /tmp/relief276_tests -lz || { echo "::error::relief276 compile failed"; exit 1; }
+          /tmp/relief276_tests
       - name: Run alcaudon245 CPU contracts (round-245)
         run: |
           set -e
@@ -755,7 +760,7 @@ jobs:
           set -e
           g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/intro_music_254_tests.cpp -o /tmp/intro_music_254_tests -lz
           /tmp/intro_music_254_tests
-      - name: Run legacy CPU sweep (75 suites, rondas 259-276)
+      - name: Run legacy CPU sweep (76 suites, rondas 259-276)
         env:
           SWEEP_JOBS: 4
           SWEEP_TIMEOUT: 180

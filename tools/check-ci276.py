@@ -17,9 +17,13 @@ La ronda-276 ejecuta el remanente acordado tras 275, en orden flora→haz→cues
     (pulso grabado en soundscape y ToolSounds clásico con respaldo tone),
     hazardBurn (gemelo de lavaBurn en reburn/entrada) y mineOre (tile 3);
     AccessSounds conserva su pin dorado;
-  * tests/flora276_tests.cpp (FLORA276_CPU_PASS) y tests/cues276_tests.cpp
-    (CUES276_CPU_PASS) cableados en tools/run-cpu-sweep.py (75 suites) y en
-    el workflow;
+  * relieve de cueva en expedición (ítem 4): mismo relief::Field/atlas que el
+    clásico, sprites CPU por slot en journey_host (eyeFor solo en cueva,
+    degradación sin relieve ante atlas/build imposibles); el flag viaja en
+    meta (State::reliefEnabled proyectado en assemble, vista reliefEnabled());
+  * tests/flora276_tests.cpp (FLORA276_CPU_PASS), tests/cues276_tests.cpp
+    (CUES276_CPU_PASS) y tests/relief276_tests.cpp (RELIEF276_CPU_PASS)
+    cableados en tools/run-cpu-sweep.py (76 suites) y en el workflow;
   * VY_PORT_VERSION 0.247.0 y VY_BASE_VERSION 1.8.4 intactas (sin bump);
     pending actual = 0 (pending_inherited histórico sigue siendo 4).
 """
@@ -92,17 +96,27 @@ require(sorted(WC.pending_inherited()) == ['chartStamp', 'drillTick', 'hazardBur
 hits = WC.callsite_hits(ids=['chartStamp', 'drillTick', 'hazardBurn', 'mineOre'])
 require(all(hits[c] for c in hits), f'los 4 cues tienen call-site en src ({hits})')
 
+# --- relieve de cueva en expedición (ítem 4, cerrando el remanente en 276) ---
+sst = read('src/surface_state.hpp')
+require('reliefEnabled' in sst and 'meta.relief.value_or(false)' in sst.replace(' ', ''), 'surface_state.hpp: State::reliefEnabled proyecta meta.relief en assemble')
+require('boolreliefEnabled()const' in gsv.replace(' ', ''), 'ground_surface_view.hpp: vista reliefEnabled()')
+require('ensureRelief276' in host and 'reliefCell276' in host, 'journey_host.hpp: ensureRelief276/reliefCell276 (Field+atlas CPU)')
+require('relief_.eyeFor(' in host and 'atlasSlot' in host, 'journey_host.hpp: ojo de sesión + slots de atlas compartidos')
+require('relief.rgba.gz' in host, 'journey_host.hpp: atlas relief.rgba.gz (misma ruta ../assets que el clásico)')
+r276 = read('tests/relief276_tests.cpp')
+require('RELIEF276_CPU_PASS' in r276, 'tests/relief276_tests.cpp imprime RELIEF276_CPU_PASS')
+
 # --- contratos CPU cableados ---
 f276 = read('tests/flora276_tests.cpp')
 require('FLORA276_CPU_PASS' in f276, 'tests/flora276_tests.cpp imprime FLORA276_CPU_PASS')
 c276 = read('tests/cues276_tests.cpp')
 require('CUES276_CPU_PASS' in c276, 'tests/cues276_tests.cpp imprime CUES276_CPU_PASS')
 sweep = read('tools/run-cpu-sweep.py')
-require("'flora276_tests'" in sweep and "'cues276_tests'" in sweep, 'flora276/cues276 cableadas en run-cpu-sweep.py')
-require('75 suites' in sweep, 'run-cpu-sweep.py documenta las 75 suites')
+require("'flora276_tests'" in sweep and "'cues276_tests'" in sweep and "'relief276_tests'" in sweep, 'flora276/cues276/relief276 cableadas en run-cpu-sweep.py')
+require('76 suites' in sweep, 'run-cpu-sweep.py documenta las 76 suites')
 wf = read('.github/workflows/sdl-tests.yml')
-require('Run flora276 CPU contracts' in wf and 'Run cues276 CPU contracts' in wf, 'workflow ejecuta flora276/cues276')
-require('Run legacy CPU sweep (75 suites, rondas 259-276)' in wf, 'workflow renombra el sweep legacy a 75/rondas 259-276')
+require('Run flora276 CPU contracts' in wf and 'Run cues276 CPU contracts' in wf and 'Run relief276 CPU contracts' in wf, 'workflow ejecuta flora276/cues276/relief276')
+require('Run legacy CPU sweep (76 suites, rondas 259-276)' in wf, 'workflow renombra el sweep legacy a 76/rondas 259-276')
 
 # --- README ---
 readme = read('README.md')
@@ -112,4 +126,4 @@ require('238–276' in readme, 'README conserva el rango «238–276»')
 if fails:
     print(f'CI276_STATIC_FAIL n={len(fails)} -> {"; ".join(fails)}')
     sys.exit(1)
-print('CI276_STATIC_PASS flora por alcance + haz en expedición + 4 cues cableados (146+0); flora276/cues276 cableadas; pending 0')
+print('CI276_STATIC_PASS flora por alcance + haz en expedición + relieve en expedición + 4 cues cableados (146+0); flora276/cues276/relief276 cableadas; pending 0')
