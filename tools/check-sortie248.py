@@ -61,7 +61,8 @@ for bad in ['#include <SDL', 'visual_renderer', 'journey_', 'gl_', 'GL_', 'windo
 SORTIE_MODULES = ('sortie_model.hpp', 'sortie_settlement.hpp')
 # ronda-251: encounter_score.hpp (port de encounter_score.js, hoja CPU pura)
 # #incluye sortie_model.hpp dirigido; sólo el perímetro lo referencia.
-BLESSED = {'sortie_model.hpp', 'sortie_settlement.hpp', 'flight_fields.hpp', 'encounter_score.hpp'}
+BLESSED = {'sortie_model.hpp', 'sortie_settlement.hpp', 'flight_fields.hpp', 'encounter_score.hpp',
+           'orbital_art.hpp', 'sortie_view.hpp'}  # ronda-278: dibujo del asalto, solo lectura
 src_files = [Path(p) for p in glob.glob(str(R/'src'/'*.hpp')) + glob.glob(str(R/'src'/'*.cpp'))]
 for p in src_files:
     if p.name in BLESSED:

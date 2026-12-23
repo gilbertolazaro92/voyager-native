@@ -146,10 +146,13 @@ need(not call_sites("shipHit"),
      f"shipHit has unexpected call sites besides the round-246 sortie engine: {call_sites('shipHit')}")
 need(not call_sites("stepShipShield"),
      f"stepShipShield has unexpected call sites besides the round-246 sortie engine: {call_sites('stepShipShield')}")
+# ronda-278: el dibujo del asalto sólo lee los módulos; NO queda exento de la regla
+# de arriba (no puede llamar a shipHit ni a stepShipShield).
+SORTIE_ART = {"orbital_art.hpp", "sortie_view.hpp"}
 # Las sanciones de la ronda-246/247 exigen que el wiring siga a cero: ningún
 # otro productor puede referenciar los módulos del motor ni el libro de cuentas.
 sortie_users = [p.name for p in repo_src
-                if p.name not in SORTIE_ENGINES
+                if p.name not in SORTIE_ENGINES | SORTIE_ART
                 and ("sortie_model.hpp" in p.read_text(encoding="utf-8", errors="replace")
                      or "sortie_settlement.hpp" in p.read_text(encoding="utf-8", errors="replace"))]
 need(not sortie_users, f"módulos del sorteo AC-01 wired into production sources: {sortie_users}")

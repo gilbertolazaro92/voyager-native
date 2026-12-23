@@ -57,7 +57,8 @@ for p in src_files:
     # ronda-248: flight_fields.hpp es el perímetro CPU puro de persistencia del
     # sorteo (CPU JSON<->texto, sin owners ni IO); el wiring real llega AGUAS ABAJO
     # vía journey_archive/journey_repository. Ningún otro productor traza el módulo.
-    if Path(p).name in ('sortie_settlement.hpp', 'flight_fields.hpp'):
+    # ronda-278: sortie_view.hpp lee el recibo de abordaje para pintar las pérdidas.
+    if Path(p).name in ('sortie_settlement.hpp', 'flight_fields.hpp', 'sortie_view.hpp'):
         continue
     text = Path(p).read_text(encoding='utf-8', errors='ignore')
     require('sortie_settlement' not in text, f'{Path(p).name} no traza el módulo-247 (sin wiring)')

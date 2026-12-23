@@ -702,6 +702,15 @@ jobs:
           set -e
           g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/travel277_tests.cpp -o /tmp/travel277_tests -lz
           /tmp/travel277_tests
+      # Ronda-278: dibujo del combate espacial. La primera prueba compara cada pieza con
+      # el original 1.8.4; la segunda juega y cierra un combate desde la escena.
+      - name: Run combat278 CPU contracts (round-278, dibujo y escena del combate espacial)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/combat278_art_tests.cpp -o /tmp/combat278_art_tests -lz
+          /tmp/combat278_art_tests
+          g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/combat278_scene_tests.cpp -o /tmp/combat278_scene_tests -lz
+          /tmp/combat278_scene_tests
       - name: Run app_solar_exposure CPU contracts (round-225, P02 solar56App)
         run: |
           set -e

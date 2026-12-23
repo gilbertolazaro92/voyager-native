@@ -486,6 +486,13 @@ public:
     a=k.primary||controls_.sample.buttons[0]||(worldPointer&&m.left);
     b=k.context||controls_.sample.buttons[2]||(worldPointer&&m.right);
    }
+   //278 INTRO (o A del mando) ejecuta la orden que ofrece la pantalla del combate:
+   //cerrar el resultado, cerrar el abordaje ya mostrado o abordar sin munición.
+   if(enterNameEdge||controls_.edges[0])if(const auto*air=controller_->journey().legAir()){
+    const bool matured=air->phase=="boarding"&&air->age>=vy::ledger::boardTime(false);
+    if(air->phase=="result"||matured){Panel::Button settle{Panel::Kind::Game,"",true,Controller::Action::SettleLeg};settle.id=matured?std::string("boarded"):air->result;return perform(settle,Controller::Fault::None);}
+    if((air->phase=="alert"||air->phase=="fly"||air->phase=="hold")&&vy::sortie::dryFlight(*air))return perform({Panel::Kind::Game,"",true,Controller::Action::BeginBoarding},Controller::Fault::None);
+   }
    //250 Emisión por teclado del viaje pagado (sin panel: el warp sigue a
    //full-screen): 1=armar contacto (no-op si ya está), 2=abordaje en seco,
    //3=liquidar (won/lost tomados del resultado; boarded tras la ventana de

@@ -103,7 +103,11 @@ require(len(warp_seg) > 0, 'el slice del panel ASALTO AC-01 no queda vacío (ron
 assign = re.compile(r'(legAir\(\)|sortie|air|f)->(phase|down|foes|stock|result|x|y)\s*=[^=]')
 require(assign.search(warp_seg) is None, 'el panel GL no escribe el modelo (sin asignaciones)')
 require('alcaudonMut()' not in warp_seg, 'el panel GL no pide el mutable del bastimento')
-require('vy::sortie::goalOf' in h, 'el panel muestra bajas vs goal vía goalOf')
+# ronda-278: el panel miniatura pasa a escena completa; la cuenta vive en sortie_view.hpp.
+view = read('src/sortie_view.hpp')
+require('sortieView_->render(*sortie,info)' in h, 'el warp pinta la escena completa del asalto (ronda-278)')
+require('sortie::goalOf' in view, 'la escena muestra bajas vs goal vía goalOf')
+require(assign.search(view) is None and 'alcaudonMut()' not in view, 'la escena del asalto no escribe el modelo')
 
 # --- Repositorio: syncPaidLegBack ANTES de la decodificación ---
 r = read('src/journey_repository.hpp')

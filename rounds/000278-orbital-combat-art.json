@@ -1,0 +1,46 @@
+{
+  "id": 278,
+  "round": "ronda-278",
+  "title": "Combate espacial con el dibujo de 1.8.4: AC-01, escoltas, efectos, avisos, resultado y abordaje a pantalla completa",
+  "date": "2026-12-23",
+  "branch": "arena/24d788ab-voyager-native",
+  "order": "Usuario 2026-12-23: «ok, vamos a hacer lo que sugieres»; segundo paso del plan: mejorar los gráficos del combate espacial.",
+  "defect": "El motor del combate, el botín y el abordaje funcionaban desde las rondas 246–250, pero se veían como un panel de 182×96 con cuadrados de 3 y 5 píxeles sobre la pantalla del viaje. Las teclas 1/2/3 no aparecían en ningún sitio, no se mostraba qué se perdía en un abordaje y con mando no había forma de cerrar un combate.",
+  "fix": "src/orbital_art.hpp: contexto 2D mínimo (matriz afín, recorte, opacidad) y las piezas de alcaudon_art.js, interceptor_art.js y orbital_fx.js, con las tablas convertidas por script; el casco es el Alondra de ship_flight_art.hpp. src/sortie_view.hpp: escena de flight_art/flight_visual/flight_rig/contact_art/boarding_art, sólo lectura. journey_host.hpp la pinta a 480×270 ×2 en lugar del panel. journey_scene.hpp: INTRO o A del mando ejecutan la orden ofrecida (cerrar resultado, cerrar abordaje maduro, abordar en seco).",
+  "adapted": [
+    "láser en ESPACIO y buscador en E: el port no tiene selector de arma",
+    "la alarma y el despliegue avanzan solos (0,9 s + 0,9 s, ronda-250); las cuatro etapas del despliegue se reparten en ese tiempo",
+    "los carteles dicen que el viaje sigue al destino, que es lo que hace el port",
+    "los bordes se ajustan al píxel en vez de suavizarse como en el navegador",
+    "la pluma del motor usa seis cuadros en bucle para no redibujar el casco en cada cuadro",
+    "los iconos de botín son pastillas del color de cada material; los del original son del inventario web"
+  ],
+  "scope_out": [
+    "volver al origen al retirarse o ser abordado, y remolque al último puerto al perder: es reglas del viaje, no dibujo; no está portado",
+    "reanudar un combate guardado a mitad («Vuelo en pausa»): el port sólo permite dejarlo",
+    "daño durable a mitad de combate y reparación o rearme de pago del AC-01",
+    "simulador M-02",
+    "satélites, cañones, estación y aterrizaje de la fortaleza: EXCLUIDO por orden del usuario",
+    "sin cambios de formato de guardado ni de VY_PORT_VERSION (0.247.1)"
+  ],
+  "changed": "src/orbital_art.hpp (nuevo), src/sortie_view.hpp (nuevo), src/journey_host.hpp, src/journey_scene.hpp, tests/combat278_art_tests.cpp (nuevo), tests/combat278_scene_tests.cpp (nuevo), tools/orbital-art-golden.mjs (nuevo), tools/check-ci278.py (nuevo), tools/check-alcaudon245.py y tools/check-sortie246/247/248/250.py (autorizan el dibujo de sólo lectura y siguen la nueva escena), tools/check-all.py (40 entradas), tools/check-manifests.py (rango 238–278), .github/workflows/sdl-tests.yml (paso combat278), README.md",
+  "not_tested": [
+    "app SDL/GL en ejecución: aquí no hay SDL2 ni OpenGL; main.cpp sólo pasó la comprobación de sintaxis con cabeceras SDL 2.26.5 y Mesa",
+    "hardware objetivo (EM250/GMA950): ni velocidad ni aspecto"
+  ],
+  "risks": [
+    "La escena pinta unos 5500 tramos por cuadro y se recalcula en cada uno: 0,9 ms de dibujo y 0,4 ms de conversión de media en este entorno, con picos de 9 ms al estrenar una pose. En el equipo objetivo será más lento y no está medido.",
+    "A del mando es también el láser: quien siga pulsándolo (no manteniéndolo) cerrará el resultado; no se pierde botín."
+  ],
+  "tests": "LOCAL OBSERVADO 2026-12-23 (-ffp-contract=off, zlib 1.3.1 estático): COMBAT278_ART_PASS checks=34656 pieces=52 (cambiar un vértice en un píxel la hace fallar); COMBAT278_SCENE_PASS checks=53. Pantallas de las ocho fases revisadas a la vista.",
+  "next": [
+    "Conectar la estación abandonada NÁCAR (src/orbital_wreck.hpp)"
+  ],
+  "checker": "tools/check-ci278.py",
+  "results": {
+    "combat278_art_local": "COMBAT278_ART_PASS checks=34656 pieces=52",
+    "combat278_scene_local": "COMBAT278_SCENE_PASS checks=53",
+    "ci278_static": "CI278_STATIC_PASS",
+    "sdl_gl": "pendiente de CI"
+  }
+}

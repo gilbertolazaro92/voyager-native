@@ -52,12 +52,14 @@ for bad in ['#include <SDL', 'visual_renderer', 'journey_', 'gl_', 'GL_', 'windo
 # ningún OTRO archivo lo referencia tampoco — ver check-sortie247.py)
 # ronda-251: encounter_score.hpp (port verbatim de encounter_score.js) es el
 # módulo sancionado del tablero de cues del encuentro; sólo él define sortieSounds.
+# ronda-278: orbital_art.hpp y sortie_view.hpp son el dibujo (solo lectura) del asalto.
+ART_MODULES = {'orbital_art.hpp', 'sortie_view.hpp'}
 ENGINE_MODULES = {'sortie_model.hpp', 'sortie_settlement.hpp', 'encounter_score.hpp'}
 # ronda-251: el controlador planea los bordes del encuentro post-tick (sortieSounds/
 # boardingBeat vía frameCues_); la soundscape outcome→foley los reproduce.
 CUE_WIRING = ENGINE_MODULES | {'journey_controller.hpp'}
 for p in src_files:
-    if Path(p).name in ENGINE_MODULES:
+    if Path(p).name in ENGINE_MODULES | ART_MODULES:
         continue
     text = Path(p).read_text(encoding='utf-8', errors='ignore')
     require('sortie_model' not in text, f'{Path(p).name} no traza el módulo (sin wiring)')
