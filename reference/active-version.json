@@ -12,7 +12,7 @@
   "scope": "A184_BASE_273",
   "delta_manifest": "reference/BASE-184-DELTA-273.json",
   "guide_plan": "rounds/ (manifiestos JSON por ronda); el historial narrativo hasta la ronda-244 vive en el historial Git (cierres/ se retiró en la ronda-252)",
-  "current_priority": "Ronda-277 (2026-12-23): la fortaleza ya está autorizada por orden expresa del usuario («la fortaleza ya está autorizada») — ver rounds/000277-fortaleza-autorizada.json. Autorizada != implementada: esta ronda es solo documental (src/ intacto, rótulos «APLAZADA» vigentes). El alcance exacto —solo fortaleza planetaria, fortaleza+F0 («Nueva F0» del Banco), o paquete completo con asedio orbital/oleadas— queda pendiente de la decisión del usuario pedida al entregar la ronda-277; esa respuesta será la orden de la ronda siguiente. Identidad intacta: 0.247.1 / base 1.8.4; pending de audio = 0 (histórico 4 hasta la 264, cerrados en la 276); merge/tag/release sólo con orden expresa.",
+  "current_priority": "Ronda-279 (2026-12-23): documentación al día con la base 1.8.4 — informe de progreso nuevo (INFORME-PARIDAD-1.8.4-2026-12-23.md), referencias a bases anteriores purgadas solo de la documentación vigente (los manifiestos e informes fechados se conservan como historia exacta) y regla nueva de cierre documental por ronda (README «Reglas al continuar»). Paquete fortaleza (autorizado en la ronda-277; decisión del usuario: paquete completo, por sub-bloques): sub-bloque 1 hecho en la 278 (capas puras 1.8.4 verificadas 1×1 contra oráculo JS real); siguiente paso natural: sub-bloque 2 (visitabilidad planetaria y runtime de interior/F0). Identidad intacta: 0.247.1 / base 1.8.4; pending de audio = 0; merge/tag/release sólo con orden expresa y CI verde observado.",
   "resolutions": [
     {
       "id": 3,
@@ -41,14 +41,13 @@
     "includes_215_216": false
   },
   "deferred": [
-    "waves (pendiente de la decisión de alcance de la ronda-277: solo entra si se autoriza el paquete completo)",
-    "F0 and associated systems (pendiente de la misma decisión; incluye el «Nueva F0» del Banco)"
+    "visitabilidad planetaria de fortalezas y runtime jugable de F0, asedio orbital en flujo y oleadas, incl. la entrada «Nueva F0» del Banco (sub-bloques siguientes del paquete autorizado en la ronda-277; las capas puras —interior, bloqueo orbital y cuotas— se portaron y verificaron 1×1 en la 278)"
   ],
   "historical_metadata": "Git:ronda-273:reference/active-version.json",
   "fortress_authorization": {
     "status": "authorized",
     "authorized_on": "2026-12-23",
     "round": 277,
-    "note": "La fortaleza ya está autorizada por orden expresa del usuario (2026-12-23), con superación de la exclusión vigente hasta la ronda-276. Autorización != implementación: el alcance exacto (solo fortaleza planetaria, fortaleza planetaria + estación F0 incl. «Nueva F0» del Banco, o paquete completo con asedio orbital `foe_siege`/`blockade` y oleadas) queda pendiente de la decisión del usuario solicitada en la ronda-277; hasta esa decisión no cambia la jugabilidad (siguen vigentes los rótulos «APLAZADA» y las compuertas de exclusión en src/)."
+    "note": "La fortaleza está autorizada por orden expresa del usuario (2026-12-23), con superación de la exclusión vigente hasta la ronda-276. El usuario decidió (ask_user, 2026-12-23) el paquete completo —fortaleza planetaria + estación F0 (incl. «Nueva F0» del Banco) + asedio orbital y oleadas— a implementar por sub-bloques empezando por auditoría/oráculo 1×1: sub-bloque 1 (capas puras) completado en la ronda-278; la visitabilidad jugable se levanta en sub-bloques posteriores, retirando compuertas y rótulos solo en su ronda."
   }
 }

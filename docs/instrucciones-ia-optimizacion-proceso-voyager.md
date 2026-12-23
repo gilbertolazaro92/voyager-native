@@ -37,12 +37,12 @@ No aproveches esta tarea para refactorizar código del juego, corregir deuda té
 
 ### 1.3 Invariantes del proyecto que debes preservar
 
-1. La referencia/oráculo v1.8.2 es de solo lectura y su integridad se verifica mediante SHA-256. No la modifiques ni sustituyas.
+1. La referencia/oráculo vigente es la **1.8.4** (tag público v1.8.4, commit `77324049…`; snapshot curado en `reference/base184-source273/`): es de solo lectura y su integridad se verifica mediante SHA-256. No la modifiques ni sustituyas. (Los oráculos generados contra 1.8.2 en las rondas 261/262/266/268 se conservan solo porque la ronda-273 verificó que esos módulos son byte-idénticos en el árbol 1.8.4.)
 2. No inventes triggers, call-sites, evidencias ni comportamiento ausente en el oráculo.
 3. La paridad 1×1 y sus comprobaciones siguen siendo obligatorias.
-4. Mantén la identidad `0.246.0` y `VY_BASE_VERSION 1.8.2`; no hagas bump automático ni manual en esta tarea.
+4. Mantén la identidad `0.247.1` y `VY_BASE_VERSION 1.8.4`; no hagas bump automático ni manual en esta tarea.
 5. Conserva los manifiestos por ronda y su valor histórico. No los reescribas para que coincidan artificialmente con el estado actual.
-6. Conserva las exclusiones vigentes (incluidas fortress/asedio/F0/oleadas y cualquier otra que conste en el estado real del proyecto).
+6. Conserva las exclusiones que consten en `reference/active-version.json`. Ojo: la fortaleza (paquete completo: planetaria + F0 + asedio orbital + oleadas + «Nueva F0» del Banco) está **autorizada desde la ronda-277** y se implementa por sub-bloques con verificación 1×1 previa de cada capa (sub-bloque 1 en la 278); no la trates como excluida ni la mezcles en tareas ajenas.
 7. La regla técnica de audio «el asset sustituye al oscilador; no se superponen» permanece intacta.
 8. No elimines suites CPU, legacy sweeps, SDL/GL, Xvfb/Mesa, pruebas de guardado ni comprobaciones de identidad/licencia.
 9. No hagas merge, tag, release ni bump de versión. No cierres ni fusiones PR existentes.

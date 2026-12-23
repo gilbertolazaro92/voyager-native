@@ -18,8 +18,8 @@ Se compactaron los contratos para retirar listas de pendientes y planes QA super
 
 Los subdirectorios de fuentes originales, deltas, inventarios JSON, ZIP de fixtures y corpus se mantienen sin cambios: algunos tests y restauradores dependen de rutas/hashes exactos. Sus README/notas originales no son órdenes nuevas ni certificaciones del port. No se podan por llevar un número antiguo.
 
-- `BASE-181-DELTA-235.json`, `BASE-182-DELTA-252.json`: manifiestos de conmutación de base (1.7.57→…→1.8.1→1.8.2) con hashes SHA-256 por fichero. `active-version.json` es la fuente de verdad de la base vigente (1.8.2, tag v1.8.2, commit `2ddc7192…`).
-- `base181-source235/` (1.8.1, 9 ficheros curados) se conserva porque los contratos de audio/atribución lo referencian byte a byte (LICENSE/AUDIO-CREDITS idénticos en 1.8.2). `base182-source252/` (1.8.2) es la referencia de la base vigente.
+- `BASE-181-DELTA-235.json`, `BASE-182-DELTA-252.json`, `BASE-184-DELTA-273.json`: manifiestos de conmutación de base (…→1.8.1→1.8.2→1.8.4) con hashes SHA-256 por fichero. `active-version.json` es la fuente de verdad de la base vigente (**1.8.4**, tag v1.8.4, commit `77324049…`).
+- `base181-source235/` (1.8.1) y `base182-source252/` (1.8.2) se conservan como historia de las conmutaciones de base (los contratos de audio/atribución referencian esos árboles byte a byte; LICENSE y AUDIO-CREDITS son idénticos en 1.8.4). `base184-source273/` (1.8.4) es el snapshot curado de la base vigente.
 
 La presencia de un corpus o informe no significa que se haya ejecutado de nuevo. Algunos corpus históricos están ausentes o incompletos; usar los límites del reporte, no regenerarlos para atribuirse su QA anterior.
 

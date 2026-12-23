@@ -458,6 +458,18 @@ jobs:
             exit $code
           fi
 
+      # Ronda-279: informe de paridad 1.8.4 y documentación vigente al día (contratos estáticos).
+      - name: Run CI279 static contracts (round-279)
+        run: |
+          set +e
+          python3 tools/check-ci279.py >/tmp/ci279.log 2>&1
+          code=$?
+          cat /tmp/ci279.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-ci279.py,title=ci279 falló::$(tail -c 1500 /tmp/ci279.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+
   full-validation:
     # Nivel completo: builds SDL/GL, todas las suites CPU obligatorias, el barrido legado,
     # SDL/GL bajo Xvfb+Mesa, compilación de cabeceras — todo lo que no es «fast».

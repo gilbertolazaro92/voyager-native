@@ -115,6 +115,8 @@ REGISTRY = [
      "obligatorio": True, "deps": [], "timeout": 300, "ci_only": False, "desc": "fortaleza autorizada 2026-12-23 anotada; src/ intacto; alcance pendiente de decisión (ronda-277)"},
     {"id": "ci278", "path": "tools/check-ci278.py", "args": [], "category": "estatico", "fast": True,
      "obligatorio": True, "deps": [], "timeout": 300, "ci_only": False, "desc": "capas puras de fortaleza 1.8.4 1×1 vs oráculo JS (1820 casos); sub-bloque 1 (ronda-278)"},
+    {"id": "ci279", "path": "tools/check-ci279.py", "args": [], "category": "estatico", "fast": True,
+     "obligatorio": True, "deps": [], "timeout": 300, "ci_only": False, "desc": "informe de paridad 1.8.4 + documentación vigente solo-1.8.4 + regla de cierre documental (ronda-279)"},
     {"id": "wired", "path": "tools/check-wired.py", "args": [], "category": "integridad", "fast": True,
      "obligatorio": True, "deps": [], "timeout": 300, "ci_only": False,
      "desc": "inventario central de los 146 cues + coherencia manifiestos (ronda-265)"},
