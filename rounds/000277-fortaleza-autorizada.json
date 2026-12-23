@@ -1,0 +1,51 @@
+{
+  "id": 277,
+  "round": "ronda-277",
+  "title": "Fortaleza autorizada (registro documental de la orden del usuario 2026-12-23; sin jugabilidad nueva y sin tocar src/)",
+  "date": "2026-12-23",
+  "branch": "arena/dac7d912-voyager-native",
+  "order": "Orden del usuario 2026-12-23: «Continúa con la siguiente ronda de implementaciones. Pregúntame que hacer a continuación y anota en la documentación que la fortaleza ya está autorizada». Esta ronda ejecuta literalmente la segunda parte (anotar la autorización) y prepara la primera: la decisión sobre qué implementar a continuación se pide al usuario en la misma entrega (alcance de la fortaleza y primer bloque). Sin bump (0.247.1 / VY_BASE_VERSION 1.8.4); merge/tag/release sólo con orden expresa; un push por entrega.",
+  "authorization": {
+    "status": "authorized",
+    "authorized_on": "2026-12-23",
+    "scope_pending_decision": "La fortaleza ya está autorizada. El alcance exacto NO queda fijado por esta ronda: queda pendiente de la decisión del usuario solicitada al entregar la ronda-277 — (a) solo fortaleza planetaria (viaje/aterrizaje + interior de fortress_inside.hpp: guardias B-01/M-01/M-02, cofres, «estación tomada»), (b) fortaleza planetaria + estación F0 (incluido el «Nueva F0» del Banco), o (c) paquete completo con asedio orbital (foe_siege/blockade) y oleadas. Hasta esa decisión no se implementa jugabilidad de fortaleza y los rótulos «APLAZADA» ya presentes en el juego (journey_destination_scope.hpp, journey_atlas.hpp, classic_catalog_ui.hpp…) siguen vigentes.",
+    "supersedes": "La exclusión constitucional «fortalezas/asedio/F0/oleadas excluidos por orden del usuario (puerta de paridad 1×1)» vigente desde rondas ≤260 hasta la 276 queda superada en lo que respecta a la fortaleza. Los informes fechados 2026-12-22 (INFORME-ESTADO-Y-PROGRESO-2026-12-22.md §2.7, INFORME-PARIDAD-1X1-1.8.2-2026-12-22.md F11/§4.7) se conservan como foto histórica y quedan superados por esta ronda en ese punto; los manifiestos históricos no se reescriben.",
+    "not_yet_true": "Autorizada ≠ implementada ni verificada. A 2026-12-23 la fortaleza sigue sin ser visitable: catalog_origin.hpp/journey.hpp/journey_crossing.hpp rechazan orígenes/destinos fortaleza, JourneyDestinationScope::fortress() difiere el destino y dev_banco.hpp no porta «Nueva F0» (check-ci272). Nada de eso cambia en esta ronda."
+  },
+  "scope": [
+    "Registro documental únicamente: README (Estado actual ronda-277 + historial condensado + rangos 238–277), reference/active-version.json (campo fortress_authorization + deferred/current_priority actualizados) y este manifiesto.",
+    "Contrato estático nuevo tools/check-ci277.py (CI277_STATIC_PASS) cableado en tools/check-all.py (38→39 entradas) y en el paso «Run CI277 static contracts» de fast-contracts (.github/workflows/sdl-tests.yml); convivencia: tools/check-manifests.py admite el rango 238–277.",
+    "src/ INTACTO: cero cambios de juego, simulación, UI, audio ni guardado. Sin bump de versión, sin tag/release/merge."
+  ],
+  "scope_out": [
+    "Implementación jugable de la fortaleza (visitabilidad, interior, guardias/cofres, F0, asedio orbital, oleadas, «Nueva F0» del Banco): NO en esta ronda — pendiente de la decisión del usuario pedida al entregar; será la ronda siguiente (278+) con su propio alcance, oráculo y contratos.",
+    "Retirada de los rótulos «APLAZADA»/«FORT: NO VISITABLE» y de las compuertas de exclusión en src/: NO en esta ronda (siguen vigentes hasta la ronda de implementación que fije el alcance).",
+    "Fase B restante (más oráculos 1×1), Fase C (gráficos) y METRICS.jsonl: sin abordar; son candidatas alternativas si el usuario decide no empezar por la fortaleza en la siguiente ronda.",
+    "Los checkers históricos que prohibían el paso de asedio/fortaleza en SUS ficheros (ci258–ci268, sortie246–251, morph256, combat257…) no se reescriben: describen rondas pasadas y siguen verdes sobre sus perímetros. El checker de esta ronda (ci277) es el que fija el nuevo estado."
+  ],
+  "changed": "rounds/000277-fortaleza-autorizada.json (este manifiesto, nuevo), tools/check-ci277.py (nuevo), tools/check-all.py (registro ci277; 39 entradas), .github/workflows/sdl-tests.yml (paso CI277 en fast-contracts), tools/check-manifests.py (rango 238–277 admitido), README.md (Estado actual ronda-277, línea 277 en el historial condensado, rangos 238–277 en Estructura del árbol), reference/active-version.json (fortress_authorization 2026-12-23; deferred sin «fortress planets» y con F0/oleadas pendientes de la decisión de alcance; current_priority reescrito). src/ intacto (verificable con git diff: ningún fichero de src/ en el diff de esta ronda).",
+  "not_tested": "SDL/GL y suites CPU: no aplican (cero C++ tocado; la batería check-all --static es el árbitro local y CI el final). La implementación de fortaleza no se prueba porque no se implementa en esta ronda. La decisión de alcance del usuario se recoge al entregar esta ronda; su respuesta no está en este manifiesto (será la orden de la ronda siguiente).",
+  "risks": "Ambigüedad de alcance: la orden dice «la fortaleza» en singular, mientras el árbol agrupaba históricamente fortaleza+asedio+F0+oleadas como un solo bloque excluido. Esta ronda no resuelve esa ambigüedad por su cuenta: la deja explícita como decisión pendiente (authorization.scope_pending_decision) para no implementar de más (p. ej. F0/asedio) ni de menos. Riesgo inverso: que un lector tome «autorizada» por «implementada» — mitigado repitiendo «autorizada ≠ implementada» en README, active-version.json y este manifiesto, y fijando con el checker que src/ conserva sus compuertas actuales.",
+  "tests": "python3 tools/check-ci277.py (contrato de esta ronda); python3 tools/check-all.py --static (batería completa tras registrar ci277: debe seguir sin fallos obligatorios, ahora con 39 entradas en el registro); python3 tools/check-manifests.py (coherencia canónica con el rango 238–277); git diff --stat (src/ fuera del diff).",
+  "next": "PENDIENTE_EVIDENCIA (decisión del usuario): a qué implementar a continuación. Opciones planteadas al entregar esta ronda: (1) fortaleza solo planetaria — auditoría/oráculo 1×1 vs 1.8.4 de fort_*/fort_inside y mapa de huecos; (2) fortaleza solo planetaria — hacerla visitable (carta/viaje/aterrizaje) e interior jugable; (3) paquete fortaleza + F0/asedio/oleadas e «Nueva F0» del Banco; (4) otra prioridad (Fase B restante, Fase C o METRICS.jsonl). La respuesta del usuario será la orden literal de la ronda-278.",
+  "checker": "tools/check-ci277.py (CI277_STATIC_PASS). Convivencia: check-all --static completo (39 entradas) y check-manifests con rango 238–277.",
+  "pending_heredados": [
+    "chartStamp (histórico hasta 264; cableado en 276, pending actual = 0)",
+    "drillTick (histórico hasta 264; cableado en 276, pending actual = 0)",
+    "hazardBurn (histórico hasta 264; cableado en 276, pending actual = 0)",
+    "mineOre (histórico hasta 264; cableado en 276, pending actual = 0)"
+  ],
+  "identidad": {
+    "vy_port_version": "0.247.1",
+    "vy_base_version": "1.8.4",
+    "fuente": "src/build_identity.hpp (intacto)"
+  },
+  "results": {
+    "check_ci277": "CI277_STATIC_PASS (20 comprobaciones ok; observado en local 2026-12-23)",
+    "check_all_static": "PASS: 36 · sin fallos obligatorios (registro de 39 entradas; observado en local tras la convivencia ci258: el comentario del paso CI277 en el workflow no usa los términos que el slice histórico de check-ci258 prohíbe en su bloque)",
+    "check_all_selftest": "SELFTEST_PASS",
+    "manifests": "MANIFESTS_PASS vía check-all --static (rango 238–277 admitido en tools/check-manifests.py)",
+    "src_intacto": "git status/diff de esta ronda: ningún fichero de src/ tocado (solo .github/workflows/sdl-tests.yml, README.md, reference/active-version.json, tools/check-all.py, tools/check-manifests.py y los nuevos rounds/000277-*.json + tools/check-ci277.py)",
+    "ci": "PENDIENTE_EVIDENCIA: CI de la entrega (fast-contracts con el paso CI277) se observa tras el push/PR; no se declara verde sin observarlo."
+  }
+}

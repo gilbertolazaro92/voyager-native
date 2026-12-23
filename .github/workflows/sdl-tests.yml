@@ -446,6 +446,18 @@ jobs:
             exit $code
           fi
 
+      # Ronda-277: contratos estáticos del registro documental de la autorización (solo documental; src/ intacto).
+      - name: Run CI277 static contracts (round-277)
+        run: |
+          set +e
+          python3 tools/check-ci277.py >/tmp/ci277.log 2>&1
+          code=$?
+          cat /tmp/ci277.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-ci277.py,title=ci277 falló::$(tail -c 1500 /tmp/ci277.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+
   full-validation:
     # Nivel completo: builds SDL/GL, todas las suites CPU obligatorias, el barrido legado,
     # SDL/GL bajo Xvfb+Mesa, compilación de cabeceras — todo lo que no es «fast».

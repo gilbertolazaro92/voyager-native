@@ -12,7 +12,7 @@
   "scope": "A184_BASE_273",
   "delta_manifest": "reference/BASE-184-DELTA-273.json",
   "guide_plan": "rounds/ (manifiestos JSON por ronda); el historial narrativo hasta la ronda-244 vive en el historial Git (cierres/ se retiró en la ronda-252)",
-  "current_priority": "Ronda-273 ENTREGADA EN ÁRBOL (orden del usuario 2026-12-22): base conmutada a 1.8.4 (tag público v1.8.4, commit 77324049b9…; espejo de Drive autorizado como fuente — no existía 1.8.4 en el Drive). BLOQUES 1.8.3/1.8.4 añadidos verbatim al visor NOVEDADES (sanetizados; la web 1.8.4 ya no muestra changelog). Ítem 6 (commit 97433c2f «Optimiza texto, biomas y consultas de flora»): Strata::mixAt y JourneyBiomeContext::calculate reescritos a selección de dos máximos en una pasada O(n) (sin vector/sort); contrato tests/mix273_tests.cpp (MIX273_CPU_PASS, 202811 checks de equivalencia bit a bit vs la implementación previa, incl. wrap/empates/fuzz) cableado en run-cpu-sweep.py (71 suites) y en el workflow. Fundido del MIDI INTRO a 0 en los últimos 0,65 s de la película de 32 s (midi_music.js startIntro 1.8.4) portado y constantes kFilmSeconds/kIntroFadeSeconds extraídas. VY_BASE_VERSION 1.8.2→1.8.4; VY_PORT_VERSION 0.247.0 intacto (sin bump). plantInReach/flora espacial: DIFERIDO a 274/275. pending heredado = 4; merge/tag/release sólo con orden expresa.",
+  "current_priority": "Ronda-277 (2026-12-23): la fortaleza ya está autorizada por orden expresa del usuario («la fortaleza ya está autorizada») — ver rounds/000277-fortaleza-autorizada.json. Autorizada != implementada: esta ronda es solo documental (src/ intacto, rótulos «APLAZADA» vigentes). El alcance exacto —solo fortaleza planetaria, fortaleza+F0 («Nueva F0» del Banco), o paquete completo con asedio orbital/oleadas— queda pendiente de la decisión del usuario pedida al entregar la ronda-277; esa respuesta será la orden de la ronda siguiente. Identidad intacta: 0.247.1 / base 1.8.4; pending de audio = 0 (histórico 4 hasta la 264, cerrados en la 276); merge/tag/release sólo con orden expresa.",
   "resolutions": [
     {
       "id": 3,
@@ -41,9 +41,14 @@
     "includes_215_216": false
   },
   "deferred": [
-    "fortress planets",
-    "waves",
-    "F0 and associated systems"
+    "waves (pendiente de la decisión de alcance de la ronda-277: solo entra si se autoriza el paquete completo)",
+    "F0 and associated systems (pendiente de la misma decisión; incluye el «Nueva F0» del Banco)"
   ],
-  "historical_metadata": "Git:ronda-273:reference/active-version.json"
+  "historical_metadata": "Git:ronda-273:reference/active-version.json",
+  "fortress_authorization": {
+    "status": "authorized",
+    "authorized_on": "2026-12-23",
+    "round": 277,
+    "note": "La fortaleza ya está autorizada por orden expresa del usuario (2026-12-23), con superación de la exclusión vigente hasta la ronda-276. Autorización != implementación: el alcance exacto (solo fortaleza planetaria, fortaleza planetaria + estación F0 incl. «Nueva F0» del Banco, o paquete completo con asedio orbital `foe_siege`/`blockade` y oleadas) queda pendiente de la decisión del usuario solicitada en la ronda-277; hasta esa decisión no cambia la jugabilidad (siguen vigentes los rótulos «APLAZADA» y las compuertas de exclusión en src/)."
+  }
 }
