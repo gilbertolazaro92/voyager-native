@@ -19,6 +19,8 @@
 #include "vestige_exterior_art.hpp"
 #include "beacon_art.hpp"
 #include "selene_art.hpp"
+#include "drill_beam.hpp"
+#include "cave_relief_session.hpp" //276 relieve de cueva en expedición (ítem 4)
 #include "journey_room_art.hpp"
 #include "journey_habitat_art.hpp"
 #include "hardware_report.hpp"
@@ -62,6 +64,7 @@ class JourneyHost {
  JourneyRectBatchGL rectBatch_;
  JourneyDiagnostics diagnostics_;
  JourneyVisual visual_;JourneyVisual::Sprite bookSprite_,gearSprite_,atlasSprite_,orbitSprite_,signalSprite_,suitSprite_,quarrySprite_;std::array<int,3>quarryKey_{{-1,-1,-1}};uint64_t suitFlames_=0;
+ relief::Session relief_;uint32_t reliefSeed_=0;int reliefCols_=-1,reliefRows_=-1;bool reliefAllow_=false,reliefBuilt_=false,reliefAtlasTried_=false;std::vector<uint8_t>reliefAtlas_;std::map<int,JourneyVisual::Sprite>reliefCells_; //276 relieve (ítem 4): Field+atlas CPU, sprites por slot
  JourneyHarvestFX harvest_;JourneyHarvestGL harvestGL_;JourneyMaterialFX materials_;
  JourneyCloudsGL clouds_;JourneyPanoramaGL panoramaGl_;JourneySky sky_;JourneySolarLight solar_;JourneyBackground background_;JourneyTerrainGL terrain_;JourneyLightingGL lighting_;JourneySurfaceFXGL surfaceFX_;JourneyLamp lamp_;bool lampGesture_=false;int visualQuality_=1;
  JourneyStationGL stationGL_;JourneyDeckGL deckGL_;
@@ -227,6 +230,35 @@ public:
  //254 Dev banco: aviso de entrada (HUD + terminal); sólo lo llama el host tras
  //conceder mejoras al crear/cargar.
  void benchToast(const std::string&text){setNotice(text,false);try{hudMessages_.push(text,0xffcd80ff,4.2);}catch(const std::bad_alloc&){hudMessages_.clear();}}
+ //276 relieve de expedición: (re)construye el Field cuando cambia el mundo
+ //(semilla/dimensiones/flag); el atlas se carga una sola vez y las celdas se
+ //recortan perezosamente por slot. Todo fallo degrada a «sin relieve» sin
+ //derribar el host (el clásico, en cambio, aborta la carga si falta el atlas).
+ void ensureRelief276(const GroundSurfaceView&v,const World&w){
+  bool allow=v.reliefEnabled();
+  if(reliefBuilt_&&reliefAllow_==allow&&reliefSeed_==w.seed&&reliefCols_==w.cols&&reliefRows_==w.rows)return;
+  reliefBuilt_=true;reliefAllow_=allow;reliefSeed_=w.seed;reliefCols_=w.cols;reliefRows_=w.rows;
+  reliefCells_.clear();
+  try{relief_.build(w,v.crust(),v.vegetation().nativeBiomes,allow);}
+  catch(...){relief_.field.enabled=false;std::cerr<<"RELIEF276 build failed; cave relief disabled in expedition\n";}
+ }
+ JourneyVisual::Sprite&reliefCell276(int slot){
+  auto it=reliefCells_.find(slot);
+  if(it!=reliefCells_.end())return it->second;
+  JourneyVisual::Sprite spr;
+  if(!reliefAtlasTried_){
+   reliefAtlasTried_=true;
+   try{
+    if(char*base=SDL_GetBasePath()){auto path=std::filesystem::path(base)/"../assets"/"relief.rgba.gz";SDL_free(base);reliefAtlas_=relief::readAtlas(path);}
+   }catch(...){reliefAtlas_.clear();std::cerr<<"RELIEF276 atlas unavailable; cave relief disabled in expedition\n";}
+  }
+  if(reliefAtlas_.size()==size_t(512)*512*4&&slot>=0&&slot<1024){
+   Raster cell(16,16);int sx=(slot%32)*16,sy=(slot/32)*16;
+   for(int j=0;j<16;++j)for(int i=0;i<16;++i){size_t d=(size_t(j)*16+i)*4,s=(size_t(sy+j)*512+(sx+i))*4;for(int k=0;k<4;++k)cell.data[d+k]=reliefAtlas_[s+k];}
+   spr.set(std::move(cell));
+  }
+  return reliefCells_.emplace(slot,std::move(spr)).first->second;
+ }
  const JourneyScene&scene()const{return *scene_;}
  JourneyDiagnostics&diagnostics208(){return diagnostics_;}
  const JourneyDiagnostics&diagnostics208()const{return diagnostics_;}
@@ -512,6 +544,22 @@ public:
     auto combatRect=[&](double x,double y,double ww,double hh,RGB c,double alpha){rect(x,y,ww,hh,uint32_t(c.r)<<24|uint32_t(c.g)<<16|uint32_t(c.b)<<8|uint32_t(clamp(alpha,0.,1.)*255));};
     combat::draw(v.encounter(),w,cx,cy,v.clock(),combatRect);
    }
+   //276 relieve de cueva en expedición (ítem 4): mismo Field/atlas que el
+   //clásico; tras el terreno y la vegetación, antes del traje (como
+   //relief.draw en main.cpp). Sprites CPU por spans con el alpha del parte.
+   if(j.surfaceActive()){
+    auto v=j.surface();
+    ensureRelief276(v,w);
+    if(relief_.enabled()){
+     bool cave=lighting::area(w,v.crust(),e,s.free(),JourneyEnvironment::hour(backgroundClock))==lighting::Area::Cave;
+     if(auto eye=relief_.eyeFor(e.x,e.y,e.h,lamp_.on,e.facing,cave)){
+      relief_.field.visible(w,eye,cx,cy,674,445,[&](const relief::Part&p){
+       double qa=std::clamp(p.alpha,0.,1.);
+       reliefCell276(relief::atlasSlot(p.anchor,p.part)).draw([&](double x,double y,double ww,double hh,uint32_t c){rect(x,y,ww,hh,(c&0xffffff00u)|uint32_t((c&255)*qa));},p.x,p.y,1);
+      });
+     }
+    }
+   }
    eva::Pose lightPose;
    if(s.visibleEVA()){
     eva::Pose pose;pose.time=e.t;pose.phase=e.phase;pose.walk=std::clamp(std::abs(e.vx)/100.,0.,1.);pose.direction=e.facing;
@@ -533,17 +581,46 @@ public:
      auto toolRect=[&](double x,double y,double ww,double hh,RGB c,double a){rect(x,y,ww,hh,uint32_t(c.r)<<24|uint32_t(c.g)<<16|uint32_t(c.b)<<8|uint32_t(a*255));};
      auto hand=JourneySuitArt::hand(t,pose,ep.first,ep.second,scale,wet,hot,cx,cy,&suitArtStats_);
      combat::rgba(hand.data.data(),hand.w,hand.h,jr(grip[0])-24*e.facing,jr(grip[1])-26,e.facing,toolRect);
-     //274 Ítem 3: marca de cantera bajo el objetivo (quarryMark web). Se pinta
-     //siempre que el taladro tiene objetivo de tile: disparando o solo apuntando
-     //con el puntero; el progreso solo cuenta las grietas del tile en curso.
+     //274 Ítem 3 + 276 drawToolAim completo (scene_game 1.8.4): haz al
+     //disparar (fisura sobre tile, disco sobre flora), quarryMark siempre
+     //sobre el tile, marco fino al señalar flora sin disparar y cruz
+     //apagada fuera de alcance. Precedencia única tile→flora, como el rayo.
      const auto&run=v.drill();
+     auto tip=tool::tip(t,grip,e.facing);
+     auto beamSink=[&](double x,double y,int bw,int bh,BeamColor c){
+      rect(jr(x),jr(y),bw,bh,(uint32_t(std::clamp(c.r,0.f,1.f)*255)<<24)|(uint32_t(std::clamp(c.g,0.f,1.f)*255)<<16)|(uint32_t(std::clamp(c.b,0.f,1.f)*255)<<8)|uint32_t(std::clamp(c.a,0.f,1.f)*255));
+     };
      if(run.ray){
       bool near=inMiningRange(w,e.x,e.y,run.ray->x,run.ray->y,e.facing);
       double prog=run.target&&run.target->x==run.ray->x&&run.target->y==run.ray->y?run.progress:0;
       std::array<int,3>key{{int(near),near&&prog>.08?std::min(7,int(std::ceil(prog*7))):0,(run.ray->x^run.ray->y)&1}};
       if(key!=quarryKey_){quarrySprite_.set(tool::quarry(near,prog,run.ray->x,run.ray->y));quarryKey_=key;}
       auto c=camera.point((run.ray->x+.5)*16,(run.ray->y+.5)*16);
+      if(run.firing)drillBeam(tip[0],tip[1],c.first,c.second,v.clock(),true,prog,true,beamSink);
       quarrySprite_.draw(rect,jr(c.first)-8,jr(c.second)-8,1);
+     }else if(const auto&fr=v.flora();fr.ray){
+      const auto&q=*fr.ray;
+      const auto&veg=v.vegetation();
+      bool inRange=q.tree?q.index<veg.nativeTrees.size():q.index<veg.nativePlants.size();
+      double sx=inRange?(q.tree?veg.nativeTrees[q.index].x:veg.nativePlants[q.index].x):(q.x+.5)*16;
+      double sy=inRange?(q.tree?veg.nativeTrees[q.index].y:veg.nativePlants[q.index].y):(q.y+.5)*16;
+      auto c=camera.point(sx,sy);
+      bool near=inMiningRange(w,e.x,e.y,q.x,q.y,e.facing);
+      double prog=fr.target&&fr.target->index==q.index&&fr.target->tree==q.tree?fr.progress:0;
+      if(fr.firing){
+       drillBeam(tip[0],tip[1],c.first,c.second,v.clock(),true,prog,false,beamSink);
+       if(!near){
+        uint32_t col=(uint32_t(0xff8f6b)<<8)|uint32_t(.55*255);
+        for(int i=-4;i<=4;++i){rect(jr(c.first)+i,jr(c.second)+i,1,1,col);rect(jr(c.first)+i,jr(c.second)-i,1,1,col);}
+       }
+      }else{
+       bool item=q.tree||(inRange&&!veg.nativePlants[q.index].drop.empty());
+       if(item){
+        uint32_t col=((near?0x7ee7efu:0x8a93a8u)<<8)|uint32_t(.55*255);
+        int cx=jr(c.first),cy=jr(c.second);
+        rect(cx-5,cy-5,11,1,col);rect(cx-5,cy+5,11,1,col);rect(cx-5,cy-5,1,11,col);rect(cx+5,cy-5,1,11,col);
+       }
+      }
      }
     }
    }

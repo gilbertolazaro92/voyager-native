@@ -88,8 +88,8 @@ anyref = lambda pid: re.compile(r'"' + re.escape(pid) + r'"')
 # morphLock lleva un bus.play literal dentro de morph_sequence.hpp (skip); intencional,
 # pineado por tools/check-alcaudon245.py (ningún fichero de producción incluye el módulo).
 # Los cues cableados tras 251/256/263/264 tienen call-site sancionado (inventario central);
-# los 4 pendientes heredados (chartStamp/drillTick/hazardBurn/mineOre) siguen exigidos SIN call-site.
-for pid in sorted(WC.pending_inherited()):
+# los pendientes ACTUALES siguen exigidos SIN call-site (276 cableó los 4 históricos: quedan 0).
+for pid in sorted(WC.pending_at(10**9)):
     hit_src = any(precise(pid).search(Path(p).read_text(errors='ignore')) for p in src_files)
     require(not hit_src, f'pending {pid} sigue sin call-site en src')
 for pid in sorted(wired):

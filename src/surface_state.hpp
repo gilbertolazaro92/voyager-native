@@ -52,6 +52,7 @@ struct StateData {
  std::optional<meadow::Record>meadowWatch;std::optional<probes::Record>probeField;book::Field fieldBook;
  double cameraX=0,cameraY=0,clock=0,played=0;drill::Run drillRun;
  std::string bornEdition; // 1.8.2 createdWith: sello con el que nació la partida (vacío ⇒ lo estampa save())
+ bool reliefEnabled=false; //276 relieve de cueva: proyección en runtime de meta.relief (assemble); capture() sigue recibiendo el flag del owner, sin cambio de formato.
 };
 struct State:StateData {
  std::shared_ptr<Vegetation> vegetation=std::make_shared<Vegetation>();
@@ -78,7 +79,7 @@ private:
   s.crust=std::move(habitat.crust);s.floraRandom.a=habitat.random;
   s.vegetation->nativeBiomes=std::move(habitat.biomes);s.vegetation->sterile=habitat.sterile;
   s.vegetation->nativeTrees=std::move(habitat.trees);s.vegetation->nativePlants=std::move(habitat.plants);s.vegetation->forestTrees=std::move(habitat.forest);
-  s.clock=meta.clock;s.played=meta.played;s.cameraX=meta.cameraX;s.cameraY=meta.cameraY;s.bornEdition=meta.bornEdition.value_or("");
+  s.clock=meta.clock;s.played=meta.played;s.cameraX=meta.cameraX;s.cameraY=meta.cameraY;s.bornEdition=meta.bornEdition.value_or("");s.reliefEnabled=meta.relief.value_or(false);
   s.weather.reset(s.world,width,height);if(s.beacon)beacon198::resume(*s.beacon,s.weather);return s;
  }
 public:

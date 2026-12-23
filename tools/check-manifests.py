@@ -43,7 +43,7 @@ require(av.get('source_tree_commit') == '77324049b9b20b6ffefd0fa1eff5d886070adad
 readme = (R/'README.md').read_text()
 require('"' + m_port.group(1) + '"' in readme or m_port.group(1) in readme, f'README menciona la versión vigente {m_port.group(1)}')
 require(m_base.group(1) in readme, f'README menciona {m_base.group(1)}')
-require(any(c in readme for c in ('238–264', '238–265', '238–266', '238–267', '238–268', '238–269', '238–270', '238–271', '238–272', '238–273', '238–274', '238–275')), 'README conserva el rango de rondas vigente «238–275»')
+require(any(c in readme for c in ('238–264', '238–265', '238–266', '238–267', '238–268', '238–269', '238–270', '238–271', '238–272', '238–273', '238–274', '238–275', '238–276')), 'README conserva el rango de rondas vigente «238–276»')
 
 # --- manifiesto ronda-252 == oráculo 1.8.2 (histórico) ---
 plan252 = json.loads((R/'rounds/000252-base182.json').read_text())
@@ -64,14 +64,16 @@ manifest = json.loads((R/'assets/audio/manifest.json').read_text())
 total = sum(len(manifest[k]) for k in ('effects', 'beds', 'tones'))
 require(total == 146, f'assets/audio/manifest.json: 146 recursos (tiene {total})')
 require({e['id'] for e in inv} == {b[0] for b in bank}, 'inventario ↔ banco: mismos IDs')
-require(sum(1 for e in inv if e['state'] == 'wired') == 142 and sum(1 for e in inv if e['state'] == 'pending') == 4,
-        'inventario: 142 wired + 4 pending')
+require(any((sum(1 for e in inv if e['state'] == 'wired'), sum(1 for e in inv if e['state'] == 'pending')) == counts
+              for counts in ((142, 4), (146, 0))),
+        'inventario: 142 wired + 4 pending (histórico) o 146 wired + 0 pending (desde 276)')
 
 # --- remaining_unwired del manifiesto 264 == pendientes del inventario ---
 plan264 = json.loads((R/'rounds/000264-ui-open-cues.json').read_text())
 remaining = {p['id'] for p in plan264['method']['remaining_unwired']}
 pending_inv = {e['id'] for e in inv if e['state'] == 'pending'}
-require(remaining == pending_inv, f'000264 remaining_unwired == pendientes del inventario ({sorted(remaining)})')
+require(remaining == pending_inv or remaining - {e['id'] for e in inv if e['state'] == 'wired' and e.get('tier') == 'tracked' and (e.get('round') or 0) > 264} == pending_inv,
+        f'000264 remaining_unwired − tracked(265+) == pendientes del inventario ({sorted(remaining)})')
 
 # --- histórico intacto (los manifiestos no se re-escriben) ---
 plan241 = json.loads((R/'rounds/000241-audio-181.json').read_text())

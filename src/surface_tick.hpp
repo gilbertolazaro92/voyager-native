@@ -11,7 +11,7 @@ namespace vy::surface {
 struct TickInput {
  bool gateEnabled=false;gate::Input gateInput;
  double dt=0,drive=0,thrust=0,swim=0;
- bool jump=false,toolHeld=false,pointer=false,pad=false,fireHeld=false;
+ bool jump=false,toolHeld=false,pointer=false,pad=false,fireHeld=false,toolTap=false;
  double toolX=0,toolY=0,width=480,height=270,followY=182;
  int weatherParticles=80;AimInput aim{{0,0,480,270},false,0,0};uint64_t generation=0;bool beaconVisible=true;double beaconBlend=0;
 };
@@ -51,7 +51,7 @@ template<class ClimateAt>TickResult advance(State&s,const TickInput&i,ClimateAt 
  if(insideRoom(s)){if(s.roomGeneration!=i.generation){if(s.roomRuntime){watchroom::cancelAim(*s.roomRuntime);s.roomRuntime->bolts.clear();}s.roomAim={};s.encounter.interrupt();s.roomGeneration=i.generation;}auto r=roomTick(s,i.dt,i.drive,i.fireHeld,i.pointer,i.pad,i.aim.x,i.aim.y,i.width,i.height,caps);out.roomEvents=std::move(r.events);out.vitals.sealed=r.sealed;return out;}
  service(b,i.dt);s.trail.step(s.world,i.dt);s.player.events={};
  if(!s.access.free()||(s.encounter.enabled&&s.encounter.unit.fire)){s.drillRun.reset();s.floraTool.reset();}
- else{out.toolUsed=true;out.tool=tool(s.toolView(),{i.dt,i.toolHeld,i.pointer,i.toolX,i.toolY,i.drive,i.pad,true},[&](int tile){return s.yield(tile);},caps.miningFactor());}
+ else{out.toolUsed=true;out.tool=tool(s.toolView(),{i.dt,i.toolHeld,i.pointer,i.toolX,i.toolY,i.drive,i.pad,true,i.toolTap},[&](int tile){return s.yield(tile);},caps.miningFactor());}
  move(b,i.dt,i.drive,i.jump,i.thrust,s.access.free()?i.swim:-i.thrust);
  out.motion=s.player;out.freeMotion=s.access.free();out.motionWet=water::sampleLiquids(s.world,s.surfaceWater,s.surfaceLava,s.player).fill!=0;
  out.landAudible=!s.vital.enabled||!recovery::Vital::damage(std::max(0.,s.player.y-(s.player.events.fallReset?s.player.events.fallY:s.vital.fall)));

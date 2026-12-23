@@ -201,6 +201,9 @@ int main() {
     check(!m.live(), "saturation cannot leak permanent playback");
     struct ToneBus {
       int count = 0;
+      //276 ToolSounds intenta primero el clip drillTick; este bus lo rechaza
+      //y el tone sintético (pin 1.6.7) queda como respaldo verificado abajo.
+      bool play(const char*, double = 1, double = 0, double = 1) { return false; }
       bool tone(double hz, double seconds, bool tri, double volume, bool ui, int family) {
         check(hz >= 620 && hz < 840 && seconds == .03 && !tri && volume == .05 && !ui &&
                   family == 6,

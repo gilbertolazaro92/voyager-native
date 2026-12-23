@@ -253,14 +253,15 @@
    "id": "chartStamp",
    "category": "effects",
    "asset": "runtime/effects/chartStamp.mp3",
-   "state": "pending",
-   "round": null,
-   "tier": "pending",
+   "state": "wired",
+   "round": 276,
+   "tier": "tracked",
    "evidence": {
-    "oracle": "game/jump_drive.js:174 · game/scene_game.js:936,1661,1664",
-    "reason": "Carta estelar nueva (jump fresh / local leg fresh / interstellar newEdge / primer touchdown landfall===1). El port no tiene noción de «carta nueva» ni «primer aterrizaje» ni clave de guardado para ello; cablearlo inventaría estado de carta (prohibido: sólo sonido sobre comportamiento existente, sin tocar guardado)."
-   },
-   "excluded_by_order": true
+    "manifest": "rounds/000276-flora-beam-cues.json",
+    "oracle": "game/jump_drive.js:174 · game/scene_game.js:967 landfall (touchdown/landed → play .36, una vez por vuelo)",
+    "callsite": "src/journey_soundscape.hpp play chartStamp · src/action_sound.hpp AccessSounds touchdown/landed",
+    "note": "276: cableado sobre fase de nave existente SIN tocar guardado; el «primer aterrizaje» web se mapea a una vez por vuelo (charted_/reset), sin inventar estado de carta."
+   }
   },
   {
    "id": "deny",
@@ -318,14 +319,15 @@
    "id": "drillTick",
    "category": "tones",
    "asset": "runtime/tones/drillTick.mp3",
-   "state": "pending",
-   "round": null,
-   "tier": "pending",
+   "state": "wired",
+   "round": 276,
+   "tier": "tracked",
    "evidence": {
-    "oracle": "— (sin call-site en 1.8.1)",
-    "reason": "1.8.1 no dispara drillTick en ningún punto del árbol (sólo listas en core/audio.js, core/foley_bank.js, core/mixer.js); no hay call-site que portar; asset en el banco sin referencias."
-   },
-   "excluded_by_order": false
+    "manifest": "rounds/000276-flora-beam-cues.json",
+    "oracle": "— sin call-site en 1.8.4 (sólo bancos/listas); 276 lo cablea como pulso grabado del taladro junto al bed drillBeam",
+    "callsite": "src/journey_soundscape.hpp play drillTick · src/action_sound.hpp ToolSounds::step",
+    "note": "276: pulso .18 en cadencia de firing (soundscape: cada 3 ticks con progreso>.05; clásico: cadencia .11s de ToolSounds)."
+   }
   },
   {
    "id": "dry",
@@ -474,14 +476,15 @@
    "id": "hazardBurn",
    "category": "tones",
    "asset": "runtime/tones/hazardBurn.mp3",
-   "state": "pending",
-   "round": null,
-   "tier": "pending",
+   "state": "wired",
+   "round": 276,
+   "tier": "tracked",
    "evidence": {
-    "oracle": "— (sin call-site en 1.8.1)",
-    "reason": "1.8.1 no dispara hazardBurn en ningún punto del árbol (sólo listas en core/*); no hay call-site que portar; asset en el banco sin referencias."
-   },
-   "excluded_by_order": false
+    "manifest": "rounds/000276-flora-beam-cues.json",
+    "oracle": "— sin call-site en 1.8.4; 276 lo cablea como gemelo continuo de lavaBurn",
+    "callsite": "src/journey_soundscape.hpp play hazardBurn · src/main.cpp lavaEntry",
+    "note": "276: quemadura continua .4 junto a cada reburn de lavaBurn (journey) y en la entrada (clásico)."
+   }
   },
   {
    "id": "hoof",
@@ -890,14 +893,15 @@
    "id": "mineOre",
    "category": "effects",
    "asset": "runtime/effects/mineOre.mp3",
-   "state": "pending",
-   "round": null,
-   "tier": "pending",
+   "state": "wired",
+   "round": 276,
+   "tier": "tracked",
    "evidence": {
-    "oracle": "— (retirado del tree de juego 1.8.1)",
-    "reason": "1.8.1 diferenció el minado por material (changelog 1.8.0: per-material mining): ningún punto del árbol dispara mineOre ni el port (tiles 10/11/12 → mineCopper/mineIron/mineGold); el asset queda en el banco con la spec histórica intacta."
-   },
-   "excluded_by_order": false
+    "manifest": "rounds/000276-flora-beam-cues.json",
+    "oracle": "— retirado del tree 1.8.4 (mineralCue→mineStone); core/foley_bank.js:172 lo conserva",
+    "callsite": "src/journey_soundscape.hpp play mineOre · src/main.cpp toolFeedback tile==3",
+    "note": "276: variante mineral .5 junto a mineStone al picar tile 3 (piedra base), sin tocar mineralCue."
+   }
   },
   {
    "id": "minePlant",

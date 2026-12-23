@@ -47,7 +47,7 @@ bad_state = [e['id'] for e in cues if e.get('state') not in ('wired','pending')]
 require(not bad_state, f'estados válidos wired|pending ({bad_state})')
 wired = [e for e in cues if e['state']=='wired']
 pending = [e for e in cues if e['state']=='pending']
-require(len(wired) == 142 and len(pending) == 4, f'142 wired + 4 pending (tiene {len(wired)}/{len(pending)})')
+require(len(wired) == 146 and len(pending) == 0, f'146 wired + 0 pending (tiene {len(wired)}/{len(pending)}); 276 cierra el inventario')
 for e in cues:
     require(e.get('category') in ('beds','effects','tones'), f'{e["id"]}: categoría válida')
     require(isinstance(e.get('evidence'), dict) and e['evidence'], f'{e["id"]}: evidence presente')
@@ -55,23 +55,26 @@ for e in cues:
         ok = (e.get('tier') in ('tracked','pre-tracked')) and isinstance(e.get('round'), (int, type(None)))
         require(ok, f'{e["id"]}: tier/round coherentes')
         if e['tier'] == 'tracked':
-            require(isinstance(e['round'], int) and 242 <= e['round'] <= 264, f'{e["id"]}: cableado en ronda plausible (242–264, tiene {e.get("round")})')
+            require(isinstance(e['round'], int) and 242 <= e['round'] <= 276, f'{e["id"]}: cableado en ronda plausible (242–276, tiene {e.get("round")})')
             require(e['evidence'].get('manifest'), f'{e["id"]}: cableado rastreado cita manifiesto de origen')
     else:
         require(e.get('reason') or e['evidence'].get('reason'), f'{e["id"]}: pendiente con razón concreta')
 
 # --- Coherencia con manifiestos históricos ---
-pending_inherited = WC.pending_inherited(R)
-require(sorted(pending_inherited) == sorted([e['id'] for e in pending]),
-        f'000243 pending − wired rastreados == inventario pending ({pending_inherited})')
+pending_now = WC.pending_at(10**9, R)  #276: estado actual (inventario cerrado)
+require(sorted(pending_now) == sorted([e['id'] for e in pending]),
+        f'000243 pending − wired rastreados (hasta hoy) == inventario pending ({pending_now})')
 plan264 = json.loads((R/'rounds/000264-ui-open-cues.json').read_text())
 remain264 = {p['id'] for p in plan264['method']['remaining_unwired']}
-require(remain264 == set(e['id'] for e in pending),
-        f'000264 remaining_unwired == inventario pending ({sorted(remain264)})')
+#276: los 4 pendientes históricos se cablearon en 276 (tracked rnd 276); la
+#coherencia histórica se expresa como: remain264 − cableados posteriores == pending actual.
+since264 = WC.tracked_ids(R, 265)
+require(remain264 - since264 == set(e['id'] for e in pending),
+        f'000264 remaining_unwired − tracked(265+) == inventario pending ({sorted(remain264 - since264)})')
 plan263 = json.loads((R/'rounds/000263-ui-beacon-cues.json').read_text())
 remain263 = {p['id'] for p in plan263['method']['remaining_unwired']}
-require(remain263 == set(e['id'] for e in pending) | {'uiOpen'},
-        f'000263 remaining_unwired == inventario pending + uiOpen ({sorted(remain263)})')
+require(remain263 - since264 == set(e['id'] for e in pending) | ({'uiOpen'} if 'uiOpen' not in since264 else set()),
+        f'000263 remaining_unwired − tracked(265+) == inventario pending (+uiOpen si no cableado) ({sorted(remain263 - since264)})')
 
 # --- Todo pendiente sigue SIN call-site en src/ ---
 hits = WC.callsite_hits(root=R, ids=[e['id'] for e in pending])
@@ -87,5 +90,5 @@ if not WC.identity_problems(R):
 if fails:
     print('WIRED_FAIL ' + str(len(fails)))
     sys.exit(1)
-print('WIRED_PASS inventario central coherente (142 wired + 4 pending; pending sin call-site; manifiestos coherentes; identidad intacta)')
+print('WIRED_PASS inventario central coherente (146 wired + 0 pending desde 276; manifiestos coherentes; identidad intacta)')
 sys.exit(0)

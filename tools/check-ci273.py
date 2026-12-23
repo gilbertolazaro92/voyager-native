@@ -96,7 +96,7 @@ mt = read('tests/mix273_tests.cpp')
 require('MIX273_CPU_PASS' in mt, 'tests/mix273_tests.cpp imprime MIX273_CPU_PASS')
 sweep = read('tools/run-cpu-sweep.py')
 require("'mix273_tests'" in sweep, 'mix273_tests cableada en run-cpu-sweep.py')
-require(any(c in sweep for c in ('72 suites', '73 suites')), 'run-cpu-sweep.py documenta las suites vigentes (72 en la 274; 73 en la 275)')
+require(any(c in sweep for c in ('72 suites', '73 suites', '75 suites', '76 suites')), 'run-cpu-sweep.py documenta las suites vigentes (72 en la 274; 73 en la 275; 75/76 en la 276)')
 wf = read('.github/workflows/sdl-tests.yml')
 require('Run mix273 CPU contracts' in wf, 'workflow ejecuta el paso mix273')
 
