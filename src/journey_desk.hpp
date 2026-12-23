@@ -6,7 +6,7 @@ namespace vy::expedition {
 //175 Palette and structural roles from original1750 SaveDesk CSS/DOM. PC-specific
 // ten-page workflow is retained, not the browser's save format or slot banks.
 struct JourneyDesk {
- enum class Page {Slots,Browse,Entries,Confirm,ExportBrowse,ExportConfirm,NewSetup,NewBodies,NewConfirm,NewStars};
+ enum class Page {Slots,Browse,Entries,Confirm,ExportBrowse,ExportConfirm,NewSetup,NewBodies,NewConfirm,NewStars,DeleteConfirm};
  static constexpr uint32_t PAPER=0xeae8d6ff,BG=0x172a2eff,EDGE=0x78918aff,SUN=0xf5b674ff,HEAD=0x23383bff,FOOT=0x1c3034ff,ROW=0x233d3dff,MINT=0xb8dcc9ff,DIM=0xbfcec3ff,STATUS=0xb9dfcfff,ERROR=0xffc091ff;
  struct Row{int index=0;std::string label;bool bad=false;};
  Page page=Page::Slots;int selected=0,total=0;bool armed=false;

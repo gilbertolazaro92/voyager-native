@@ -96,7 +96,7 @@ st = read('tests/space274_tests.cpp')
 require('SPACE274_CPU_PASS' in st, 'tests/space274_tests.cpp imprime SPACE274_CPU_PASS')
 sweep = read('tools/run-cpu-sweep.py')
 require("'space274_tests'" in sweep, 'space274_tests cableada en run-cpu-sweep.py')
-require('72 suites' in sweep, 'run-cpu-sweep.py documenta las 72 suites')
+require(any(c in sweep for c in ('72 suites', '73 suites')), 'run-cpu-sweep.py documenta las suites vigentes (72 al nacer; 73 desde la 275)')
 wf = read('.github/workflows/sdl-tests.yml')
 require('Run space274 CPU contracts' in wf, 'workflow ejecuta el paso space274')
 

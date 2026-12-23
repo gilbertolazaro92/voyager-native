@@ -8,7 +8,7 @@ class JourneyManager {
 public:
  using Page=JourneyDesk::Page;
  struct Entry {std::filesystem::path path;bool directory;std::string label;};
- struct Input {bool up=false,down=false,accept=false,back=false,refresh=false,copy=false,click=false;double x=0,y=0;bool local=false,fresh=false,left=false,right=false;bool neutral()const{return !up&&!down&&!accept&&!back&&!refresh&&!copy&&!click&&!local&&!fresh&&!left&&!right;}};
+ struct Input {bool up=false,down=false,accept=false,back=false,refresh=false,copy=false,click=false;double x=0,y=0;bool local=false,fresh=false,left=false,right=false,erase=false;bool neutral()const{return !up&&!down&&!accept&&!back&&!refresh&&!copy&&!click&&!local&&!fresh&&!left&&!right&&!erase;}};
 private:
  JourneySlots slots_;SDL_Window*window_;pc::Devices devices_;std::unique_ptr<JourneyHost>host_;
  JourneyAudio::Options sound_;std::array<int,9>levels_;
@@ -16,7 +16,7 @@ private:
  std::vector<Entry>entries_;std::filesystem::path directory_;std::optional<JourneySlots::Preview>preview_;std::optional<JourneySlots::SourceBundle>bundle_;
  std::optional<JourneySlots::ExportPreview>export_;
  std::array<bool,SDL_NUM_SCANCODES>keys_{};bool click_=false,focused_=true,armed_=false,quit_=false;
- double mouseX_=0,mouseY_=0;int width_=960,height_=540;int selected_=0,target_=0;int64_t device_=-2;
+ double mouseX_=0,mouseY_=0;int width_=960,height_=540;int selected_=0,target_=0;int64_t device_=-2;bool replace_=false; //275 explicit overwrite of the chosen slot, confirmed later
  std::string seedText_="12345",newSummary_;bool replaceSeed_=true;
  std::vector<std::string>bodyChoices_;surface::FreshOrigin fresh_;
  bool parseNewSeed(uint32_t&seed)const{return !seedText_.empty()&&seedText_.size()<=10&&parseSeed(seedText_,seed);}
@@ -25,11 +25,17 @@ private:
   if(host_||page_!=Page::Slots)return;
   refresh();int target=selected_;
   if(target<0||target>=JourneySlots::COUNT||view_[target].status!=JourneySlots::Status::Empty){target=-1;for(int i=0;i<JourneySlots::COUNT;++i)if(view_[i].status==JourneySlots::Status::Empty){target=i;break;}}
-  if(target<0)throw std::runtime_error("No hay ranuras vacias: crear nunca reemplaza partidas");
+  replace_=false;
+  if(target<0){
+   //275 Full store: creating over the SELECTED valid slot is allowed only as
+   //an explicit replace, re-confirmed at NewConfirm; an invalid slot never is.
+   if(selected_>=0&&selected_<JourneySlots::COUNT&&view_[selected_].status==JourneySlots::Status::Valid){target=selected_;replace_=true;}
+   else throw std::runtime_error("No hay ranuras vacias: la seleccionada ocupada no valida no se reemplaza; reparala desde tu respaldo");
+  }
   auto seed=std::string("12345");
   seedText_.swap(seed);target_=target;replaceSeed_=true;bodyChoices_.clear();newSummary_.clear();fresh_=surface::FreshOrigin{};
   preview_.reset();bundle_.reset();export_.reset();page_=Page::NewSetup;selected_=2;
-  notice_="Nueva rama independiente; no viaja ni transfiere stock de otra partida. Cancelar predeterminado";fence();
+  notice_=replace_?"Sin ranuras vacias: crear aqui REEMPLAZA la ranura "+std::to_string(target_+1)+" y descarta esa partida (confirmacion explicita al final)":"Nueva rama independiente; no viaja ni transfiere stock de otra partida. Cancelar predeterminado";fence();
  }
  std::string notice_="Ranuras separadas: no reemplazan las partidas habituales";
  void fence(){armed_=false;}
@@ -43,12 +49,22 @@ private:
   }
   std::sort(children.begin(),children.end(),[](const Entry&a,const Entry&b){return a.directory!=b.directory?a.directory>b.directory:a.label<b.label;});next.insert(next.end(),children.begin(),children.end());entries_.swap(next);directory_=absolute;page_=exporting?Page::ExportBrowse:Page::Browse;selected_=exporting?int(entries_.size())+1:0;notice_=exporting?"Elige carpeta y GUARDAR AQUI. Cancelar es predeterminado; no se reemplazan archivos":truncated?"Listado limitado; usa una carpeta mas pequena":"Elige Native, banco o Journey completo. El original no se modifica";fence();
  }
- int count()const{return page_==Page::NewSetup?4:page_==Page::NewStars?33:page_==Page::NewBodies?int(bodyChoices_.size())+1:page_==Page::NewConfirm?2:page_==Page::Slots?JourneySlots::COUNT+2:(page_==Page::Confirm||page_==Page::ExportConfirm)?2:page_==Page::ExportBrowse?int(entries_.size())+2:page_==Page::Entries?int(bundle_->rows.size())+1:int(entries_.size())+1;}
- void confirm(JourneySlots::Preview p){preview_=std::move(p);page_=Page::Confirm;selected_=1;notice_="Cancelar es la opcion predeterminada. Se copia a una ranura VACIA";fence();}
+ int count()const{return page_==Page::NewSetup?4:page_==Page::NewStars?33:page_==Page::NewBodies?int(bodyChoices_.size())+1:page_==Page::NewConfirm?2:page_==Page::Slots?JourneySlots::COUNT+2:(page_==Page::Confirm||page_==Page::ExportConfirm||page_==Page::DeleteConfirm)?2:page_==Page::ExportBrowse?int(entries_.size())+2:page_==Page::Entries?int(bundle_->rows.size())+1:int(entries_.size())+1;}
+ void confirm(JourneySlots::Preview p){preview_=std::move(p);page_=Page::Confirm;selected_=1;notice_=replace_?"Cancelar es la opcion predeterminada. IMPORTAR REEMPLAZARA la ranura "+std::to_string(target_+1)+": esa partida se descarta":"Cancelar es la opcion predeterminada. Se copia a una ranura VACIA";fence();}
  void prepare(const std::string&path){auto next=JourneySlots::inspect(path);if(!next.bank){confirm(JourneySlots::select(next,0));return;}bundle_=std::move(next);preview_.reset();page_=Page::Entries;selected_=int(bundle_->rows.size());notice_="Elige UNA entrada compatible. Volver es predeterminado; no se importa el banco completo";fence();}
  void prepareExport(){
   if(host_||page_!=Page::Slots||selected_<0||selected_>=JourneySlots::COUNT)throw std::runtime_error("Selecciona primero una ranura valida para copiar");
   auto candidate=slots_.exportPreview(selected_);target_=selected_;export_=std::move(candidate);browse(directory_,true);
+ }
+ void removeSelected(){
+  if(host_||page_!=Page::Slots)return;
+  refresh();
+  if(selected_<0||selected_>=JourneySlots::COUNT)throw std::runtime_error("Elige una ranura para borrar");
+  target_=selected_;
+  if(view_[target_].status==JourneySlots::Status::Empty)throw std::runtime_error("Ranura vacia: nada que borrar");
+  if(view_[target_].status==JourneySlots::Status::Invalid)throw std::runtime_error("Ranura ocupada o invalida: no se borra; repara desde tu respaldo");
+  replace_=false;page_=Page::DeleteConfirm;selected_=1;
+  notice_="Cancelar es predeterminado. La partida de la ranura "+std::to_string(target_+1)+" se borra del disco; no hay papelera";fence();
  }
  void localSources(){
   if(host_||(page_!=Page::Slots&&page_!=Page::Browse&&page_!=Page::Entries))return;
@@ -56,7 +72,13 @@ private:
   if(target<0||target>=JourneySlots::COUNT||view_[target].status!=JourneySlots::Status::Empty){
    target=-1;for(int i=0;i<JourneySlots::COUNT;++i)if(view_[i].status==JourneySlots::Status::Empty){target=i;break;}
   }
-  if(target<0)throw std::runtime_error("No hay ranuras vacias; no se reemplaza ninguna partida");
+  replace_=false;
+  if(target<0){
+   //275 Full store: import over the selected VALID slot, re-confirmed at Confirm.
+   int chosen=page_==Page::Slots?selected_:target_;
+   if(chosen>=0&&chosen<JourneySlots::COUNT&&view_[chosen].status==JourneySlots::Status::Valid){target=chosen;replace_=true;}
+   else throw std::runtime_error("No hay ranuras vacias; la ocupada no valida no se reemplaza: reparala desde tu respaldo");
+  }
   const char*x=std::getenv("XDG_DATA_HOME"),*h=std::getenv("HOME");
   if((!x||!*x)&&(!h||!*h))throw std::runtime_error("HOME/XDG no configurado");
   auto path=(x&&*x?std::filesystem::path(x):std::filesystem::path(h)/".local/share")/"voyager-native-dev-0.20";
@@ -84,7 +106,7 @@ private:
   }
   if(page_==Page::NewConfirm){
    if(selected_==1){page_=Page::NewBodies;selected_=int(bodyChoices_.size());fence();return;}
-   auto result=slots_.create(target_,fresh_);page_=Page::Slots;selected_=target_;notice_.swap(result.message);refresh();fence();return;
+   auto result=slots_.create(target_,fresh_,JourneySlots::Fault::None,replace_);replace_=false;page_=Page::Slots;selected_=target_;notice_.swap(result.message);refresh();fence();return;
   }
   if(page_==Page::ExportBrowse){
    if(selected_==int(entries_.size())+1){export_.reset();page_=Page::Slots;selected_=target_;fence();return;}
@@ -100,10 +122,14 @@ private:
    if(view_[target_].status==JourneySlots::Status::Empty){browse(directory_);return;}
    auto scene=slots_.resume(target_);host_=std::make_unique<JourneyHost>(window_,std::move(scene),sound_,levels_);hostFocus();return;
   }
+  if(page_==Page::DeleteConfirm){
+   if(selected_==1){page_=Page::Slots;selected_=target_;fence();return;}
+   slots_.remove(target_);page_=Page::Slots;selected_=target_;notice_="Ranura "+std::to_string(target_+1)+" eliminada";refresh();fence();return;
+  }
   if(page_==Page::Browse){if(selected_==int(entries_.size())){page_=Page::Slots;selected_=target_;fence();return;}auto e=entries_.at(size_t(selected_));if(e.directory)browse(e.path);else prepare(e.path.string());return;}
   if(page_==Page::Entries){if(selected_==int(bundle_->rows.size())){bundle_.reset();page_=Page::Slots;selected_=target_;fence();return;}confirm(JourneySlots::select(*bundle_,size_t(selected_)));return;}
   if(selected_==1){preview_.reset();bundle_.reset();page_=Page::Slots;selected_=target_;fence();return;}
-  auto result=slots_.import(target_,*preview_);notice_=result.message;preview_.reset();bundle_.reset();page_=Page::Slots;selected_=target_;refresh();fence();
+  auto result=slots_.import(target_,*preview_,JourneySlots::Fault::None,replace_);replace_=false;notice_=result.message;preview_.reset();bundle_.reset();page_=Page::Slots;selected_=target_;refresh();fence();
  }
  static JourneyPanel::Rect deskRect(int i){auto r=JourneyDeskLayout::tool(i);return {r.x,r.y,r.w,r.h};}
  void hostFocus(){SDL_Event e{};e.type=SDL_WINDOWEVENT;e.window.windowID=SDL_GetWindowID(window_);e.window.event=focused_?SDL_WINDOWEVENT_FOCUS_GAINED:SDL_WINDOWEVENT_FOCUS_LOST;host_->event(e);}
@@ -117,7 +143,12 @@ public:
  void importPath(const std::string&path){
   if(host_)return; // no replace/import while a live owner exists
   export_.reset(); // a dropped/imported source cancels any pending export
-  try{refresh();target_=-1;for(int i=0;i<JourneySlots::COUNT;++i)if(view_[i].status==JourneySlots::Status::Empty){target_=i;break;}if(target_<0)throw std::runtime_error("No hay ranuras vacias");prepare(path);}catch(const std::exception&e){notice_=e.what();fence();}
+  try{refresh();target_=-1;replace_=false;for(int i=0;i<JourneySlots::COUNT;++i)if(view_[i].status==JourneySlots::Status::Empty){target_=i;break;}
+   if(target_<0){ //275 dropped import over a VALID slot re-confirms at Confirm
+    for(int i=0;i<JourneySlots::COUNT;++i)if(view_[i].status==JourneySlots::Status::Valid){target_=i;replace_=true;break;}
+    if(target_<0)throw std::runtime_error("No hay ranuras vacias: ninguna valida elegible para reemplazar");
+   }
+   prepare(path);}catch(const std::exception&e){notice_=e.what();fence();}
  }
  void event(const SDL_Event&e){
   devices_.event(e);
@@ -140,11 +171,12 @@ public:
   if(host_){host_->frame(dt,physical);if(host_->quitting()){host_.reset();SDL_GetWindowSize(window_,&width_,&height_);focused_=bool(SDL_GetWindowFlags(window_)&SDL_WINDOW_INPUT_FOCUS);keys_.fill(false);click_=false;refresh();notice_="Regreso al gestor; la ranura conserva solo lo publicado en disco";fence();device_=-2;}return;}
   if(physical&&focused_){auto*k=SDL_GetKeyboardState(nullptr);for(size_t i=0;i<keys_.size();++i)keys_[i]=k[i];int x,y;click_=SDL_GetMouseState(&x,&y)&SDL_BUTTON_LMASK;mouseX_=x;mouseY_=y;}
   auto pad=devices_.read();if(pad.device!=device_){device_=pad.device;fence();}
-  Input in;in.up=keys_[SDL_SCANCODE_UP]||keys_[SDL_SCANCODE_W]||pad.buttons[12]||pad.axes[1]<-.55;in.down=keys_[SDL_SCANCODE_DOWN]||keys_[SDL_SCANCODE_S]||pad.buttons[13]||pad.axes[1]>.55;in.accept=keys_[SDL_SCANCODE_RETURN]||keys_[SDL_SCANCODE_SPACE]||pad.buttons[0];in.back=keys_[SDL_SCANCODE_ESCAPE]||pad.buttons[1];in.refresh=keys_[SDL_SCANCODE_F5]||pad.buttons[3];in.copy=keys_[SDL_SCANCODE_F6]||pad.buttons[2];in.local=keys_[SDL_SCANCODE_F7]||pad.buttons[4];in.fresh=keys_[SDL_SCANCODE_F8]||pad.buttons[5];in.left=keys_[SDL_SCANCODE_LEFT]||pad.buttons[14]||pad.axes[0]<-.55;in.right=keys_[SDL_SCANCODE_RIGHT]||pad.buttons[15]||pad.axes[0]>.55;in.click=click_;in.x=mouseX_;in.y=mouseY_;
+  Input in;in.up=keys_[SDL_SCANCODE_UP]||keys_[SDL_SCANCODE_W]||pad.buttons[12]||pad.axes[1]<-.55;in.down=keys_[SDL_SCANCODE_DOWN]||keys_[SDL_SCANCODE_S]||pad.buttons[13]||pad.axes[1]>.55;in.accept=keys_[SDL_SCANCODE_RETURN]||keys_[SDL_SCANCODE_SPACE]||pad.buttons[0];in.back=keys_[SDL_SCANCODE_ESCAPE]||pad.buttons[1];in.refresh=keys_[SDL_SCANCODE_F5]||pad.buttons[3];in.copy=keys_[SDL_SCANCODE_F6]||pad.buttons[2];in.local=keys_[SDL_SCANCODE_F7]||pad.buttons[4];in.fresh=keys_[SDL_SCANCODE_F8]||pad.buttons[5];in.left=keys_[SDL_SCANCODE_LEFT]||pad.buttons[14]||pad.axes[0]<-.55;in.right=keys_[SDL_SCANCODE_RIGHT]||pad.buttons[15]||pad.axes[0]>.55;in.erase=keys_[SDL_SCANCODE_DELETE]||pad.buttons[6];in.click=click_;in.x=mouseX_;in.y=mouseY_;
   bool allNeutral=true;for(bool key:keys_)allNeutral=allNeutral&&!key;for(bool b:pad.buttons)allNeutral=allNeutral&&!b;for(double a:pad.axes)allNeutral=allNeutral&&std::abs(a)<=.18;allNeutral=allNeutral&&!click_;
   if(!focused_){fence();return;}if(!armed_){if(allNeutral)armed_=true;return;}if(in.neutral())return;fence();
   try{
-   if(in.back){if(page_==Page::Slots)quit_=true;else{page_=Page::Slots;selected_=std::max(0,target_);preview_.reset();bundle_.reset();export_.reset();}return;}
+   if(in.back){if(page_==Page::Slots)quit_=true;else{page_=Page::Slots;selected_=std::max(0,target_);replace_=false;preview_.reset();bundle_.reset();export_.reset();}return;}
+   if(in.erase&&page_==Page::Slots){removeSelected();return;}
    if(in.fresh){newExpedition();return;}
    if(page_==Page::NewSetup&&selected_==0&&(in.left||in.right)){newSeedStep(in.right?1:-1);return;}
    if(in.local){localSources();return;}
@@ -157,24 +189,25 @@ public:
  }
  JourneyDesk desk()const{
   JourneyDesk d;d.page=page_;d.selected=selected_;d.total=count();d.armed=armed_;d.notice=notice_;
-  d.title=page_==Page::Slots?"PARTIDAS / EXPEDICIONES":page_==Page::Browse?"IMPORTAR / ELEGIR ARCHIVO":page_==Page::Entries?"IMPORTAR / ENTRADA DEL BANCO":page_==Page::Confirm?"CONFIRMAR IMPORTACION":page_==Page::ExportBrowse?"EXPORTAR / ELEGIR CARPETA":page_==Page::ExportConfirm?"CONFIRMAR COPIA COMPLETA":page_==Page::NewSetup?"NUEVA EXPEDICION / SEMILLA":page_==Page::NewBodies?"NUEVA EXPEDICION / ORIGEN":page_==Page::NewStars?"NUEVA EXPEDICION / ESTRELLA":"CONFIRMAR NUEVA EXPEDICION";
-  d.subtitle=page_==Page::NewConfirm?newSummary_:page_==Page::NewSetup?"SEMILLA "+seedText_+" / RANURA "+std::to_string(target_+1):page_==Page::NewStars?"GALAXIA "+seedText_+" / RAMA INDEPENDIENTE":page_==Page::NewBodies?"SISTEMA "+std::to_string(fresh_.seed):page_==Page::Slots?slots_.rootPath():(page_==Page::Browse||page_==Page::ExportBrowse)?directory_.string():page_==Page::ExportConfirm&&export_?export_->summary:page_==Page::Entries?bundle_->path:preview_?preview_->summary:"";
-  d.lead=page_==Page::NewSetup?"SEMILLA: DIGITOS/BORRAR / IZQ-DER / ENTER +1":page_==Page::NewStars?"CREA OTRA PARTIDA; NO ES UN SALTO":page_==Page::NewBodies?"ORIGEN REAL / NO TRANSFIERE RECURSOS":page_==Page::NewConfirm?"SE GENERA SOLO AL CONFIRMAR":page_==Page::Slots?"VACIA: IMPORTAR / VALIDA: REANUDAR":page_==Page::ExportBrowse?"GUARDAR AQUI / NUNCA REEMPLAZA":page_==Page::ExportConfirm?"COPIA INDEPENDIENTE / ORIGINAL INTACTO":page_==Page::Browse?"SOLO LECTURA / SIN ENLACES SIMBOLICOS":page_==Page::Entries?"ELIGE UNA ENTRADA / ORIGINAL INTACTO":"RANURA VACIA / ORIGINAL INTACTO";
+  d.title=page_==Page::Slots?"PARTIDAS / EXPEDICIONES":page_==Page::Browse?"IMPORTAR / ELEGIR ARCHIVO":page_==Page::Entries?"IMPORTAR / ENTRADA DEL BANCO":page_==Page::Confirm?"CONFIRMAR IMPORTACION":page_==Page::ExportBrowse?"EXPORTAR / ELEGIR CARPETA":page_==Page::ExportConfirm?"CONFIRMAR COPIA COMPLETA":page_==Page::NewSetup?"NUEVA EXPEDICION / SEMILLA":page_==Page::NewBodies?"NUEVA EXPEDICION / ORIGEN":page_==Page::NewStars?"NUEVA EXPEDICION / ESTRELLA":page_==Page::DeleteConfirm?"CONFIRMAR BORRADO":"CONFIRMAR NUEVA EXPEDICION";
+  d.subtitle=page_==Page::NewConfirm?newSummary_:page_==Page::NewSetup?"SEMILLA "+seedText_+" / RANURA "+std::to_string(target_+1):page_==Page::NewStars?"GALAXIA "+seedText_+" / RAMA INDEPENDIENTE":page_==Page::NewBodies?"SISTEMA "+std::to_string(fresh_.seed):page_==Page::DeleteConfirm?slots_.rootPath()+"/"+JourneySlots::name(target_):page_==Page::Slots?slots_.rootPath():(page_==Page::Browse||page_==Page::ExportBrowse)?directory_.string():page_==Page::ExportConfirm&&export_?export_->summary:page_==Page::Entries?bundle_->path:preview_?preview_->summary:"";
+  d.lead=page_==Page::NewSetup?"SEMILLA: DIGITOS/BORRAR / IZQ-DER / ENTER +1":page_==Page::NewStars?"CREA OTRA PARTIDA; NO ES UN SALTO":page_==Page::NewBodies?"ORIGEN REAL / NO TRANSFIERE RECURSOS":page_==Page::NewConfirm?(replace_?"LA RANURA "+std::to_string(target_+1)+" SE REEMPLAZA AL CONFIRMAR":"SE GENERA SOLO AL CONFIRMAR"):page_==Page::DeleteConfirm?"BORRADO A MANO / SIN PAPELERA":page_==Page::Slots?"VACIA: IMPORTAR / VALIDA: REANUDAR / SUPR: BORRAR":page_==Page::ExportBrowse?"GUARDAR AQUI / NUNCA REEMPLAZA":page_==Page::ExportConfirm?"COPIA INDEPENDIENTE / ORIGINAL INTACTO":page_==Page::Browse?"SOLO LECTURA / SIN ENLACES SIMBOLICOS":page_==Page::Entries?"ELIGE UNA ENTRADA / ORIGINAL INTACTO":"RANURA VACIA / ORIGINAL INTACTO";
   int first=(selected_/8)*8;for(int i=first;i<std::min(first+8,count());++i){std::string label;bool bad=false;
    if(page_==Page::NewSetup)label=i==0?"SEMILLA "+seedText_+" / IZQ-DER: -1 / +1":i==1?"ELEGIR PLANETA O LUNA (RECETA HISTORICA)":i==2?"CANCELAR (predeterminado)":"ELEGIR ESTRELLA / PERFIL REAL (NUEVA RAMA)";
    else if(page_==Page::NewStars){if(i==32)label="VOLVER (predeterminado)";else{uint32_t seed=0;parseNewSeed(seed);auto star=galaxy::makeGalaxy(seed).stars.at(size_t(i));label=star.id+" / "+star.name+" / "+std::string(1,"KGA"[star.spec])+" / "+(star.port?"CON S0":"SIN S0")+" / semilla "+std::to_string(star.seed);}}
    else if(page_==Page::NewBodies){if(i==int(bodyChoices_.size()))label="VOLVER (predeterminado)";else{surface::FreshOrigin o{fresh_.seed,bodyChoices_[i],fresh_.stellar,bool(fresh_.stellar),bool(fresh_.stellar)};label=(i==0?"RECOMENDADO / ":"")+o.summary();}}
-   else if(page_==Page::NewConfirm)label=i==0?"CREAR EN RANURA "+std::to_string(target_+1)+" (sin reemplazo)":"VOLVER (predeterminado)";
+   else if(page_==Page::NewConfirm)label=i==0?(replace_?"CREAR Y REEMPLAZAR RANURA "+std::to_string(target_+1)+" (la actual se descarta)":"CREAR EN RANURA "+std::to_string(target_+1)+" (sin reemplazo)"):"VOLVER (predeterminado)";
    else if(page_==Page::Slots){if(i<JourneySlots::COUNT){label="RANURA "+std::to_string(i+1)+" / "+view_[i].title;if(view_[i].status==JourneySlots::Status::Invalid)bad=true;}else label=i==JourneySlots::COUNT?"ACTUALIZAR LISTADO":"SALIR DEL GESTOR";}
+   else if(page_==Page::DeleteConfirm)label=i==0?"BORRAR RANURA "+std::to_string(target_+1)+" / "+view_[target_].title:"CANCELAR (predeterminado)";
    else if(page_==Page::ExportBrowse)label=i==int(entries_.size())?"GUARDAR AQUI / "+directory_.string():i==int(entries_.size())+1?"CANCELAR (predeterminado)":entries_[i].label;
    else if(page_==Page::ExportConfirm)label=i==0?"EXPORTAR JOURNEY COMPLETO (sin reemplazo)":"CANCELAR (predeterminado)";
    else if(page_==Page::Browse)label=i==int(entries_.size())?"VOLVER A RANURAS":entries_[i].label;
    else if(page_==Page::Entries){label=i==int(bundle_->rows.size())?"VOLVER (predeterminado)":"ENTRADA "+std::to_string(i+1)+" / "+bundle_->rows[i].summary;if(i<int(bundle_->rows.size())&&!bundle_->rows[i].error.empty())bad=true;}
-   else label=i==0?"IMPORTAR A RANURA "+std::to_string(target_+1)+" (sin reemplazo)":"CANCELAR (predeterminado)";
+   else label=i==0?(replace_?"IMPORTAR Y REEMPLAZAR RANURA "+std::to_string(target_+1)+" (la actual se descarta)":"IMPORTAR A RANURA "+std::to_string(target_+1)+" (sin reemplazo)"):"CANCELAR (predeterminado)";
 
    if(i==selected_)d.detail=label;d.rows.push_back({i,std::move(label),bad});
   }
-  if(page_==Page::ExportConfirm)d.detail=directory_.string();if(page_==Page::Confirm&&preview_)d.detail=preview_->path;
+  if(page_==Page::ExportConfirm)d.detail=directory_.string();if(page_==Page::Confirm&&preview_)d.detail=preview_->path;if(page_==Page::DeleteConfirm)d.detail=view_[target_].title+(view_[target_].detail.empty()?"":" / "+view_[target_].detail);
   return d;
  }
  void draw(){

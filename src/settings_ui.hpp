@@ -35,6 +35,7 @@ struct SettingsUI {
     if (page == SettingsPage::Home) {
       r.push_back({1, {22, 77, 212, 115}});
       r.push_back({2, {246, 77, 212, 115}});
+      r.push_back({3, {22, 202, 436, 25}});
     } else if (page == SettingsPage::Audio) {
       r.push_back({1, {22, 49, 172, 20}});
       r.push_back({2, {202, 49, 256, 20}});
@@ -150,6 +151,7 @@ struct SettingsUI {
                       : tr(es, "Calidad y zoom de la vista", "Quality and world zoom"),
                b.x + 14, b.y + 78, "#cfe3ff");
       }
+      button(c, control(3).box, tr(es, "Expediciones / Exp.", "Expeditions / Exp."), focus == 3);
     } else if (page == SettingsPage::Audio) {
       button(c, control(1).box,
              muted ? tr(es, "Silencio: sí", "Mute: on") : tr(es, "Silencio: no", "Mute: off"),

@@ -44,8 +44,14 @@ public:
    if(selected<0||st.st_mtim.tv_sec>best.tv_sec||(st.st_mtim.tv_sec==best.tv_sec&&st.st_mtim.tv_nsec>best.tv_nsec)){selected=i;best=st.st_mtim;}
   }return selected;
  }
- JourneySlots::Imported create(int slot,JourneySlots::Fault fault=JourneySlots::Fault::None)const{
-  if(slot<0||slot>=3)throw std::runtime_error("Solo tres ranuras manuales; auto es independiente");JourneySlots s(root_);return s.createGame(slot,origin_,fault);
+ JourneySlots::Imported create(int slot,JourneySlots::Fault fault=JourneySlots::Fault::None,bool overwrite=false)const{
+  if(slot<0||slot>=3)throw std::runtime_error("Solo tres ranuras manuales; auto es independiente");JourneySlots s(root_);return s.createGame(slot,origin_,fault,overwrite);
+ }
+ //275 Explicit erase from the title slot picker; the autosave slot (index 3)
+ //is never erasable here. Rows refresh from the same origin recipe.
+ void remove(int slot){
+  if(slot<0||slot>=3)throw std::runtime_error("Solo se borran las tres ranuras manuales; el autoguardado es independiente");
+  JourneySlots s(root_);s.remove(slot);rows_=s.scan();
  }
 };
 } // namespace vy::expedition
