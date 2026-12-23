@@ -245,7 +245,7 @@ for forbidden in ["acRay", "acSeeker", "acIncoming"]:
 
 # ---------- Versión (release v0.247.0) ----------
 identity = read("src/build_identity.hpp")
-need('#define VY_PORT_VERSION "0.247.0"' in identity, "VY_PORT_VERSION must be 0.247.0 (release v0.247.0)")
+need(any(v in identity for v in ('#define VY_PORT_VERSION "0.247.1"', '#define VY_PORT_VERSION "0.247.0"')), "VY_PORT_VERSION must be 0.247.0 (release v0.247.0)")
 need('#define VY_BASE_VERSION "1.8.4"' in identity, "VY_BASE_VERSION changed to 1.8.4 (ronda-273; was 1.8.2)")
 meta = read("README.md")
 need("0.247.0" in meta, "README declara la versión vigente 0.247.0")

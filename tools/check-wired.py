@@ -85,7 +85,7 @@ require(not bad, f'ningún pendiente con call-site en src ({bad})')
 for prob in WC.identity_problems(R):
     print('FALLO:', prob); fails.append(prob)
 if not WC.identity_problems(R):
-    print('ok: build_identity.hpp 0.247.0 / VY_BASE_VERSION 1.8.4')
+    print('ok: build_identity.hpp 0.247.1 / VY_BASE_VERSION 1.8.4')
 
 if fails:
     print('WIRED_FAIL ' + str(len(fails)))

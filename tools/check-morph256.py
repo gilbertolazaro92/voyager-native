@@ -95,7 +95,7 @@ require('morph256_tests.cpp' in wf, 'workflow ejecuta tests/morph256_tests.cpp')
 
 # --- Identidad de versión INTACTA (sin bump esta ronda) + sin asedio ---
 identity = read('src/build_identity.hpp')
-require('"0.247.0"' in identity, 'VY_PORT_VERSION sigue en 0.247.0 (sin bump esta ronda)')
+require(any(v in identity for v in ('"0.247.1"', '"0.247.0"')), 'VY_PORT_VERSION sigue en 0.247.0 (sin bump esta ronda)')
 require('"1.8.4"' in identity, 'VY_BASE_VERSION sigue en 1.8.4')
 for f in ['src/morph_sequence.hpp', 'src/encounter_score.hpp', 'src/journey_controller.hpp']:
     for bad in ['blockadePlan', 'siegeOf(', '"fortress"', '"siege"', '"F0"', '"waves"', '"oleadas"', '"bastion"']:

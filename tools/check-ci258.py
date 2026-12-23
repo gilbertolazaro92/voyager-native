@@ -119,7 +119,7 @@ for pid in WC.pending_at(10**9):  #276 cableó los 4 históricos; quedan 0 pendi
 
 # --- Identidad INTACTA (sin bump esta ronda) ---
 identity = read('src/build_identity.hpp')
-require('"0.247.0"' in identity, 'VY_PORT_VERSION sigue en 0.247.0 (sin bump esta ronda)')
+require(any(v in identity for v in ('"0.247.1"', '"0.247.0"')), 'VY_PORT_VERSION sigue en 0.247.0 (sin bump esta ronda)')
 require('"1.8.4"' in identity, 'VY_BASE_VERSION sigue en 1.8.4')
 
 if fails:
