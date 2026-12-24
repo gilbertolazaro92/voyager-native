@@ -631,7 +631,7 @@ inline SaveRecord parsePrototype(const std::string &raw, const std::optional<vy:
       throw std::runtime_error("Scorch cannot persist aboard");
   }
   if(r.version>=22)r.meta.combat=combat::read(in,regenerate(r.meta.identity).world,r.meta.returns->first.enabled);
-  if(r.version>=23)combat::readPatrol(in,*r.meta.combat,regenerate(r.meta.identity).world,r.meta.returns->first.enabled,r.version>=26?40:8);
+  if(r.version>=23)combat::readPatrol(in,*r.meta.combat,regenerate(r.meta.identity).world,r.meta.returns->first.enabled,r.version>=26?41:8);
   if(r.version>=25)r.meta.origin=catalog::readOrigin(in,r.meta.identity,r.version>=27?26:r.version);
   if(r.version>=27){if(!r.meta.origin||!r.meta.heat||!r.meta.surfaceShipX)throw std::runtime_error("Missing native27 geology owner");io::validate(*r.meta.iolite,regenerate(r.meta.identity),*r.meta.origin,*r.meta.surfaceShipX,*r.meta.heat);}
   if(ecologyLayout==28){r.meta.meadow=meadow::read(in);meadow::validate(*r.meta.meadow,regenerate(r.meta.identity),*r.meta.origin,*r.meta.surfaceShipX,*r.meta.heat,*r.meta.iolite);
@@ -643,7 +643,7 @@ inline SaveRecord parsePrototype(const std::string &raw, const std::optional<vy:
     r.meta.probes=probes::read(in);probes::validate(*r.meta.probes,regenerate(r.meta.identity),*r.meta.origin,*r.meta.surfaceShipX,*r.meta.heat,*r.meta.iolite);
     if(!r.meta.combat)throw std::runtime_error("Probe field missing");
     if(r.meta.combat->post&&r.meta.probes->site)r.meta.combat->post->sleeping=r.meta.probes->site->sleeping;
-    probes::checkField(*r.meta.probes,regenerate(r.meta.identity),*r.meta.origin,*r.meta.surfaceShipX,*r.meta.combat);r.meta.combat->validate(regenerate(r.meta.identity).world,r.meta.returns->first.enabled,40);
+    probes::checkField(*r.meta.probes,regenerate(r.meta.identity),*r.meta.origin,*r.meta.surfaceShipX,*r.meta.combat);r.meta.combat->validate(regenerate(r.meta.identity).world,r.meta.returns->first.enabled,41);
   }
   if(r.meta.rooms){if((r.version!=32&&r.version!=33)||!r.meta.ruins||!r.meta.returns)throw std::runtime_error("Rooms need native32 owner");rooms::validate(*r.meta.rooms,*r.meta.ruins,&r.meta.returns->first,r.meta.origin?std::optional<uint32_t>{catalog::originBody(*r.meta.origin).seed}:std::nullopt);if(bool(r.meta.rooms->boxes)!=(r.version==33))throw std::runtime_error("Chest version mismatch");}
   if(r.meta.geodes)vesper::validate(*r.meta.geodes,regenerate(r.meta.identity),*r.meta.origin,*r.meta.surfaceShipX,*r.meta.heat,*r.meta.iolite);
@@ -1015,7 +1015,7 @@ inline std::string serializePrototype(const World &w, const Player &p, const int
       if (m.access && m.access->access.aboard() && m.scorch->any())
         throw std::runtime_error("Scorch cannot persist aboard");
       scorch::write(out, *m.scorch);
-      if(m.combat){m.combat->validate(w,m.returns && m.returns->first.enabled,m.origin&&m.origin->recipe==2?40:8);combat::write(out,*m.combat);combat::writePatrol(out,*m.combat);}
+      if(m.combat){m.combat->validate(w,m.returns && m.returns->first.enabled,m.origin&&m.origin->recipe==2?41:8);combat::write(out,*m.combat);combat::writePatrol(out,*m.combat);}
     }
     if(m.origin){if(!m.combat)throw std::runtime_error("Catalogue origin needs full native25 continuation");catalog::writeOrigin(out,*m.origin,m.identity);}
     if(m.meadow)meadow::write(out,*m.meadow);
@@ -1176,7 +1176,7 @@ inline void applyPrototype(SaveRecord r, World &w, Player &p, int *bag,
       throw std::runtime_error("Scorch cannot persist aboard");
   } else if (r.version >= 21)
     throw std::runtime_error("Missing scorch memory");
-  if(r.meta.combat){if((r.version!=22&&r.version!=23&&r.version!=24 && r.version != 25 && r.version != 26 && r.version != 27 && r.version != 28 && r.version != 29 && r.version != 30 && r.version != 31 && r.version != 32 && r.version != 33)||!metadata||!r.meta.returns)throw std::runtime_error("Combat needs aware loader");r.meta.combat->validate(candidate,r.meta.returns->first.enabled,r.version>=26?40:8);}
+  if(r.meta.combat){if((r.version!=22&&r.version!=23&&r.version!=24 && r.version != 25 && r.version != 26 && r.version != 27 && r.version != 28 && r.version != 29 && r.version != 30 && r.version != 31 && r.version != 32 && r.version != 33)||!metadata||!r.meta.returns)throw std::runtime_error("Combat needs aware loader");r.meta.combat->validate(candidate,r.meta.returns->first.enabled,r.version>=26?41:8);}
   else if(r.version>=22)throw std::runtime_error("Missing combat state");
   if (r.meta.garden) {
     if (r.version < 10 || !metadata || !r.meta.flora)

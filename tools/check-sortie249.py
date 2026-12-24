@@ -70,7 +70,7 @@ require(m is not None and 'Phase::Flight' in m.group(1) and 'Phase::Return' in m
 sm = c.find('if(settlementAction(c.action)){')
 require(sm != -1, 'frontera de liquidación en execute()')
 if sm != -1:
-    seg = c[sm:sm + 1600]
+    seg = c[sm:sm + 2400]  # 280: el bloque de aterrizaje crece la frontera; la propiedad no cambia
     fence = seg.find('input_.fence()')
     call = seg.find('settleLegInto')
     require(fence != -1 and call != -1 and fence < call,

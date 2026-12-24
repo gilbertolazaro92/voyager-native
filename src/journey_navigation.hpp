@@ -28,7 +28,7 @@ struct JourneyNavigation {
   auto a=L::system;const auto&nav=p.atlas;auto&s=*nav.data->system;auto&star=*nav.data->chart.star();r(0,0,480,270,NIGHT);r(a.x,a.y,a.w,a.h,PANEL);r(a.x,a.y,a.w,1,LINE);r(a.x,a.y+a.h-1,a.w,1,LINE);r(a.x+1,a.y+1,a.w-2,16,0x192f3cff);r(a.x,a.y,3,17,MINT);
   label(t,nav.location(),8,7,nav.confirming?464:388,MUTED);label(t,nav.confirming?"RI-01 / CONFIRMAR SALTO":"RI-01 / FICHA DE RUMBO",a.x+9,a.y+6,274,MINT);label(t,star.id,a.x+a.w-35,a.y+6,30,GOLD);
   label(t,star.name,a.x+10,a.y+23,186);label(t,"NAV "+nav.code(),a.x+200,a.y+23,172,MUTED);r(a.x+9,a.y+42,a.w-18,1,LINE);
-  if(nav.body>=0&&nav.body<int(s.bodies.size())){auto&b=s.bodies[size_t(nav.body)];label(t,b.id+" / "+b.name+" / "+b.kind,a.x+10,a.y+49,a.w-20);label(t,"R"+std::to_string(b.danger)+(b.id==s.start?" / INICIO":"")+(JourneyDestinationScope::fortress(b)?" / FORTALEZA APLAZADA":" / Solo inspeccion"),a.x+10,a.y+61,a.w-20,JourneyDestinationScope::fortress(b)?GOLD:MUTED);
+  if(nav.body>=0&&nav.body<int(s.bodies.size())){auto&b=s.bodies[size_t(nav.body)];label(t,b.id+" / "+b.name+" / "+b.kind,a.x+10,a.y+49,a.w-20);label(t,"R"+std::to_string(b.danger)+(b.id==s.start?" / INICIO":"")+(JourneyDestinationScope::fortress(b)?" / FORTALEZA":" / Solo inspeccion"),a.x+10,a.y+61,a.w-20,JourneyDestinationScope::fortress(b)?GOLD:MUTED);
    label(t,b.id+" "+b.type+" / "+b.zone+" / "+std::to_string(b.temperature)+" C / ancho "+std::to_string(b.width),8,239,412,MINT);label(t,std::to_string(nav.body+1)+" / "+std::to_string(s.bodies.size())+" - "+(JourneyDestinationScope::hasAtmosphere(b)?"Con atmosfera":"Sin atmosfera")+" / clasificacion",8,251,412,MUTED);
   }
   auto q=nav.quote();auto number=[](std::optional<int>n){return n?std::to_string(*n):"--";};double gutter=(a.w-20)/3;
@@ -36,7 +36,7 @@ struct JourneyNavigation {
   for(int i=0;i<3;++i){double x=a.x+9+i*gutter;r(x,a.y+76,gutter-2,26,0x0b1d29ff);label(t,labs[i],x+5,a.y+79,gutter-12,MUTED);label(t,nums[i],x+5,a.y+91,gutter-12,i==1?GOLD:INK);}
   label(t,q?JourneyJumpSurvey::reason(*q):"Sin origen estelar / no se cotiza salto",a.x+10,a.y+108,a.w-20,q&&q->why.empty()?MINT:GOLD);
   label(t,q?"TX libre EVA "+std::to_string(nav.data->reserve.evaOre)+" / bodega "+std::to_string(nav.data->reserve.holdOre)+" / local sin sondear":"Solo coordenadas / no es partida",a.x+10,a.y+121,a.w-20,MUTED);
-  label(t,nav.confirming?"ARRIBO FIJO "+s.start+" / guarda llegada y debita una vez":s.yard?"S0 ordinaria presente / fortalezas aplazadas":"Sin S0 / fortalezas aplazadas",a.x+10,a.y+134,a.w-20,GOLD);
+  label(t,nav.confirming?"ARRIBO FIJO "+s.start+" / guarda llegada y debita una vez":s.yard?"S0 ordinaria presente / estacion F0 aplazada":"Sin S0 / estacion F0 aplazada",a.x+10,a.y+134,a.w-20,GOLD);
   label(t,nav.confirming?"Cancelar conserva mundo y RI-01":nav.jumpReason().empty()?"Salto de ida / sin reserva de vuelta obligada":"Salto bloqueado / "+nav.jumpReason(),a.x+10,a.y+146,a.w-20,MUTED);
   for(size_t i=0;i<p.buttons.size();++i){auto&b=p.buttons[i];Rct box;std::string name;if(b.kind==K::AtlasClose){box=L::close;name="Cerrar";}else if(b.kind==K::Game&&b.action==A::Jump){box=L::jumpConfirm;name="Confirmar salto";}else if(b.kind==K::AtlasCommand)switch(b.cargoIndex){case 8:box=L::back;name="Volver";break;case 1:box=L::bodyPrevious;name="<";break;case 2:box=L::bodyNext;name=">";break;case 13:box=L::prepare;name="Preparar";break;case 14:box=L::jumpCancel;name="Cancelar";break;}if(box.w)key(p,i,box,name,r,t);}
   if(nav.confirming)label(t,"El cuerpo inspeccionado NO cambia el arribo",8,24,464,GOLD);

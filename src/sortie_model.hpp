@@ -12,9 +12,9 @@
 //
 // Alcance de esta ronda (CPU-only):
 //   * newSortie/changePhase/TRACK verbatim; perfiles foes nave/satelite/canon
-//     (el asedio de fortaleza ships/sats/guns NO existe aquí: fortalezas, F0 y
-//     oleadas están aplazadas; todo contacto nace suelto tipo 'nave' con goal
-//     = TRACK.goal salvo orden expresa);
+//     (desde la ronda-280 el asedio de fortaleza ships/sats/guns SÍ existe
+//     aquí: armSiege fija foe/goal de la fase y guns entra como boss con
+//     monturas BOSS_MOUNTS; el contacto suelto sigue sin asedio);
 //   * flyTick completo (CPU determinista): núcleo nave, escudo vía
 //     alcaudon::shipHit/stepShipShield, misiles buscadores, bajas (down /
 //     metalKills), chispas;
@@ -30,7 +30,8 @@
 // Deliberadamente NO incluidos (rounds/000246-motor-sorteo.json):
 //   * ni wiring ni call-sites: ningún archivo del port referencia este módulo
 //     (lo verifica tools/check-sortie246.py);
-//   * ni Fortaleza/F0/oleadas: el campo siege del upstream NO existe aquí;
+//   * ni F0 jugable ni oleadas Worm: el interior de fortaleza llega después;
+//     aquí sólo el asedio orbital del trayecto (ticket.siege);
 //   * ni shareLoot / settleLeg / beginBoarding (requieren inventario
 //     transaccional + checkpoint): ronda de wiring;
 //   * ni sortieSounds: los cues sortie (acRay/acIncoming/acSeeker/acImpact/
@@ -112,7 +113,11 @@ struct Foe {
   long long id = 0;
   std::string foe = "nave";
   double x = 416, y = 0, home = 107, age = 0, shot = 0, life = 4, maxLife = 4, flash = 0;
+  bool mounted = false;              // pieza del boss (guns): sigue a la estación
+  double mountX = 0, mountY = 0;
 };
+// BOSS_MOUNTS (flight_model.js): anclajes locales del sprite de estación.
+inline constexpr double BOSS_MOUNTS[3][2] = {{40, 28}, {91, 28}, {143, 28}};
 struct Bolt {
   char k = 'l';                  // 'l' láser | 'm' buscador | 'e' enemigo
   double x = 0, y = 0, vx = 0, vy = 0, age = 0;
@@ -146,6 +151,10 @@ struct Sortie {
   std::string result = "";       // "" | won | lost (retired/boarded: el propietario)
   int formation = 0;             // 0..2; viaja en el ticket, no en el frame
   Record* stock = nullptr;       // NO posee: puntero al Récord AC-01 del propietario
+  // Asedio orbital (makeContact con ticket.siege; vacíos/sin boss en un contacto suelto).
+  std::string siegeBody, siegeKey;   // cuerpo fortaleza y fase (ships|sats|guns)
+  bool boss = false;                 // fase guns: la estación entra en pista
+  double stationX = 410, stationY = 52, stationApproach = 0;
 };
 
 inline Sortie newSortie() { return Sortie{}; }
@@ -175,6 +184,16 @@ inline void armForFlight(Sortie& f, Record* stock, int formation) {
   changePhase(f, "alert");
 }
 
+// makeContact con fase de asedio (flight_route.js): foe/goal salen del plan
+// del cuerpo; la fase guns entra como boss con la estación en X=410.
+inline void armSiege(Sortie& f, Record* stock, int formation, const std::string& body,
+                     const std::string& key, const std::string& foe, int goal) {
+  armForFlight(f, stock, formation);
+  f.siegeBody = body; f.siegeKey = key;
+  f.foe = foe; f.goal = goal;
+  if (key == "guns") { f.boss = true; f.stationX = 410; f.stationY = 52; f.stationApproach = 0; }
+}
+
 // ---------- Cuenta del asalto (goalOf) y spawn acompasado ----------
 inline int goalOf(const Sortie& f) {
   int g = f.goal == 0 ? TRACK_GOAL : f.goal;   // JS: (f.goal || TRACK.goal)
@@ -187,12 +206,21 @@ inline void spawn(Sortie& f) {
   const FoeProfile p = profile(f.foe);
   Foe e;
   e.id = i;
-  e.foe = f.foe.empty() ? "nave" : f.foe;
-  e.x = 416; e.y = double(home); e.home = double(home);
+  if (f.boss && f.foe == "canon") {
+    const double* m = BOSS_MOUNTS[i % 3];
+    e.foe = "canon";
+    e.x = f.stationX + m[0] + 4; e.y = f.stationY + m[1] - 15;
+    e.home = double(home);
+    e.mounted = true; e.mountX = m[0]; e.mountY = m[1];
+  } else {
+    e.foe = f.foe.empty() ? "nave" : f.foe;
+    // Fuera del jefe, las piezas estáticas nacen dentro de pista (drift 0): 350.
+    e.x = p.drift == 0 ? 350 : 416; e.y = double(home); e.home = double(home);
+  }
   e.life = p.life; e.maxLife = p.life;
   e.age = 0; e.shot = p.shot + double(i) * .45; e.flash = 0;
   f.foes.push_back(e);
-  f.spawn = (f.foe == "canon") ? 1.7 : 1.9;
+  f.spawn = f.boss ? .7 : (f.foe == "canon") ? 1.7 : 1.9;
 }
 
 inline void closest(const Sortie& f, double x, double y, bool& found, long long& id) {
@@ -217,11 +245,19 @@ inline std::string flyTick(Sortie& f, Record& a, double dt, const Command& cmd) 
   f.rail = std::max(0., f.rail - dt);
   f.laserCD = std::max(0., f.laserCD - dt);
   alcaudon::stepShipShield(a, dt);
+  if (f.boss) {
+    f.stationApproach = std::min(1., f.stationApproach + dt / 10.5);
+    const double p = f.stationApproach, ease = p * p * (3 - 2 * p);
+    f.stationX = 410 - 260 * ease;
+  }
   const double dx = cmd.x, dy = cmd.y;
   const double len = std::max(1., hyp1(dx, dy));   // JS: Math.max(1, Math.hypot(...)) no cambia
   f.x = clampD(f.x + dx / len * 109. * dt, 31., 158.);
   f.y = clampD(f.y + dy / len * 109. * dt, 39., 182.);
-  if ((f.spawn -= dt) <= 0 && f.issued < goalOf(f)) spawn(f);
+  if ((f.spawn -= dt) <= 0 && f.issued < goalOf(f)) {
+    if (f.boss && f.foe == "canon" && f.stationX + BOSS_MOUNTS[f.issued % 3][0] + 24 > 390) f.spawn = .15;
+    else spawn(f);
+  }
   {
     bool found = false;
     long long id = 0;
@@ -251,8 +287,13 @@ inline std::string flyTick(Sortie& f, Record& a, double dt, const Command& cmd) 
   for (auto& e : f.foes) {
     const FoeProfile p = profile(e.foe);
     e.age += dt;
-    e.x = std::max(291. + double(e.id % 2) * 42., e.x - 72. * p.drift * dt);
-    e.y = e.home + std::sin(e.age * (.85 + double(e.id) * .09) + double(e.id)) * (p.big ? 6. : 12.);
+    if (e.mounted) {
+      e.x = f.stationX + e.mountX + 4;
+      e.y = f.stationY + e.mountY - 15 + std::sin(e.age * 8) * .45;
+    } else {
+      e.x = std::max(291. + double(e.id % 2) * 42., e.x - 72. * p.drift * dt);
+      e.y = e.home + std::sin(e.age * (.85 + double(e.id) * .09) + double(e.id)) * (p.big ? 6. : 12.);
+    }
     e.flash = std::max(0., e.flash - dt);
     if ((e.shot -= dt) <= 0) {
       const double vx = f.x - e.x, vy = f.y - e.y;
@@ -363,6 +404,8 @@ struct FrameFoe {
   long long id = 0;
   std::string foe = "nave";
   double x = 0, y = 0, home = 0, age = 0, shot = 0, life = 0, maxLife = 0, flash = 0;
+  bool mounted = false;
+  double mountX = 0, mountY = 0;
 };
 struct FrameBolt {
   char k = 'l';
@@ -384,6 +427,11 @@ struct Frame {
   bool hasLock = false;
   long long lock = 0;
   std::string result;
+  // Asedio/boss (frame() de flight_route.js: sólo viajan si hay siege/boss).
+  std::string siegeBody, siegeKey, foe;
+  int goal = TRACK_GOAL;
+  bool boss = false;
+  double stationX = 410, stationY = 52, stationApproach = 0;
 };
 inline Frame snapshot(const Sortie& f) {
   Frame r;
@@ -393,12 +441,14 @@ inline Frame snapshot(const Sortie& f) {
   r.issued = f.issued; r.down = f.down; r.metalKills = f.metalKills;
   r.foes.reserve(f.foes.size());
   for (const auto& e : f.foes)
-    r.foes.push_back({e.id, e.foe, e.x, e.y, e.home, e.age, e.shot, e.life, e.maxLife, e.flash});
+    r.foes.push_back({e.id, e.foe, e.x, e.y, e.home, e.age, e.shot, e.life, e.maxLife, e.flash, e.mounted, e.mountX, e.mountY});
   r.bolts.reserve(f.bolts.size());
   for (const auto& b : f.bolts) r.bolts.push_back({b.k, b.x, b.y, b.vx, b.vy, b.age, b.hasId, b.id});
   r.sparks.reserve(f.sparks.size());
   for (const auto& p : f.sparks) r.sparks.push_back({p.x, p.y, p.t, p.metal});
   r.hasLock = f.hasLock; r.lock = f.lock; r.result = f.result;
+  r.siegeBody = f.siegeBody; r.siegeKey = f.siegeKey; r.foe = f.foe; r.goal = f.goal;
+  r.boss = f.boss; r.stationX = f.stationX; r.stationY = f.stationY; r.stationApproach = f.stationApproach;
   return r;
 }
 inline double bounded(double n, double lo, double hi, double def) {
@@ -409,7 +459,7 @@ inline double bounded(double n, double lo, double hi, double def) {
 // `f` si el frame es ilegible (upstream devolvía en silencio; aquí es un error
 // comprobable y el caller decide).
 inline bool restoreFrame(Sortie& f, const Frame& rec, Record& stock) {
-  static const char* kPhases[6] = {"alert", "morph", "fly", "hold", "result", "boarding"};
+  static const char* kPhases[7] = {"alert", "morph", "fly", "hold", "result", "boarding", "stationLanding"};
   bool known = false;
   for (const char* p : kPhases) known = known || rec.phase == p;
   if (!known) return false;
@@ -425,6 +475,23 @@ inline bool restoreFrame(Sortie& f, const Frame& rec, Record& stock) {
   n.spin = bounded(rec.spin, 0., 6.284, 0.);
   n.flash = bounded(rec.flash, 0., .32, 0.);
   n.spawn = bounded(rec.spawn, 0., 2., 0.);
+  // El asedio se lee ANTES de contar: la cuenta es la de la fase, no la suelta.
+  // El ticket (ya armado en `f`) manda; el frame sólo rellena si venía suelto.
+  auto siegeFoeOf = [](const std::string& key) {
+    return key == "sats" ? "satelite" : key == "guns" ? "canon" : "nave";
+  };
+  if (n.siegeKey.empty() && !rec.siegeBody.empty() &&
+      (rec.siegeKey == "ships" || rec.siegeKey == "sats" || rec.siegeKey == "guns")) {
+    n.siegeBody = rec.siegeBody; n.siegeKey = rec.siegeKey;
+    n.foe = rec.foe.empty() ? siegeFoeOf(n.siegeKey) : rec.foe;
+    n.goal = rec.goal;
+  }
+  if (n.siegeKey == "guns") n.boss = true;
+  if (n.boss) {
+    n.stationX = bounded(rec.stationX, 150., 410., 410.);
+    n.stationY = bounded(rec.stationY, 35., 75., 52.);
+    n.stationApproach = bounded(rec.stationApproach, 0., 1., 0.);
+  }
   const int g = goalOf(n);
   n.issued = std::clamp(rec.issued, 0, g);
   n.down = std::clamp(rec.down, 0, n.issued);
@@ -438,11 +505,19 @@ inline bool restoreFrame(Sortie& f, const Frame& rec, Record& stock) {
         !std::isfinite(e.flash) || !std::isfinite(e.maxLife))
       continue;   // numKeys
     if (e.id < 0 || e.id >= n.issued) continue;
-    if (e.life <= 0. || e.life > 4.) continue;  // verbatim upstream (sats/cañones del asedio nunca restauran)
+    if (e.life <= 0. || e.life > 6.) continue;  // 1.8.4: cañones (vida 6) sí restauran
     Foe o;
     o.id = e.id; o.foe = e.foe.empty() ? "nave" : e.foe;
     o.x = e.x; o.y = e.y; o.home = e.home; o.age = e.age; o.shot = e.shot;
     o.life = e.life; o.maxLife = e.maxLife; o.flash = e.flash;
+    if (n.boss && o.foe == "canon") {
+      const double* m = BOSS_MOUNTS[e.id % 3];
+      o.mounted = true; o.mountX = m[0]; o.mountY = m[1];
+      o.x = n.stationX + m[0] + 4; o.y = n.stationY + m[1] - 15;
+    } else {
+      if (!n.siegeKey.empty() && !n.foe.empty()) o.foe = n.foe;
+      o.mounted = e.mounted; o.mountX = e.mountX; o.mountY = e.mountY;
+    }
     n.foes.push_back(o);
   }
   n.bolts.clear();
@@ -471,7 +546,7 @@ inline bool restoreFrame(Sortie& f, const Frame& rec, Record& stock) {
   // El resultado se relee del casco AC y de las bajas, como upstream.
   n.result = stock.hull <= 0. ? "lost" : (n.down >= goalOf(n) ? "won" : "");
   if (n.phase == "result" && n.result.empty()) n.phase = "hold";
-  if (!n.result.empty() && n.phase != "alert") n.phase = "result";
+  if (!n.result.empty() && n.phase != "alert" && n.phase != "stationLanding") n.phase = "result";
   n.focus = 0;
   n.blocked = true;
   n.stock = &stock;

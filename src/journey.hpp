@@ -3,6 +3,7 @@
 #include "surface_new_game.hpp"
 #include "jump_quote.hpp"
 #include "flight_fields.hpp"
+#include "blockade.hpp"
 #include "journey_recovery_index.hpp"
 #include "workshop.hpp"
 
@@ -31,6 +32,21 @@ class Journey {
  std::unique_ptr<BodyLeg>bodyLeg_;
  //248 Libro de cuentas del sorteo (flightLog): serial y chatarra pendiente.
  vy::ledger::FlightLog flightLog_;
+ //280 Progreso del asedio orbital por cuerpo fortaleza (progreso[id].cleared
+ //upstream): fases ganadas en orden canónico. Persiste en la raíz del sobre
+ //como siegeProgress (opcional, igual que flightLog); vacío = sin asedio ganado.
+ std::map<std::string,std::vector<std::string>> siegeProgress_;
+ //282 Guarda fortLandDenied acotada a vuelos *llegados* por tránsito: en JS el
+ //mundo inicial nunca es fortaleza (fortress.js excluye `inicio` de assignFortress)
+ //y una fortaleza limpia persiste limpia, así que scene_game.js:957 jamás bloquea
+ //un vuelo que *empezó* en la superficie; el port sí admite orígenes fortaleza
+ //(recipe 2 y saves legados tipo native29), donde bloquear el reaterrizaje tras
+ //despegar o al volver del astillero vararía la expedición en órbita.
+ //El flag marca «este vuelo ya estuvo sentado en la superficie de este cuerpo»
+ //(spawn, aterrizaje o restore sentado; beginReturn lo enciende para la vuelta
+ //a origen) y acceptArrival lo apaga al llegar por tránsito —también en la rama
+ //pagada, donde la llegada vive en return_, no en flight_.
+ bool flightSurfaceBound_=false;
  //248 Resolución del bastimento del trayecto pagado (acuerda expedición+dueño).
  surface::State*legExpedition();
  //153 Other stars contain ONLY inert environments, never resource owners.
@@ -63,7 +79,7 @@ public:
  enum class Phase {Flight,Transit,Arrival,Station,Return};
  Journey(const Journey&)=delete;Journey&operator=(const Journey&)=delete;
  static std::unique_ptr<Journey>open(const std::string&native){
-  auto out=std::unique_ptr<Journey>(new Journey);out->flight_=SurfaceFlight::open(native);return out;
+  auto out=std::unique_ptr<Journey>(new Journey);out->flight_=SurfaceFlight::open(native);out->flightSurfaceBound_=true;return out;
  }
  //116 Explicit NEW import policy. Legacy open()/archive resume never silently
  // activates an old journey. Prepare the full113 owner before any disk write.
@@ -102,6 +118,36 @@ public:
  const fields::Ticket*legTicket()const{return bodyLeg_?bodyLeg_->ticket?&*bodyLeg_->ticket:nullptr:nullptr;}
  const vy::sortie::Sortie*legAir()const{return bodyLeg_?bodyLeg_->air.get():nullptr;}
  const vy::ledger::Boarding*legBoard()const{return bodyLeg_&&bodyLeg_->board?&*bodyLeg_->board:nullptr;}
+ //280 Lectura del asedio: registro J {body:{cleared:[...]}} para el puerto puro
+ //vy::blockade, lista por cuerpo y sello de órbita (canLand).
+ catalog::J siegeRecord()const{
+  auto rec=catalog::object();
+  for(const auto&kv:siegeProgress_){
+   auto inner=catalog::object(),arr=catalog::array();
+   for(const auto&k:kv.second)arr.values.push_back(catalog::json(k));
+   catalog::put(inner,"cleared",std::move(arr));
+   catalog::put(rec,kv.first.c_str(),std::move(inner));
+  }
+  return rec;
+ }
+ std::vector<std::string> siegeCleared(const std::string&bodyId)const{
+  auto it=siegeProgress_.find(bodyId);return it==siegeProgress_.end()?std::vector<std::string>{}:it->second;
+ }
+ const std::map<std::string,std::vector<std::string>>&siegeProgress()const{return siegeProgress_;}
+ // J mínimo del cuerpo para blockadePlan (id/danger/widthTiles/seed/fortress).
+ static catalog::J siegeBodyJ(const catalog::Celestial&b){
+  auto j=catalog::object();
+  catalog::put(j,"id",catalog::json(b.id));
+  catalog::put(j,"danger",catalog::json(double(b.danger)));
+  catalog::put(j,"widthTiles",catalog::json(double(b.width)));
+  catalog::put(j,"seed",catalog::json(double(b.seed)));
+  if(b.fortress.value_or(false))catalog::put(j,"fortress",catalog::json(true));
+  return j;
+ }
+ bool siegeSealed(const catalog::Celestial&b,uint32_t systemSeed)const{
+  auto plan=vy::blockade::blockadePlan(siegeBodyJ(b),systemSeed);
+  return plan&&!vy::blockade::canLand(siegeRecord(),plan);
+ }
  //248 Liquidación del trayecto pagado (flight_route.js settleLeg/beginBoarding)
  // y armado del contacto (makeContact). settleLeg/beginBoarding reciben el
  // checkpoint INYECTADO (mismo contrato que vy::ledger): quien llama decide la
@@ -112,6 +158,12 @@ public:
  vy::ledger::LedgerVerdict beginBoarding(const std::function<bool()>&checkpoint,vy::ledger::Boarding&receipt);
  void syncPaidLegBack();
  void makeContact();
+ //280 Botón «Aterrizar en estación» (scene_game.js): sólo en result/won de la
+ //fase guns con ticket de asedio vivo sobre el destino fortaleza; fija
+ //ticket.landFortress y pasa el frame a stationLanding (que settleLeg
+ //conserva sólo si el won llega con la bandera viva). Devuelve false si no
+ //aplica (el llamador liquida entonces el won normal).
+ bool requestFortressLanding();
  //250 El trayecto pagado y el asalto se conducen DESDE EL CONTROLLER: el
  // contacto se arma solo en el .55 del trayecto (señal flight_route.js); la
  // alarma/transformación avanzan por reloj nativo; el fuego consume la
@@ -210,9 +262,26 @@ public:
  bool surfaceContext(){if(bodyLeg_)return false;return return_?return_->surfaceContext():flight_&&flight_->surfaceActive()&&flight_->context();}
  surface::TickResult stepSurface(const surface::TickInput&i){if(bodyLeg_)throw std::runtime_error("Ground suspended during natural travel");if(return_)return return_->stepSurface(i);flying();return flight_->stepSurface(i);}
  bool toggleSurfaceTool(){if(bodyLeg_)return false;return return_?return_->toggleSurfaceTool():flight_&&flight_->toggleSurfaceTool();}
- bool primary(){if(bodyLeg_)return false;if(return_)return return_->primary();flying();return flight_->primary();}
- void stepFlight(double dt,double x=0,double y=0){if(bodyLeg_)throw std::runtime_error("Flight suspended during natural travel");if(return_){return_->step(dt,x,y);return;}flying();flight_->step(dt,x,y);}
- void resetFlight(){flying();flight_->reset();}
+ bool primary(){
+  if(bodyLeg_)return false;
+  //280 Guarda de aterrizaje (scene_game fortLandDenied): en vuelo hacia una
+  //fortaleza con la órbita sellada, la orden de aterrizar no empieza ni cuesta
+  //nada; despegar/maniobrar siguen libres. Sólo bloquea la fase flight (en
+  //tierra la fase es landed y la guarda no aplica).
+  {
+   const auto*shipPtr=return_?&return_->trajectory().ship():flight_?&flight_->ship():nullptr;
+   auto origin=return_?return_->trajectory().retainedMeta().origin:flight_?flight_->retainedMeta().origin:std::nullopt;
+   //282 Sólo muerde en el vuelo llegado por tránsito que aún no aterrizó aquí
+   //(!flightSurfaceBound_, valga para flight_ o para return_): ver el flag.
+   if(shipPtr&&shipPtr->phase=="flight"&&origin&&!flightSurfaceBound_){
+    auto system=catalog::originSystem(origin->systemSeed,origin->stellar);
+    if(const auto*body=system.find(origin->body))
+     if(body->fortress.value_or(false)&&siegeSealed(*body,origin->systemSeed))return false;
+   }
+  }
+  if(return_)return return_->primary();flying();return flight_->primary();}
+ void stepFlight(double dt,double x=0,double y=0){if(bodyLeg_)throw std::runtime_error("Flight suspended during natural travel");if(return_){return_->step(dt,x,y);if(return_->trajectory().ship().seated())flightSurfaceBound_=true;return;}flying();flight_->step(dt,x,y);if(flight_->ship().seated())flightSurfaceBound_=true;}
+ void resetFlight(){flying();flight_->reset();flightSurfaceBound_=true;}
  void beginTransit(const std::string&destination){
   if(bodyLeg_)throw std::runtime_error("Natural leg already active");
   if(return_){auto p=orbit();auto sys=p?catalog::originSystem(p->systemSeed,p->stellar):catalog::System{};
@@ -273,10 +342,10 @@ inline std::string Journey::bodyTravelReason(const std::string&destination)const
  bool rescue=return_?return_->surface_->rescue.phase:flight_->ground_->rescue.phase;
  if(!f.aboard()||f.hatch>.001||f.ramp>.001||f.pilot<.999||rescue)return "sealed-cabin";
  auto system=catalog::originSystem(live->systemSeed,live->stellar);auto body=system.find(destination);auto origin=system.find(live->body);
- if(!origin||origin->danger||origin->fortress.value_or(false))return "hostile-origin-not-integrated";
- if(!body||body->id==live->body)return "different-natural-body";
- // Orbital combat/blockades are not implemented by this peaceful leg.
- if(body->danger||body->fortress.value_or(false))return "hostile-orbit-not-integrated";
+ if(!origin||!body||body->id==live->body)return "different-natural-body";
+ //280 eligibleLeg (flight_route.js) no filtra peligro ni fortaleza: cualquier
+ //cuerpo natural distinto en el mismo sistema es destino; si es fortaleza con
+ //defensas pendientes, el ticket fuerza el asedio (issueTicket).
  if(!parked_.count(destination)&&(parked_.size()>=MAX_PARKED||(crossed_&&galacticWorlds()>=MAX_GALACTIC_WORLDS)))return "visited-world-limit";
  return "";
 }
@@ -351,7 +420,9 @@ inline void Journey::issueTicket(const std::string&destination){
  double signal=vy::sortie::legNoise(origin->systemSeed,serial,origin->body,destination);
  fields::Ticket ticket;ticket.v=1;ticket.star=origin->stellar?fields::starId(origin->stellar->star):std::string("G00");
  ticket.from=origin->body;ticket.to=destination;ticket.serial=serial;
- ticket.contact=signal<0.25;ticket.formation=int(std::floor(signal*4096.0))%3;ticket.settled.clear();
+ auto siege=vy::blockade::siegeTicket(siegeRecord(),siegeBodyJ(*to),origin->systemSeed);
+ ticket.contact=signal<0.25||siege.has_value();ticket.formation=int(std::floor(signal*4096.0))%3;ticket.settled.clear();
+ if(siege){ticket.siegeBody=siege->body;ticket.siegeKey=siege->key;}
  bodyLeg_->ticket=std::move(ticket);flightLog_.serial=serial;
 }
 //248 Liquidación del trayecto (flight_route.js settleLeg/beginBoarding verbatim,
@@ -400,12 +471,29 @@ inline surface::State*Journey::legExpedition(){
 }
 inline vy::ledger::LedgerVerdict Journey::settleLeg(const std::string&outcome,bool reduceMotion,const std::function<bool()>&checkpoint){
  if(!bodyLeg_||!bodyLeg_->ticket||!bodyLeg_->air)return vy::ledger::LedgerVerdict::Refused;
+ //280 settleLeg upstream: una fase fortaleza sólo se liquida contra el mismo
+ //objetivo grabado en el ticket (body+key); si divergen, no hay liquidación.
+ if(!bodyLeg_->air->siegeKey.empty()&&(bodyLeg_->air->siegeBody!=bodyLeg_->ticket->siegeBody||bodyLeg_->air->siegeKey!=bodyLeg_->ticket->siegeKey))return vy::ledger::LedgerVerdict::Refused;
  auto*expedition=legExpedition();if(!expedition)return vy::ledger::LedgerVerdict::Refused;
  vy::ledger::LegBook book;
  book.contact=bodyLeg_->ticket->contact;book.settled=bodyLeg_->ticket->settled;book.t=bodyLeg_->elapsed;book.log=flightLog_;
  const vy::ledger::Boarding*board=bodyLeg_->board?&*bodyLeg_->board:nullptr;
- auto verdict=vy::ledger::settleLeg(*bodyLeg_->air,book,expedition->inventory,expedition->cargoHold,outcome,board,reduceMotion,checkpoint);
- if(verdict!=vy::ledger::LedgerVerdict::Applied)return verdict; // libro revirtió; propietario intacto
+ //280 La fase ganada y landFortress se fijan DENTRO del checkpoint (como
+ //upstream: el guardado incluye progreso+ticket); si no publica, se revierten.
+ const std::string siegeBody=bodyLeg_->air->siegeBody,siegeKey=bodyLeg_->air->siegeKey;
+ const auto progressBefore=siegeProgress_;const bool landBefore=bodyLeg_->ticket->landFortress;
+ const std::function<bool()>wrapped=[&](){
+  if(outcome=="won"&&!siegeKey.empty()){
+   auto cleared=siegeCleared(siegeBody);cleared.push_back(siegeKey);
+   siegeProgress_[siegeBody]=vy::blockade::canonicalCleared(cleared);
+  }
+  bodyLeg_->ticket->landFortress=(outcome=="won"&&siegeKey=="guns"&&landBefore&&!bodyLeg_->ticket->siegeBody.empty()&&bodyLeg_->ticket->siegeBody==siegeBody);
+  return checkpoint&&checkpoint();
+ };
+ vy::ledger::LedgerVerdict verdict;
+ try{verdict=vy::ledger::settleLeg(*bodyLeg_->air,book,expedition->inventory,expedition->cargoHold,outcome,board,reduceMotion,wrapped);}
+ catch(...){siegeProgress_=progressBefore;bodyLeg_->ticket->landFortress=landBefore;throw;}
+ if(verdict!=vy::ledger::LedgerVerdict::Applied){siegeProgress_=progressBefore;bodyLeg_->ticket->landFortress=landBefore;return verdict;} // libro revirtió; propietario intacto
  syncPaidLegBack(); // botín/desgaste del gemelo quedan en el bastimento persistido
  flightLog_=std::move(book.log);bodyLeg_->elapsed=book.t;bodyLeg_->ticket->settled=std::move(book.settled);
  bodyLeg_->air.reset();bodyLeg_->board.reset(); // s.air=null tras liquidar (el recibo ya no hace falta)
@@ -430,8 +518,49 @@ inline void Journey::makeContact(){
  if(!bodyLeg_||!bodyLeg_->ticket||!bodyLeg_->ticket->contact||!bodyLeg_->ticket->settled.empty()||bodyLeg_->air)return;
  if(!bodyLeg_->paid)return; // sin bastimento AC no hay asalto
  auto f=vy::sortie::newSortie();
- vy::sortie::armForFlight(f,&bodyLeg_->paid->alcaudonMut(),bodyLeg_->ticket->formation);
+ //280 makeContact (flight_route.js): la fase del ticket es la autoridad; el
+ //plan del cuerpo pone foe/goal y guns entra como boss. Sin ticket.siege se
+ //re-infiere la fase pendiente del destino (compat. saves antiguos).
+ auto&ticket=*bodyLeg_->ticket;
+ bool armed=false;
+ auto originNow=[&]()->std::optional<catalog::Origin>{
+  if(return_)return return_->trajectory().retainedMeta().origin;
+  if(flight_)return flight_->retainedMeta().origin;
+  return std::nullopt;
+ };
+ if(!ticket.siegeKey.empty()){
+  if(auto origin=originNow()){
+   auto system=catalog::originSystem(origin->systemSeed,origin->stellar);
+   if(const auto*to=system.find(ticket.siegeBody)){
+    auto plan=vy::blockade::blockadePlan(siegeBodyJ(*to),origin->systemSeed);
+    if(auto info=vy::blockade::phaseInfo(plan,ticket.siegeKey)){
+     vy::sortie::armSiege(f,&bodyLeg_->paid->alcaudonMut(),ticket.formation,plan->body,ticket.siegeKey,info->foe,info->count);
+     armed=true;
+    }
+   }
+  }
+ }
+ if(!armed&&!ticket.siegeKey.empty()){ // ticket malformado para este cuerpo: reconciliar a la fase pendiente
+  if(auto origin=originNow()){
+   auto system=catalog::originSystem(origin->systemSeed,origin->stellar);
+   if(const auto*to=system.find(ticket.to))
+    if(auto st=vy::blockade::siegeTicket(siegeRecord(),siegeBodyJ(*to),origin->systemSeed)){
+     ticket.siegeBody=st->body;ticket.siegeKey=st->key;
+     vy::sortie::armSiege(f,&bodyLeg_->paid->alcaudonMut(),ticket.formation,st->body,st->key,st->foe,st->count);
+     armed=true;
+    }
+  }
+ }
+ if(!armed)vy::sortie::armForFlight(f,&bodyLeg_->paid->alcaudonMut(),ticket.formation);
  bodyLeg_->air=std::make_unique<vy::sortie::Sortie>(std::move(f));
+}
+inline bool Journey::requestFortressLanding(){
+ if(!bodyLeg_||!bodyLeg_->ticket||!bodyLeg_->air)return false;
+ auto&t=*bodyLeg_->ticket;auto*f=bodyLeg_->air.get();
+ if(t.landFortress||!t.contact||!t.settled.empty())return false;
+ if(f->phase!="result"||f->result!="won")return false;
+ if(t.siegeKey!="guns"||t.siegeBody!=bodyLeg_->destination)return false;
+ t.landFortress=true;vy::sortie::changePhase(*f,"stationLanding");return true;
 }
 //250 Máquina del asalto durante el trayecto pagado. Sin combate si el ticket
 //es pacífico; el .55 lo arma (la escena dispara el contacto, como upstream);
@@ -453,6 +582,11 @@ inline bool Journey::sortieTick(double dt,const vy::sortie::Command&cmd){
  if(f->phase=="alert"){f->age+=dt;if(f->age>=vy::sortie::ALERT_SECONDS)vy::sortie::changePhase(*f,"morph");return true;}
  if(f->phase=="morph"){f->age+=dt;if(f->age>=vy::sortie::MORPH_SECONDS)vy::sortie::changePhase(*f,"fly");return true;}
  if(f->phase=="boarding"){f->age+=dt;return true;} // la ventana de abordaje madura a reloj propio
+ if(f->phase=="stationLanding"){ //280: 3.6 s (flight_scene.js) y a result; la liquidación won la hace settleLeg
+  f->clock+=dt;f->age+=dt;
+  if(f->age>=3.6){std::string r=f->result;vy::sortie::changePhase(*f,"result");f->result=r.empty()?"won":r;}
+  return true;
+ }
  if(f->phase!="fly")return true;                  // hold/result: nada que avanzar aquí
  vy::sortie::flyTick(*f,bodyLeg_->paid->alcaudonMut(),dt,cmd);
  return true;

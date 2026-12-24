@@ -48,7 +48,7 @@ struct ClassicCatalogUI {
     if(i==v.selected){int m=r+4;map(jr(x-m),jr(y-m),1,m*2,cyan);map(jr(x+m-1),jr(y-m),1,m*2,cyan);map(jr(x-m),jr(y-m),m*2,1,cyan);map(jr(x-m),jr(y+m-1),m*2,1,cyan);}
    }
   }else if(v.station&&!v.station->nodes.empty()){
-   auto&n=v.station->nodes.at(v.room);put(es?"PLANO / NO ES UNA VISITA":"PLAN / NOT AN INTERIOR VISIT",8,56,288,gold);put(n.id+" / "+n.type,8,70,288,cyan);put((v.station->fortress?(es?"FORTALEZA APLAZADA":"FORTRESS DEFERRED"):(es?"S0 ORDINARIA / SOLO CONSULTA":"ORDINARY S0 / REFERENCE ONLY")),8,84,288,dim);
+   auto&n=v.station->nodes.at(v.room);put(es?"PLANO / NO ES UNA VISITA":"PLAN / NOT AN INTERIOR VISIT",8,56,288,gold);put(n.id+" / "+n.type,8,70,288,cyan);put((v.station->fortress?(es?"ESTACION FORTALEZA F0 APLAZADA":"FORTRESS STATION F0 DEFERRED"):(es?"S0 ORDINARIA / SOLO CONSULTA":"ORDINARY S0 / REFERENCE ONLY")),8,84,288,dim);
    double k=280./std::max(1,n.width);map(12,104,280,64,"#172c40");for(int x=12;x<292;x+=14)map(x,105,1,62,"#1e374a");map(12,167,280,2,"#7b9eab");
    for(const auto&a:n.anchors){double x=12+a.x*k,w=std::max(3.,a.w*k);map(x-w/2,167-a.h*.7,w,a.h*.7,a.kind=="npc-01"?"#e7bc7e":"#7198aa");}
    size_t row=0;for(const auto&d:n.doors){double x=12+d.x*k;map(x-4,141,9,28,"#17283b");map(x-2,143,4,25,cyan);if(row<3)put(d.to,12+int(row)*94,177,90,cyan);++row;}
@@ -60,7 +60,7 @@ struct ClassicCatalogUI {
   }
   clipped(8,199,296,20,"#08131c");auto*b=v.body();
   std::string a=b?(b->id+" / "+b->type+" / "+std::to_string(b->temperature)+" C / "+std::to_string(b->width)+" T"):(es?"ASTILLERO ORDINARIO / SOLO PLANO":"ORDINARY SHIPYARD / PLAN ONLY");
-  std::string detail=b?((es?"RIESGO ":"RISK ")+std::to_string(b->danger)+(b->fortress.value_or(false)?(es?" / FORTALEZA APLAZADA":" / FORTRESS DEFERRED"):"")):es?"SIN ABORDAJE DESDE ESTA CARTA":"NO BOARDING FROM THIS CHART";
+  std::string detail=b?((es?"RIESGO ":"RISK ")+std::to_string(b->danger)+(b->fortress.value_or(false)?(es?" / FORTALEZA":" / FORTRESS"):"")):es?"SIN ABORDAJE DESDE ESTA CARTA":"NO BOARDING FROM THIS CHART";
   if(!v.plan&&b&&watch::eligible(*b)){auto r=v.meadowReading();detail=es?(r==watch::Reading::Yes?"VIGILIA: CONFIRMADA":r==watch::Reading::Possible?"VIGILIA: POSIBLE":"VIGILIA: AUSENCIA GUARDADA"):(r==watch::Reading::Yes?"WATCH: CONFIRMED":r==watch::Reading::Possible?"WATCH: POSSIBLE":"WATCH: SAVED ABSENCE");}
   if(!v.plan&&b&&b->kind=="planeta"&&(b->type=="scorched"||b->type=="frozen")){const char*esr[]={"NO SONDEADA","AUSENCIA GUARDADA","DORMIDA","ACTIVA","INACTIVA"};const char*enr[]={"NOT SURVEYED","SAVED ABSENCE","SLEEPING","ACTIVE","INACTIVE"};detail=(es?"SONDA: ":"PROBE: ")+std::string((es?esr:enr)[int(v.probeReading())]);}
   put(a,8,201,290,ink);put(detail,8,211,290,gold);

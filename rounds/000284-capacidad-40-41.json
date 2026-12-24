@@ -1,0 +1,29 @@
+{
+  "id": 284,
+  "round": "ronda-284",
+  "title": "Allow-list de capacidad {8,40,41}: la subida a 41 de la 283 rompía a quien aún valida con el límite histórico 40 (materialize100/probe_surface/catalog_selection/surface_state102); la sonda negativa de catalog_selection pasa de 41 a 42",
+  "date": "2026-12-23",
+  "branch": "arena/dac7d912-voyager-native",
+  "order": "CI del PR #37, tercera corrida run 51532717253 (orden de merge del usuario condicionada a CI verde): fast-contracts verde; full-validation rojo solo en el sweep, CPU_SWEEP_FAIL n=4 leído del log del job — materialize100_tests, probe_surface_tests y catalog_selection_tests («Unsupported patrol capacity») y surface_state102_tests («102 complete immediate materialization regression») —; meadow_surface_tests y fort280_tests ya PASS en el sweep.",
+  "defect": "La ronda-283 cambió la allow-list de capacidades de combat.hpp de {8,40} a {8,41}, pero varios consumidores (tests y el header de referencia materialize100) siguen validando/leyendo patrullas con el límite histórico 40 (`validate(…,40)`, `readPatrol(…,40)`, `recipe==2?40:8`): al no admitirse ya el 40, validate/readPatrol lanzan «Unsupported patrol capacity» antes de mirar el roster. Además, catalog_selection_tests fijaba la sonda negativa «el límite 41 es inválido» (`bad{validate(…,41)}`), falsa desde la 283.",
+  "fix": "Allow-list {8,40,41} en validate y readPatrol de combat.hpp (el límite es la clase de capacidad que declara el llamador: 40 histórico para fixtures/tests que no llegan a 41, 41 para el catálogo vigente desde la 283; los topes de loot derivan del límite y no cambian de forma). catalog_selection_tests evoluciona solo su sonda negativa: el límite inválido pasa de 41 a 42 (comentario /*284*/); sus sondas PATROL23 con n=41 sobre límite 40 siguen siendo negativas igual. Convivencia: check-ci283 ahora fija la allow-list triple.",
+  "scope_out": [
+    "ningún sitio de producción cambia de límite (siguen pasando 41 donde la 283 los puso): aceptar 40 en validate/readPatrol solo deja de rechazar a los llamadores históricos; un roster de 41 validado con límite 40 sigue rechazado por tamaño (robots.size() > rosterLimit), como debe ser",
+    "sin cambios de formato de guardado ni de las suites materialize100/probe_surface/surface_state102 (no se tocan: pasan con la allow-list restaurada)"
+  ],
+  "changed": "src/combat.hpp (allow-list {8,40,41} en validate y readPatrol), tests/catalog_selection_tests.cpp (sonda negativa 41→42 /*284*/), tools/check-ci283.py (convivencia: allow-list triple), rounds/000284-capacidad-40-41.json (este manifiesto), tools/check-ci284.py (nuevo), tools/check-all.py (ci284; 46 entradas), tools/check-manifests.py (rango 238–284), README.md (Estado actual ronda-284), reference/active-version.json (current_priority a la 284), .github/workflows/sdl-tests.yml (paso «Run CI284 static contracts» tras el CI283, redacción segura para el slice ci258)",
+  "not_tested": "SDL/GL solo vía CI. La cuarta corrida del PR #37 (con esta ronda) queda PENDIENTE_EVIDENCIA al commitear; el merge exige verde observado. En la tercera corrida, todo lo anterior al sweep (fast-contracts + suites CPU dedicadas) ya estaba en verde y tras el sweep solo quedan los pasos SDL/GL por ejercitar en este PR.",
+  "risks": "Aceptar dos límites de catálogo (40 y 41) es deliberado: el límite lo declara el llamador según la generación del campo que valida; el riesgo inverso (validar un roster de 41 con límite 40) sigue cortado por el chequeo de tamaño. La sonda negativa a 42 mantiene fijado que límites fuera de {8,40,41} se rechazan.",
+  "tests": "LOCAL OBSERVADO 2026-12-23 (-O2, stub zlib, vía tools/run-cpu-sweep.py SWEEP_ONLY): PASS materialize100_tests (MATERIALIZE100_CPU_PASS checks=33396), PASS probe_surface_tests (PROBES64_CPU_PASS seeds=128 bodies=370 forts=134 maxRoster=40), PASS catalog_selection_tests (SELECTION61_CPU_PASS checks=26032), PASS surface_state102_tests (SURFACE_STATE102_CPU_PASS checks=33549) — CPU_SWEEP_PASS n=4. Estáticos: CI284_STATIC_PASS, CI283_STATIC_PASS (con convivencia triple), check-all --static PASS sin fallos (46 entradas), MANIFESTS_PASS (238–284), SELFTEST_PASS. Evidencia CI heredada: run 51532717253 con meadow_surface_tests y fort280_tests ya PASS en el sweep.",
+  "next": "Merge del PR #37 a main solo con la CI en verde observado (cuarta corrida). Después: sub-bloque 3 del paquete fortaleza (interior F0 jugable tras stationLanding, oleadas, «Nueva F0» del Banco), refrescando la foto «Por partes» en ese cierre. Tag/release solo con orden expresa. Pending heredado = 0.",
+  "checker": "tools/check-ci284.py (CI284_STATIC_PASS). Convivencia: check-ci258/259/267/268/272–283 + check-manifests (rango 238–284).",
+  "results": {
+    "sweep4_local": "PASS materialize100_tests / probe_surface_tests / catalog_selection_tests / surface_state102_tests (CPU_SWEEP_PASS n=4, -O2 vía run-cpu-sweep.py SWEEP_ONLY)",
+    "ci284_static": "CI284_STATIC_PASS",
+    "check_all_static": "PASS sin fallos obligatorios (check-all --static, local 2026-12-23); registro de 46 entradas",
+    "self_test": "SELFTEST_PASS",
+    "manifests": "MANIFESTS_PASS (rango 238–284)",
+    "pr_ci_run3": "FAILURE run 51532717253: sweep n=4 (materialize100/probe_surface/catalog_selection «Unsupported patrol capacity» + surface_state102) por la allow-list {8,41} de la 283; meadow y fort280 ya PASS — corregido por esta ronda",
+    "pr_ci_rerun": "PENDIENTE_EVIDENCIA al commitear la ronda-284"
+  }
+}

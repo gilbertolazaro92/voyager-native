@@ -70,7 +70,9 @@ for p in src_files:
     require('sortieSounds' not in text, f'{Path(p).name} no menciona sortieSounds')
 
 # --- Sin fortalezas/F0/oleadas: ni en el módulo ni en sus llamadas ---
-for bad in ['blockadePlan', 'siegeOf(', '"ships"', '"sats"', '"guns"', '"fortress"', '"F0"']:
+# 280: "ships"/"sats"/"guns" ya son legítimos en el módulo (armSiege/goalOf cablean las fases);
+# el resto de la veda sigue (sin blockadePlan ni F0 en el módulo puro).
+for bad in ['blockadePlan', 'siegeOf(', '"fortress"', '"F0"']:
     require(bad not in src, f'módulo sin rastro de fortaleza: {bad}')
 
 # --- Versión (bump v0.247.0) ---

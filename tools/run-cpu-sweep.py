@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""257→268/272: barrido CPU. Compila y ejecuta las 76 suites CPU (antes 56→68, +banco272 en 272, +mix273 en 273, +space274 en 274, +ui275 en 275, +flora276/cues276/relief276 en 276) que la
+"""257→268/272: barrido CPU. Compila y ejecuta las 78 suites CPU (antes 56→68, +banco272 en 272, +mix273 en 273, +space274 en 274, +ui275 en 275,  +flora276/cues276/relief276 en 276, +fort278 en 278, +fort280 en 280) que la
 ronda-259 verificó EN VERDE localmente (build -O2 + exit 0, repo root) y que el
 árbol contiene desde rondas anteriores pero CI nunca ejecutaba.
 
@@ -26,7 +26,9 @@ Uso: `python3 tools/run-cpu-sweep.py list`   imprime las 71
      `python3 tools/run-cpu-sweep.py --ci`   compila+ejecuta; exit 1 si alguna falla
 ZLIB_INCLUDE fija el -I de zlib (por defecto /tmp/zlib-fresh si existe; en CI,
 el zlib del sistema — zlib1g-dev — y zinc queda vacío). SWEEP_JOBS controla el
-paralelismo del paso CI (por defecto 1; el workflow usa SWEEP_JOBS=4).
+paralelismo del paso CI (por defecto 1; el workflow usa SWEEP_JOBS=4). Timeout por suite:
+SUITE_TIMEOUTS (283: fort280_tests 1200 s, generación pesada; el workflow además la corre
+en su paso dedicado sin ese tope).
 """
 import os, subprocess, sys, glob
 from pathlib import Path
@@ -73,6 +75,10 @@ SUITES = [
     'cues276_tests',
     # ronda-276: relieve de cueva en expedición (Field/atlas compartidos con el clásico; flag en meta)
     'relief276_tests',
+    # ronda-278: capas puras de fortaleza 1.8.4 (interior + bloqueo orbital + cuotas) vs oráculo JS real (1820 casos)
+    'fort278_tests',
+    # ronda-280: visitabilidad planetaria + asedio orbital en flujo (pierna pagada real a fortaleza, aterrizaje en estación, persistencia siegeProgress, roster danger-0)
+    'fort280_tests',
 ]
 
 if sys.argv[1:] == ['list']:
@@ -101,6 +107,8 @@ libs = (['-L', zinc] if zinc else [])
 import concurrent.futures, shutil
 JOBS = max(1, int(os.environ.get('SWEEP_JOBS', '1')))
 SUITE_TIMEOUT = max(10, int(os.environ.get('SWEEP_TIMEOUT', '60')))
+#283 Suites cuya ejecución excede el tope general del paso CI (180 s): timeout propio.
+SUITE_TIMEOUTS = {'fort280_tests': 1200}
 
 def one(n):
     binary = f'/tmp/cpu-sweep-{n}'
@@ -112,10 +120,11 @@ def one(n):
                            cwd=R, capture_output=True, text=True)
     if build.returncode != 0:
         return (f'FAIL {n} :: BUILD\n{build.stderr[-800:]}', n)
+    limit = SUITE_TIMEOUTS.get(n, SUITE_TIMEOUT)
     try:
-        out = subprocess.run([binary], cwd=R, capture_output=True, text=True, timeout=SUITE_TIMEOUT)
+        out = subprocess.run([binary], cwd=R, capture_output=True, text=True, timeout=limit)
     except subprocess.TimeoutExpired:
-        return (f'FAIL {n} :: TIMEOUT {SUITE_TIMEOUT}s', n)
+        return (f'FAIL {n} :: TIMEOUT {limit}s', n)
     if out.returncode == 0:
         tail = (out.stdout.strip().splitlines() or [''])[-1][:110]
         return (f'PASS {n} :: {tail}', None)

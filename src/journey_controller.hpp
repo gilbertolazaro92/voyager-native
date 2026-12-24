@@ -433,6 +433,10 @@ public:
   if(settlementAction(c.action)){
    if(live_->modal()=="beaconLog"||live_->modal()=="chest"||live_->modal()=="locker"||live_->modal()=="name")return status(Code::Refused,"Close interface before settling the paid leg");
    input_.fence(); // contrato con los boundaries: el fallo de frontera exige recuperación explícita
+   //280 «Aterrizar en estación»: el won de result/guns NO liquida a la primera;
+   //arma el descenso (bandera+stationLanding en memoria, como el contacto AC).
+   //Al volver a result tras el descenso, el siguiente won liquida con la bandera.
+   if(c.action==Action::SettleLeg&&c.id=="won"&&live_->requestFortressLanding()){dirty_=true;return status(Code::Applied,"Aterrizaje en la estacion fortaleza: en descenso"); }
    try{
     auto written = c.action==Action::SettleLeg
       ? JourneyTransaction::settleLegInto(live_,repository_,token_,c.id,/*reduceMotion=*/false,fault)

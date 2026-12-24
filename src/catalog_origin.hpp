@@ -24,7 +24,6 @@ inline Celestial originBody(const Origin&o){
  if(o.stellar&&o.recipe!=2)throw std::runtime_error("Profiled worlds require explicit current recipe");
  if(o.recipe!=1&&o.recipe!=2)throw std::runtime_error("Unsupported catalogue surface recipe");
  if(!b||(b->kind!="planeta"&&b->kind!="luna")||!validPlanetType(b->type))throw std::runtime_error("A natural catalogue body is required");
- if(o.stellar&&b->fortress.value_or(false))throw std::runtime_error("Fortress origins deferred");
  if(o.recipe==1&&(s.start!=o.body||b->kind!="planeta"||b->danger!=0||b->fortress.value_or(false)))throw std::runtime_error("Native25 only supports actual safe catalogue start");
  if(o.surfaceWidth){
   int maximum=b->kind=="planeta"?std::min(1024,b->width+horizons::span(b->size)):b->width;
@@ -37,10 +36,10 @@ inline Origin startOrigin(uint32_t seed){auto s=makeSystem(seed);return {seed,s.
 inline Origin selectedOrigin(uint32_t seed,const std::string &body,const std::optional<StellarOrigin>&stellar={}){
  if(!stellar&&body.empty())return startOrigin(seed);
  auto s=originSystem(seed,stellar);Origin o{seed,body.empty()?s.start:body,2,stellar};auto b=originBody(o);
- if(stellar&&b.fortress.value_or(false))throw std::runtime_error("Fortress origins deferred");return o;
+ return o;
 }
 inline std::vector<std::string> originChoices(uint32_t seed,const std::optional<StellarOrigin>&stellar={}){
- auto s=originSystem(seed,stellar);std::vector<std::string> out{""};for(const auto &b:s.bodies)if(b.id!=s.start&&(!stellar||!b.fortress.value_or(false))&&(b.kind=="planeta"||b.kind=="luna"))out.push_back(b.id);return out;
+ auto s=originSystem(seed,stellar);std::vector<std::string> out{""};for(const auto &b:s.bodies)if(b.id!=s.start&&(b.kind=="planeta"||b.kind=="luna"))out.push_back(b.id);return out;
 }
 //155 Explicit first-visit seal. Never called by a loader or on a parked world.
 inline Origin firstVisit(Origin o){auto b=originBody(o);if(!o.stellar||o.surfaceWidth)throw std::runtime_error("First horizon needs new profiled origin");o.surfaceWidth=horizons::proposedWidth(o.systemSeed,{b,b.width});return o;}

@@ -23,7 +23,7 @@ La ronda-276 ejecuta el remanente acordado tras 275, en orden flora→haz→cues
     meta (State::reliefEnabled proyectado en assemble, vista reliefEnabled());
   * tests/flora276_tests.cpp (FLORA276_CPU_PASS), tests/cues276_tests.cpp
     (CUES276_CPU_PASS) y tests/relief276_tests.cpp (RELIEF276_CPU_PASS)
-    cableados en tools/run-cpu-sweep.py (76 suites) y en el workflow;
+    cableados en tools/run-cpu-sweep.py (77 suites) y en el workflow;
   * VY_PORT_VERSION 0.247.0 y VY_BASE_VERSION 1.8.4 intactas (sin bump);
     pending actual = 0 (pending_inherited histórico sigue siendo 4).
 """
@@ -113,10 +113,10 @@ c276 = read('tests/cues276_tests.cpp')
 require('CUES276_CPU_PASS' in c276, 'tests/cues276_tests.cpp imprime CUES276_CPU_PASS')
 sweep = read('tools/run-cpu-sweep.py')
 require("'flora276_tests'" in sweep and "'cues276_tests'" in sweep and "'relief276_tests'" in sweep, 'flora276/cues276/relief276 cableadas en run-cpu-sweep.py')
-require('76 suites' in sweep, 'run-cpu-sweep.py documenta las 76 suites')
+require(any(c in sweep for c in ('77 suites', '78 suites')), 'run-cpu-sweep.py documenta las suites vigentes (77 en la 276; 78 desde la 280)')
 wf = read('.github/workflows/sdl-tests.yml')
 require('Run flora276 CPU contracts' in wf and 'Run cues276 CPU contracts' in wf and 'Run relief276 CPU contracts' in wf, 'workflow ejecuta flora276/cues276/relief276')
-require('Run legacy CPU sweep (76 suites, rondas 259-276)' in wf, 'workflow renombra el sweep legacy a 76/rondas 259-276')
+require(any(c in wf for c in ('Run legacy CPU sweep (77 suites, rondas 259-278)', 'Run legacy CPU sweep (78 suites, rondas 259-280)')), 'workflow renombra el sweep legacy (77/259-278 en la 276; 78/259-280 desde la 280)')
 
 # --- README ---
 readme = read('README.md')
