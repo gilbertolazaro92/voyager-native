@@ -37,8 +37,8 @@ plan = json.loads(read('rounds/000283-capacidad41-timeouts.json'))
 require(int(plan.get('id')) == 283, 'manifiesto declara id=283')
 
 # --- capacidad de catálogo 41 en los sitios exactos ---
-require('rosterLimit!=8&&rosterLimit!=41' in read('src/combat.hpp'),
-        'combat.hpp: capacidades admitidas {8,41} (validate y readPatrol)')
+require('rosterLimit!=8&&rosterLimit!=40&&rosterLimit!=41' in read('src/combat.hpp'),
+        'combat.hpp: capacidades admitidas {8,40,41} (40 histórico; 41 desde la 283; validate y readPatrol)')
 require('next.size()>41' in read('src/meadow_surface.hpp'),
         'meadow_surface.hpp: append admite la vigía como unidad 41')
 require('?41:8' in read('src/state.hpp'), 'state.hpp: readPatrol/validate de catálogo con límite 41')

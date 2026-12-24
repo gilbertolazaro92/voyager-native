@@ -16,6 +16,6 @@ int main(){try{
   }
   for(auto id:{"S0","G00","P99","P0L99","P0/..","","-"}){if(std::string(id).empty())continue;bad([&]{catalog::selectedOrigin(seed,id);});}
  }
- {combat::Field f;f.enabled=true;std::istringstream over("PATROL23 1 41");bad([&]{combat::readPatrol(over,f,World{},true,40);});std::istringstream loot("PATROL23 1 0 PATROL_LOOT23 161");bad([&]{combat::readPatrol(loot,f,World{},true,40);});bad([&]{f.validate(World{},true,41);});}
+ {combat::Field f;f.enabled=true;std::istringstream over("PATROL23 1 41");bad([&]{combat::readPatrol(over,f,World{},true,40);});std::istringstream loot("PATROL23 1 0 PATROL_LOOT23 161");bad([&]{combat::readPatrol(loot,f,World{},true,40);});/*284 el límite inválido pasa a 42: 41 es la capacidad vigente desde la 283*/bad([&]{f.validate(World{},true,42);});}
  ck(moons>0&&forts>0&&robots>0&&risks.size()==3&&types.size()>=4,"coverage moons forts patrols all risks types");std::cout<<"SELECTION61_CPU_PASS seeds=128 bodies="<<bodies<<" checks="<<checks<<" robots="<<robots<<" moons="<<moons<<" forts="<<forts<<" risks="<<risks.size()<<" types="<<types.size()<<'\n';
 }catch(const std::exception&e){std::cerr<<"SELECTION61_CPU_FAIL "<<e.what()<<'\n';return 1;}}

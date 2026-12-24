@@ -56,7 +56,7 @@ readme = read('README.md')
 require('ronda-282' in readme, 'README documenta la ronda-282')
 require('238–282' in readme, 'README pasa el rango vigente a 238–282')
 av = json.loads(read('reference/active-version.json'))
-require('282' in (av.get('current_priority') or ''), 'active-version: prioridad a la ronda-282')
+require(any(v in (av.get('current_priority') or '') for v in ('282', '283', '284')), 'active-version: prioridad al día (282 al nacer; 283/284 desde sus rondas)')
 require(av.get('port_source_version') == '0.247.1' and av.get('version') == '1.8.4', 'active-version: identidad intacta')
 
 # --- cableado ---

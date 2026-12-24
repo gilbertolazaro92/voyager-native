@@ -125,6 +125,8 @@ REGISTRY = [
      "obligatorio": True, "deps": [], "timeout": 300, "ci_only": False, "desc": "guarda fortLandDenied acotada a llegadas por tránsito vía flightSurfaceBound_ (ronda-282)"},
     {"id": "ci283", "path": "tools/check-ci283.py", "args": [], "category": "estatico", "fast": True,
      "obligatorio": True, "deps": [], "timeout": 300, "ci_only": False, "desc": "capacidad de catálogo 41 + timeout por suite en el sweep (ronda-283)"},
+    {"id": "ci284", "path": "tools/check-ci284.py", "args": [], "category": "estatico", "fast": True,
+     "obligatorio": True, "deps": [], "timeout": 300, "ci_only": False, "desc": "allow-list de capacidad {8,40,41} + sonda negativa a 42 (ronda-284)"},
     {"id": "wired", "path": "tools/check-wired.py", "args": [], "category": "integridad", "fast": True,
      "obligatorio": True, "deps": [], "timeout": 300, "ci_only": False,
      "desc": "inventario central de los 146 cues + coherencia manifiestos (ronda-265)"},

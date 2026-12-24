@@ -516,7 +516,7 @@ struct Field {
     }
   }
   void validate(const World &w, bool recovery, int rosterLimit=8, const suit::Capabilities&caps={}) const {
-    if(rosterLimit!=8&&rosterLimit!=41)throw std::runtime_error("Unsupported patrol capacity");
+    if(rosterLimit!=8&&rosterLimit!=40&&rosterLimit!=41)throw std::runtime_error("Unsupported patrol capacity");
     unit.validate(caps);
     shield.validate(caps);
     if (enabled && !recovery)
@@ -682,7 +682,7 @@ inline void writePatrol(std::ostream &o, const Field &f) {
         << '\n';
 }
 inline void readPatrol(std::istream &in, Field &f, const World &w, bool recovery, int rosterLimit=8) {
-  if(rosterLimit!=8&&rosterLimit!=41)throw std::runtime_error("Unsupported patrol capacity");
+  if(rosterLimit!=8&&rosterLimit!=40&&rosterLimit!=41)throw std::runtime_error("Unsupported patrol capacity");
   std::string tag;
   int en, n;
   if (!(in >> tag >> en >> n) || tag != "PATROL23" || en < 0 || en > 1 || n < 0 || n > rosterLimit)

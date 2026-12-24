@@ -12,7 +12,7 @@
   "scope": "A184_BASE_273",
   "delta_manifest": "reference/BASE-184-DELTA-273.json",
   "guide_plan": "rounds/ (manifiestos JSON por ronda); el historial narrativo hasta la ronda-244 vive en el historial Git (cierres/ se retiró en la ronda-252)",
-  "current_priority": "Ronda-283 (2026-12-23): capacidad de catálogo 41 (roster fortaleza danger-1 lleno + vigía de pradera) y timeout por suite en el barrido CPU (fort280: 1200 s), los dos rojos del sweep en la CI del PR #37 tras la ronda-282; la foto «Por partes» de la ronda-281 queda vigente y el merge a main se ejecuta solo con CI verde observado. Siguiente paso natural: sub-bloque 3 del paquete fortaleza — interior F0 jugable tras el descenso (fort_watch en flujo) y «Nueva F0» del Banco, retirando el último rótulo «aplazada»; después, oleadas. Identidad intacta: 0.247.1 / base 1.8.4; pending de audio = 0; tag/release sólo con orden expresa y CI verde observado.",
+  "current_priority": "Ronda-284 (2026-12-23): allow-list de capacidad {8,40,41} en combat.hpp (la subida a 41 de la ronda-283 rompía a los consumidores históricos con límite 40 en la CI del PR #37) y sonda negativa de catalog_selection a 42; la foto «Por partes» de la ronda-281 queda vigente y el merge a main se ejecuta solo con CI verde observado. Siguiente paso natural: sub-bloque 3 del paquete fortaleza — interior F0 jugable tras el descenso (fort_watch en flujo) y «Nueva F0» del Banco, retirando el último rótulo «aplazada»; después, oleadas. Identidad intacta: 0.247.1 / base 1.8.4; pending de audio = 0; tag/release sólo con orden expresa y CI verde observado.",
   "resolutions": [
     {
       "id": 3,
