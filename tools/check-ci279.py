@@ -38,7 +38,7 @@ require(int(plan.get('id')) == 279, 'manifiesto declara id=279')
 # --- informe de progreso 1.8.4 ---
 report = read('INFORME-PARIDAD-1.8.4-2026-12-23.md')
 require('1.8.4 PARCIAL' in report, 'informe: referencia 1.8.4 PARCIAL declarada')
-require('77 suites' in report, 'informe: cobertura CI real (77 suites)')
+require(any(c in report for c in ('77 suites', '78 suites')), 'informe: cobertura CI real (77 suites al nacer; 78 desde la 281)')
 require('sub-bloque' in report.lower() and 'visitabilidad' in report.lower(), 'informe: pendientes de fortaleza por sub-bloques')
 require('no' in report.lower() and 'inventa' in report.lower(), 'informe: declara qué NO afirma (límites)')
 
@@ -55,7 +55,7 @@ require('pending = 0 desde la ronda-276' in readme, 'README Licencias: 146 cues 
 # --- active-version.json al día (sin romper los pins de la 277) ---
 av = json.loads(read('reference/active-version.json'))
 require(av.get('version') == '1.8.4' and av.get('port_source_version') == '0.247.1', 'active-version: identidad 0.247.1 / 1.8.4 intacta')
-require(any(v in (av.get('current_priority') or '') for v in ('279', '280')), 'active-version: prioridad al día (279 al nacer; 280 desde la 280)')
+require(any(v in (av.get('current_priority') or '') for v in ('279', '280', '281')), 'active-version: prioridad al día (279 al nacer; 280 desde la 280; 281 desde la 281)')
 require('pendiente de decisión' not in (av.get('current_priority') or ''), 'active-version: ya no dice «pendiente de decisión»')
 require('fortress planets' not in (av.get('deferred') or []), 'active-version: sin «fortress planets» diferida')
 fa = av.get('fortress_authorization') or {}

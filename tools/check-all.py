@@ -119,6 +119,8 @@ REGISTRY = [
      "obligatorio": True, "deps": [], "timeout": 300, "ci_only": False, "desc": "informe de paridad 1.8.4 + documentación vigente solo-1.8.4 + regla de cierre documental (ronda-279)"},
     {"id": "ci280", "path": "tools/check-ci280.py", "args": [], "category": "estatico", "fast": True,
      "obligatorio": True, "deps": [], "timeout": 300, "ci_only": False, "desc": "visitabilidad planetaria + asedio orbital en flujo + aterrizaje en estación (sub-bloque 2, ronda-280)"},
+    {"id": "ci281", "path": "tools/check-ci281.py", "args": [], "category": "estatico", "fast": True,
+     "obligatorio": True, "deps": [], "timeout": 300, "ci_only": False, "desc": "informe por partes del estado del port + merge autorizado (ronda-281)"},
     {"id": "wired", "path": "tools/check-wired.py", "args": [], "category": "integridad", "fast": True,
      "obligatorio": True, "deps": [], "timeout": 300, "ci_only": False,
      "desc": "inventario central de los 146 cues + coherencia manifiestos (ronda-265)"},

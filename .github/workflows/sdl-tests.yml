@@ -482,6 +482,18 @@ jobs:
             exit $code
           fi
 
+      # Ronda-281: contratos estáticos del informe por partes (solo documental).
+      - name: Run CI281 static contracts (round-281)
+        run: |
+          set +e
+          python3 tools/check-ci281.py >/tmp/ci281.log 2>&1
+          code=$?
+          cat /tmp/ci281.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-ci281.py,title=ci281 falló::$(tail -c 1500 /tmp/ci281.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+
   full-validation:
     # Nivel completo: builds SDL/GL, todas las suites CPU obligatorias, el barrido legado,
     # SDL/GL bajo Xvfb+Mesa, compilación de cabeceras — todo lo que no es «fast».

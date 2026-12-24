@@ -52,7 +52,7 @@ require('implementada' in (auth.get('not_yet_true') or ''),
 readme = read('README.md')
 require('ronda-277' in readme, 'README documenta la ronda-277')
 require('la fortaleza ya está autorizada' in readme, 'README anota que la fortaleza ya está autorizada')
-require(any(c in readme for c in ('238–277', '238–278', '238–279', '238–280')), 'README pasa el rango vigente a 238–277 (o posterior)')
+require(any(c in readme for c in ('238–277', '238–278', '238–279', '238–280', '238–281')), 'README pasa el rango vigente a 238–277 (o posterior)')
 require('238–276' in readme, 'README conserva el rango histórico 238–276 (convivencia ci276)')
 
 # --- active-version.json ---
