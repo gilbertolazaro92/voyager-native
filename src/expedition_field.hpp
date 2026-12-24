@@ -103,7 +103,7 @@ inline std::vector<combat::Robot> createRoster(const World &w,const catalog::Cel
     if(!cave&&b.danger!=2&&!fort)continue;
     // JS: base 2 en fortaleza; aquí danger==2 conserva base 1 (cuota legada ×5)
     // porque el snapshot histórico native29 (P0 fortaleza danger2, roster 40)
-    // se valida por recomputo exacto y el tope de roster es 40: subir a 2
+    // se valida por recomputo exacto y el tope de catálogo es 41 (283; a 2 darían 45): subir a 2
     // rompería ese fixture y los saves de esa época. Divergencia documentada.
     int base=(!cave&&fort&&b.danger<2)?2:1;
     std::vector<combat::Site> reserved;for(const auto &a:out)if(a.cave==cave)reserved.push_back(a);

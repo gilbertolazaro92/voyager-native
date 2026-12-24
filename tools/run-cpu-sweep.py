@@ -26,7 +26,9 @@ Uso: `python3 tools/run-cpu-sweep.py list`   imprime las 71
      `python3 tools/run-cpu-sweep.py --ci`   compila+ejecuta; exit 1 si alguna falla
 ZLIB_INCLUDE fija el -I de zlib (por defecto /tmp/zlib-fresh si existe; en CI,
 el zlib del sistema — zlib1g-dev — y zinc queda vacío). SWEEP_JOBS controla el
-paralelismo del paso CI (por defecto 1; el workflow usa SWEEP_JOBS=4).
+paralelismo del paso CI (por defecto 1; el workflow usa SWEEP_JOBS=4). Timeout por suite:
+SUITE_TIMEOUTS (283: fort280_tests 1200 s, generación pesada; el workflow además la corre
+en su paso dedicado sin ese tope).
 """
 import os, subprocess, sys, glob
 from pathlib import Path
@@ -105,6 +107,8 @@ libs = (['-L', zinc] if zinc else [])
 import concurrent.futures, shutil
 JOBS = max(1, int(os.environ.get('SWEEP_JOBS', '1')))
 SUITE_TIMEOUT = max(10, int(os.environ.get('SWEEP_TIMEOUT', '60')))
+#283 Suites cuya ejecución excede el tope general del paso CI (180 s): timeout propio.
+SUITE_TIMEOUTS = {'fort280_tests': 1200}
 
 def one(n):
     binary = f'/tmp/cpu-sweep-{n}'
@@ -116,10 +120,11 @@ def one(n):
                            cwd=R, capture_output=True, text=True)
     if build.returncode != 0:
         return (f'FAIL {n} :: BUILD\n{build.stderr[-800:]}', n)
+    limit = SUITE_TIMEOUTS.get(n, SUITE_TIMEOUT)
     try:
-        out = subprocess.run([binary], cwd=R, capture_output=True, text=True, timeout=SUITE_TIMEOUT)
+        out = subprocess.run([binary], cwd=R, capture_output=True, text=True, timeout=limit)
     except subprocess.TimeoutExpired:
-        return (f'FAIL {n} :: TIMEOUT {SUITE_TIMEOUT}s', n)
+        return (f'FAIL {n} :: TIMEOUT {limit}s', n)
     if out.returncode == 0:
         tail = (out.stdout.strip().splitlines() or [''])[-1][:110]
         return (f'PASS {n} :: {tail}', None)

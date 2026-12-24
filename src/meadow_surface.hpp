@@ -16,10 +16,12 @@ inline bool same(const watch::Plan&a,const watch::Plan&b){return a.id==b.id&&a.w
 inline void validate(const Record&r,const generation::Planet&base,const catalog::Origin&o,double berth,const heat::Record&hot,const io::Record&ore){
  auto expected=generate(base,o,berth,hot,ore);if(bool(r.plan)!=bool(expected.plan)||(r.plan&&!same(*r.plan,*expected.plan)))throw std::runtime_error("Meadow watch site/absence mismatch");
 }
+//283 Capacidad de catálogo 41: con los cupos JS de la 280, una fortaleza danger-1
+//llena su roster (40) y la vigía de pradera es la unidad 41 (addMeadowWatch no topa).
 inline void append(std::vector<combat::Robot>&roster,const Record&r){
  if(!r.plan)return;
  for(auto&a:roster)if(a.id==r.plan->id)throw std::runtime_error("Duplicate meadow watch owner");
- auto next=roster;next.push_back(watch::instantiate(*r.plan));if(next.size()>40)throw std::runtime_error("Meadow watch exceeds catalogue capacity");roster.swap(next);
+ auto next=roster;next.push_back(watch::instantiate(*r.plan));if(next.size()>41)throw std::runtime_error("Meadow watch exceeds catalogue capacity");roster.swap(next);
 }
 inline void checkRoster(const std::vector<combat::Robot>&actual,const generation::Planet&base,const catalog::Origin&o,double berth,const Record&r){
  auto roster=catalog::surfaceRoster(base,berth,o);append(roster,r);if(roster.size()!=actual.size())throw std::runtime_error("Meadow roster count mismatch");
