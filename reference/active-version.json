@@ -12,7 +12,7 @@
   "scope": "A184_BASE_273",
   "delta_manifest": "reference/BASE-184-DELTA-273.json",
   "guide_plan": "rounds/ (manifiestos JSON por ronda); el historial narrativo hasta la ronda-244 vive en el historial Git (cierres/ se retiró en la ronda-252)",
-  "current_priority": "Ronda-281 (2026-12-23): informe «Por partes» del estado del port actualizado en INFORME-PARIDAD (§2 bis) tras la ronda-280 y merge de la rama a main autorizado por orden expresa (se ejecuta solo con CI verde observado en el PR). Siguiente paso natural: sub-bloque 3 del paquete fortaleza — interior F0 jugable tras el descenso (fort_watch en flujo) y «Nueva F0» del Banco, retirando el último rótulo «aplazada»; después, oleadas. Identidad intacta: 0.247.1 / base 1.8.4; pending de audio = 0; tag/release sólo con orden expresa y CI verde observado.",
+  "current_priority": "Ronda-282 (2026-12-23): corrección de la guarda fortLandDenied acotada a vuelos llegados por tránsito (flag flightSurfaceBound_), cazada por la CI del PR #37 (alcaudon245 en rojo); la foto «Por partes» de la ronda-281 queda vigente y el merge a main se ejecuta solo con CI verde observado en la re-corrida. Siguiente paso natural: sub-bloque 3 del paquete fortaleza — interior F0 jugable tras el descenso (fort_watch en flujo) y «Nueva F0» del Banco, retirando el último rótulo «aplazada»; después, oleadas. Identidad intacta: 0.247.1 / base 1.8.4; pending de audio = 0; tag/release sólo con orden expresa y CI verde observado.",
   "resolutions": [
     {
       "id": 3,

@@ -36,6 +36,17 @@ class Journey {
  //upstream): fases ganadas en orden canónico. Persiste en la raíz del sobre
  //como siegeProgress (opcional, igual que flightLog); vacío = sin asedio ganado.
  std::map<std::string,std::vector<std::string>> siegeProgress_;
+ //282 Guarda fortLandDenied acotada a vuelos *llegados* por tránsito: en JS el
+ //mundo inicial nunca es fortaleza (fortress.js excluye `inicio` de assignFortress)
+ //y una fortaleza limpia persiste limpia, así que scene_game.js:957 jamás bloquea
+ //un vuelo que *empezó* en la superficie; el port sí admite orígenes fortaleza
+ //(recipe 2 y saves legados tipo native29), donde bloquear el reaterrizaje tras
+ //despegar o al volver del astillero vararía la expedición en órbita.
+ //El flag marca «este vuelo ya estuvo sentado en la superficie de este cuerpo»
+ //(spawn, aterrizaje o restore sentado; beginReturn lo enciende para la vuelta
+ //a origen) y acceptArrival lo apaga al llegar por tránsito —también en la rama
+ //pagada, donde la llegada vive en return_, no en flight_.
+ bool flightSurfaceBound_=false;
  //248 Resolución del bastimento del trayecto pagado (acuerda expedición+dueño).
  surface::State*legExpedition();
  //153 Other stars contain ONLY inert environments, never resource owners.
@@ -68,7 +79,7 @@ public:
  enum class Phase {Flight,Transit,Arrival,Station,Return};
  Journey(const Journey&)=delete;Journey&operator=(const Journey&)=delete;
  static std::unique_ptr<Journey>open(const std::string&native){
-  auto out=std::unique_ptr<Journey>(new Journey);out->flight_=SurfaceFlight::open(native);return out;
+  auto out=std::unique_ptr<Journey>(new Journey);out->flight_=SurfaceFlight::open(native);out->flightSurfaceBound_=true;return out;
  }
  //116 Explicit NEW import policy. Legacy open()/archive resume never silently
  // activates an old journey. Prepare the full113 owner before any disk write.
@@ -260,15 +271,17 @@ public:
   {
    const auto*shipPtr=return_?&return_->trajectory().ship():flight_?&flight_->ship():nullptr;
    auto origin=return_?return_->trajectory().retainedMeta().origin:flight_?flight_->retainedMeta().origin:std::nullopt;
-   if(shipPtr&&shipPtr->phase=="flight"&&origin){
+   //282 Sólo muerde en el vuelo llegado por tránsito que aún no aterrizó aquí
+   //(!flightSurfaceBound_, valga para flight_ o para return_): ver el flag.
+   if(shipPtr&&shipPtr->phase=="flight"&&origin&&!flightSurfaceBound_){
     auto system=catalog::originSystem(origin->systemSeed,origin->stellar);
     if(const auto*body=system.find(origin->body))
      if(body->fortress.value_or(false)&&siegeSealed(*body,origin->systemSeed))return false;
    }
   }
   if(return_)return return_->primary();flying();return flight_->primary();}
- void stepFlight(double dt,double x=0,double y=0){if(bodyLeg_)throw std::runtime_error("Flight suspended during natural travel");if(return_){return_->step(dt,x,y);return;}flying();flight_->step(dt,x,y);}
- void resetFlight(){flying();flight_->reset();}
+ void stepFlight(double dt,double x=0,double y=0){if(bodyLeg_)throw std::runtime_error("Flight suspended during natural travel");if(return_){return_->step(dt,x,y);if(return_->trajectory().ship().seated())flightSurfaceBound_=true;return;}flying();flight_->step(dt,x,y);if(flight_->ship().seated())flightSurfaceBound_=true;}
+ void resetFlight(){flying();flight_->reset();flightSurfaceBound_=true;}
  void beginTransit(const std::string&destination){
   if(bodyLeg_)throw std::runtime_error("Natural leg already active");
   if(return_){auto p=orbit();auto sys=p?catalog::originSystem(p->systemSeed,p->stellar):catalog::System{};

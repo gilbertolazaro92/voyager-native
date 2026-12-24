@@ -245,7 +245,7 @@ class JourneyArchive {
    need(!out->regions_.empty()||(mobile&&local.get(u"version").number==2));
   }
   if(mobile)need(local.get(u"phase").is(phaseName(*out)));
-  need(j.get(u"phase").is(phaseName(*out)));out->flightLog_=std::move(rootLog);if(vy::fields::opt(j,"siegeProgress"))out->siegeProgress_=readSiegeProgress(j);return out;
+  need(j.get(u"phase").is(phaseName(*out)));out->flightLog_=std::move(rootLog);if(vy::fields::opt(j,"siegeProgress"))out->siegeProgress_=readSiegeProgress(j);if(out->flight_&&out->flight_->ship().seated())out->flightSurfaceBound_=true;return out;
  }
  static std::unique_ptr<Journey>fromPayload(const J&j){
   if(j.get(u"version").number==8||j.get(u"version").number==9)return galactic(j);
@@ -272,7 +272,7 @@ class JourneyArchive {
    std::string previous;
    for(const auto&row:worlds.values){shape(row,{"body","native"});auto id=text(row.get(u"body"),64);need(!id.empty()&&id!=current&&(previous.empty()||id>previous));auto raw=text(row.get(u"native"),4*1024*1024);Journey::validateParked(raw,seed,id,stellar);out->parked_.emplace(id,std::move(raw));previous=id;}
    const auto&leg=st.get(u"leg");need(!paidLeg||out->return_);need(paidLeg||leg.type==J::Null||out->flight_);if(leg.type!=J::Null){legShape(leg);auto destination=text(leg.get(u"destination"),64);out->bodyLeg_=out->prepareBody(destination);out->bodyLeg_->elapsed=number(leg.get(u"elapsed"),0,YardTransit::DURATION);restoreLegTicket(*out,leg,rootLog);}
-   need(!out->parked_.empty()||out->bodyLeg_||paidLeg);need(!paidLeg||extendedEnvelope(*out));const char*phase=out->phase()==Journey::Phase::Flight?"flight":out->phase()==Journey::Phase::Transit?"transit":out->phase()==Journey::Phase::Arrival?"arrival":out->phase()==Journey::Phase::Return?"return":"station";need(j.get(u"phase").is(phase));out->flightLog_=std::move(rootLog);if(vy::fields::opt(j,"siegeProgress"))out->siegeProgress_=readSiegeProgress(j);return out;
+   need(!out->parked_.empty()||out->bodyLeg_||paidLeg);need(!paidLeg||extendedEnvelope(*out));const char*phase=out->phase()==Journey::Phase::Flight?"flight":out->phase()==Journey::Phase::Transit?"transit":out->phase()==Journey::Phase::Arrival?"arrival":out->phase()==Journey::Phase::Return?"return":"station";need(j.get(u"phase").is(phase));out->flightLog_=std::move(rootLog);if(vy::fields::opt(j,"siegeProgress"))out->siegeProgress_=readSiegeProgress(j);if(out->flight_&&out->flight_->ship().seated())out->flightSurfaceBound_=true;return out;
   }
 
   rootShape(j,{"format","version","phase","state"});need(j.get(u"format").is("VoyagerJourney"));double version=number(j.get(u"version"),1,5);need(version==1||version==2||version==3||version==4||version==5);
@@ -327,7 +327,7 @@ class JourneyArchive {
   }else{
    need(phase=="station");out->station_=StationArchive::decode(text(state,StationArchive::MAX_BYTES));
   }
-  out->flightLog_=std::move(rootLog);if(vy::fields::opt(j,"siegeProgress"))out->siegeProgress_=readSiegeProgress(j);return out;
+  out->flightLog_=std::move(rootLog);if(vy::fields::opt(j,"siegeProgress"))out->siegeProgress_=readSiegeProgress(j);if(out->flight_&&out->flight_->ship().seated())out->flightSurfaceBound_=true;return out;
  }
  friend class Journey;
  static std::unique_ptr<ReturnFlight>stageReturn(const StationExpedition&s){
@@ -404,7 +404,7 @@ public:
  static void replace(std::unique_ptr<Journey>&live,const std::string&raw){auto candidate=decode(raw);live.swap(candidate);}
 };
 inline bool Journey::acceptArrival(){
- if(bodyLeg_){if(bodyLeg_->elapsed<YardTransit::DURATION)return false;if(bodyLeg_->paid)return_.swap(bodyLeg_->paid);else flight_.swap(bodyLeg_->next);parked_.swap(bodyLeg_->parked);bodyLeg_.reset();return true;}
+ if(bodyLeg_){if(bodyLeg_->elapsed<YardTransit::DURATION)return false;if(bodyLeg_->paid)return_.swap(bodyLeg_->paid);else flight_.swap(bodyLeg_->next);parked_.swap(bodyLeg_->parked);bodyLeg_.reset();flightSurfaceBound_=false;return true;}
  if(repeatPassage()){
   if(!return_->outboundArrived())return false;
   // Full portable book follows the owner into station history too, including
@@ -425,6 +425,6 @@ inline bool Journey::acceptArrival(){
 }
 inline bool Journey::beginReturn(){
  if(!station_)return false;auto next=JourneyArchive::stageReturn(*station_);if(!next)return false;
- return_.swap(next);station_.reset();return true;
+ return_.swap(next);station_.reset();flightSurfaceBound_=true;return true;
 }
 } // namespace vy::expedition

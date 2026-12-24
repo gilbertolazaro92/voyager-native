@@ -494,6 +494,18 @@ jobs:
             exit $code
           fi
 
+      # Ronda-282: contratos estáticos de la guarda de aterrizaje acotada.
+      - name: Run CI282 static contracts (round-282)
+        run: |
+          set +e
+          python3 tools/check-ci282.py >/tmp/ci282.log 2>&1
+          code=$?
+          cat /tmp/ci282.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-ci282.py,title=ci282 falló::$(tail -c 1500 /tmp/ci282.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+
   full-validation:
     # Nivel completo: builds SDL/GL, todas las suites CPU obligatorias, el barrido legado,
     # SDL/GL bajo Xvfb+Mesa, compilación de cabeceras — todo lo que no es «fast».

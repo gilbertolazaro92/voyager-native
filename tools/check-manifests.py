@@ -43,7 +43,7 @@ require(av.get('source_tree_commit') == '77324049b9b20b6ffefd0fa1eff5d886070adad
 readme = (R/'README.md').read_text()
 require('"' + m_port.group(1) + '"' in readme or m_port.group(1) in readme, f'README menciona la versión vigente {m_port.group(1)}')
 require(m_base.group(1) in readme, f'README menciona {m_base.group(1)}')
-require(any(c in readme for c in ('238–264', '238–265', '238–266', '238–267', '238–268', '238–269', '238–270', '238–271', '238–272', '238–273', '238–274', '238–275', '238–276', '238–277', '238–278', '238–279', '238–280', '238–281')), 'README conserva el rango de rondas vigente «238–277» (238–276 histórico)')
+require(any(c in readme for c in ('238–264', '238–265', '238–266', '238–267', '238–268', '238–269', '238–270', '238–271', '238–272', '238–273', '238–274', '238–275', '238–276', '238–277', '238–278', '238–279', '238–280', '238–281', '238–282')), 'README conserva el rango de rondas vigente «238–277» (238–276 histórico)')
 
 # --- manifiesto ronda-252 == oráculo 1.8.2 (histórico) ---
 plan252 = json.loads((R/'rounds/000252-base182.json').read_text())
