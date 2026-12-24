@@ -495,6 +495,7 @@ public:
    if(settleKeyEdge){
     std::string outcome="retired";
     if(const auto*air=controller_->journey().legAir()){
+     if(air->phase=="stationLanding"){sync();Outcome out;out.kind=Kind::Model;return out;} //280: en pleno descenso no se liquida (ni retired)
      if(air->phase=="result")outcome=air->result;
      else if(air->phase=="boarding")outcome="boarded";
     }

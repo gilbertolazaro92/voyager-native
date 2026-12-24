@@ -41,7 +41,7 @@ require("ronda-267" in ci259 and "slice" in ci259, 'check-ci259 documenta la rep
 wf = read('.github/workflows/sdl-tests.yml')
 require('Run legacy CPU sweep (' in wf,
         'paso «legacy CPU sweep» presente en el workflow')
-require(any(c in wf for c in (' rondas 259-278', ' rondas 259-268', ' rondas 259-272', ' rondas 259-273', ' rondas 259-274', ' rondas 259-275', ' rondas 259-278')),
+require(any(c in wf for c in (' rondas 259-278', ' rondas 259-268', ' rondas 259-272', ' rondas 259-273', ' rondas 259-274', ' rondas 259-275', ' rondas 259-278', ' rondas 259-280')),
         'paso «legacy CPU sweep» con rondas 259-278/268/272/273/274/275/276 (dígitos evolutivos)')
 require('Run legacy CPU sweep (round-259+261+262)' not in wf, 'el nombre viejo del paso ya no aparece')
 i259 = wf.find('legacy CPU sweep')

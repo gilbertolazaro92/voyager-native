@@ -60,8 +60,12 @@ int main(){fs::path root;try{
   map.select(indexOf223(map,hostile));
   auto p=panel223(*c,map);
   const auto*accept=button223(p,Panel223::Kind::OrbitAccept);
-  ck(accept&&!accept->enabled,"223 VIAJAR stays disabled for the hostile destination");
-  ck(p.orbitNotice=="Orbita hostil no integrada. No se inicia viaje.","223 disabled VIAJAR shows the real reason, not the save notice");
+  //280 EVOLUCIÓN: eligibleLeg no filtra peligro; el destino hostil es VIAJAR
+  //habilitado como cualquier cuerpo natural (si es fortaleza, el ticket fuerza
+  //el asedio). El motivo real sigue mostrándose cuando VIAJAR está deshabilitado
+  //por otras causas (complete-surface/sealed-cabin, textos de abajo).
+  ck(accept&&accept->enabled,"280 VIAJAR enabled for the hostile destination (gate removed)");
+  ck(p.orbitNotice=="Preparar viaje: confirmacion con cancelar predeterminado.","280 enabled VIAJAR shows the preparation notice, not a save notice");
   map.select(indexOf223(map,map.data->origin));
   auto current=panel223(*c,map);
   ck(current.orbitNotice=="Cuerpo actual: cierra carta para maniobrar.","223 origin keeps the actual-body notice");

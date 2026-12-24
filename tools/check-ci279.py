@@ -55,7 +55,7 @@ require('pending = 0 desde la ronda-276' in readme, 'README Licencias: 146 cues 
 # --- active-version.json al día (sin romper los pins de la 277) ---
 av = json.loads(read('reference/active-version.json'))
 require(av.get('version') == '1.8.4' and av.get('port_source_version') == '0.247.1', 'active-version: identidad 0.247.1 / 1.8.4 intacta')
-require('279' in (av.get('current_priority') or ''), 'active-version: prioridad al día (ronda-279)')
+require(any(v in (av.get('current_priority') or '') for v in ('279', '280')), 'active-version: prioridad al día (279 al nacer; 280 desde la 280)')
 require('pendiente de decisión' not in (av.get('current_priority') or ''), 'active-version: ya no dice «pendiente de decisión»')
 require('fortress planets' not in (av.get('deferred') or []), 'active-version: sin «fortress planets» diferida')
 fa = av.get('fortress_authorization') or {}

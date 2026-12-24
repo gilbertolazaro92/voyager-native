@@ -470,6 +470,18 @@ jobs:
             exit $code
           fi
 
+      # Ronda-280: contratos estáticos del sub-bloque 2 (visitabilidad planetaria).
+      - name: Run CI280 static contracts (round-280)
+        run: |
+          set +e
+          python3 tools/check-ci280.py >/tmp/ci280.log 2>&1
+          code=$?
+          cat /tmp/ci280.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-ci280.py,title=ci280 falló::$(tail -c 1500 /tmp/ci280.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+
   full-validation:
     # Nivel completo: builds SDL/GL, todas las suites CPU obligatorias, el barrido legado,
     # SDL/GL bajo Xvfb+Mesa, compilación de cabeceras — todo lo que no es «fast».
@@ -654,6 +666,11 @@ jobs:
           set -e
           g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/fort278_tests.cpp -o /tmp/fort278_tests -lz || { echo "::error::fort278 compile failed"; exit 1; }
           /tmp/fort278_tests
+      - name: Run fort280 CPU contracts (round-280)
+        run: |
+          set -e
+          g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/fort280_tests.cpp -o /tmp/fort280_tests -lz || { echo "::error::fort280 compile failed"; exit 1; }
+          /tmp/fort280_tests
       - name: Run alcaudon245 CPU contracts (round-245)
         run: |
           set -e
@@ -789,7 +806,7 @@ jobs:
           set -e
           g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/intro_music_254_tests.cpp -o /tmp/intro_music_254_tests -lz
           /tmp/intro_music_254_tests
-      - name: Run legacy CPU sweep (77 suites, rondas 259-278)
+      - name: Run legacy CPU sweep (78 suites, rondas 259-280)
         env:
           SWEEP_JOBS: 4
           SWEEP_TIMEOUT: 180

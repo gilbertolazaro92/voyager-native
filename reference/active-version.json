@@ -12,7 +12,7 @@
   "scope": "A184_BASE_273",
   "delta_manifest": "reference/BASE-184-DELTA-273.json",
   "guide_plan": "rounds/ (manifiestos JSON por ronda); el historial narrativo hasta la ronda-244 vive en el historial Git (cierres/ se retiró en la ronda-252)",
-  "current_priority": "Ronda-279 (2026-12-23): documentación al día con la base 1.8.4 — informe de progreso nuevo (INFORME-PARIDAD-1.8.4-2026-12-23.md), referencias a bases anteriores purgadas solo de la documentación vigente (los manifiestos e informes fechados se conservan como historia exacta) y regla nueva de cierre documental por ronda (README «Reglas al continuar»). Paquete fortaleza (autorizado en la ronda-277; decisión del usuario: paquete completo, por sub-bloques): sub-bloque 1 hecho en la 278 (capas puras 1.8.4 verificadas 1×1 contra oráculo JS real); siguiente paso natural: sub-bloque 2 (visitabilidad planetaria y runtime de interior/F0). Identidad intacta: 0.247.1 / base 1.8.4; pending de audio = 0; merge/tag/release sólo con orden expresa y CI verde observado.",
+  "current_priority": "Ronda-280 (2026-12-23): sub-bloque 2 del paquete fortaleza completado — planetas fortaleza visitables (compuertas de origen/destino/salto/staging retiradas), asedio orbital en flujo (ticket.siege por fases ships/sats/guns con boss y monturas, marca y persistencia siegeProgress), «Aterrizar en estación» con descenso stationLanding y roster danger-0 fortaleza a paridad patrol.js (divergencia danger-2 documentada por el snapshot native29). Siguiente paso natural: sub-bloque 3 — interior F0 jugable tras el descenso (fort_watch en flujo) y «Nueva F0» del Banco, retirando el último rótulo «aplazada». Identidad intacta: 0.247.1 / base 1.8.4; pending de audio = 0; merge/tag/release sólo con orden expresa y CI verde observado.",
   "resolutions": [
     {
       "id": 3,
@@ -41,7 +41,7 @@
     "includes_215_216": false
   },
   "deferred": [
-    "visitabilidad planetaria de fortalezas y runtime jugable de F0, asedio orbital en flujo y oleadas, incl. la entrada «Nueva F0» del Banco (sub-bloques siguientes del paquete autorizado en la ronda-277; las capas puras —interior, bloqueo orbital y cuotas— se portaron y verificaron 1×1 en la 278)"
+    "runtime jugable del interior de la estación F0 tras el asedio (incl. la entrada «Nueva F0» del Banco y las oleadas): la visitabilidad planetaria y el asedio orbital en flujo entraron en la ronda-280 (sub-bloque 2); las capas puras —interior, bloqueo orbital y cuotas— se portaron y verificaron 1×1 en la 278"
   ],
   "historical_metadata": "Git:ronda-273:reference/active-version.json",
   "fortress_authorization": {

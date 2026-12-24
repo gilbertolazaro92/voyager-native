@@ -15,7 +15,7 @@ class JourneyArchive {
  // cuentas del sorteo). Las envolventes ≤9 no viajan en binarios antiguos con
  // la clave; el sobre ≤9 sigue siendo estricto en sus claves de contenido.
  static void rootShape(const J&j,std::initializer_list<const char*>keys){
-  std::set<std::u16string>want;for(auto k:keys)want.insert(web::u16(k));if(vy::fields::opt(j,"flightLog"))want.insert(web::u16("flightLog"));
+  std::set<std::u16string>want;for(auto k:keys)want.insert(web::u16(k));if(vy::fields::opt(j,"flightLog"))want.insert(web::u16("flightLog"));if(vy::fields::opt(j,"siegeProgress"))want.insert(web::u16("siegeProgress")); //280
   std::set<std::u16string>have(j.keys.begin(),j.keys.end());
   need(j.type==J::Object&&j.keys.size()==j.values.size()&&have==want);
  }
@@ -25,6 +25,24 @@ class JourneyArchive {
  static vy::ledger::FlightLog readFlightLog(const J&j){
   if(const J*f=vy::fields::opt(j,"flightLog"))return vy::fields::flightLogFromJson(*f);
   return vy::fields::flightLogSynthesized();
+ }
+ //280 siegeProgress (raíz opcional, patrón flightLog): registro
+ //{body:{cleared:[...]}} saneado por el puerto puro (claves válidas, orden
+ //canónico); ausente ⇒ sin progreso. Claves con 0 fases se caen solas.
+ static std::map<std::string,std::vector<std::string>> readSiegeProgress(const J&j){
+  std::map<std::string,std::vector<std::string>> out;
+  const J*rec=vy::fields::opt(j,"siegeProgress");if(!rec)return out;
+  need(rec->type==J::Object&&rec->keys.size()==rec->values.size()&&rec->keys.size()<=64);
+  for(size_t i=0;i<rec->keys.size();++i){
+   auto id=web::narrow(rec->keys[i]);
+   need(!id.empty()&&id.size()<=64);
+   auto cleared=vy::blockade::clearedPhases(*rec,id);
+   if(!cleared.empty())out.emplace(id,std::move(cleared));
+  }
+  return out;
+ }
+ static void putSiegeProgress(J&root,const Journey&s){
+  if(!s.siegeProgress_.empty())catalog::put(root,"siegeProgress",s.siegeRecord());
  }
  //248 leg: {destination, elapsed} + opcional {ticket, air}. Claves extra ⇒ corrupt.
  static void legShape(const J&leg){
@@ -160,6 +178,17 @@ class JourneyArchive {
     if(stock){
      auto f=vy::sortie::newSortie();
      vy::sortie::armForFlight(f,stock,out.bodyLeg_->ticket->formation);
+     //280 restoreLeg: el ticket.siege manda (plan del cuerpo + fase grabada);
+     //restoreFrame sólo rellena si el frame venía suelto. Sin plan/fase válida
+     //se conserva el armado suelto (compat. saves antiguos).
+     if(!out.bodyLeg_->ticket->siegeKey.empty()&&out.bodyLeg_->ticket->siegeBody==out.bodyLeg_->destination){
+      auto system=catalog::originSystem(origin->systemSeed,origin->stellar);
+      if(const auto*to=system.find(out.bodyLeg_->ticket->siegeBody)){
+       auto plan=vy::blockade::blockadePlan(out.siegeBodyJ(*to),origin->systemSeed);
+       if(auto info=vy::blockade::phaseInfo(plan,out.bodyLeg_->ticket->siegeKey))
+        vy::sortie::armSiege(f,stock,out.bodyLeg_->ticket->formation,to->id,out.bodyLeg_->ticket->siegeKey,info->foe,info->count);
+      }
+     }
      if(vy::sortie::restoreFrame(f,parsed->first,*stock)){
       out.bodyLeg_->air=std::make_unique<vy::sortie::Sortie>(std::move(f));
       if(parsed->second)out.bodyLeg_->board=parsed->second;
@@ -177,7 +206,7 @@ class JourneyArchive {
   need(s.return_&&!s.return_->anchoredHere()&&s.return_->arrived());auto p=catalog::object();catalog::put(p,"format",catalog::json("VoyagerMobileReturn"));catalog::put(p,"version",catalog::json(s.return_->outbound()?2:1));catalog::put(p,"phase",catalog::json(phaseName(s)));
   catalog::put(p,"departure",catalog::json(StationArchive::encode(*s.return_->departure_)));
   catalog::put(p,"environment",catalog::json(s.return_->environment()));catalog::put(p,"frame",StationArchive::frozen(*s.return_->trajectory_));catalog::put(p,"book",catalog::json(bookText(currentBook(s))));catalog::put(p,"worlds",worldRows(s.parked_));
-  catalog::put(p,"leg",s.bodyLeg_?legJson(s):J{});if(s.return_->outbound())catalog::put(p,"outboundElapsed",catalog::json(s.return_->outboundElapsed()));catalog::put(p,"flightLog",vy::fields::flightLogJson(s.flightLog_));return p;
+  catalog::put(p,"leg",s.bodyLeg_?legJson(s):J{});if(s.return_->outbound())catalog::put(p,"outboundElapsed",catalog::json(s.return_->outboundElapsed()));catalog::put(p,"flightLog",vy::fields::flightLogJson(s.flightLog_));putSiegeProgress(p,s);return p;
  }
  static std::unique_ptr<Journey>galactic(const J&j){
   rootShape(j,{"format","version","phase","state"});need(j.get(u"format").is("VoyagerJourney"));auto rootLog=readFlightLog(j);auto&st=j.get(u"state");bool regional=j.get(u"version").number==9;if(regional)shape(st,{"galaxySeed","local","away","stations"});else shape(st,{"galaxySeed","local","away"});uint32_t root=uint32_t(number(st.get(u"galaxySeed"),0,4294967295.));need(std::floor(st.get(u"galaxySeed").number)==st.get(u"galaxySeed").number);
@@ -216,7 +245,7 @@ class JourneyArchive {
    need(!out->regions_.empty()||(mobile&&local.get(u"version").number==2));
   }
   if(mobile)need(local.get(u"phase").is(phaseName(*out)));
-  need(j.get(u"phase").is(phaseName(*out)));out->flightLog_=std::move(rootLog);return out;
+  need(j.get(u"phase").is(phaseName(*out)));out->flightLog_=std::move(rootLog);if(vy::fields::opt(j,"siegeProgress"))out->siegeProgress_=readSiegeProgress(j);return out;
  }
  static std::unique_ptr<Journey>fromPayload(const J&j){
   if(j.get(u"version").number==8||j.get(u"version").number==9)return galactic(j);
@@ -243,7 +272,7 @@ class JourneyArchive {
    std::string previous;
    for(const auto&row:worlds.values){shape(row,{"body","native"});auto id=text(row.get(u"body"),64);need(!id.empty()&&id!=current&&(previous.empty()||id>previous));auto raw=text(row.get(u"native"),4*1024*1024);Journey::validateParked(raw,seed,id,stellar);out->parked_.emplace(id,std::move(raw));previous=id;}
    const auto&leg=st.get(u"leg");need(!paidLeg||out->return_);need(paidLeg||leg.type==J::Null||out->flight_);if(leg.type!=J::Null){legShape(leg);auto destination=text(leg.get(u"destination"),64);out->bodyLeg_=out->prepareBody(destination);out->bodyLeg_->elapsed=number(leg.get(u"elapsed"),0,YardTransit::DURATION);restoreLegTicket(*out,leg,rootLog);}
-   need(!out->parked_.empty()||out->bodyLeg_||paidLeg);need(!paidLeg||extendedEnvelope(*out));const char*phase=out->phase()==Journey::Phase::Flight?"flight":out->phase()==Journey::Phase::Transit?"transit":out->phase()==Journey::Phase::Arrival?"arrival":out->phase()==Journey::Phase::Return?"return":"station";need(j.get(u"phase").is(phase));out->flightLog_=std::move(rootLog);return out;
+   need(!out->parked_.empty()||out->bodyLeg_||paidLeg);need(!paidLeg||extendedEnvelope(*out));const char*phase=out->phase()==Journey::Phase::Flight?"flight":out->phase()==Journey::Phase::Transit?"transit":out->phase()==Journey::Phase::Arrival?"arrival":out->phase()==Journey::Phase::Return?"return":"station";need(j.get(u"phase").is(phase));out->flightLog_=std::move(rootLog);if(vy::fields::opt(j,"siegeProgress"))out->siegeProgress_=readSiegeProgress(j);return out;
   }
 
   rootShape(j,{"format","version","phase","state"});need(j.get(u"format").is("VoyagerJourney"));double version=number(j.get(u"version"),1,5);need(version==1||version==2||version==3||version==4||version==5);
@@ -298,7 +327,7 @@ class JourneyArchive {
   }else{
    need(phase=="station");out->station_=StationArchive::decode(text(state,StationArchive::MAX_BYTES));
   }
-  out->flightLog_=std::move(rootLog);return out;
+  out->flightLog_=std::move(rootLog);if(vy::fields::opt(j,"siegeProgress"))out->siegeProgress_=readSiegeProgress(j);return out;
  }
  friend class Journey;
  static std::unique_ptr<ReturnFlight>stageReturn(const StationExpedition&s){
@@ -343,14 +372,14 @@ public:
    const auto&original=t.arrived_?*t.arrived_:*t.candidate_;const auto&derived=r.arrived_?*r.arrived_:*r.candidate_;
    need(yard::SessionArchive::encode(original)==yard::SessionArchive::encode(derived));
   }else{phase="station";state=catalog::json(StationArchive::encode(*s.station_));}
-  catalog::put(j,"phase",catalog::json(phase));catalog::put(j,"state",state);catalog::put(j,"flightLog",vy::fields::flightLogJson(s.flightLog_));return j;
+  catalog::put(j,"phase",catalog::json(phase));catalog::put(j,"state",state);catalog::put(j,"flightLog",vy::fields::flightLogJson(s.flightLog_));putSiegeProgress(j,s);return j;
  }
  static J localPayload(const Journey&s){
   auto base=legacyPayload(s);bool extended=extendedEnvelope(s);if(s.parked_.empty()&&!s.bodyLeg_&&!extended)return base;
   auto j=catalog::object(),st=catalog::object();catalog::put(j,"format",catalog::json("VoyagerJourney"));catalog::put(j,"version",catalog::json(extended?7:6));
   const char*phase=s.phase()==Journey::Phase::Flight?"flight":s.phase()==Journey::Phase::Transit?"transit":s.phase()==Journey::Phase::Arrival?"arrival":s.phase()==Journey::Phase::Return?"return":"station";catalog::put(j,"phase",catalog::json(phase));
   catalog::put(st,"base",base);if(extended)catalog::put(st,"book",catalog::json(bookText(currentBook(s))));auto rows=catalog::array();for(const auto&[id,raw]:s.parked_){auto row=catalog::object();catalog::put(row,"body",catalog::json(id));catalog::put(row,"native",catalog::json(raw));rows.values.push_back(std::move(row));}catalog::put(st,"worlds",rows);
-  catalog::put(st,"leg",s.bodyLeg_?legJson(s):J{});catalog::put(j,"state",st);catalog::put(j,"flightLog",vy::fields::flightLogJson(s.flightLog_));return j;
+  catalog::put(st,"leg",s.bodyLeg_?legJson(s):J{});catalog::put(j,"state",st);catalog::put(j,"flightLog",vy::fields::flightLogJson(s.flightLog_));putSiegeProgress(j,s);return j;
  }
  static bool regionalEnvelope(const Journey&s){return !s.regions_.empty()||(s.return_&&s.return_->outbound()&&!s.return_->anchoredHere());}
  static J payload(const Journey&s){
@@ -359,7 +388,7 @@ public:
   catalog::put(st,"local",s.return_&&!s.return_->anchoredHere()?mobilePayload(s):localPayload(s));
   for(const auto&v:s.away_){auto r=catalog::object();catalog::put(r,"star",catalog::json(v.first));catalog::put(r,"worlds",worldRows(v.second));away.values.push_back(std::move(r));}catalog::put(st,"away",away);
   if(regionalEnvelope(s)){auto rows=catalog::array();auto atlas=galaxy::makeGalaxy(s.galaxySeed_);for(const auto&v:s.regions_){need(v.first>=0&&v.first<32);auto r=catalog::object();catalog::put(r,"star",catalog::json(v.first));catalog::put(r,"memory",v.second.json(atlas.stars[size_t(v.first)].seed));rows.values.push_back(std::move(r));}catalog::put(st,"stations",rows);}
-  catalog::put(j,"state",st);catalog::put(j,"flightLog",vy::fields::flightLogJson(s.flightLog_));return j;
+  catalog::put(j,"state",st);catalog::put(j,"flightLog",vy::fields::flightLogJson(s.flightLog_));putSiegeProgress(j,s);return j;
  }
  static std::string encode(const Journey&s){
   auto j=payload(s);auto checked=fromPayload(j);(void)checked;auto body=web::stringify(j);need(body.size()<=MAX_BYTES-96);

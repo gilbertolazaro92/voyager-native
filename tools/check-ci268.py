@@ -61,7 +61,7 @@ require("'flora268_tests'" in script, 'flora268_tests cableada en el barrido CPU
 
 # --- workflow: nombre del paso con los 69 suites ---
 wf = read('.github/workflows/sdl-tests.yml')
-require(any(c in wf for c in ('Run legacy CPU sweep (69 suites, rondas 259-268)', 'Run legacy CPU sweep (70 suites, rondas 259-272)', 'Run legacy CPU sweep (71 suites, rondas 259-273)', 'Run legacy CPU sweep (72 suites, rondas 259-274)', 'Run legacy CPU sweep (73 suites, rondas 259-275)', 'Run legacy CPU sweep (75 suites, rondas 259-278)', 'Run legacy CPU sweep (77 suites, rondas 259-278)')),
+require(any(c in wf for c in ('Run legacy CPU sweep (69 suites, rondas 259-268)', 'Run legacy CPU sweep (70 suites, rondas 259-272)', 'Run legacy CPU sweep (71 suites, rondas 259-273)', 'Run legacy CPU sweep (72 suites, rondas 259-274)', 'Run legacy CPU sweep (73 suites, rondas 259-275)', 'Run legacy CPU sweep (75 suites, rondas 259-278)', 'Run legacy CPU sweep (77 suites, rondas 259-278)', 'Run legacy CPU sweep (78 suites, rondas 259-280)')),
         'paso «legacy CPU sweep» presente (ronda-276 lo renombró a 77 suites, rondas 259-278)')
 require('Run legacy CPU sweep (68 suites, rondas 259-266)' not in wf,
         'el nombre viejo del paso ya no aparece')

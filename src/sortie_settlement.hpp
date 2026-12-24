@@ -244,7 +244,7 @@ inline LedgerVerdict beginBoarding(vy::sortie::Sortie& f, LegBook& book, Invento
   if (f.sim || !book.contact || !book.settled.empty()) return LedgerVerdict::Refused;
   if (!(f.phase == "alert" || f.phase == "fly" || f.phase == "hold")) return LedgerVerdict::Refused;
   if (!f.stock || f.stock->hull <= 0) return LedgerVerdict::Refused;
-  if (f.down >= vy::sortie::TRACK_GOAL) return LedgerVerdict::Refused;
+  if (f.down >= vy::sortie::goalOf(f)) return LedgerVerdict::Refused;
   if (!vy::sortie::dryFlight(f)) return LedgerVerdict::Refused;
   const Inventory invBefore = inv, holdBefore = hold;
   const std::string phaseBefore = f.phase;

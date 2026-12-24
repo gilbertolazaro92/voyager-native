@@ -11,13 +11,16 @@
 // Reglas (verbatim salvo anotación):
 //  * leg = {destination, elapsed} + opcional {ticket, air}. destination≡ticket.to,
 //    elapsed≡viaje.t (los dos modelos miden 0..1.7 s, YardTransit::DURATION).
-//  * ticket = {v:1, star, from, to, serial, contact, formation, settled}.
+//  * ticket = {v:1, star, from, to, serial, contact, formation, settled}
+//    + opcional siege {body,key} (fase de asedio del destino, 280) y
+//    landFortress:true (sólo «Aterrizar en estación»; restoreLeg lo conserva).
 //    settled sólo vale won|retired|lost|boarded; un settled de no-contacto se
 //    coacciona a "" (verbatim); formation se recorta a [0,2] (Math.min(2,…)).
 //  * air = Frame + opcional board ({pack,hold} de readReceipt) sólo en fase
 //    boarding. phase desconocido ⇒ air DESCARTADO (sin excepción, como
 //    readFrame→undefined); foes/bolts/sparks se filtran entity-wise
-//    (numKeys finitos, ≤12/≤64/≤8, k∈{l,m,e}, life≤4) y nunca tiran la partida.
+//    (numKeys finitos, ≤12/≤64/≤8, k∈{l,m,e}, life≤6 en 1.8.4) y nunca tiran la partida. El frame lleva siege/foe/goal
+//    y boss/station* sólo si el asalto los tiene (frame()).
 //  * flightLog = {v:1, serial, lastPort, pending, pendingIron, pendingCopper}.
 //    v debe ser 1; contadores = enteros seguros recorte [0,2^53-1] (count());
 //    serial recorte [0,2^32-1]; lastPort acepta ^G[0-9][0-9]$ y cae a "G00"
@@ -95,6 +98,10 @@ struct Ticket {
   bool contact = false;
   int formation = 0;
   std::string settled;  // "" | won | retired | lost | boarded
+  // Asedio (issueTicket 1.8.4): fase pendiente del destino fortaleza.
+  // siegeKey vacío = trayecto normal; el foe/goal se releen del plan al armar.
+  std::string siegeBody, siegeKey;  // key: ships|sats|guns
+  bool landFortress = false;        // «Aterrizar en estación» confirmado en result
 };
 inline J ticketJson(const Ticket& t) {
   auto j = catalog::object();
@@ -105,11 +112,27 @@ inline J ticketJson(const Ticket& t) {
   catalog::put(j, "serial", catalog::json(uint32_t(t.serial)));
   catalog::put(j, "contact", catalog::json(t.contact));
   catalog::put(j, "formation", catalog::json(int(t.formation)));
+  if (t.landFortress) catalog::put(j, "landFortress", catalog::json(true));
+  if (!t.siegeKey.empty()) {
+    auto sg = catalog::object();
+    catalog::put(sg, "body", catalog::json(t.siegeBody));
+    catalog::put(sg, "key", catalog::json(t.siegeKey));
+    catalog::put(j, "siege", std::move(sg));
+  }
   catalog::put(j, "settled", catalog::json(t.settled));
   return j;
 }
 inline Ticket ticketFromJson(const J& j) {
-  keyShape(j, {"v", "star", "from", "to", "serial", "contact", "formation", "settled"});
+  // Núcleo estricto + opcionales siege/landFortress (1.8.4): cualquier otra
+  // combinación de claves es corrupción, como antes.
+  {
+    std::set<std::u16string> have(j.keys.begin(), j.keys.end());
+    need(j.type == J::Object && j.keys.size() == j.values.size());
+    std::set<std::u16string> core{web::u16("v"), web::u16("star"), web::u16("from"), web::u16("to"),
+                                   web::u16("serial"), web::u16("contact"), web::u16("formation"), web::u16("settled")};
+    for (auto& k : have) need(core.count(k) || k == web::u16("siege") || k == web::u16("landFortress"));
+    for (auto& k : core) need(have.count(k));
+  }
   need(number(j.get(u"v"), 1, 1) == 1);
   Ticket t;
   t.star = text(j.get(u"star"), 32);
@@ -121,6 +144,17 @@ inline Ticket ticketFromJson(const J& j) {
   double f = number(j.get(u"formation"), 0, 4294967295.);
   need(f == std::floor(f));
   t.formation = int(f < 2 ? f : 2);  // Math.min(2, count(...)) verbatim
+  // landFortress: restoreLeg conserva SOLO el true literal (el resto se cae).
+  if (const J* lf = opt(j, "landFortress"))
+    t.landFortress = lf->type == J::Bool && lf->boolean;
+  // siege: {body,key} estricto; key ∈ ships|sats|guns (restoreLeg lo filtra igual).
+  if (const J* sg = opt(j, "siege")) {
+    keyShape(*sg, {"body", "key"});
+    t.siegeBody = text(sg->get(u"body"), 64);
+    t.siegeKey = text(sg->get(u"key"), 16);
+    need(!t.siegeBody.empty() &&
+         (t.siegeKey == "ships" || t.siegeKey == "sats" || t.siegeKey == "guns"));
+  }
   auto s = text(j.get(u"settled"), 16);
   if (t.contact && (s == "won" || s == "retired" || s == "lost" || s == "boarded"))
     t.settled = std::move(s);
@@ -228,6 +262,22 @@ inline J frameJson(const vy::sortie::Frame& f) {
   catalog::put(j, "issued", catalog::json(f.issued));
   catalog::put(j, "down", catalog::json(f.down));
   catalog::put(j, "metalKills", catalog::json(f.metalKills));
+  if (!f.siegeBody.empty()) {
+    auto sg = catalog::object();
+    catalog::put(sg, "body", catalog::json(f.siegeBody));
+    catalog::put(sg, "key", catalog::json(f.siegeKey));
+    // frame(f) upstream guarda {...f.siege} con su foe; aquí el foe vive en Frame.
+    catalog::put(sg, "foe", catalog::json(f.foe.empty() ? "nave" : f.foe));
+    catalog::put(j, "siege", std::move(sg));
+    catalog::put(j, "foe", catalog::json(f.foe));
+    catalog::put(j, "goal", catalog::json(f.goal));
+  }
+  if (f.boss) {
+    catalog::put(j, "boss", catalog::json(true));
+    catalog::put(j, "stationX", catalog::json(f.stationX));
+    catalog::put(j, "stationY", catalog::json(f.stationY));
+    catalog::put(j, "stationApproach", catalog::json(f.stationApproach));
+  }
   catalog::put(j, "lock", catalog::json(double(f.lock)));
   catalog::put(j, "result", catalog::json(f.result));
   auto foes = catalog::array();
@@ -243,6 +293,11 @@ inline J frameJson(const vy::sortie::Frame& f) {
     catalog::put(o, "life", catalog::json(e.life));
     catalog::put(o, "maxLife", catalog::json(e.maxLife));
     catalog::put(o, "flash", catalog::json(e.flash));
+    if (e.mounted) {
+      catalog::put(o, "mounted", catalog::json(true));
+      catalog::put(o, "mountX", catalog::json(e.mountX));
+      catalog::put(o, "mountY", catalog::json(e.mountY));
+    }
     foes.values.push_back(std::move(o));
   }
   catalog::put(j, "foes", std::move(foes));
@@ -276,7 +331,7 @@ inline J frameJson(const vy::sortie::Frame& f) {
 // phase desconocido ⇒ nullopt (el propietario descarta el aire, jamás tira la partida).
 inline std::optional<std::pair<vy::sortie::Frame, std::optional<Boarding>>> airFromJson(const J& j) {
   if (j.type != J::Object) return std::nullopt;
-  static const char* kPhases[6] = {"alert", "morph", "fly", "hold", "result", "boarding"};
+  static const char* kPhases[7] = {"alert", "morph", "fly", "hold", "result", "boarding", "stationLanding"};
   const J* phase = opt(j, "phase");
   if (!phase || phase->type != J::String) return std::nullopt;
   auto ph = web::narrow(phase->string);
@@ -310,6 +365,32 @@ inline std::optional<std::pair<vy::sortie::Frame, std::optional<Boarding>>> airF
   f.down = int(n);
   if (!longOf(opt(j, "metalKills"), 0, 12, 0, n)) return std::nullopt;
   f.metalKills = int(n);
+  // Asedio/boss del frame (readFrame los lee antes de contar; aquí sólo se
+  // transcriben acotados: el propietario re-lee el plan del ticket).
+  if (const J* sg = opt(j, "siege")) {
+    if (sg->type != J::Object) return std::nullopt;
+    const J* bk = opt(*sg, "body");
+    const J* kk = opt(*sg, "key");
+    if (bk && kk && bk->type == J::String && kk->type == J::String) {
+      auto body = web::narrow(bk->string), key = web::narrow(kk->string);
+      if (!body.empty() && body.size() <= 64 && (key == "ships" || key == "sats" || key == "guns")) {
+        f.siegeBody = std::move(body); f.siegeKey = std::move(key);
+        if (const J* fk = opt(*sg, "foe"))
+          if (fk->type == J::String) f.foe = text(*fk, 16);
+      }
+    }
+  }
+  if (const J* fv = opt(j, "foe")) {
+    if (fv->type != J::String) return std::nullopt;
+    f.foe = text(*fv, 16);
+  }
+  if (!longOf(opt(j, "goal"), 0, 12, vy::sortie::TRACK_GOAL, n)) return std::nullopt;
+  f.goal = int(n);
+  if (const J* bv = opt(j, "boss"))
+    f.boss = bv->type == J::Bool && bv->boolean;
+  if (const J* v = opt(j, "stationX")) { if (!finite(*v, d)) return std::nullopt; f.stationX = vy::sortie::clampD(d, 150., 410.); }
+  if (const J* v = opt(j, "stationY")) { if (!finite(*v, d)) return std::nullopt; f.stationY = vy::sortie::clampD(d, 35., 75.); }
+  if (const J* v = opt(j, "stationApproach")) { if (!finite(*v, d)) return std::nullopt; f.stationApproach = vy::sortie::clampD(d, 0., 1.); }
   // lock: entero seguro o nada (verbatim: no-entero ⇒ sin lock)
   f.hasLock = false;
   f.lock = 0;
@@ -324,7 +405,7 @@ inline std::optional<std::pair<vy::sortie::Frame, std::optional<Boarding>>> airF
     if (r->type != J::String) return std::nullopt;
     f.result = text(*r, 16);
   }
-  // foes ≤ doce, numKeys finitos, life ∈ (0,4]; el resto se descarta
+  // foes ≤ doce, numKeys finitos, life ∈ (0,6]; el resto se descarta
   if (const J* v = opt(j, "foes")) {
     if (v->type != J::Array) return std::nullopt;
     for (const auto& e : v->values) {
@@ -341,7 +422,12 @@ inline std::optional<std::pair<vy::sortie::Frame, std::optional<Boarding>>> airF
             fin(opt(e, "maxLife"), o.maxLife) && fin(opt(e, "flash"), o.flash)))
         continue;
       o.home = home;
-      if (o.life <= 0. || o.life > 4.) continue;
+      if (o.life <= 0. || o.life > 6.) continue;
+      if (const J* mv = opt(e, "mounted"))
+        o.mounted = mv->type == J::Bool && mv->boolean;
+      double mx, my;
+      if (fin(opt(e, "mountX"), mx)) o.mountX = mx;
+      if (fin(opt(e, "mountY"), my)) o.mountY = my;
       f.foes.push_back(std::move(o));
     }
   }

@@ -66,10 +66,10 @@ require(not (R/'tests/fort_tests.cpp').exists(), 'tests/fort_tests.cpp retirado 
 # --- contratos CPU cableados ---
 sweep = read('tools/run-cpu-sweep.py')
 require("'fort278_tests'" in sweep, 'fort278_tests cableada en run-cpu-sweep.py')
-require('77 suites' in sweep, 'run-cpu-sweep.py documenta las 77 suites')
+require(any(c in sweep for c in ('77 suites', '78 suites')), 'run-cpu-sweep.py documenta las suites vigentes (77 en la 278; 78 desde la 280)')
 wf = read('.github/workflows/sdl-tests.yml')
 require('Run fort278 CPU contracts' in wf, 'workflow ejecuta fort278 CPU contracts')
-require('Run legacy CPU sweep (77 suites, rondas 259-278)' in wf, 'workflow renombra el sweep legacy a 77/rondas 259-278')
+require(any(c in wf for c in ('Run legacy CPU sweep (77 suites, rondas 259-278)', 'Run legacy CPU sweep (78 suites, rondas 259-280)')), 'workflow renombra el sweep legacy (77/259-278 en la 278; 78/259-280 desde la 280)')
 
 # --- README ---
 readme = read('README.md')

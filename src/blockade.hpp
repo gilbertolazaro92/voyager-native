@@ -3,8 +3,10 @@
 // blockade.js (1.8.4) · Bloqueo orbital de una fortaleza. Puerto puro 1:1
 // (verificado por oráculo en tests/fort278_tests.cpp, ronda-278): tres fases
 // —naves, satélites, cañones— en orden fijo; el plan deriva de peligro/ancho
-// del cuerpo con una variación por semilla. Sin consumidores jugables todavía:
-// el cableado (vuelo/aterrizaje) llega con la ronda de asedio orbital.
+// del cuerpo con una variación por semilla. Cableado jugable en la ronda-280:
+// el trayecto emite ticket.siege con la fase pendiente (flight_route.js
+// siegeOf/issueTicket), el asalto la libra (makeContact) y al vencerla se
+// marca con markPhase en el registro de la partida (Journey::siege_).
 namespace vy::blockade {
 using catalog::J;
 inline constexpr uint32_t BLOCK_SALT=0x2c9be51du;
@@ -94,5 +96,41 @@ inline std::string blockadeLine(const J &record,const std::optional<Plan> &plan,
   if(!first)out+=", ";first=false;out+=en?p.enLower:p.esLower;
  }
  out+=en?" pending.":" pendientes.";return out;
+}
+// ---------- Cableado de trayecto (flight_route.js siegeOf/makeContact, 280) ----------
+// Fase concreta del plan con su cuenta: lo que el ticket del trayecto guarda
+// ({body,key}) y lo que el asalto libra (foe/count del plan).
+struct PhaseInfo {std::string key,foe;int count=0;};
+inline int phaseIndex(const std::string &key){for(int i=0;i<3;++i)if(key==PHASES[i].key)return i;return -1;}
+inline std::optional<PhaseInfo> phaseInfo(const std::optional<Plan> &plan,const std::string &key){
+ if(!plan)return {};
+ int i=phaseIndex(key);if(i<0)return {};
+ return PhaseInfo{PHASES[i].key,PHASES[i].foe,plan->counts.at(i)};
+}
+// siegeOf(s, body): plan del cuerpo + su fase pendiente según el registro;
+// nullopt si no es fortaleza o la órbita ya está limpia (sin fase en el ticket).
+struct SiegeTicket {std::string body,key,foe;int count=0;};
+inline std::optional<SiegeTicket> siegeTicket(const J &record,const J &body,uint32_t systemSeed=0){
+ auto plan=blockadePlan(body,systemSeed);if(!plan)return {};
+ auto ph=nextPhase(record,plan);if(!ph)return {};
+ int i=phaseIndex(ph->key);
+ return SiegeTicket{plan->body,ph->key,ph->foe,plan->counts.at(i)};
+}
+// Registro mínimo {bodyId:{cleared:[...]}} desde una lista ya saneada; lo usa
+// el propietario (Journey) para consultar el puerto puro sin otro estado.
+inline J recordWithCleared(const std::string &bodyId,const std::vector<std::string> &cleared){
+ auto rec=catalog::object(),inner=catalog::object(),arr=catalog::array();
+ for(auto &k:cleared)arr.values.push_back(catalog::json(k));
+ catalog::put(inner,"cleared",std::move(arr));
+ catalog::put(rec,bodyId.c_str(),std::move(inner));
+ return rec;
+}
+// Sanea una lista de fases (válidas, sin duplicar, orden canónico del plan).
+inline std::vector<std::string> canonicalCleared(const std::vector<std::string> &in){
+ std::vector<std::string> seen;
+ for(auto &k:in)if(phaseIndex(k)>=0&&std::find(seen.begin(),seen.end(),k)==seen.end())seen.push_back(k);
+ std::vector<std::string> out;
+ for(auto &p:PHASES)if(std::find(seen.begin(),seen.end(),p.key)!=seen.end())out.push_back(p.key);
+ return out;
 }
 } // namespace vy::blockade

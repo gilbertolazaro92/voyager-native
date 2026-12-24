@@ -67,7 +67,7 @@ require(av.get('port_source_version') == '0.247.1' and av.get('version') == '1.8
 
 # --- src/ intacto en esta ronda (sin jugabilidad nueva todavía) ---
 scope = read('src/journey_destination_scope.hpp')
-require('aplazadas' in scope, 'journey_destination_scope.hpp conserva el rótulo «aplazadas» (implementación pendiente, ronda siguiente)')
+require('aplazada' in scope, 'journey_destination_scope.hpp conserva el rótulo «aplazada» (en la 277 anunciaba planetas+estación; la 280 lo deja solo para la F0 — aguja evolucionada con convivencia)')
 frontend = read('src/frontend.hpp')
 require('startFortress' not in frontend, '«Nueva F0» sigue sin portarse (alcance pendiente de decisión)')
 
@@ -79,7 +79,7 @@ require(sorted(WC.pending_inherited()) == ['chartStamp', 'drillTick', 'hazardBur
 # --- cableado del checker ---
 require('"ci277"' in read('tools/check-all.py'), 'check-all.py registra ci277')
 require('Run CI277 static contracts' in read('.github/workflows/sdl-tests.yml'), 'workflow ejecuta CI277 en fast-contracts')
-require("'238–277'" in read('tools/check-manifests.py'), 'check-manifests admite el rango 238–277')
+require("'238–280'" in read('tools/check-manifests.py'), 'check-manifests admite el rango vigente 238–280 (238–277 al nacer; evolucionado en 278/279/280)')
 
 if fails:
     print(f'CI277_STATIC_FAIL n={len(fails)} -> {"; ".join(fails)}')
