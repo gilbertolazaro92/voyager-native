@@ -8,6 +8,40 @@ Port Linux en C++17, SDL2 y OpenGL 1.4. Sin navegador ni JavaScript al jugar. **
 2. [`rounds/`](rounds/) — manifiesto JSON por ronda (alcance, contratos, pendientes). La narrativa histórica de rondas hasta la ronda-244 vivía en `cierres/`, que se retiró en la ronda-252; su contenido está íntegro en el historial Git.
 3. [`COMPILAR-DEBIAN13.md`](COMPILAR-DEBIAN13.md) — scripts Debian/multilib y sus límites.
 
+## ⚠️ REGLA PRIORITARIA — Verificación mínima imprescindible por ronda
+
+> **DE PRIMERA IMPORTANCIA.** Esta regla prevalece sobre cualquier otra instrucción de proceso de
+> este repositorio, incluido el antiguo «siempre, antes del push» de `INFORME-PROCESO-RONDAS.md`
+> §2.1. Si una orden de ronda pide «verificar todo», interprétase como «todo lo imprescindible»
+> según esta sección. Introducida en la ronda-287 (solo documental; orden expresa del usuario).
+
+**No corras en local lo que no sea imprescindible para el cambio de la ronda.** El barrido completo
+(80 suites) lo ejecuta la CI del PR; repetirlo en local por sistema es trabajo duplicado que no
+añade seguridad y multiplica las horas de cada ronda.
+
+Imprescindible, por tipo de cambio:
+
+- **`src/` acotado:** compila y pasa la suite de la ronda + las suites que ejercitan directamente
+  los ficheros tocados (sus vecinas). Iterar depurando con `-O1`/`-O0` está permitido; la
+  evidencia que se reporta se obtiene con el flag de CI (`-O2 -ffp-contract=off`).
+- **Infraestructura transversal** (catálogo, barrido, workflow, `check-all`): además, las
+  suites/checkers de esa infraestructura.
+- **Solo documentación:** únicamente los checkers estáticos que leen los documentos tocados
+  (`check-all.py --static` y los `check-ciNNN` que citen README/informe/activos). Ningún binario
+  de juego.
+- **Fixes pequeños** (una o dos suites afectadas): sin manifiesto completo ni checker nuevo; basta
+  el contrato mínimo que aplique y la nota en el mensaje de commit. Manifiesto, checker e informe
+  completos solo cuando la ronda cambia comportamiento o estado demostrable.
+
+Sigue siendo obligatorio (esta regla NO lo relaja):
+
+- **CI del PR en verde OBSERVADO antes de mergear**; merge, tag y release solo con orden expresa.
+- La suite de la ronda en verde y, si hay oráculo nuevo, su control negativo (mutación ⇒ FAIL).
+- No afirmar ningún PASS (local ni SDL/GL) sin haberlo visto ejecutado; SDL/GL solo se afirma con
+  observación en CI.
+- `check-all --static` en verde, salvo fallos locales declarados y explicados (p. ej. la
+  topología de este sandbox frente a `license239`), nunca ocultos.
+
 ## Estado actual (ronda-286)
 
 - **ronda-286 (oleadas encadenadas del asedio orbital; cierre del paquete fortaleza)** — tras ganar una fase con siguiente oleada pendiente, «seguir» ya no vuelve a órbita: `settleLeg(..., continueSiege)` (flight_route.js) marca la fase, rearma el ticket sobre la siguiente y presenta su asalto en el **mismo trayecto** (sin consumir serial nuevo), con rollback íntegro si el checkpoint no publica. La elección vive en el teclado del warp: **3 = «Siguiente»** (encadena; en guns sigue abriendo «Aterrizar en estación») y **4 = «Retirarse»** (wonWithdraw: liquida conservando lo ganado, sin encadenar ni descender). La oleada es real: cada fase spawnea su clase (nave/satelite/canon; los cañones, montados en la estación del boss con aproximación de 10,5 s). La auditoría 1.8.4 confirma que no hay oleadas interiores en la F0 (fort_watch/fort_inside no las tienen): las oleadas son las del asedio orbital. Verificado local -O2: `FORT286_CPU_PASS checks=101`, y sin regresión fort280 (95), fort285 (149), sortie248 (95), archive71 (11446), alcaudon245 (65) y banco272 (69); el cableado SDL de la tecla 4 (`journey_host`) solo se verifica en CI. Sin bump (0.247.1 / 1.8.4); el rango vigente pasa de 238–285 a **238–286**; el paquete fortaleza queda completo y sin diferidos. Contrato `tools/check-ci286.py` (**CI286_STATIC_PASS**; `check-all` **48 entradas**). Ver `rounds/000286-oleadas-encadenadas.json`.

@@ -1,0 +1,30 @@
+{
+  "round": 287,
+  "date": "2026-12-25",
+  "title": "Regla prioritaria de verificación mínima por ronda (solo documental): en local solo lo imprescindible del cambio; el barrido completo lo corre la CI del PR",
+  "base": "1.8.4",
+  "nativeVersion": "0.247.1",
+  "status": "implemented-and-locally-verified",
+  "scope": {
+    "implemented": [
+      "README.md: nueva sección «REGLA PRIORITARIA — Verificación mínima imprescindible por ronda» tras «Leer primero», marcada DE PRIMERA IMPORTANCIA y prevalente sobre cualquier otra instrucción de proceso (incluido el antiguo «siempre, antes del push»): por tipo de cambio define lo imprescindible en local (src/ acotado: suite de la ronda + afectadas/vecinas, -O1/-O0 al iterar y -O2 en la evidencia; infraestructura transversal: además sus suites/checkers; solo documentación: solo los checkers estáticos que leen los documentos tocados, ningún binario; fixes pequeños: sin manifiesto completo ni checker nuevo) y lo que sigue siendo obligatorio (CI verde observado antes de mergear, suite de la ronda en verde con control negativo si hay oráculo, ningún PASS afirmado sin evidencia, check-all --static en verde salvo fallos locales declarados)",
+      "INFORME-PARIDAD §5.3: la regla queda recogida junto al proceso de entrega, con puntero al texto normativo del README",
+      "INFORME-PROCESO-RONDAS.md: acta superior de supersesión parcial — su §2.1 «siempre» queda sustituido por la regla; el documento se conserva como diagnóstico histórico fechado (2026-12-21)",
+      "reference/active-version.json: prioridad a la ronda-287 (proceso); la 286 queda registrada como última ronda de implementación",
+      "tools/check-manifests.py: admite el rango 238–287; convivencias en check-ci281 (prioridad vigente 281→287) y check-ci286 (prioridad 286/287)"
+    ],
+    "notDone": [
+      "La spec histórica docs/instrucciones-ia-optimizacion-proceso-voyager.md NO se edita: es la especificación de una tarea ya completada (ronda-269), no el proceso vigente",
+      "El sharding/paralelismo del barrido en CI no se incluye en esta ronda: es una optimización separada que requiere orden expresa"
+    ]
+  },
+  "verification": {
+    "result": "check-all --static: 44 PASS + license239 FAIL solo local (topología: HEAD no desciende de origin/main en este sandbox; pasa en el checkout del PR, como en las rondas 285/286)",
+    "detail": "Ronda solo documental (src/ intacto): por la propia regla introducida no se ejecuta ningún binario de juego; los únicos chequeos son los estáticos que leen los documentos tocados (ci281, ci286, manifests dentro del check-all). Primera corrida: ci281 en rojo por exigir «281» en la prioridad de active-version; corregido en la misma ronda."
+  },
+  "next": [
+    "aplicar la regla desde la ronda-288: regresiones locales = afectadas + vecinas; barrido completo solo en CI",
+    "sharding del barrido en CI solo si se ordena expresamente",
+    "resto de frentes jugables solo con orden expresa: combate espacial 39 %, ruinas/refugios 67 %, multijugador 0 % (excluido)"
+  ]
+}

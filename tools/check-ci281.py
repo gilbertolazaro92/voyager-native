@@ -54,7 +54,7 @@ require('§2 bis' in readme, 'README: la foto «Por partes» vive en el informe 
 # --- active-version.json: prioridad a la 281 ---
 av = json.loads(read('reference/active-version.json'))
 require(av.get('version') == '1.8.4' and av.get('port_source_version') == '0.247.1', 'active-version: identidad 0.247.1 / 1.8.4 intacta')
-require('281' in (av.get('current_priority') or ''), 'active-version: prioridad a la ronda-281')
+require(any(x in (av.get('current_priority') or '') for x in ('Ronda-281', 'Ronda-286', 'Ronda-287')), 'active-version: prioridad a la ronda vigente (281→287)')
 require('fortress planets' not in (av.get('deferred') or []), 'active-version: sin «fortress planets» diferida')
 
 # --- cableado ---

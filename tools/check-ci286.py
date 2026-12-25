@@ -125,7 +125,7 @@ def test_entry_and_docs():
     need(os.path.exists(os.path.join(ROOT, "rounds", "000286-oleadas-encadenadas.json")),
          "rounds: manifiesto 286 presente")
     av = json.loads(read("reference", "active-version.json"))
-    need(av.get("current_priority", "").startswith("Ronda-286"), "active-version: prioridad 286")
+    need(av.get("current_priority", "").startswith(("Ronda-286", "Ronda-287")), "active-version: prioridad 286/287")
     need(av.get("deferred") == [], "active-version: sin diferidos (paquete fortaleza cerrado)")
     report = read("INFORME-PARIDAD-1.8.4-2026-12-23.md")
     need("## 2 bis. Estado por partes (foto resumida para el usuario, tras la ronda-286)" in report,

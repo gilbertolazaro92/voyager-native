@@ -128,9 +128,13 @@ bit-a-bit demostrada); **portado** = implementado y ejercitado por suites existe
 2. **Recuperación opcional de corpus ausentes** (`reference/*-1.6.7/*.jsonl.gz`): solo si se
    decide regenerarlos desde su fuente, para resucitar suites excluidas como `field_tests`.
    No es bloqueante: su ausencia está documentada y esas suites no están cableadas.
-3. **Observación de CI por entrega:** cada push se reporta con su evidencia real
-   (LOCAL OBSERVADO vs PENDIENTE_EVIDENCIA); merge/tag/release exigen orden expresa + CI verde
-   observado.
+3. **Observación de CI por entrega y verificación mínima (REGLA PRIORITARIA, ronda-287):**
+   cada push se reporta con su evidencia real (LOCAL OBSERVADO vs PENDIENTE_EVIDENCIA);
+   merge/tag/release exigen orden expresa + CI verde observado. En local solo se corre lo
+   imprescindible del cambio (suite de la ronda + afectadas/vecinas; en rondas solo-documentales,
+   ningún binario); el barrido completo de 80 suites es trabajo de la CI del PR, no de cada
+   iteración local. Texto normativo completo: sección «REGLA PRIORITARIA» del README (primera
+   importancia, prevalece sobre el proceso anterior).
 
 ## 6. Referencias cruzadas
 
