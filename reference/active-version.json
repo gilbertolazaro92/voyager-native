@@ -12,7 +12,7 @@
   "scope": "A184_BASE_273",
   "delta_manifest": "reference/BASE-184-DELTA-273.json",
   "guide_plan": "rounds/ (manifiestos JSON por ronda); el historial narrativo hasta la ronda-244 vive en el historial Git (cierres/ se retiró en la ronda-252)",
-  "current_priority": "Ronda-286 (2026-12-25): oleadas encadenadas del asedio orbital (continueSiege: ganar una fase presenta la siguiente en el mismo trayecto; tecla 3 «Siguiente», tecla 4 «Retirarse»), cerrando el paquete fortaleza (interior F0 y «Nueva F0» en la 285; asedio en flujo en la 280; capacidad 41 en la 283; allow-list {8,40,41} en la 284; foto «Por partes» desde la 281). Identidad intacta: 0.247.1 / base 1.8.4; pending de audio = 0; sin diferidos de fortaleza; tag/release sólo con orden expresa y CI verde observado.",
+  "current_priority": "Ronda-287 (2026-12-25): regla prioritaria de verificación mínima por ronda (solo documental, src/ intacto): en local solo lo imprescindible de cada cambio; el barrido completo lo corre la CI del PR; CI verde observado sigue siendo obligatorio antes de mergear (texto normativo en el README, sección «REGLA PRIORITARIA», de primera importancia). La última ronda de implementación es la 286 (oleadas encadenadas del asedio orbital; cierre del paquete fortaleza: capas 278, asedio 280, interior F0 y «Nueva F0» 285, capacidad 283/284). Identidad intacta: 0.247.1 / base 1.8.4; pending de audio = 0; sin diferidos de fortaleza; tag/release sólo con orden expresa y CI verde observado.",
   "resolutions": [
     {
       "id": 3,

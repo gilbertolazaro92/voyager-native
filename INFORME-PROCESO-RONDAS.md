@@ -1,5 +1,11 @@
 # Informe — Cómo ejecuto cada ronda de implementaciones
 
+> ⚠️ **SUPERSEDIDO EN PARTE (ronda-287):** la verificación «siempre, antes del push» de §2.1 queda
+> sustituida por la **REGLA PRIORITARIA de verificación mínima** del README (sección «REGLA
+> PRIORITARIA», de primera importancia): en local solo se corre lo imprescindible de cada cambio y
+> el barrido completo lo ejecuta la CI del PR. Este informe se conserva como diagnóstico histórico
+> fechado (2026-12-21).
+
 **Alcance pedido por el usuario**: el proceso de cada ronda y las comprobaciones de rutina (no el
 porte en sí del juego), para detectar dónde se pierde tiempo y cómo mejorarlo.
 
