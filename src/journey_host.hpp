@@ -137,7 +137,7 @@ class JourneyHost {
   k.left=key(keys_,SDL_SCANCODE_A,SDL_SCANCODE_LEFT);k.right=key(keys_,SDL_SCANCODE_D,SDL_SCANCODE_RIGHT);
   k.up=key(keys_,SDL_SCANCODE_W,SDL_SCANCODE_UP);k.down=key(keys_,SDL_SCANCODE_S,SDL_SCANCODE_DOWN);
   k.actions=keys_[SDL_SCANCODE_F];k.pack=keys_[SDL_SCANCODE_I];k.tool=keys_[SDL_SCANCODE_C];k.toggle=keys_[SDL_SCANCODE_Q];k.primary=keys_[SDL_SCANCODE_SPACE];k.context=keys_[SDL_SCANCODE_E];k.enter=keys_[SDL_SCANCODE_RETURN];
-  k.one=keys_[SDL_SCANCODE_1];k.two=keys_[SDL_SCANCODE_2];k.three=keys_[SDL_SCANCODE_3];k.four=keys_[SDL_SCANCODE_4]; //286 retirarse tras ganark.book=keys_[SDL_SCANCODE_K];k.map=keys_[SDL_SCANCODE_M];k.tab=keys_[SDL_SCANCODE_TAB];k.pause=keys_[SDL_SCANCODE_ESCAPE]||keys_[SDL_SCANCODE_P];k.save=keys_[SDL_SCANCODE_F5];
+  k.one=keys_[SDL_SCANCODE_1];k.two=keys_[SDL_SCANCODE_2];k.three=keys_[SDL_SCANCODE_3];k.four=keys_[SDL_SCANCODE_4];k.book=keys_[SDL_SCANCODE_K];k.map=keys_[SDL_SCANCODE_M];k.tab=keys_[SDL_SCANCODE_TAB];k.pause=keys_[SDL_SCANCODE_ESCAPE]||keys_[SDL_SCANCODE_P];k.save=keys_[SDL_SCANCODE_F5]; //286 four: retirarse tras ganar la fase
   if(scene_->controller().journey().modal()=="name"){
    k.left=keys_[SDL_SCANCODE_LEFT];k.right=keys_[SDL_SCANCODE_RIGHT];k.up=keys_[SDL_SCANCODE_UP];k.down=keys_[SDL_SCANCODE_DOWN];k.context=k.primary=k.tool=k.toggle=k.book=k.pack=k.actions=k.one=k.two=k.three=k.four=false;k.erase=keys_[SDL_SCANCODE_BACKSPACE]||keys_[SDL_SCANCODE_DELETE];
   }return k;

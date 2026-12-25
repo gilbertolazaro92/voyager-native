@@ -90,6 +90,10 @@ def test_host_scancode4():
     s = read("src", "journey_host.hpp")
     need("k.four=keys_[SDL_SCANCODE_4]" in s,
          "host: SCANCODE_4 alimenta Keys.four")
+    need("k.four=keys_[SDL_SCANCODE_4];k.book=keys_[SDL_SCANCODE_K]" in s,
+         "host: ningún comentario se pega a mitad de línea (k.book/k.save vivos; lección suit125/F5)")
+    need("k.save=keys_[SDL_SCANCODE_F5];" in s,
+         "host: k.save (F5) sigue asignado tras SCANCODE_4")
     need('if(scene_->controller().journey().modal()=="name"){' in s,
          "host: modal de nombre presente")
     need("k.context=k.primary=k.tool=k.toggle=k.book=k.pack=k.actions=k.one=k.two=k.three=k.four=false" in s,
