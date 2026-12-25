@@ -949,6 +949,7 @@ struct Frontend {
       if (i >= 0 && i < int(vy::dev::COUNT)) bancoToggle(i);
       else if (i == 13) bancoAll();
       else if (i == 14) bancoClear();
+      else if (i == 15) bancoFortress(); //285 «Nueva F0»
       else bancoBack();
     }
     else if (page == Page::Pending)
@@ -962,9 +963,10 @@ struct Frontend {
     case Page::FullConfirm:return {76+174*i,206,154,24};
     case Page::Banco:
       if (i < 13) return {18, 32 + i * 14, 444, 12};
-      if (i == 13) return {18, 224, 140, 30};
-      if (i == 14) return {170, 224, 140, 30};
-      return {322, 224, 140, 30};
+      if (i == 13) return {18, 224, 108, 30};
+      if (i == 14) return {132, 224, 108, 30};
+      if (i == 15) return {246, 224, 108, 30}; //285 «Nueva F0»
+      return {360, 224, 108, 30};
     case Page::Seed:return SecondaryUI::seed(i);
     case Page::Controls:return SecondaryUI::controlsBack;
     case Page::Changelog:return SecondaryUI::controlsBack;
@@ -1001,6 +1003,14 @@ struct Frontend {
   }
   void bancoAll() {
     banco_ = vy::dev::Bench::all();
+    bancoSave();
+    playMenu("uiConfirm", .89);
+  }
+  //285 «Nueva F0» (banco.js fila fortress): todo al máximo + marca de prueba;
+  //al crear/cargar la expedición el host entra directo en el muelle D0.
+  void bancoFortress() {
+    banco_ = vy::dev::Bench::all();
+    banco_.fortressTest = true;
     bancoSave();
     playMenu("uiConfirm", .89);
   }
@@ -1446,7 +1456,8 @@ struct Frontend {
       }
       StartupConsole::button(c, rect(13), "all", es ? "TODAS" : "ALL", nav.index == 13);
       StartupConsole::button(c, rect(14), "clear", es ? "BORRAR" : "CLEAR", nav.index == 14);
-      StartupConsole::button(c, rect(15), "back", es ? "VOLVER" : "BACK", nav.index == 15);
+      StartupConsole::button(c, rect(15), "fortress", es ? "NUEVA F0" : "NEW F0", nav.index == 15);
+      StartupConsole::button(c, rect(16), "back", es ? "VOLVER" : "BACK", nav.index == 16);
       return c;
     }
     if (nav.page == Page::Credits)

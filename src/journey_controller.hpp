@@ -285,7 +285,9 @@ public:
    }
    if(!sortie&&live_->phase()==Journey::Phase::Arrival){input_.fence();auto r=status(Code::NeedsCheckpoint);r.sortieCues=frameCues_;frameCues_=vy::sortie::CueList{};return r;} //251 no perder los bordes del último tick
   }else{
-   Result r;r.code=Code::Applied;r.message=live_->stepStation(sample.dt,sample.x,sample.a,sample.b);return r;
+   Result r;r.code=Code::Applied;r.message=live_->stepStation(sample.dt,sample.x,sample.a,sample.b,sample.heldTool);
+   if(live_->phase()==Journey::Phase::Station&&live_->station().fortress())r.roomEvents=live_->station().drainFortEvents(); //285 cues F0 (watchroom::Events)
+   return r;
   }
   Result result;result.code=Code::Applied;if(!seleneSeen&&live_->surfaceActive()&&live_->surface().selene()&&live_->surface().selene()->seen)result.selene={selene201::Event::Found,input_.generation(),++feedbackStep_};if(!beaconSaid&&live_->surfaceActive()&&live_->surface().beacon()&&live_->surface().beacon()->site.said)result.beacon={beacon199::Event::Snow,input_.generation(),++feedbackStep_};result.sortieCues=frameCues_;frameCues_=vy::sortie::CueList{};return result;
  }

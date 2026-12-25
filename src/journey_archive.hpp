@@ -16,6 +16,7 @@ class JourneyArchive {
  // la clave; el sobre ≤9 sigue siendo estricto en sus claves de contenido.
  static void rootShape(const J&j,std::initializer_list<const char*>keys){
   std::set<std::u16string>want;for(auto k:keys)want.insert(web::u16(k));if(vy::fields::opt(j,"flightLog"))want.insert(web::u16("flightLog"));if(vy::fields::opt(j,"siegeProgress"))want.insert(web::u16("siegeProgress")); //280
+  if(vy::fields::opt(j,"fortressInside"))want.insert(web::u16("fortressInside")); //285
   std::set<std::u16string>have(j.keys.begin(),j.keys.end());
   need(j.type==J::Object&&j.keys.size()==j.values.size()&&have==want);
  }
@@ -43,6 +44,26 @@ class JourneyArchive {
  }
  static void putSiegeProgress(J&root,const Journey&s){
   if(!s.siegeProgress_.empty())catalog::put(root,"siegeProgress",s.siegeRecord());
+ }
+ //285 fortressInside (raíz opcional): {body: registro F0 por cuerpo}. Se valida
+ //sólo la forma (objeto de registros); el saneamiento fino vive en fort_inside
+ //cuando la visita adopta el registro. Ausente ⇒ ninguna F0 visitada.
+ static std::map<std::string,J> readFortInside(const J&j){
+  std::map<std::string,J> out;
+  const J*rec=vy::fields::opt(j,"fortressInside");if(!rec)return out;
+  need(rec->type==J::Object&&rec->keys.size()==rec->values.size()&&rec->keys.size()<=64);
+  for(size_t i=0;i<rec->keys.size();++i){
+   auto id=web::narrow(rec->keys[i]);
+   need(!id.empty()&&id.size()<=64&&rec->values[i].type==J::Object);
+   out.emplace(id,rec->values[i]);
+  }
+  return out;
+ }
+ static void putFortInside(J&root,const Journey&s){
+  if(s.fortProgress_.empty())return;
+  auto rec=catalog::object();
+  for(const auto&kv:s.fortProgress_)catalog::put(rec,kv.first.c_str(),kv.second);
+  catalog::put(root,"fortressInside",std::move(rec));
  }
  //248 leg: {destination, elapsed} + opcional {ticket, air}. Claves extra ⇒ corrupt.
  static void legShape(const J&leg){
@@ -206,7 +227,7 @@ class JourneyArchive {
   need(s.return_&&!s.return_->anchoredHere()&&s.return_->arrived());auto p=catalog::object();catalog::put(p,"format",catalog::json("VoyagerMobileReturn"));catalog::put(p,"version",catalog::json(s.return_->outbound()?2:1));catalog::put(p,"phase",catalog::json(phaseName(s)));
   catalog::put(p,"departure",catalog::json(StationArchive::encode(*s.return_->departure_)));
   catalog::put(p,"environment",catalog::json(s.return_->environment()));catalog::put(p,"frame",StationArchive::frozen(*s.return_->trajectory_));catalog::put(p,"book",catalog::json(bookText(currentBook(s))));catalog::put(p,"worlds",worldRows(s.parked_));
-  catalog::put(p,"leg",s.bodyLeg_?legJson(s):J{});if(s.return_->outbound())catalog::put(p,"outboundElapsed",catalog::json(s.return_->outboundElapsed()));catalog::put(p,"flightLog",vy::fields::flightLogJson(s.flightLog_));putSiegeProgress(p,s);return p;
+  catalog::put(p,"leg",s.bodyLeg_?legJson(s):J{});if(s.return_->outbound())catalog::put(p,"outboundElapsed",catalog::json(s.return_->outboundElapsed()));catalog::put(p,"flightLog",vy::fields::flightLogJson(s.flightLog_));putSiegeProgress(p,s);putFortInside(p,s);return p;
  }
  static std::unique_ptr<Journey>galactic(const J&j){
   rootShape(j,{"format","version","phase","state"});need(j.get(u"format").is("VoyagerJourney"));auto rootLog=readFlightLog(j);auto&st=j.get(u"state");bool regional=j.get(u"version").number==9;if(regional)shape(st,{"galaxySeed","local","away","stations"});else shape(st,{"galaxySeed","local","away"});uint32_t root=uint32_t(number(st.get(u"galaxySeed"),0,4294967295.));need(std::floor(st.get(u"galaxySeed").number)==st.get(u"galaxySeed").number);
@@ -245,7 +266,8 @@ class JourneyArchive {
    need(!out->regions_.empty()||(mobile&&local.get(u"version").number==2));
   }
   if(mobile)need(local.get(u"phase").is(phaseName(*out)));
-  need(j.get(u"phase").is(phaseName(*out)));out->flightLog_=std::move(rootLog);if(vy::fields::opt(j,"siegeProgress"))out->siegeProgress_=readSiegeProgress(j);if(out->flight_&&out->flight_->ship().seated())out->flightSurfaceBound_=true;return out;
+  need(j.get(u"phase").is(phaseName(*out)));out->flightLog_=std::move(rootLog);if(vy::fields::opt(j,"siegeProgress"))out->siegeProgress_=readSiegeProgress(j);if(vy::fields::opt(j,"fortressInside"))out->fortProgress_=readFortInside(j); 
+  if(out->flight_&&out->flight_->ship().seated())out->flightSurfaceBound_=true;return out;
  }
  static std::unique_ptr<Journey>fromPayload(const J&j){
   if(j.get(u"version").number==8||j.get(u"version").number==9)return galactic(j);
@@ -272,7 +294,8 @@ class JourneyArchive {
    std::string previous;
    for(const auto&row:worlds.values){shape(row,{"body","native"});auto id=text(row.get(u"body"),64);need(!id.empty()&&id!=current&&(previous.empty()||id>previous));auto raw=text(row.get(u"native"),4*1024*1024);Journey::validateParked(raw,seed,id,stellar);out->parked_.emplace(id,std::move(raw));previous=id;}
    const auto&leg=st.get(u"leg");need(!paidLeg||out->return_);need(paidLeg||leg.type==J::Null||out->flight_);if(leg.type!=J::Null){legShape(leg);auto destination=text(leg.get(u"destination"),64);out->bodyLeg_=out->prepareBody(destination);out->bodyLeg_->elapsed=number(leg.get(u"elapsed"),0,YardTransit::DURATION);restoreLegTicket(*out,leg,rootLog);}
-   need(!out->parked_.empty()||out->bodyLeg_||paidLeg);need(!paidLeg||extendedEnvelope(*out));const char*phase=out->phase()==Journey::Phase::Flight?"flight":out->phase()==Journey::Phase::Transit?"transit":out->phase()==Journey::Phase::Arrival?"arrival":out->phase()==Journey::Phase::Return?"return":"station";need(j.get(u"phase").is(phase));out->flightLog_=std::move(rootLog);if(vy::fields::opt(j,"siegeProgress"))out->siegeProgress_=readSiegeProgress(j);if(out->flight_&&out->flight_->ship().seated())out->flightSurfaceBound_=true;return out;
+   need(!out->parked_.empty()||out->bodyLeg_||paidLeg);need(!paidLeg||extendedEnvelope(*out));const char*phase=out->phase()==Journey::Phase::Flight?"flight":out->phase()==Journey::Phase::Transit?"transit":out->phase()==Journey::Phase::Arrival?"arrival":out->phase()==Journey::Phase::Return?"return":"station";need(j.get(u"phase").is(phase));out->flightLog_=std::move(rootLog);if(vy::fields::opt(j,"siegeProgress"))out->siegeProgress_=readSiegeProgress(j);if(vy::fields::opt(j,"fortressInside"))out->fortProgress_=readFortInside(j); 
+  if(out->flight_&&out->flight_->ship().seated())out->flightSurfaceBound_=true;return out;
   }
 
   rootShape(j,{"format","version","phase","state"});need(j.get(u"format").is("VoyagerJourney"));double version=number(j.get(u"version"),1,5);need(version==1||version==2||version==3||version==4||version==5);
@@ -327,11 +350,14 @@ class JourneyArchive {
   }else{
    need(phase=="station");out->station_=StationArchive::decode(text(state,StationArchive::MAX_BYTES));
   }
-  out->flightLog_=std::move(rootLog);if(vy::fields::opt(j,"siegeProgress"))out->siegeProgress_=readSiegeProgress(j);if(out->flight_&&out->flight_->ship().seated())out->flightSurfaceBound_=true;return out;
+  out->flightLog_=std::move(rootLog);if(vy::fields::opt(j,"siegeProgress"))out->siegeProgress_=readSiegeProgress(j);if(vy::fields::opt(j,"fortressInside"))out->fortProgress_=readFortInside(j); 
+  if(out->flight_&&out->flight_->ship().seated())out->flightSurfaceBound_=true;return out;
  }
  friend class Journey;
  static std::unique_ptr<ReturnFlight>stageReturn(const StationExpedition&s){
   if(!s.holding()||!s.session().yard().modal().empty()||s.resources().fuel()<=0)return {};
+  //285: la sesión F0 liquidada (holding) conserva su receipt F0 en ReturnFlight.departure_;
+  //la chegada S0 fresca se construye en acceptArrival vía stageFreshArrival. Aquí no se toca.
   auto geometry=SurfaceFlight::stageHistory(s.retainedSurfaceHistory());
   installFlight(*geometry,StationArchive::frozen(s.retainedSurfaceHistory()),s.resources().state().stats.maxJet);need(bool(geometry->orbit()));
   auto station=StationArchive::stageHeld(s);
@@ -372,14 +398,14 @@ public:
    const auto&original=t.arrived_?*t.arrived_:*t.candidate_;const auto&derived=r.arrived_?*r.arrived_:*r.candidate_;
    need(yard::SessionArchive::encode(original)==yard::SessionArchive::encode(derived));
   }else{phase="station";state=catalog::json(StationArchive::encode(*s.station_));}
-  catalog::put(j,"phase",catalog::json(phase));catalog::put(j,"state",state);catalog::put(j,"flightLog",vy::fields::flightLogJson(s.flightLog_));putSiegeProgress(j,s);return j;
+  catalog::put(j,"phase",catalog::json(phase));catalog::put(j,"state",state);catalog::put(j,"flightLog",vy::fields::flightLogJson(s.flightLog_));putSiegeProgress(j,s);putFortInside(j,s);return j;
  }
  static J localPayload(const Journey&s){
   auto base=legacyPayload(s);bool extended=extendedEnvelope(s);if(s.parked_.empty()&&!s.bodyLeg_&&!extended)return base;
   auto j=catalog::object(),st=catalog::object();catalog::put(j,"format",catalog::json("VoyagerJourney"));catalog::put(j,"version",catalog::json(extended?7:6));
   const char*phase=s.phase()==Journey::Phase::Flight?"flight":s.phase()==Journey::Phase::Transit?"transit":s.phase()==Journey::Phase::Arrival?"arrival":s.phase()==Journey::Phase::Return?"return":"station";catalog::put(j,"phase",catalog::json(phase));
   catalog::put(st,"base",base);if(extended)catalog::put(st,"book",catalog::json(bookText(currentBook(s))));auto rows=catalog::array();for(const auto&[id,raw]:s.parked_){auto row=catalog::object();catalog::put(row,"body",catalog::json(id));catalog::put(row,"native",catalog::json(raw));rows.values.push_back(std::move(row));}catalog::put(st,"worlds",rows);
-  catalog::put(st,"leg",s.bodyLeg_?legJson(s):J{});catalog::put(j,"state",st);catalog::put(j,"flightLog",vy::fields::flightLogJson(s.flightLog_));putSiegeProgress(j,s);return j;
+  catalog::put(st,"leg",s.bodyLeg_?legJson(s):J{});catalog::put(j,"state",st);catalog::put(j,"flightLog",vy::fields::flightLogJson(s.flightLog_));putSiegeProgress(j,s);putFortInside(j,s);return j;
  }
  static bool regionalEnvelope(const Journey&s){return !s.regions_.empty()||(s.return_&&s.return_->outbound()&&!s.return_->anchoredHere());}
  static J payload(const Journey&s){
@@ -388,7 +414,7 @@ public:
   catalog::put(st,"local",s.return_&&!s.return_->anchoredHere()?mobilePayload(s):localPayload(s));
   for(const auto&v:s.away_){auto r=catalog::object();catalog::put(r,"star",catalog::json(v.first));catalog::put(r,"worlds",worldRows(v.second));away.values.push_back(std::move(r));}catalog::put(st,"away",away);
   if(regionalEnvelope(s)){auto rows=catalog::array();auto atlas=galaxy::makeGalaxy(s.galaxySeed_);for(const auto&v:s.regions_){need(v.first>=0&&v.first<32);auto r=catalog::object();catalog::put(r,"star",catalog::json(v.first));catalog::put(r,"memory",v.second.json(atlas.stars[size_t(v.first)].seed));rows.values.push_back(std::move(r));}catalog::put(st,"stations",rows);}
-  catalog::put(j,"state",st);catalog::put(j,"flightLog",vy::fields::flightLogJson(s.flightLog_));putSiegeProgress(j,s);return j;
+  catalog::put(j,"state",st);catalog::put(j,"flightLog",vy::fields::flightLogJson(s.flightLog_));putSiegeProgress(j,s);putFortInside(j,s);return j;
  }
  static std::string encode(const Journey&s){
   auto j=payload(s);auto checked=fromPayload(j);(void)checked;auto body=web::stringify(j);need(body.size()<=MAX_BYTES-96);
@@ -404,7 +430,39 @@ public:
  static void replace(std::unique_ptr<Journey>&live,const std::string&raw){auto candidate=decode(raw);live.swap(candidate);}
 };
 inline bool Journey::acceptArrival(){
- if(bodyLeg_){if(bodyLeg_->elapsed<YardTransit::DURATION)return false;if(bodyLeg_->paid)return_.swap(bodyLeg_->paid);else flight_.swap(bodyLeg_->next);parked_.swap(bodyLeg_->parked);bodyLeg_.reset();flightSurfaceBound_=false;return true;}
+ if(bodyLeg_){
+  if(bodyLeg_->elapsed<YardTransit::DURATION)return false;
+  //285 stationLanding liquidado (ticket.landFortress vivo tras el won en guns):
+  //la pierna pagada aterriza DENTRO de la fortaleza, nunca presenta una S0.
+  if(bodyLeg_->paid&&bodyLeg_->ticket&&bodyLeg_->ticket->landFortress){
+   auto*paid=bodyLeg_->paid.get();
+   if(auto pres=paid->trajectory().orbit()){
+    auto system=catalog::originSystem(pres->systemSeed,pres->stellar);
+    if(const auto*body=system.find(bodyLeg_->destination))
+     if(body->fortress.value_or(false)){
+      try{
+       auto next=StationArchive::stageFortressArrival(*paid->departure_,paid->trajectory(),*body,fortRecordFor(body->id));
+       station_.swap(next);return_.reset();parked_.swap(bodyLeg_->parked);bodyLeg_.reset();flightSurfaceBound_=false;markDocked();return true; //285 el recibo pagado se consume aquí
+      }catch(...){return false;}
+     }
+   }
+  }
+  if(bodyLeg_->paid)return_.swap(bodyLeg_->paid);else flight_.swap(bodyLeg_->next);parked_.swap(bodyLeg_->parked);bodyLeg_.reset();flightSurfaceBound_=false;return true;
+ }
+ if(repeatPassage()&&return_->freshOutbound()){
+  //285 Salida F0→S0 fresca (stageFreshArrival, incl. cruce regional). El recibo F0
+  //viaja sin cambios en return_; la S0 nace aquí, fuera del dueño temporal.
+  if(!return_->outboundArrived())return false;
+  auto physical=return_->frozenEnvironment();
+  auto memories=regions_;auto anchor=return_->departure_->retainedSurfaceHistory().retainedMeta().origin;
+  const yard::Region*memory=nullptr;
+  auto p=physical->orbit();
+  if(p&&p->stellar){auto found=memories.find(p->stellar->star);memory=found==memories.end()?nullptr:&found->second;}
+  auto next=StationArchive::stageFreshArrival(*return_->departure_,*physical,memory);
+  if(!next)return false;
+  if(p&&p->stellar&&p->stellar->star!=anchor->stellar->star){memories.erase(p->stellar->star);memories[anchor->stellar->star]=StationArchive::regionalMemory(*return_->departure_);}
+  station_.swap(next);regions_.swap(memories);return_.reset();markDocked();return true;
+ }
  if(repeatPassage()){
   if(!return_->outboundArrived())return false;
   // Full portable book follows the owner into station history too, including
@@ -424,7 +482,8 @@ inline bool Journey::acceptArrival(){
  station_.swap(next);transit_.reset();devBenchSeed_.reset();markDocked();return true;
 }
 inline bool Journey::beginReturn(){
- if(!station_)return false;auto next=JourneyArchive::stageReturn(*station_);if(!next)return false;
+ if(!station_)return false;captureFortRecord(*station_); //285 persistir inside de la F0 antes de liquidar
+ auto next=JourneyArchive::stageReturn(*station_);if(!next)return false;
  return_.swap(next);station_.reset();flightSurfaceBound_=true;return true;
 }
 } // namespace vy::expedition

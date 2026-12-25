@@ -103,6 +103,7 @@ inline std::string recyclerRoom(const Station &s) {
   return "B-02";
 }
 inline std::string service(const Station &s,const std::string &room) {
+  if(s.fortress) return ""; //285 yard_plan.js yardService: F0 no ofrece comercio; sus módulos son zonas de combate
   if(room==recyclerRoom(s)) return "mineralMill";
   if(room=="A-01") return "shop";
   if(room=="B-01") return "workbench";

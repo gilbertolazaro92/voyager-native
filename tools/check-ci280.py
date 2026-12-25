@@ -53,7 +53,7 @@ require('hostile' not in read('src/journey_crossing.hpp'),
 require('!body->danger&&!body->fortress' not in read('src/station_archive.hpp'),
         'station_archive.hpp: el staging natural/regional ya no exige cuerpo seguro/no-fortaleza')
 scope = read('src/journey_destination_scope.hpp')
-require('F0 aplazada' in scope, 'journey_destination_scope.hpp: el rótulo «aplazada» queda solo para la estación F0')
+require('F0: se aborda tras el asedio orbital' in scope and 'aplazada' not in scope, 'journey_destination_scope.hpp: la F0 se aborda tras el asedio (285; rótulo «aplazada» retirado)')
 
 # --- asedio en flujo (ticket.siege -> makeContact -> settle won) ---
 journey = read('src/journey.hpp')
@@ -77,15 +77,15 @@ require('!cave&&fort&&b.danger<2' in ef,
         'expedition_field.hpp: rueda surface base 2 en fortaleza danger<2 (danger2 conserva base 1: divergencia native29 documentada)')
 
 # --- F0 sigue diferida ---
-require('startFortress' not in read('src/frontend.hpp'),
-        '«Nueva F0» sigue sin portarse (sub-bloque siguiente; ci277)')
+require('bancoFortress' in read('src/frontend.hpp'),
+        '«Nueva F0» portado en la 285 (bancoFortress en el pie del Banco; antes: sin portar, ci277)')
 
 # --- suite fort280 cableada ---
 sweep = read('tools/run-cpu-sweep.py')
 require('fort280_tests' in sweep and '78 suites' in sweep, 'run-cpu-sweep.py: fort280 cableada (78 suites)')
 wf = read('.github/workflows/sdl-tests.yml')
 require('fort280_tests' in wf, 'workflow: paso CPU fort280')
-require('Run legacy CPU sweep (78 suites, rondas 259-280)' in wf, 'workflow: sweep legacy renombrado a 78/259-280')
+require(any(c in wf for c in ('Run legacy CPU sweep (78 suites, rondas 259-280)', 'Run legacy CPU sweep (79 suites, rondas 259-285)')), 'workflow: sweep legacy renombrado a 78/259-280 al nacer; 79/259-285 desde la 285')
 require('Run CI280 static contracts' in wf, 'workflow: paso CI280 en fast-contracts')
 require('"ci280"' in read('tools/check-all.py'), 'check-all.py registra ci280')
 require("'238–280'" in read('tools/check-manifests.py'), 'check-manifests admite el rango 238–280')

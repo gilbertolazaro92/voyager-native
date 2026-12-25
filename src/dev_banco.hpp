@@ -42,7 +42,11 @@ inline constexpr size_t SWITCH_GROUP[COUNT] = {0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 2, 
 
 struct Bench {
   std::array<bool, COUNT> flags{};
+  //285 «Nueva F0» (startFortressTest de main.js): marca aparte en el mismo archivo;
+  //el host la consume al entrar y la expedición aterriza dentro de la fortaleza.
+  bool fortressTest = false;
   bool any() const {
+    if (fortressTest) return true;
     for (bool v : flags) if (v) return true;
     return false;
   }
@@ -79,6 +83,15 @@ inline Bench load(const std::filesystem::path &dir) {
       while (pos < body.size() && (body[pos] == ' ' || body[pos] == '\t' || body[pos] == '\n' || body[pos] == '\r')) ++pos;
       b.flags[n] = body.compare(pos, 4, "true") == 0;
     }
+    { //285 · clave "fortressTest" (ausente ⇒ false, saves viejos intactos)
+      const std::string needle = "\"fortressTest\":";
+      size_t pos = body.find(needle);
+      if (pos != std::string::npos) {
+        pos += needle.size();
+        while (pos < body.size() && (body[pos] == ' ' || body[pos] == '\t' || body[pos] == '\n' || body[pos] == '\r')) ++pos;
+        b.fortressTest = body.compare(pos, 4, "true") == 0;
+      }
+    }
   } catch (const std::exception &) {
     return Bench{}; // almacenamiento ilegible ⇒ nada marcado; nunca una partida rara
   }
@@ -95,6 +108,7 @@ inline bool save(const Bench &b, const std::filesystem::path &dir) {
     if (n) out << ',';
     out << '"' << SWITCH_ID[n] << "\":" << (b.flags[n] ? "true" : "false");
   }
+  if (b.fortressTest) out << ",\"fortressTest\":true"; //285
   out << '}';
   try {
     atomicWrite(bancoPath(dir), out.str());
@@ -163,7 +177,12 @@ inline workshop::DevSeed devSeed(const Bench &b) {
 inline std::string apply(expedition::Journey &journey, const Bench &b, bool es = true) {
   if (!b.any()) return {};
   journey.devBenchGrant(devSeed(b));
-  return applyNotice(b, es);
+  std::string out = applyNotice(b, es);
+  //285 startFortressTest: tras la concesión, la expedición entra en la F0 de prueba
+  //(sólo si el aterrizaje se consuma; si no, queda en órbita como en JS).
+  if (b.fortressTest && journey.startFortressTest())
+    out += (out.empty() ? "" : " \u00b7 ") + std::string(es ? "F0 \u00b7 PRUEBA \u00b7 EVA Y ALCAUD\u00d3N AL M\u00c1XIMO" : "F0 TEST \u00b7 EVA + SHRIKE MAXED");
+  return out;
 }
 inline std::string apply(expedition::Journey &journey, const std::filesystem::path &dir, bool es = true) {
   return apply(journey, load(dir), es);

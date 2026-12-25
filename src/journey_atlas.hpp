@@ -84,9 +84,9 @@ struct JourneyAtlas {
     text(JourneyJumpSurvey::reason(*q),12,207,q->why.empty()?"#8be1ce":"#ffd78b");
     text("TX libre EVA "+std::to_string(data->reserve.evaOre)+" / bodega "+std::to_string(data->reserve.holdOre)+" / local: sin sondear",12,220,"#9db6bc");
     text(confirming?"CONFIRMAR guarda llegada y debita RI-01 una sola vez":jumpReason().empty()?"Salto de ida disponible / SIN reserva obligada de vuelta":"Salto bloqueado / "+jumpReason(),12,233,"#ffd78b");
-    text(s.yard?"S0 ordinaria presente / fortalezas aplazadas":"Sin S0 / fortalezas aplazadas",12,246,"#9db6bc");
+    text(s.yard?"S0 ordinaria presente / F0 por asedio orbital":"Sin S0 / F0 por asedio orbital",12,246,"#9db6bc");
    }else{
-    text(s.yard?"S0: estacion ordinaria de referencia":"Sin estacion ordinaria en el catalogo",12,196,"#9db6bc");text("Fortalezas / F0: aplazadas, sin acceso",12,210,"#ffd78b");text("Sin origen estelar: no se cotiza un salto",12,224,"#9db6bc");text(code(),12,241,"#e2eee8");
+    text(s.yard?"S0: estacion ordinaria de referencia":"Sin estacion ordinaria en el catalogo",12,196,"#9db6bc");text("Fortalezas / F0: asedio orbital y abordaje",12,210,"#ffd78b");text("Sin origen estelar: no se cotiza un salto",12,224,"#9db6bc");text(code(),12,241,"#e2eee8");
    }
   }
   return c;

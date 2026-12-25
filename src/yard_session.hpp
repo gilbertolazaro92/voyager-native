@@ -17,6 +17,7 @@ class Session {
   WorkshopVisit yard;
   std::optional<screw::Unit> tool;
   bool captured=false,departed=false;
+  watchroom::Events events; //285 cues del combate F0 del tick; se drenan fuera de la transacción
   Frame(uint32_t seed,supply::State s,double fuel,const J&toolData):yard(seed,s,fuel){
    if(!s.fitRequests.empty()||!s.storage.locker.valid()||s.storage.locker.slots.size()!=8||s.core.charge<0||s.core.charge>100||(!s.core.installed&&s.core.charge)||!safeInteger(s.millCount)||s.millCount<0||s.millCount>=4294967295.)throw std::runtime_error("Invalid yard session resources");
    if(s.toolAvailable)tool.emplace(toolData,catalog::json(workshop::shotLimit(s.work)));
@@ -72,15 +73,87 @@ public:
  int buyMetal(const std::string&id){return transact([&](Frame&f){return f.yard.buyMetal(id);});}
  bool exchange(bool open){return transact([&](Frame&f){return f.yard.exchange(open);});}
  bool environment(bool open){return transact([&](Frame&f){return f.yard.environment(open);});}
- std::string step(double dt,double move,bool a,bool b){
+ std::string step(double dt,double move,bool a,bool b,bool toolHeld=false){
   // Validate even while modal. Candidate-copy before any Visit or tool publication.
   if(!std::isfinite(dt)||dt<=0||dt>3600||!std::isfinite(move))throw std::runtime_error("Invalid yard session tick");
   return transact([&](Frame&f){auto before=f.yard.visit().stage;auto panel=f.yard.step(dt,move,a,b);auto after=f.yard.visit().stage;
    if(before=="hold"&&after=="capture")f.captured=true;
    if(before=="release"&&after=="hold"&&f.captured)f.departed=true;
-   if(!panel.empty()&&f.tool)f.tool->interrupt();
+   const bool fort=f.yard.visit().def().fortress;
+   //285 En F0 embarcar (board→berth) suelta amarras al instante, como dejarFortaleza:
+   //al completar release→hold la sesión queda departed y sale por el flujo ordinario.
+   if(fort&&before=="board"&&after=="berth")f.yard.visit_.go("release");
+   if(!panel.empty()){
+    if(f.tool)f.tool->interrupt();
+    if(fort&&panel=="chest")watchroom::play(f.events,"panel",1);
+   }else if(fort){
+    if(f.tool)f.tool->forceFire(); //285 forceFortressWeapon cada frame (scene_game.js)
+    f.yard.visit_.fortRecharge(dt); //285 player.service: la recarga corre en el astillero
+    if(f.yard.visit().walk())stepFortFrame(f,dt,toolHeld);
+    if(!f.yard.state_.eva.valid())throw std::runtime_error("Invalid fort loot state");
+   }
    return panel;
   });
+ }
+ //285 stepFort (fort_watch.js): efectos, botín en suelo, guarnición, bolts y herramienta.
+ void stepFortFrame(Frame&f,double dt,bool held){
+  auto&v=f.yard.visit_;
+  v.fortStepEffects(dt);
+  v.fortStepLoot(dt,f.yard.state_.eva,f.events);
+  if(!v.fortGuardAlive())return;
+  v.fortStepGuards(dt,f.events);
+  v.fortStepBolts(dt,f.events);
+  if(!f.tool)return;
+  auto&u=*f.tool;
+  if(held&&u.fire()){
+   auto view=v.fortView();
+   if(view){
+    const FortUnitView*best=nullptr;double bd=96;
+    for(auto&q:view->units){double d=std::abs(q.x-v.eva.x);if(d<=bd){bd=d;best=&q;}}
+    if(best){int s=watchroom::sign(best->x-v.eva.x);if(s)v.eva.facing=s;}
+   }
+  }
+  if(!held)u.release();
+  if(u.step(dt,held&&u.fire())){
+   v.fortSpawnBolt(u.angle());
+   watchroom::tone(f.events,315,.047,.16);
+   if(u.lock()>0)watchroom::tone(f.events,157,.12,.065);
+  }
+ }
+ watchroom::Events drainEvents()const{auto out=std::move(live_->events);live_->events.clear();return out;}
+ std::string fortToast()const{return live_->yard.visit_.fortTakeToast();}
+ //285 Cofre F0 (operaciones del controlador: 0 cerrar, 2 tomar; slot/qty como Chest*).
+ int fortChestChange(int operation,int slot,double qty){
+  active();
+  if(!live_->yard.visit().def().fortress)return -1;
+  return transact([&](Frame&f)->int{
+   if(f.yard.modal()!="chest")return -1;
+   if(operation==0){f.yard.fortChestClose();return 0;}
+   if(operation!=2)return -1;
+   return f.yard.fortChestTake(slot,qty);
+  });
+ }
+ //285 Expulsión forzada (yardDefeat de scene_game.js): deja la sesión lista para
+ //takeDeparture con las constantes del traje restauradas si heal (sin tocar el fuel).
+ bool forceFortressEject(bool heal){
+  if(settled_||!live_->yard.visit().def().fortress)return false;
+  transact([&](Frame&f){
+   f.captured=true;f.departed=true;
+   f.yard.close();
+   auto&v=f.yard.visit_;v.fortCloseBox();v.go("hold");
+   v.node="D0";v.eva.x=v.doorFoot();v.eva.y=0;v.eva.facing=1; //285 el archivo exige hold en D0: la visita queda aparcada en el muelle
+   if(heal){v.eva.health=v.eva.maxHealth;v.eva.shield=v.eva.maxShield;v.eva.shieldRechargeDelay=0;}
+   if(f.tool)f.tool->interrupt();
+   return 0;
+  });
+  return true;
+ }
+ //285 Factoría de sesión fortaleza: la misma puerta que el ctor ordinario, con el
+ //plano F0 adoptado en ambos frames y la visita puesta en berth (o walk si es prueba).
+ static std::unique_ptr<Session> fortress(uint32_t systemSeed,supply::State state,double fuel,const J&toolData,const catalog::Station&def,const J&body,const J&record,bool testMode=false){
+  auto out=std::make_unique<Session>(systemSeed,std::move(state),fuel,toolData);
+  out->adoptFortress(def,body,record,testMode);
+  return out;
  }
  bool systems(bool open){active();return systemsOwned(open);}
  cargo::Change reactorChange(bool install,int index=0){active();return reactorChangeOwned(install,index,nullptr);}
@@ -254,6 +327,18 @@ private:
  void rebaseArrivalFuel(double fuel){
   if(settled_||!std::isfinite(fuel)||fuel<=0||fuel>100)throw std::runtime_error("Invalid repeat arrival fuel");
   live_->yard.visit_.fuel=fuel;origin_->yard.visit_.fuel=fuel;
+ }
+ //285 Adopta el plano F0 en ambos frames y pone la visita en berth (acoplado, como
+ //fondeaFortaleza) o en walk/D0 si es la prueba del Banco. El frame origin queda en
+ //hold con relojes a cero: es la base de rebase, nunca una visita.
+ void adoptFortress(const catalog::Station&def,const J&body,const J&record,bool testMode){
+  live_->yard.visit_.adoptFortress(def,body,record);
+  origin_->yard.visit_.adoptFortress(def,body,record);
+  auto&v=live_->yard.visit_;
+  v.go(testMode?"walk":"berth");v.node="D0";v.eva.x=v.doorFoot();v.eva.y=0;v.eva.facing=1;v.seen={"D0"};
+  live_->captured=true;
+  if(live_->tool)live_->tool->forceFire();
+  origin_->tool=live_->tool;
  }
  //154 Fixed private physical-arrival factory. It never reopens the old Session.
  // Stock/work/core/tool/millCount remain the expedition's current paid values.

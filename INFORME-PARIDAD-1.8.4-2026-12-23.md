@@ -57,19 +57,19 @@ bit-a-bit demostrada); **portado** = implementado y ejercitado por suites existe
 | Flora reciente y gesto tap sin puntero | 1×1 | `plantInReach`/`treeInReach` (276) contra `vegetation.js`/`world.js` 1.8.4, con fallback lineal exacto | — |
 | Haz de herramienta en expedición (`drawToolAim`) | Portado | Completo en journey (276); clásico desde 274 | Verificación visual solo vía CI xvfb |
 | Relieve de cueva | Portado | Mismo `Field`/atlas que el clásico, en expedición (274 sesión, 276 expedición) | Idem anterior |
-| Interior de nave y muelle D0 | Portado | Suites `deck139`, `station138`… en el barrido | Entrada F0 («Nueva F0») pendiente (ver fortaleza) |
+| Interior de nave y muelle D0 | Portado | Suites `deck139`, `station138`… en el barrido | Entrada F0 («Nueva F0») cableada en la 285 (ver fortaleza) |
 | Inventario y carga | 1×1 | Oráculo `inventory.js` (266; byte-idéntico en 1.8.4, verificado en 273): 2147 vectores, rechazo atómico | — |
 | Guardados: «Continuar» y edición | 1×1 | Oráculos `saves.js`/`save_file.js` (261: 1500 vectores/ORDER2; 262: edición); formato `.vyn` propio documentado | Sin versión de edición embebida en el sobre (diferencia declarada en 261) |
 | Audio (146 cues + MIDI) | Cableado completo | Inventario central 146 wired / 0 pending (`check-wired.py`); motor probado en CI/headless, no en hardware | Nada en inventario; la escucha en hardware no se certifica |
-| UI, título y menús | Portado (+ 1×1 por piezas) | UX 275 (borrado/sobreescritura explícitos, menús); cues de apertura 264 **adaptados** (analog mapping declarado, no 1:1) | «aplazada» solo para la F0 de astillero desde la 280 |
-| Banco de pruebas DEV (`voyager.banco.v1`) | Portado | 272: 13 interruptores ≡ `banco.js`, persistencia y consumo al entrar | Entrada «Nueva F0» (`startFortress`) pendiente |
-| **Fortaleza (paquete completo)** | **Capas puras 1×1 (278); asedio orbital jugable (280); interior F0 pendiente** | Interior puro (`fort_inside.js`: salas dinámicas, cofres de materiales, botín/HP/resto persistidos), bloqueo orbital (`blockade.js`), cuotas (`fort_ground.js`): 1820 casos de oráculo JS 1.8.4 real | Runtime F0 completo en flujo (`fort_watch`), oleadas y «Nueva F0» del Banco; visitabilidad y asedio orbital ya entraron (280) |
+| UI, título y menús | Portado (+ 1×1 por piezas) | UX 275 (borrado/sobreescritura explícitos, menús); cues de apertura 264 **adaptados** (analog mapping declarado, no 1:1) | sin rótulos «aplazada»: la F0 se aborda tras el asedio desde la 285 (antes: solo para la F0 de astillero) |
+| Banco de pruebas DEV (`voyager.banco.v1`) | Portado | 272: 13 interruptores ≡ `banco.js`, persistencia y consumo al entrar | Entrada «Nueva F0» cableada (285): botón del pie del Banco, marca `fortressTest` persistida y aviso «F0 · PRUEBA» |
+| **Fortaleza (paquete completo)** | **Capas puras 1×1 (278); asedio orbital jugable (280); interior F0 jugable + «Nueva F0» (285)** | Interior puro (`fort_inside.js`: salas dinámicas, cofres de materiales, botín/HP/resto persistidos), bloqueo orbital (`blockade.js`), cuotas (`fort_ground.js`): 1820 casos de oráculo JS 1.8.4 real; runtime F0 en flujo verificado por `fort285_tests` (149 checks) | Oleadas (waves) del asedio interior; el resto entró: visitabilidad/asedio (280), interior F0 y Banco (285) |
 | Rendimiento | Proceso, sin cifras atribuidas | Medición antes que optimización (ronda-265); índice espacial de flora con fallback (276) | No se publican FPS de hardware no observado |
 
-## 2 bis. Estado por partes (foto resumida para el usuario, tras la ronda-280)
+## 2 bis. Estado por partes (foto resumida para el usuario, tras la ronda-285)
 
 > Foto entregada por el usuario el 2026-12-23 («Por partes»), actualizada solo donde las rondas
-> 278/280 cambiaron el estado demostrable (Fortalezas y Mapas y viajes); el resto de cifras y
+> 278/280/285 cambiaron el estado demostrable (Fortalezas, Mapas y viajes y Estación); el resto de cifras y
 > situaciones se conserva tal cual. Los porcentajes son **estimaciones (est.)**, no una métrica
 > automatizada, y esta tabla se refresca en cada cierre de ronda (regla de la ronda-279).
 
@@ -78,23 +78,23 @@ bit-a-bit demostrada); **portado** = implementado y ejercitado por suites existe
 | Sonido y música | 100 % | Los 146 sonidos y las 13 melodías (pending = 0 desde la 276) |
 | Astronauta, herramientas y supervivencia | 100 % | Minar, trajes, mejoras y daños |
 | Mochila y partidas guardadas | 98 % | Guardar, cargar, borrar e importar partidas |
-| Estación, tiendas y mejoras | 95 % | Falta pagar por reparar o recargar la nave de combate; la F0 de astillero sigue diferida (280) |
+| Estación, tiendas y mejoras | 95 % | Falta pagar por reparar o recargar la nave de combate; la F0 de astillero ya se aborda tras el asedio (285) |
 | Nave: despegue, vuelo y aterrizaje | 94 % | La entrada a la atmósfera suena, pero no se ve |
 | Mundos y naturaleza | 91 % | Faltan los dibujos de las formaciones de las grutas |
 | Menús, portada e intro | 88 % | El modo expedición parece estar solo en español; no hay control táctil |
 | Combate a pie | 88 % | Funciona, pero en una partida normal casi no hay enemigos en la superficie (en fortalezas danger-0 el roster ya sale a paridad, 280) |
-| Mapas y viajes | 85 % (est.) | Hay mapas y saltos entre estrellas; los planetas fortaleza ya son destino natural (280); la F0 de astillero sigue diferida |
+| Mapas y viajes | 85 % (est.) | Hay mapas y saltos entre estrellas; los planetas fortaleza ya son destino natural (280) y la F0 se aborda tras el asedio orbital (285) |
 | Ruinas, refugios y base propia | 67 % | Exteriores simplificados; la estación abandonada no está conectada al juego |
 | Combate espacial | 39 % | Funciona, pero se ve como un panel pequeño con cuadritos (el asedio de la 280 juega sobre él, sin cambio visual) |
-| Fortalezas | 70 % escrito (est.), jugable parcial | Capas puras verificadas 1×1 (278) y asedio orbital + descenso jugables (280); quedan el interior F0 en flujo, las oleadas y «Nueva F0» del Banco (sub-bloque 3) |
+| Fortalezas | 85 % escrito (est.), jugable salvo oleadas | Capas puras 1×1 (278), asedio orbital y descenso (280) e interior F0 jugable tras stationLanding + «Nueva F0» del Banco (285); quedan las oleadas del asedio interior |
 | Multijugador (chat, grupos, flotas) | 0 % | También excluido; es una cuarta parte del original |
 
 ## 3. Cobertura de pruebas y CI (qué se ejecuta realmente)
 
-- **Barrido CPU legado:** 78 suites compiladas y ejecutadas en cada push (`tools/run-cpu-sweep.py`,
-  paso «Run legacy CPU sweep (78 suites, rondas 259-280)»), más un paso dedicado por ronda
+- **Barrido CPU legado:** 79 suites compiladas y ejecutadas en cada push (`tools/run-cpu-sweep.py`;
+  78 suites hasta la 280, paso «Run legacy CPU sweep (79 suites, rondas 259-285)»), más un paso dedicado por ronda
   reciente (p. ej. `fort278`, `flora276`, `space274`…).
-- **Contratos estáticos:** `tools/check-all.py` (43 entradas tras la 281; `--static` observado en
+- **Contratos estáticos:** `tools/check-all.py` (47 entradas tras la 285; `--static` observado en
   verde local: sin fallos obligatorios; el resto de entradas son chequeos no-estáticos o de CI).
 - **SDL/GL:** solo CI (build SDL/GL + batería xvfb). En local, los headers SDL no compilan en el
   sandbox; este informe no afirma ningún PASS de esa clase sin observación en CI.

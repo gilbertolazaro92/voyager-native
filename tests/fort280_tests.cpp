@@ -8,6 +8,8 @@
 //     (requestFortressLanding) arma stationLanding; tras el descenso el won
 //     liquida con la bandera viva, deja la órbita limpia y persiste
 //     siegeProgress en disco (roundtrip exacto).
+//285: el arribo con landFortress entra en la F0 (fase Station interior), no
+//     en Return de vuelo; primary() cede el paso a la estación F0.
 // + roster danger-0 fortaleza (patrol.js 1.8.4): guarnición/rueda surface.
 //
 #include "bench174_support.hpp"
@@ -232,7 +234,9 @@ int main(){
    ck280(live->siegeCleared("P1")==std::vector<std::string>({"ships","sats","guns"}),"280 all three phases cleared in order");
    ck280(!live->siegeSealed(*p1,11),"280 orbit clean after guns");
    arrive280(live,repo);
-   ck280(live->primary(),"280 landing allowed once the orbit is clean");
+   //285: con la órbita limpia, stationLanding deja la partida DENTRO de la
+   //fortaleza (fase Station F0); el vuelo/primary() sólo vuelve tras salir.
+   ck280(live->phase()==J88::Phase::Station&&live->station().fortress(),"285 clean-orbit landing enters the F0 interior");
    auto saved=repo.save(*live,repo.load().token,Repo280::Fault::None);
    ck280(saved.published,"280 clean journey publishes");
    auto twin=load280(repo);

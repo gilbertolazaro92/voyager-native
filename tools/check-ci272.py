@@ -92,12 +92,12 @@ require('now-bancoTapStart_>3.0' in fe, 'ventana de 3 s como 1.8.2')
 require('bancoTapCount_>=5' in fe, 'quinto toque abre el banco')
 require('BANCO / SOLO MAESTREO' in fe, 'panel «Banco» sólo maestreo (es)')
 require('"TODAS"' in fe and '"BORRAR"' in fe, 'acciones TODAS / BORRAR')
-require('startFortress' not in fe, '«Nueva F0» NO portado (exclusión vigente)')
+require('bancoFortress' in fe and '"NUEVA F0"' in fe, '«Nueva F0» portado (285): botón NUEVA F0 del pie del Banco (bancoFortress)')
 
 # --- Navegación e identidad de la página ---
 ss = read('src/startup_state.hpp')
 require('Page::Banco' in ss and '"banco"' in ss, 'startup_state: Page::Banco / pageName «banco»')
-require('case Page::Banco:\n      return 16;' in ss, 'startup_state: 16 destinos del panel')
+require('case Page::Banco:\n      return 17;' in ss, 'startup_state: 17 destinos del panel (285: entra «NUEVA F0»)')
 
 # --- Suite CPU cableada en el barrido ---
 sweep = read('tools/run-cpu-sweep.py')

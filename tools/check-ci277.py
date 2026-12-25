@@ -67,9 +67,9 @@ require(av.get('port_source_version') == '0.247.1' and av.get('version') == '1.8
 
 # --- src/ intacto en esta ronda (sin jugabilidad nueva todavía) ---
 scope = read('src/journey_destination_scope.hpp')
-require('aplazada' in scope, 'journey_destination_scope.hpp conserva el rótulo «aplazada» (en la 277 anunciaba planetas+estación; la 280 lo deja solo para la F0 — aguja evolucionada con convivencia)')
+require('aplazada' not in scope and 'F0: se aborda tras el asedio orbital' in scope, 'journey_destination_scope.hpp: rótulo «aplazada» retirado en la 285 (la F0 ya se aborda tras el asedio; mensaje de abordaje nuevo — aguja evolucionada con convivencia)')
 frontend = read('src/frontend.hpp')
-require('startFortress' not in frontend, '«Nueva F0» sigue sin portarse (alcance pendiente de decisión)')
+require('bancoFortress' in frontend and '"NUEVA F0"' in frontend, '«Nueva F0» portado en la 285 (botón del pie del Banco; marca fortressTest)')
 
 # --- pending de audio (sin cambios en esta ronda) ---
 require(WC.pending_at(10**9) == [], 'inventario: pending actual = 0 (cerrado en 276)')

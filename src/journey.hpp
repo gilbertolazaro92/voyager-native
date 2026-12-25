@@ -36,6 +36,10 @@ class Journey {
  //upstream): fases ganadas en orden canónico. Persiste en la raíz del sobre
  //como siegeProgress (opcional, igual que flightLog); vacío = sin asedio ganado.
  std::map<std::string,std::vector<std::string>> siegeProgress_;
+ //285 Registro interior F0 por cuerpo (progreso[id].inside upstream): se captura al
+ //liquidar la visita y se readopta al reabordar. Persiste como raíz opcional
+ //fortressInside (patrón siegeProgress); vacío = ninguna F0 visitada.
+ std::map<std::string,catalog::J> fortProgress_;
  //282 Guarda fortLandDenied acotada a vuelos *llegados* por tránsito: en JS el
  //mundo inicial nunca es fortaleza (fortress.js excluye `inicio` de assignFortress)
  //y una fortaleza limpia persiste limpia, así que scene_game.js:957 jamás bloquea
@@ -101,6 +105,24 @@ public:
   if(return_){return_->devGrant(seed);return;} // recibo del taller en memoria: directo
  }
  std::optional<vy::workshop::DevSeed>&devBenchSeed(){return devBenchSeed_;}
+ //285 startFortressTest (main.js): expedición fresca en órbita ⇒ primera fortaleza
+ //del plan (o el cuerpo actual forzado, efímero) con EVA/alcaudón al máximo y a pie
+ //en D0. La marca la consume el host ANTES de crearla; aquí sólo se entra.
+ bool startFortressTest(){
+  if(bodyLeg_||return_||station_||transit_||!flight_)return false;
+  auto pres=flight_->orbit();if(!pres)return false;
+  auto system=catalog::originSystem(pres->systemSeed,pres->stellar);
+  const catalog::Celestial*found=nullptr;
+  for(const auto&b:system.bodies)if(b.fortress.value_or(false)&&pres->body==b.id){found=&b;break;}
+  if(!found)found=system.find(pres->body);
+  if(!found)return false;
+  auto body=*found;body.fortress=true; // efímero: sólo esta partida (scene_game.js:244-251)
+  const auto*seed=devBenchSeed_?&*devBenchSeed_:nullptr;
+  try{
+   auto next=StationArchive::stageFortressFromSurface(*flight_,body,fortRecordFor(body.id),seed,true);
+   station_.swap(next);flight_.reset();devBenchSeed_.reset();flightSurfaceBound_=false;markDocked();return true;
+  }catch(...){return false;}
+ }
  Phase phase()const{
   if(bodyLeg_)return bodyLeg_->elapsed>=YardTransit::DURATION?Phase::Arrival:Phase::Transit;
   if(return_)return return_->outbound()?(return_->outboundArrived()?Phase::Arrival:Phase::Transit):Phase::Return;
@@ -134,6 +156,28 @@ public:
   auto it=siegeProgress_.find(bodyId);return it==siegeProgress_.end()?std::vector<std::string>{}:it->second;
  }
  const std::map<std::string,std::vector<std::string>>&siegeProgress()const{return siegeProgress_;}
+ //285 Registro interior del cuerpo: {} si nunca se entró (inside vacío al adoptar).
+ catalog::J fortRecordFor(const std::string&bodyId)const{
+  auto it=fortProgress_.find(bodyId);return it==fortProgress_.end()?catalog::object():it->second;
+ }
+ const std::map<std::string,catalog::J>&fortProgress()const{return fortProgress_;}
+ //285 Captura el registro vivo de una expedición F0 liquidada (beginReturn/derrota).
+ void captureFortRecord(const StationExpedition&exp){
+  const auto&v=exp.session().yard().visit();if(!v.def().fortress)return;
+  auto id=v.fortBody().get(u"id");if(id.type!=catalog::J::String||id.string.empty())return;
+  const auto&wrapped=v.fortRecord();if(wrapped.type!=catalog::J::Object)return;
+  const auto&per=wrapped.get(web::u16(web::narrow(id.string)));
+  if(per.type==catalog::J::Object)fortProgress_[web::narrow(id.string)]=per;
+ }
+ //285 yardDefeat: equipo entero, el bloqueo queda probado conquistado y a órbita.
+ void fortDefeatEject(){
+  if(!station_||!station_->fortress())return;
+  auto bodyId=web::narrow(station_->fortVisit().fortBody().get(u"id").string);
+  station_->fortEject(true);
+  station_->acceptDeparture(); //285 liquida el recibo (holding) para que stageReturn salga a órbita
+  if(!bodyId.empty())siegeProgress_[bodyId]=vy::blockade::canonicalCleared({"ships","sats","guns"});
+  beginReturn();
+ }
  // J mínimo del cuerpo para blockadePlan (id/danger/widthTiles/seed/fortress).
  static catalog::J siegeBodyJ(const catalog::Celestial&b){
   auto j=catalog::object();
@@ -207,7 +251,22 @@ public:
   travelling();return {transit_->from(),transit_->to(),transit_->elapsed(),YardTransit::DURATION,transit_->retainedOrigin().ship().fuel,transit_->retainedOrigin().passenger().fuel,transit_->arrived()};
  }
  bool beginReturn(); // defined at the joint archive staging boundary
- bool context(){if(return_)return false;flying();return flight_->context();}
+ bool context(){
+  if(return_)return false;flying();
+  //285 fortBoarding: órbita de fortaleza limpia ⇒ abordar la estación (una vez).
+  if(auto pres=flight_->orbit()){
+   auto system=catalog::originSystem(pres->systemSeed,pres->stellar);
+   if(const auto*body=system.find(pres->body))
+    if(body->fortress.value_or(false)&&!siegeSealed(*body,pres->systemSeed)){
+     try{
+      const auto*seed=devBenchSeed_?&*devBenchSeed_:nullptr;
+      auto next=StationArchive::stageFortressFromSurface(*flight_,*body,fortRecordFor(body->id),seed);
+      station_.swap(next);flight_.reset();devBenchSeed_.reset();flightSurfaceBound_=false;markDocked();return true;
+     }catch(...){return false;}
+    }
+  }
+  return flight_->context();
+ }
  suit::Capabilities capabilities()const{
   if(return_)return return_->capabilities();
   if(station_)return suit::Capabilities::fromLevels(station_->session().yard().state().work.levels,station_->session().yard().state().work.mine);
@@ -259,7 +318,24 @@ public:
   return bool(station_);
  }
  bool foundHabitat(int slot,double offset){if(bodyLeg_||!modal().empty())return false;return return_?return_->foundHabitat(slot,offset):flight_&&flight_->foundHabitat(slot,offset);}
- bool surfaceContext(){if(bodyLeg_)return false;return return_?return_->surfaceContext():flight_&&flight_->surfaceActive()&&flight_->context();}
+ bool surfaceContext(){
+  if(bodyLeg_)return false;
+  //285 fortBoarding desde el propietario de retorno: órbita (presencia) de una
+  //fortaleza limpia ⇒ la F0 se abre sobre el recibo liquidado (S0 o la propia F0).
+  if(return_&&!return_->outbound()){
+   if(auto pres=return_->trajectory().orbit()){
+    auto system=catalog::originSystem(pres->systemSeed,pres->stellar);
+    if(const auto*body=system.find(pres->body))
+     if(body->fortress.value_or(false)&&!siegeSealed(*body,pres->systemSeed)){
+      try{
+       auto next=StationArchive::stageFortressArrival(*return_->departure_,return_->trajectory(),*body,fortRecordFor(body->id));
+       station_.swap(next);return_.reset();flightSurfaceBound_=false;markDocked();return true;
+      }catch(...){return false;}
+     }
+   }
+  }
+  return return_?return_->surfaceContext():flight_&&flight_->surfaceActive()&&flight_->context();
+ }
  surface::TickResult stepSurface(const surface::TickInput&i){if(bodyLeg_)throw std::runtime_error("Ground suspended during natural travel");if(return_)return return_->stepSurface(i);flying();return flight_->stepSurface(i);}
  bool toggleSurfaceTool(){if(bodyLeg_)return false;return return_?return_->toggleSurfaceTool():flight_&&flight_->toggleSurfaceTool();}
  bool primary(){
@@ -304,7 +380,7 @@ public:
  int64_t credits()const{if(return_)return return_->resources().state().work.credits;if(flight_)return flight_->credits();if(transit_)return transit_->retainedOrigin().credits();atStation();return station_->session().yard().state().work.credits;}
  bool nameChange(int operation,const std::string&text={}){if(bodyLeg_)return false;if(return_)return return_->nameChange(operation,text);return flight_?flight_->nameChange(operation,text):false;}
  int lockerChange(int operation,int slot=0,int qty=1){if(bodyLeg_)return -1;if(return_)return return_->lockerChange(operation,slot,qty);return flight_?flight_->lockerChange(operation,slot,qty):-1;}
- int chestChange(int operation,int slot=0,int qty=1){if(bodyLeg_)return -1;if(return_)return return_->chestChange(operation,slot,qty);if(flight_)return flight_->chestChange(operation,slot,qty);return -1;}
+ int chestChange(int operation,int slot=0,int qty=1){if(bodyLeg_)return -1;if(return_)return return_->chestChange(operation,slot,qty);if(flight_)return flight_->chestChange(operation,slot,qty);if(station_&&station_->fortress())return station_->fortChestChange(operation,slot,qty);return -1;} //285 cofre F0 en fase Station
  std::string modal()const{if(surfaceActive()&&surface().beaconLogOpen())return "beaconLog";if(surfaceActive()&&surface().roomChest()==habitat167::OPEN)return "name";if(surfaceActive()&&surface().roomChest()==habitat166::OPEN)return "locker";if(surfaceActive()&&surface().roomGate())return "passcode";if(surfaceActive()&&surface().roomChest()>=0)return "chest";if(return_)return return_->modal();return station_?station_->session().yard().modal():"";}
  std::string systemsReason(bool open)const{if(bodyLeg_)return "phase";if(return_)return return_->systemsReason(open);atStation();return station_->systemsReason(open);}
  std::string installReason(int index)const{if(bodyLeg_)return "phase";if(return_)return return_->installReason(index);atStation();return station_->installReason(index);}
@@ -314,7 +390,11 @@ public:
  bool acceptDeparture(){atStation();return station_->acceptDeparture();}
  bool dockAgain(){atStation();return station_->dockAgain();}
  void close(){atStation();station_->close();}
- std::string stepStation(double dt,double move,bool a,bool b){atStation();return station_->step(dt,move,a,b);}
+ std::string stepStation(double dt,double move,bool a,bool b,bool toolHeld=false){atStation();auto panel=station_->step(dt,move,a,b,toolHeld);
+  //285 yardDefeat: EVA a 0 dentro de F0 en el mismo paso ⇒ eyección inmediata a órbita.
+  if(panel.empty()&&station_&&station_->fortress()){const auto&v=station_->fortVisit();if(v.stage=="walk"&&v.eva.health<=0)fortDefeatEject();}
+  return panel;
+ }
  bool counter(const std::string&id){atStation();return station_->counter(id);}
  std::string buyLot(){atStation();return station_->buyLot();}
  int buyMetal(const std::string&id){atStation();return station_->buyMetal(id);}
