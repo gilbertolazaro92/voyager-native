@@ -186,7 +186,7 @@ struct Navigation {
     case Page::Changelog:
       return 1;
     case Page::Banco:
-      return 16;
+      return 17; //285: 13 interruptores + TODAS/BORRAR/NUEVA F0/VOLVER
     case Page::Slots:
       return 4;
     default:

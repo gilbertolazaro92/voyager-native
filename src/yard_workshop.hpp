@@ -29,7 +29,17 @@ public:
  std::string buyLot(){auto s=staged();auto why=supply::buyLot(s);if(why.empty()){std::string receipt="receipt";publish(std::move(s));page_.swap(receipt);}return why;}
  int buyMetal(const std::string&id){auto s=staged();int n=supply::buyMetal(s,id);if(n)publish(std::move(s));return n;}
  bool environment(bool open){if(modal_!="workbench")return false;page_=open?"env":"modules";return true;}
- std::string step(double dt,double move,bool a,bool b){if(!modal_.empty())return "";auto panel=visit_.step(dt,move,a,b);if(!panel.empty()){modal_=panel;page_=panel=="shipyard"?"reactor":"modules";}return panel;}
+ std::string step(double dt,double move,bool a,bool b){if(!modal_.empty())return "";auto panel=visit_.step(dt,move,a,b);if(!panel.empty()){modal_=panel;page_=panel=="shipyard"?"reactor":panel=="chest"?"chest":"modules";}return panel;}
+ //285 Cofre F0: la toma muta la mochila del taller y el registro de la visita;
+ //se revalida igual que cargoChange antes de publicar.
+ int fortChestTake(int slot,double qty){
+  if(modal_!="chest"||!visit_.fortBoxOpenNow())return 0;
+  auto s=state_;
+  int n=visit_.fortTake(slot,qty,s.eva);
+  if(n){if(!s.eva.valid()||s.eva.slots.size()!=16)throw std::runtime_error("Invalid staged fort chest take");publish(std::move(s));}
+  return n;
+ }
+ void fortChestClose(){visit_.fortCloseBox();close();}
  //088 Derived from the real MooredShip/Visit, including cabin during capture/release.
  cargo::Context cargoContext()const{
   cargo::Context c;c.aboard=visit_.aboard();c.free=visit_.walk();c.phase=visit_.shipPhase();

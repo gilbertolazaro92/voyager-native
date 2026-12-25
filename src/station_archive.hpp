@@ -99,13 +99,27 @@ class StationArchive {
  static void bind(const StationExpedition&s){
   need(s.surfaceHistory_&&s.session_&&s.visitNumber_>0);
   auto presence=s.surfaceHistory_->orbit();need(bool(presence)&&presence->systemSeed==s.systemSeed_);
+  const auto&visit=s.session_->yard().visit();const auto&stock=s.session_->yard().state();
+  need(stock.storage.star=="native-system-seed:"+std::to_string(s.systemSeed_));
+  need(s.holding()==s.session_->settled());
+  if(visit.def().fortress){
+   //285 F0: body_ es el id de estación "F0"; el cuerpo padre es el planeta del origen
+   //retenido, y el plano debe ser exactamente makeFortress de ese cuerpo en este sistema.
+   need(s.body_=="F0"&&presence->body!=s.body_);
+   auto origin=s.surfaceHistory_->retainedMeta().origin;need(bool(origin));
+   auto system=catalog::originSystem(*origin);auto body=system.find(origin->body);
+   need(body&&presence->body==body->id); //285: fortaleza-en-plan no se exige (prueba Banco la fuerza, como JS)
+   auto expect=catalog::makeFortress(body->seed,body->id,body->name,s.systemSeed_);
+   need(visit.def().seed==expect.seed&&visit.def().id=="F0"&&visit.def().parent==body->id&&visit.def().name==expect.name);
+   need(stock.storage.body==body->id);
+   need(visit.fortBody().get(u"id").is(body->id.c_str())&&visit.fortBody().get(u"seed").number==double(body->seed));
+   need(yard::SessionArchive::payload(*s.session_).get(u"systemSeed").number==double(expect.seed^0xaef35197u));
+   return;
+  }
   auto system=catalog::originSystem(*s.surfaceHistory_->retainedMeta().origin);
   need(system.yard&&system.yard->id==s.body_&&presence->body!=s.body_);
-  const auto&visit=s.session_->yard().visit();const auto&stock=s.session_->yard().state();
   need(visit.def().seed==system.yard->seed&&stock.storage.body==s.body_);
-  need(stock.storage.star=="native-system-seed:"+std::to_string(s.systemSeed_));
   need(yard::SessionArchive::payload(*s.session_).get(u"systemSeed").number==s.systemSeed_);
-  need(s.holding()==s.session_->settled());
   // A hold receipt is DERIVED from the single settled session, not a second JSON
   // inventory. While visiting there is no independently loadable held stock.
  }
@@ -201,6 +215,92 @@ class StationArchive {
  // not its paid equipment or inventories. Both session baselines agree.
   next->session_->rebaseArrivalFuel(physical.ship().fuel);
   next->visitNumber_=source.visitNumber_+1;bind(*next);return next;
+ }
+ //285 J del cuerpo fortaleza para la visita (misma forma que valida la raíz
+ //"fortress" del archivo de sesión; nombre incluido para regenerar el plano).
+ static J fortressBodyJ(const catalog::Celestial&b){
+  auto j=catalog::object();
+  catalog::put(j,"id",catalog::json(b.id));
+  catalog::put(j,"danger",catalog::json(double(b.danger)));
+  catalog::put(j,"widthTiles",catalog::json(double(b.width)));
+  catalog::put(j,"seed",catalog::json(double(b.seed)));
+  catalog::put(j,"name",catalog::json(b.name));
+  catalog::put(j,"fortress",catalog::json(true));
+  return j;
+ }
+ //285 Retarget de la partición de progreso al cambiar de sistema estelar, exactamente
+ //una vez (espejo de la partición en Session::regionalArrival).
+ static void retargetStorage(supply::State&state,uint32_t systemSeed){
+  auto&so=state.storage;
+  auto target="native-system-seed:"+std::to_string(systemSeed);
+  if(so.star==target)return;
+  need(!so.habitation&&!so.locker.used()&&!so.locker.stockEpoch);
+  auto oldkey=web::u16(so.star),newkey=web::u16(target);
+  need(!so.distant.has(oldkey));
+  auto progress=catalog::object();
+  if(so.distant.has(newkey)){progress=so.distant.get(newkey);need(progress.type==J::Object);so.distant=vy::fort::eraseKey(so.distant,web::narrow(newkey));}
+  catalog::put(so.distant,web::narrow(oldkey).c_str(),so.progress);
+  so.progress=std::move(progress);so.star=target;
+ }
+ //285 Llegada a F0 desde un recibo asentado (stationLanding de la pierna pagada o
+ //abordaje desde el propietario return_): recursos del Departure, destino físico.
+ static std::unique_ptr<StationExpedition>stageFortressArrival(const StationExpedition&source,const SurfaceFlight&physical,const catalog::Celestial&body,J record){
+  bind(source);need(source.holding()&&body.fortress.value_or(false));
+  auto p=physical.orbit();need(p&&p->body==body.id);
+  auto state=source.resources().state();
+  retargetStorage(state,p->systemSeed);
+  state.storage.body=body.id;
+  auto def=catalog::makeFortress(body.seed,body.id,body.name,p->systemSeed);
+  J toolData;if(source.resources().tool())toolData=source.resources().tool()->save();
+  const J&srcRecord=source.session().yard().visit().fortRecord();if(source.session().yard().visit().def().fortress)record=srcRecord; //285 reabordaje: el registro vivo de la F0 liquidada
+  auto out=std::unique_ptr<StationExpedition>(new StationExpedition(p->systemSeed,"F0"));
+  out->surfaceHistory_=SurfaceFlight::stageHistory(physical);
+  out->session_=yard::Session::fortress(p->systemSeed,std::move(state),physical.ship().fuel,toolData,def,fortressBodyJ(body),record,false);
+  installFrozen(*out->surfaceHistory_,frozen(physical),out->session_->yard().state().stats.maxJet);
+  bind(*out);need(web::stringify(payload(*out)).size()<=MAX_BYTES-96);return out;
+ }
+ //285 Abordaje F0 desde el vuelo en superficie (espejo de YardTransit::depart y de
+ //fondeaFortaleza): la ficha sale de la meta retenida del vuelo actual. En modo
+ //prueba la tripulación entra plena y caminando en D0 (startFortressTest).
+ static std::unique_ptr<StationExpedition>stageFortressFromSurface(const SurfaceFlight&source,const catalog::Celestial&body,const J&record,const workshop::DevSeed*seed=nullptr,bool testMode=false){
+  need(body.fortress.value_or(false));
+  auto live=source.orbit();need(live&&live->body==body.id);
+  auto frozenSrc=source.surfaceActive()?source.freezeCurrent():nullptr;
+  const auto&current=frozenSrc?*frozenSrc:source;
+  const auto&m=current.retainedMeta();need(m.inventory&&m.cargoHold&&m.returns&&m.combat);
+  supply::State state;state.work.credits=m.credits.value_or(0);state.eva=*m.inventory;state.cargo=*m.cargoHold;state.health=m.returns->second.health;state.shield=m.combat->shield.value;state.shieldRechargeDelay=m.combat->shield.delay;state.jetFuel=source.passenger().fuel;
+  state.storage.star="native-system-seed:"+std::to_string(live->systemSeed);state.storage.body=body.id;
+  if(seed)supply::devBenchGrantState(state,*seed);
+  if(testMode){auto stats=workshop::suitStats(state.work);state.health=stats.maxHealth;state.shield=stats.maxShield;state.jetFuel=stats.maxJet;state.shieldRechargeDelay=0;}
+  auto def=catalog::makeFortress(body.seed,body.id,body.name,live->systemSeed);
+  auto out=std::unique_ptr<StationExpedition>(new StationExpedition(live->systemSeed,"F0"));
+  out->surfaceHistory_=SurfaceFlight::stageHistory(current);
+  out->session_=yard::Session::fortress(live->systemSeed,std::move(state),testMode?100.:source.ship().fuel,YardTransit::tool(m.combat->unit),def,fortressBodyJ(body),record,testMode);
+  installFrozen(*out->surfaceHistory_,frozen(current),out->session_->yard().state().stats.maxJet);
+  bind(*out);need(web::stringify(payload(*out)).size()<=MAX_BYTES-96);return out;
+ }
+ //285 Salida de F0 hacia S0: llegada FRESCA a la estación ordinaria. El repeatPassage
+ //ordinario (stageRevisit) exige la misma estación; F0→S0 no lo es. Cruzando de
+ //estrella se reutiliza la partición regional de Session::regionalArrival.
+ static std::unique_ptr<StationExpedition>stageFreshArrival(const StationExpedition&source,const SurfaceFlight&physical,const yard::Region*memory){
+  bind(source);need(source.holding()&&source.session().yard().visit().def().fortress);
+  auto p=physical.orbit();need(bool(p));
+  std::unique_ptr<StationExpedition>out;
+  if(p->systemSeed!=source.systemSeed()){
+   auto session=yard::Session::regionalArrival(p->systemSeed,*source.session_,source.resources(),physical.ship().fuel,memory);
+   out=std::unique_ptr<StationExpedition>(new StationExpedition(p->systemSeed,"S0"));
+   out->surfaceHistory_=SurfaceFlight::stageHistory(physical);
+   out->session_=std::move(session);
+   out->visitNumber_=memory?memory->visits+1:1;
+  }else{
+   auto state=source.resources().state();state.storage.body="S0";
+   J toolData;if(source.resources().tool())toolData=source.resources().tool()->save();
+   out=std::unique_ptr<StationExpedition>(new StationExpedition(p->systemSeed,"S0"));
+   out->surfaceHistory_=SurfaceFlight::stageHistory(physical);
+   out->session_=std::make_unique<yard::Session>(p->systemSeed,std::move(state),physical.ship().fuel,toolData);
+  }
+  installFrozen(*out->surfaceHistory_,frozen(physical),out->session_->yard().state().stats.maxJet);
+  bind(*out);need(web::stringify(payload(*out)).size()<=MAX_BYTES-96);return out;
  }
 public:
  static constexpr size_t MAX_BYTES=8*1024*1024;

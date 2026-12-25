@@ -269,6 +269,18 @@ struct JourneyPanel {
    }};
    rows(store,journey.evaStock(),false);rows(journey.evaStock(),store,true);
 
+  }else if(out.modal=="chest"&&journey.phase()==Journey::Phase::Station&&journey.station().fortress()){
+   //285 Cofre F0 (openFortBox): filas de retirada a la mochila desde el cofre vivo.
+   out.title="COFRE F0";
+   out.location="Solo retirada a mochila / E-X cierra";
+   command("Cerrar cofre",Controller::Action::ChestClose,true);
+   if(const auto&live=journey.station().fortBoxLive()){
+    bool any=false;
+    for(size_t k=0;k<live->left.size();++k){any=true;const auto&a=live->left[k];
+     for(int qty:{1,64}){command(std::string(qty==1?"Tomar 1 ":"Tomar pila ")+a.id+" ("+std::to_string(a.n)+")",Controller::Action::ChestTake,true);out.buttons.back().cargoIndex=int(k);out.buttons.back().cargoQty=qty;}
+    }
+    if(!any)out.location="VACIO / E-X cierra";
+   }
   }else if(out.modal=="chest"){
    auto v=journey.surface();auto&r=*v.rooms();int box=v.roomChest();bool lab=v.ruins()->sites[size_t(r.inside->site)].kind=="lab";out.title=std::string(lab?"COFRE L-07 / CR / ":"COFRE D-12 / ")+std::to_string(box+1);out.location="Solo retirada a mochila / alcance 25 / E-X cierra";
    command("Cerrar cofre",Controller::Action::ChestClose,true);
@@ -305,10 +317,10 @@ struct JourneyPanel {
    for(const auto&b:base.buttons)if(b.id==target&&(b.kind==Kind::BodyPlan||b.kind==Kind::DeferredDestination||b.kind==Kind::Game&&b.action==Controller::Action::BeginTransit)){out.orbitOffer=b;break;}
    const auto*body=out.orbitMap.data->system.find(target);
    const std::string travelWhy=(body&&target!=out.orbitMap.data->origin)?journey.bodyTravelReason(target):std::string{};
-   out.orbitNotice=target==out.orbitMap.data->origin?"Cuerpo actual: cierra carta para maniobrar.":out.orbitOffer&&out.orbitOffer->kind==Kind::DeferredDestination?"Estacion fortaleza F0: no porteado / En construccion.":out.orbitOffer&&out.orbitOffer->enabled?(out.state.dirty?"El viaje guarda antes de partir.":out.orbitOffer->kind==Kind::BodyPlan?"Preparar viaje: confirmacion con cancelar predeterminado.":"Astillero S0: ruta local existente, requiere combustible."):!travelWhy.empty()?travelReasonText(travelWhy):out.orbitOffer&&out.orbitOffer->kind==Kind::BodyPlan&&!game?"Controles ocupados: suelta todo y confirma.":"Ruta no disponible en el estado actual.";
+   out.orbitNotice=target==out.orbitMap.data->origin?"Cuerpo actual: cierra carta para maniobrar.":out.orbitOffer&&out.orbitOffer->kind==Kind::DeferredDestination?"Estacion fortaleza F0: asedio orbital; en orbita limpia la accion contextual aborda.":out.orbitOffer&&out.orbitOffer->enabled?(out.state.dirty?"El viaje guarda antes de partir.":out.orbitOffer->kind==Kind::BodyPlan?"Preparar viaje: confirmacion con cancelar predeterminado.":"Astillero S0: ruta local existente, requiere combustible."):!travelWhy.empty()?travelReasonText(travelWhy):out.orbitOffer&&out.orbitOffer->kind==Kind::BodyPlan&&!game?"Controles ocupados: suelta todo y confirma.":"Ruta no disponible en el estado actual.";
    add(Kind::OrbitClose,"Cerrar carta orbital",ui);
    add(Kind::OrbitPrevious,"Cuerpo anterior",ui);add(Kind::OrbitNext,"Cuerpo siguiente",ui);
-   add(Kind::OrbitAccept,out.orbitOffer&&out.orbitOffer->kind==Kind::DeferredDestination?"No porteado / En construccion":out.orbitOffer&&out.orbitOffer->kind==Kind::BodyPlan?"Preparar viaje a "+target:"Viajar a "+target,game&&out.orbitOffer&&out.orbitOffer->enabled);
+   add(Kind::OrbitAccept,out.orbitOffer&&out.orbitOffer->kind==Kind::DeferredDestination?"F0: asedio orbital":out.orbitOffer&&out.orbitOffer->kind==Kind::BodyPlan?"Preparar viaje a "+target:"Viajar a "+target,game&&out.orbitOffer&&out.orbitOffer->enabled);
   }else if(out.atlas.open()){
    out.title=out.atlas.confirming?"Confirmar cruce interestelar":"Carta estelar / consulta";out.location=out.atlas.location();
    if(!out.atlas.confirming)add(Kind::AtlasClose,"Cerrar carta estelar",ui);
@@ -398,7 +410,7 @@ struct JourneyPanel {
    }else if(out.state.phase==Journey::Phase::Flight){
     if(journey.surfaceActive()){auto v=journey.surface();if(v.rooms()&&v.rooms()->inside&&v.ruins()->sites[size_t(v.rooms()->inside->site)].kind=="dome"&&std::min(std::abs(v.rooms()->inside->x-137),std::abs(v.rooms()->inside->x-258))<=25)command("Abrir cofre D-12 / E-X",Controller::Action::ChestOpen,true);}
     auto presence=journey.flight().orbit();
-    if(presence){auto system=catalog::originSystem(presence->systemSeed,presence->stellar);if(system.yard){if(JourneyDestinationScope::fortress(*system.yard))out.buttons.push_back({Kind::DeferredDestination,system.yard->id+" / En construccion",ui,Controller::Action::ClosePanel,system.yard->id});else command("Viajar a "+system.yard->id,Controller::Action::BeginTransit,true,system.yard->id);}
+    if(presence){auto system=catalog::originSystem(presence->systemSeed,presence->stellar);if(system.yard){if(JourneyDestinationScope::fortress(*system.yard))out.buttons.push_back({Kind::DeferredDestination,system.yard->id+" / F0: asedio orbital",ui,Controller::Action::ClosePanel,system.yard->id});else command("Viajar a "+system.yard->id,Controller::Action::BeginTransit,true,system.yard->id);}
      for(const auto&b:system.bodies)if(b.id!=presence->body){
       auto why=journey.bodyTravelReason(b.id);out.buttons.push_back({Kind::BodyPlan,"Viaje natural: "+b.id+" / "+b.name+(journey.visitedBody(b.id)?" / VISITADO":" / nuevo"),game&&why.empty(),Controller::Action::BeginTransit,b.id});
      }
@@ -413,7 +425,7 @@ struct JourneyPanel {
    }else if(out.state.phase==Journey::Phase::Return){
     if(journey.surfaceActive()){auto v=journey.surface();if(v.rooms()&&v.rooms()->inside&&v.ruins()->sites[size_t(v.rooms()->inside->site)].kind=="dome"&&std::min(std::abs(v.rooms()->inside->x-137),std::abs(v.rooms()->inside->x-258))<=25)command("Abrir cofre D-12 / E-X",Controller::Action::ChestOpen,true);}
     auto presence=journey.orbit();
-    if(presence){auto system=catalog::originSystem(presence->systemSeed,presence->stellar);if(system.yard){if(JourneyDestinationScope::fortress(*system.yard))out.buttons.push_back({Kind::DeferredDestination,system.yard->id+" / En construccion",ui,Controller::Action::ClosePanel,system.yard->id});else command("Viajar a "+system.yard->id+" / estacion de este sistema",Controller::Action::BeginTransit,true,system.yard->id);}
+    if(presence){auto system=catalog::originSystem(presence->systemSeed,presence->stellar);if(system.yard){if(JourneyDestinationScope::fortress(*system.yard))out.buttons.push_back({Kind::DeferredDestination,system.yard->id+" / F0: asedio orbital",ui,Controller::Action::ClosePanel,system.yard->id});else command("Viajar a "+system.yard->id+" / estacion de este sistema",Controller::Action::BeginTransit,true,system.yard->id);}
      for(const auto&b:system.bodies)if(b.id!=presence->body){
       auto why=journey.bodyTravelReason(b.id);out.buttons.push_back({Kind::BodyPlan,"Viaje natural: "+b.id+" / "+b.name+(journey.visitedBody(b.id)?" / VISITADO":" / nuevo"),game&&why.empty(),Controller::Action::BeginTransit,b.id});
      }

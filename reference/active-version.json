@@ -12,7 +12,7 @@
   "scope": "A184_BASE_273",
   "delta_manifest": "reference/BASE-184-DELTA-273.json",
   "guide_plan": "rounds/ (manifiestos JSON por ronda); el historial narrativo hasta la ronda-244 vive en el historial Git (cierres/ se retiró en la ronda-252)",
-  "current_priority": "Ronda-284 (2026-12-23): allow-list de capacidad {8,40,41} en combat.hpp (la subida a 41 de la ronda-283 rompía a los consumidores históricos con límite 40 en la CI del PR #37) y sonda negativa de catalog_selection a 42; la foto «Por partes» de la ronda-281 queda vigente y el merge a main se ejecuta solo con CI verde observado. Siguiente paso natural: sub-bloque 3 del paquete fortaleza — interior F0 jugable tras el descenso (fort_watch en flujo) y «Nueva F0» del Banco, retirando el último rótulo «aplazada»; después, oleadas. Identidad intacta: 0.247.1 / base 1.8.4; pending de audio = 0; tag/release sólo con orden expresa y CI verde observado.",
+  "current_priority": "Ronda-285 (2026-12-25): interior F0 jugable tras stationLanding (guarnición por sala, cofres y botín persistidos, eyección por derrota a órbita) + botón «NUEVA F0» del Banco (sub-bloque 3 del paquete fortaleza); la foto «Por partes» del informe se refresca en esta ronda (desde la de la 281, tras el asedio orbital de la 280, la capacidad 41 de la 283 y la allow-list {8,40,41} de la 284). Siguiente paso natural: oleadas (waves) del asedio interior. Identidad intacta: 0.247.1 / base 1.8.4; pending de audio = 0; tag/release sólo con orden expresa y CI verde observado.",
   "resolutions": [
     {
       "id": 3,
@@ -41,7 +41,7 @@
     "includes_215_216": false
   },
   "deferred": [
-    "runtime jugable del interior de la estación F0 tras el asedio (incl. la entrada «Nueva F0» del Banco y las oleadas): la visitabilidad planetaria y el asedio orbital en flujo entraron en la ronda-280 (sub-bloque 2); las capas puras —interior, bloqueo orbital y cuotas— se portaron y verificaron 1×1 en la 278"
+    "oleadas (waves) del asedio interior de la F0: el interior jugable tras stationLanding y la entrada «Nueva F0» del Banco entraron en la ronda-285 (sub-bloque 3); la visitabilidad planetaria y el asedio orbital en la 280 (sub-bloque 2); las capas puras —interior, bloqueo orbital y cuotas— se portaron y verificaron 1×1 en la 278"
   ],
   "historical_metadata": "Git:ronda-273:reference/active-version.json",
   "fortress_authorization": {

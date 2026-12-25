@@ -87,8 +87,11 @@ for outcome in ['won', 'retired', 'lost', 'boarded']:
     require(f'"{outcome}"' in c, f'outcode de SettleLeg admitido: {outcome}')
 
 # --- Sin GL/SDL/asedio en el perímetro de la ronda ---
+#285: 'fortress' sale de la lista prohibida: el controlador drena los cues del
+#interior F0 a Result.roomEvents desde el sub-bloque 3 (antes: perímetro sin asedio).
+require('drainFortEvents' in c, 'controlador: drena cues F0 a roomEvents (285)')
 for bad in ['#include <SDL', 'visual_renderer', 'gl_', 'window.hpp', 'pc_controls', 'asedio',
-            'fortress', 'siegeOf', 'blockadePlan', '"F0"']:
+            'siegeOf', 'blockadePlan', '"F0"']:
     require(bad not in c, f'controlador sin referencia prohibida: {bad}')
 
 # --- Test CPU existe y ejercita la frontera con fault injection ---

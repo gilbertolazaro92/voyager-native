@@ -1,7 +1,11 @@
 #pragma once
 #include "catalog_json.hpp"
+#include <map>
 // yard_visit.js1.6.11 ordinary station mechanical visit, not an App scene or disk codec.
-// Definitions are generated and owned by value. Fortresses deliberately have no constructor.
+// Definitions are generated and owned by value. 285: la visita fortaleza comparte esta
+// clase (como YardVisit JS): mismo plano con semilla F0, sin servicios, con guarnición
+// por sala, salas selladas, cofres y botín en suelo. La mecánica vive en yard_fort.hpp.
+namespace vy { class Inventory; namespace watchroom { struct Event; using Events=std::vector<Event>; } }
 namespace vy::yard {
 using J=catalog::J;
 inline double good(const J&v,double lo,double hi,double fallback){return v.type==J::Number&&std::isfinite(v.number)?std::clamp(v.number,lo,hi):fallback;}
@@ -19,11 +23,40 @@ inline Service service(const catalog::Station&d,const std::string&node){
 struct Eva {double maxHealth=100,maxShield=100,maxJet=100,walkFactor=1,flightFactor=1,x=0,y=0,walk=0,phase=0,health=100,shield=100,jetFuel=100,shieldRechargeDelay=0;int facing=1;};
 struct Near {std::string to,id;double x=0;std::optional<int> arrive;};
 struct Action {std::string key,label,to;};
+//285 fort_watch.js: estado efímero de la guarnición viva (nunca serializa; la salud
+//por unidad y el botín en suelo sí viven en el registro `inside` del cuerpo).
+struct FortPulse {double x=0,y=0,vx=0,vy=0,life=0;};
+struct FortBolt {double x=0,y=0,vx=0,vy=0,life=0;};
+struct FortBurst {double x=0,y=0,t=0;};
+struct FortUnit {int index=0;double x=0,home=0,t=0,left=0,glow=0,stung=0,mark=0;int dir=1,facing=-1;std::string mode="scan";bool alerted=false;std::optional<FortPulse> pulse;};
+struct FortSquad {std::string room;std::vector<FortUnit> units;std::vector<FortBolt> bolts;std::vector<FortBurst> bursts;};
+struct FortLootItem {std::string key,kind;int n=0;double x=0,y=-16,vy=-22;};
+struct FortBoxLive {std::string key,room;int ix=0;struct Slot{std::string id;int n=0;};std::vector<Slot> left;bool done=false;};
+struct FortUnitView {double x=0,hp=0,max=24,glow=0;int facing=-1;std::string kind;};
+struct FortView {std::string room;std::vector<FortUnitView> units;std::vector<FortBolt> bolts;std::vector<FortPulse> pulses;std::vector<FortBurst> bursts;std::vector<FortLootItem> loot;std::vector<std::pair<double,bool>> chests;};
 class Visit {
  catalog::Station def_;
  bool roomExists(const std::string&s)const{for(auto&n:def_.nodes)if(n.id==s)return true;return false;}
  void see(const std::string&s){if(std::find(seen.begin(),seen.end(),s)==seen.end())seen.push_back(s);}
  static int rank(const J&v){return v.type==J::Number&&std::isfinite(v.number)&&std::floor(v.number)==v.number?int(std::clamp(v.number,0.,3.)):0;}
+ //285 Estado fortaleza (yard_fort.hpp). fortBody_/fortRecord_ son el cuerpo y su
+ //registro persistente ({inside:{...}}); la salud por unidad se deriva del registro
+ //en cada lectura y se escribe al instante (saveFortGuardHealth), como el botín.
+ J fortBody_,fortRecord_;
+ std::optional<FortSquad> fortSquad_;
+ std::map<std::string,std::vector<FortLootItem>> fortLoot_;
+ std::optional<FortBoxLive> fortLive_;
+ mutable std::string fortToast_; //285 (mutable: el consumo es lectura del host)
+ std::string fortBodyId()const;
+ std::vector<double> fortHpRoom(const std::string&room,int n)const;
+ void fortWriteHp(const std::string&room,const std::vector<double>&hp);
+ void fortPersistLoot();
+ void fortRebuildLoot();
+ double fortGuardHome()const;
+ FortSquad&fortEnsureSquad();
+ std::optional<Near> fortNear()const;
+ bool fortOpenBox(int ix);
+ void fortStrikeEva(double n,watchroom::Events&ev);
 public:
  std::string stage="hold",node="D0";
  double timer=0,clock=0,doorFlash=0,saleTime=0,millTime=0,fuel=100;
@@ -37,6 +70,26 @@ public:
   eva.health=good(crew.get(u"health"),0,eva.maxHealth,eva.maxHealth);eva.shield=good(crew.get(u"shield"),0,eva.maxShield,eva.maxShield);eva.jetFuel=good(crew.get(u"jetFuel"),0,eva.maxJet,eva.maxJet);eva.shieldRechargeDelay=good(crew.get(u"shieldRechargeDelay"),0,99,0);
  }
  const catalog::Station&def()const{return def_;}
+ //285 API fortaleza (definiciones en yard_fort.hpp).
+ bool fortress()const{return def_.fortress;}
+ void adoptFortress(const catalog::Station&def,const J&body,const J&record);
+ const J&fortBody()const{return fortBody_;}
+ const J&fortRecord()const{return fortRecord_;}
+ bool fortGuardAlive()const;
+ bool fortAllClear()const;
+ void fortGuardSave();
+ void fortRecharge(double dt);
+ void fortStepEffects(double dt);
+ bool fortStepLoot(double dt,Inventory&bag,watchroom::Events&ev);
+ void fortStepGuards(double dt,watchroom::Events&ev);
+ bool fortStepBolts(double dt,watchroom::Events&ev);
+ void fortSpawnBolt(double angle);
+ std::optional<FortView> fortView()const;
+ int fortTake(int slot,double qty,Inventory&bag);
+ void fortCloseBox(){fortLive_.reset();}
+ bool fortBoxOpenNow()const{return fortLive_.has_value();}
+ const std::optional<FortBoxLive>&fortBoxLive()const{return fortLive_;}
+ std::string fortTakeToast()const{auto t=std::move(fortToast_);fortToast_.clear();return t;}
  const catalog::Node&cell()const{return def_.node(node);}
  bool walk()const{return stage=="walk";}
  bool aboard()const{return stage=="hold"||stage=="capture"||stage=="berth"||stage=="release";}
@@ -48,6 +101,7 @@ public:
  void go(const std::string&s){stage=s;timer=0;eva.walk=0;}
  std::optional<Near> near()const{
   if(!walk())return {};
+  if(def_.fortress){auto f=fortNear();if(f)return f;} //285 yard_visit.js: guarnición/cofres F0 tienen prioridad
   if(node=="D0"&&std::abs(eva.x-doorFoot())<=25)return Near{"ship","",doorFoot(),{}};
   auto s=yard::service(def_,node);if(!s.target.empty())for(auto&a:cell().anchors)if(a.kind=="fixture-01"&&std::abs(a.x-eva.x)<=30)return Near{s.target,"",double(a.x),{}};
   for(auto&d:cell().doors)if(std::abs(d.x-eva.x)<=25)return Near{d.to,d.id,double(d.x),d.arrive};
@@ -57,6 +111,7 @@ public:
   if(stage=="hold")return {{"A","yardConfirm",""}};
   if(stage=="berth")return {{"B","yardExit",""},{"A","yardLaunch",""}};
   auto n=near();if(!n)return {};
+  if(def_.fortress){if(n->to=="guard")return {};if(n->to=="box")return {{"B","vOpenBox",""}};} //285
   auto s=yard::service(def_,node);if(!s.target.empty()&&n->to==s.target)return s.panel=="shop"&&saleTime>0?std::vector<Action>{}:std::vector<Action>{{"B",s.use,""}};
   return {{"B",n->to=="ship"?"yardBoard":"yardEnter",n->to}};
  }
@@ -71,7 +126,13 @@ public:
    double origin=p.x;p.x=std::clamp(p.x+std::clamp(move,-1.,1.)*100*p.walkFactor*dt,15.,double(cell().width-15));p.y=0;double d=p.x-origin;
    if(std::abs(d)>.02)p.facing=d<0?-1:1;
    p.phase+=std::abs(d)*.28;p.walk+=(std::min(1.,std::abs(d)/(dt*85))-p.walk)*std::min(1.,dt*14);
-   auto n=near();if(b&&n&&doorFlash<=0){auto s=yard::service(def_,node);if(!s.target.empty()&&n->to==s.target)return s.panel=="shop"&&saleTime>0?"":s.panel;
+   auto n=near();if(b&&n&&doorFlash<=0){
+    //285 yard_visit.js F0: cofre primero; la sala de tipo "room" con guarnición viva se
+    //sella (ni puertas ni mostradores); el vigía cercano no ofrece acción.
+    if(def_.fortress&&n->to=="box"&&fortOpenBox(std::stoi(n->id)))return "chest";
+    if(def_.fortress&&cell().type=="room"&&fortGuardAlive())return "";
+    if(n->to=="guard")return "";
+    auto s=yard::service(def_,node);if(!s.target.empty()&&n->to==s.target)return s.panel=="shop"&&saleTime>0?"":s.panel;
     if(n->to=="ship"){p.x=doorFoot();go("board");}
     else{node=n->to;see(node);p.x=*n->arrive;p.walk=0;doorFlash=.26;}
    }return "";
@@ -85,7 +146,9 @@ public:
  }
  J snapshot()const{
   auto j=catalog::object();auto put=[&](const char*k,J v){catalog::put(j,k,std::move(v));};
-  put("schema",catalog::json(1));put("seed",catalog::json(def_.seed));put("stage",catalog::json(stage));put("node",catalog::json(node));put("x",catalog::json(eva.x));put("y",catalog::json(eva.y));put("facing",catalog::json(eva.facing));put("timer",catalog::json(timer));put("clock",catalog::json(clock));if(saleTime>0)put("saleTime",catalog::json(saleTime));put("seen",catalog::json(seen));return j;
+  put("schema",catalog::json(1));put("seed",catalog::json(def_.seed));put("stage",catalog::json(stage));put("node",catalog::json(node));put("x",catalog::json(eva.x));put("y",catalog::json(eva.y));put("facing",catalog::json(eva.facing));put("timer",catalog::json(timer));put("clock",catalog::json(clock));if(saleTime>0)put("saleTime",catalog::json(saleTime));put("seen",catalog::json(seen));
+  if(def_.fortress){auto f=catalog::object();catalog::put(f,"record",fortRecord_);put("fortress",std::move(f));} //285: registro F0 en el snapshot de la visita
+  return j;
  }
  // Original tolerant visit restore; this is NOT sufficient validation for a future disk save.
  bool restore(const J&r){
@@ -94,7 +157,9 @@ public:
   const auto&n=r.get(u"node");auto nodeIn=n.type==J::String?web::narrow(n.string):"";node=walk()&&roomExists(nodeIn)?nodeIn:"D0";
   eva.x=good(r.get(u"x"),15,cell().width-15,doorFoot());eva.y=walk()?0:good(r.get(u"y"),-24,0,0);eva.facing=r.get(u"facing").type==J::Number&&r.get(u"facing").number==-1?-1:1;
   timer=good(r.get(u"timer"),0,duration(stage)>0?duration(stage):1e9,0);saleTime=node=="A-01"?good(r.get(u"saleTime"),0,2.1,0):0;clock=good(r.get(u"clock"),0,1e10,0);
-  auto&rows=r.get(u"seen");if(rows.type==J::Array)for(auto&x:rows.values)if(x.type==J::String&&roomExists(web::narrow(x.string)))see(web::narrow(x.string));if(walk())see(node);return true;
+  auto&rows=r.get(u"seen");if(rows.type==J::Array)for(auto&x:rows.values)if(x.type==J::String&&roomExists(web::narrow(x.string)))see(web::narrow(x.string));if(walk())see(node);
+  if(def_.fortress){const auto&fz=r.get(u"fortress");if(fz.type==J::Object&&fz.get(u"record").type==J::Object){fortRecord_=fz.get(u"record");fortRebuildLoot();fortSquad_.reset();fortLive_.reset();}} //285
+  return true;
  }
  J pose()const{
   bool dock=stage=="berth"||stage=="walk"||stage=="board"||stage=="exit";double f=progress(),open=walk()?1:stage=="exit"?ease(f/.4):stage=="board"?ease((1-f)/.4):0;
@@ -102,3 +167,4 @@ public:
  }
 };
 } // namespace vy::yard
+#include "yard_fort.hpp" //285: mecánica F0 de la visita (miembro de Visit, fuera de esta cabecera)

@@ -530,6 +530,18 @@ jobs:
             exit $code
           fi
 
+      # Ronda-285: contratos estáticos del interior jugable (sub-bloque 3).
+      - name: Run CI285 static contracts (round-285)
+        run: |
+          set +e
+          python3 tools/check-ci285.py >/tmp/ci285.log 2>&1
+          code=$?
+          cat /tmp/ci285.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-ci285.py,title=ci285 falló::$(tail -c 1500 /tmp/ci285.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+
   full-validation:
     # Nivel completo: builds SDL/GL, todas las suites CPU obligatorias, el barrido legado,
     # SDL/GL bajo Xvfb+Mesa, compilación de cabeceras — todo lo que no es «fast».
@@ -854,7 +866,7 @@ jobs:
           set -e
           g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/intro_music_254_tests.cpp -o /tmp/intro_music_254_tests -lz
           /tmp/intro_music_254_tests
-      - name: Run legacy CPU sweep (78 suites, rondas 259-280)
+      - name: Run legacy CPU sweep (79 suites, rondas 259-285)
         env:
           SWEEP_JOBS: 4
           SWEEP_TIMEOUT: 180

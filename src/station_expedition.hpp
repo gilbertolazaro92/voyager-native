@@ -85,6 +85,7 @@ public:
  // Allocations happen before losing the held receiver; the old Session is settled.
  bool dockAgain() {
   if(!held_||!session_->yard().modal().empty())return false;
+  if(session_->yard().visit().def().fortress)return false; //285: F0 se reaborda desde órbita (stageFortress), nunca dockAgain
   if(visitNumber_==std::numeric_limits<uint64_t>::max())
    throw std::runtime_error("Station visit counter exhausted");
   auto candidate=yard::Session::revisit(systemSeed_,*session_,*held_);
@@ -115,7 +116,15 @@ public:
  reactor::CoreQuote coreQuote()const{return reactor::coreQuote(session_->yard().reactorState());}
  reactor::Reading reserve()const{return reactor::reserve(session_->yard().state().core);}
  void close(){visiting();session_->close();}
- std::string step(double dt,double move,bool a,bool b){visiting();return session_->step(dt,move,a,b);}
+ std::string step(double dt,double move,bool a,bool b,bool toolHeld=false){visiting();return session_->step(dt,move,a,b,toolHeld);}
+ //285 Interior F0: predicado, cofre, cues de combate y avisos de la visita.
+ bool fortress()const{return session_->yard().visit().def().fortress;}
+ int fortChestChange(int operation,int slot,double qty){visiting();return session_->fortChestChange(operation,slot,qty);}
+ watchroom::Events drainFortEvents()const{return session_->drainEvents();}
+ bool fortEject(bool heal){return session_->forceFortressEject(heal);} //285 yardDefeat
+ const yard::Visit&fortVisit()const{return session_->yard().visit();}
+ std::string fortToast()const{return session_->fortToast();}
+ const std::optional<yard::FortBoxLive>&fortBoxLive()const{return session_->yard().visit().fortBoxLive();}
  bool counter(const std::string&id){visiting();return session_->counter(id);}
  std::string buyLot(){visiting();return session_->buyLot();}
  int buyMetal(const std::string&id){visiting();return session_->buyMetal(id);}

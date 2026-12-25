@@ -129,11 +129,17 @@ int main(int argc, char **argv) {
                 vy::dev::applyNotice(vy::dev::load(bancoDir), true).find("5000 CR") != std::string::npos,
             "el aviso «Banco: …» deriva del archivo persistido");
       // «BORRAR» por puntero (fila 14) y persistencia
-      click272(a, 170 + 70, 224 + 15);
+      click272(a, 132 + 54, 224 + 15);
       ck272(!vy::dev::load(bancoDir).any(), "BORRAR deja el archivo sin marcas");
       ck272(vy::dev::applyNotice(vy::dev::load(bancoDir), true).empty(), "sin marcas ⇒ el aviso queda vacío");
-      // «VOLVER» (fila 15) devuelve al título
-      a.front.nav.index = 15;
+      //285 «NUEVA F0» (fila 15): todo al máximo + marca fortressTest en el archivo
+      click272(a, 246 + 54, 224 + 15);
+      ck272(vy::dev::load(bancoDir).fortressTest && vy::dev::load(bancoDir).flags[0] && vy::dev::load(bancoDir).flags[12], "«NUEVA F0» enciende todo y marca la prueba F0");
+      ck272(readFile(bancoFile).find("\"fortressTest\":true") != std::string::npos, "marca fortressTest persistida");
+      click272(a, 132 + 54, 224 + 15); // BORRAR la apaga de nuevo
+      ck272(!vy::dev::load(bancoDir).any(), "BORRAR deja también la marca F0 apagada");
+      // «VOLVER» (fila 16) devuelve al título
+      a.front.nav.index = 16;
       key272(a, SDLK_RETURN);
       ck272(a.front.nav.page == startup::Page::Title, "VOLVER al título");
       // cinco toques más reabren (gesto reutilizable tras volver)

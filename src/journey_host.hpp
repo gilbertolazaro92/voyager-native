@@ -179,6 +179,8 @@ class JourneyHost {
   if(o.result.code==JourneyController::Code::Applied&&o.result.selene.generation==scene_->controller().view().generation&&seleneMessages_.accept(o.result.selene))try{auto e=o.result.selene.event;setNotice(selene201::text(e),false);hudMessages_.push(notice_,e==selene201::Event::Found||e==selene201::Event::Needs||e==selene201::Event::Import?0xffcd80ff:0xa5f6d9ff,e==selene201::Event::Found?3.2:3.7);}catch(const std::bad_alloc&){hudMessages_.clear();}
   if(o.result.code==JourneyController::Code::Applied&&o.result.beacon.generation==scene_->controller().view().generation&&beaconMessages_.accept(o.result.beacon)){try{auto e=o.result.beacon.event;setNotice(beacon199::text(e),false);hudMessages_.push(notice_,e==beacon199::Event::Snow?0xa8e7fcff:0x98e0edff,e==beacon199::Event::Snow?3.6:3.4);}catch(const std::bad_alloc&){hudMessages_.clear();}}
   if(o.result.code==JourneyController::Code::Applied&&!o.result.trailHeading.empty())try{setNotice(o.result.trailHeading,false);hudMessages_.push(notice_,0xa4ded8ff,4.);}catch(const std::bad_alloc&){hudMessages_.clear();}
+  //285 Aviso de la visita F0 (botín recogido / zona despejada): se consume aquí.
+  if(o.result.code==JourneyController::Code::Applied&&scene_->controller().journey().phase()==Journey::Phase::Station&&scene_->controller().journey().station().fortress()){auto t=scene_->controller().journey().station().fortToast();if(!t.empty())try{setNotice(t,false);hudMessages_.push(notice_,0xffcd80ff,3.2);}catch(const std::bad_alloc&){hudMessages_.clear();}}
   using Code=JourneyController::Code;
   if(o.kind==JourneyScene::Kind::Failure){notify("ERROR: "+o.result.message.substr(0,480));return;}
   switch(o.result.code){
@@ -653,6 +655,18 @@ public:
    }
    if(auto near=v.near()){rect(cam.x(near->x)-13,cam.y(4),26,3,0x99e3dbff);text("E / X",cam.x(near->x)-14,cam.y(14),0x99e3dbff);}
    if(v.walk()||(v.stage=="exit"&&v.progress()>.31)||(v.stage=="board"&&v.progress()<.69)){eva::Pose pose;pose.time=v.clock;pose.walk=v.eva.walk;pose.phase=v.eva.phase;pose.direction=v.eva.facing;visual_.evaImage(pose);double es=.7*scale;visual_.actor.draw(rect,cam.x(v.eva.x)-42*es,cam.y(v.eva.y)-73*es,es);}
+   //285 Interior F0 (fort_watch.js): guarnición de la sala, pulsos enemigos, bolts
+   //EVA, ráfagas, botín en suelo y cofres de la sala actual.
+   if(v.def().fortress&&v.walk()){
+    if(auto fv=v.fortView()){
+     for(auto&c:fv->chests){double bx=cam.x(c.first);rect(jr(bx-12),jr(cam.y(-16)),24,14,c.second?0x6b5436ff:0xffcf7dff);rect(jr(bx-12),jr(cam.y(-16)),24,3,c.second?0x8a6f47ff:0xffe9b0ff);}
+     for(auto&u:fv->units){double gx=cam.x(u.x);uint32_t body=u.glow>.05?0xffb35cff:0x9fb4c8ff;rect(jr(gx-7),jr(cam.y(-26)),14,22,body);rect(jr(gx-4),jr(cam.y(-30)),8,6,0xdfe9f2ff);rect(jr(gx+(u.facing>0?2:-4)),jr(cam.y(-35)),3,3,0xff5a4eff);double frac=u.max>0?u.hp/u.max:0;rect(jr(gx-11),jr(cam.y(-40)),22,3,0x3a2b22ff);rect(jr(gx-11),jr(cam.y(-40)),jr(22*std::clamp(frac,0.,1.)),3,frac>.5?0x7dd87dff:0xff8a5cff);}
+     for(auto&b:fv->pulses)rect(jr(cam.x(b.x)-3),jr(cam.y(b.y)-2),6,4,0xff6a5eff);
+     for(auto&b:fv->bolts)rect(jr(cam.x(b.x)-4),jr(cam.y(b.y)-1),8,2,0x9fe8ffff);
+     for(auto&b:fv->bursts){double a=1.-std::clamp(b.t/.43,0.,1.);rect(jr(cam.x(b.x)-6),jr(cam.y(b.y)-6),jr(12*a)+1,jr(12*a)+1,0xffe2a8ff);}
+     for(auto&l:fv->loot){double lx=cam.x(l.x);rect(jr(lx-3),jr(cam.y(l.y)-3),6,6,0xffd98aff);rect(jr(lx-1),jr(cam.y(l.y)-5),2,2,0xfff2c4ff);}
+    }
+   }
    deckGL_.dust(v,cam,rect);
    }presentationAlpha.set(1);
 

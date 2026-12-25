@@ -13,6 +13,10 @@ class JourneyArchive;
 class ReturnFlight {
  friend class JourneyArchive;
  friend class Journey;
+ //285 freshStation_: esta salida nació de una F0 hacia una S0 fresca (stageFreshArrival);
+ //el retorno se consume en acceptArrival con la expedición ya construida, no con repeatPassage.
+ std::optional<double>freshStation_;
+ bool freshStationPending()const{return bool(freshStation_);} //285
  std::unique_ptr<StationExpedition>departure_;
  std::unique_ptr<SurfaceFlight>trajectory_;
  //103 A private live materialization, never a second spendable receipt. Every
@@ -191,6 +195,7 @@ class ReturnFlight {
  }
  bool cancelOutbound(){if(!outbound_||outboundArrived())return false;outbound_.reset();return true;}
  ReturnFlight(std::unique_ptr<StationExpedition>s,std::unique_ptr<SurfaceFlight>f):departure_(std::move(s)),trajectory_(std::move(f)){
+  if(departure_->session().yard().visit().def().fortress)freshStation_=0.; //285 toda salida de F0 es fresca
   surface_=trajectory_->materialize();
   current(*surface_,*departure_,*trajectory_);syncPhysical();
   //199 A live Native40 online sky must travel in the existing full environment
@@ -247,6 +252,8 @@ public:
  bool arrived()const{return elapsed_>=DURATION;}
  bool outbound()const{return outbound_.has_value();}
  bool outboundArrived()const{return outbound_&&*outbound_>=DURATION;}
+ bool freshOutbound()const{return outbound_&&freshStation_;} //285 F0→S0: la salida es F0→S0 fresca
+ void freshStationArrived(){freshStation_.reset();outbound_.reset();} //285 consume (acceptArrival)
  double outboundElapsed()const{if(!outbound_)throw std::runtime_error("No repeat transit");return *outbound_;}
  double elapsed()const{return elapsed_;}
  // Geometry only. Its Native metadata/stock is NOT current expedition resources.

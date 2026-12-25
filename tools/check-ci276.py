@@ -116,7 +116,7 @@ require("'flora276_tests'" in sweep and "'cues276_tests'" in sweep and "'relief2
 require(any(c in sweep for c in ('77 suites', '78 suites')), 'run-cpu-sweep.py documenta las suites vigentes (77 en la 276; 78 desde la 280)')
 wf = read('.github/workflows/sdl-tests.yml')
 require('Run flora276 CPU contracts' in wf and 'Run cues276 CPU contracts' in wf and 'Run relief276 CPU contracts' in wf, 'workflow ejecuta flora276/cues276/relief276')
-require(any(c in wf for c in ('Run legacy CPU sweep (77 suites, rondas 259-278)', 'Run legacy CPU sweep (78 suites, rondas 259-280)')), 'workflow renombra el sweep legacy (77/259-278 en la 276; 78/259-280 desde la 280)')
+require(any(c in wf for c in ('Run legacy CPU sweep (77 suites, rondas 259-278)', 'Run legacy CPU sweep (78 suites, rondas 259-280)', 'Run legacy CPU sweep (79 suites, rondas 259-285)')), 'workflow renombra el sweep legacy (77/259-278 en la 276; 78/259-280 desde la 280)')
 
 # --- README ---
 readme = read('README.md')
