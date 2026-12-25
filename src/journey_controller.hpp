@@ -313,7 +313,7 @@ public:
   if(c.action==Action::ReactorInstall&&(c.cargoIndex<0||c.cargoIndex>=16))return status(Code::Refused,"Invalid reactor slot");
   if(c.action==Action::AlcaudonInstall&&(c.cargoIndex<0||c.cargoIndex>=16))return status(Code::Refused,"Invalid AC-01 slot");
   if(c.action==Action::ShipyardPage&&(c.cargoIndex<0||c.cargoIndex>1))return status(Code::Refused,"Invalid shipyard page");
-  if(c.action==Action::SettleLeg&&c.id!="won"&&c.id!="retired"&&c.id!="lost"&&c.id!="boarded")
+  if(c.action==Action::SettleLeg&&c.id!="won"&&c.id!="wonContinue"&&c.id!="wonWithdraw"&&c.id!="retired"&&c.id!="lost"&&c.id!="boarded") //286: wonContinue=finish/encadenar, wonWithdraw=retirarse con la fase ganada
    return status(Code::Refused,"Invalid settlement outcome");
   if(blocked_)return status(Code::Refused,"Storage recovery required before gameplay");
   if(!input_.command(c.generation,c.serial))return status(Code::InputFenced);
@@ -440,8 +440,11 @@ public:
    //Al volver a result tras el descenso, el siguiente won liquida con la bandera.
    if(c.action==Action::SettleLeg&&c.id=="won"&&live_->requestFortressLanding()){dirty_=true;return status(Code::Applied,"Aterrizaje en la estacion fortaleza: en descenso"); }
    try{
+    //286 «Siguiente» (wonContinue) encadena la oleada; «Retirarse» (wonWithdraw) liquida el won sin encadenar ni descender a F0.
+    const bool continueSiege=c.action==Action::SettleLeg&&c.id=="wonContinue";
+    const std::string settleOutcome=(c.id=="wonContinue"||c.id=="wonWithdraw")?"won":c.id;
     auto written = c.action==Action::SettleLeg
-      ? JourneyTransaction::settleLegInto(live_,repository_,token_,c.id,/*reduceMotion=*/false,fault)
+      ? JourneyTransaction::settleLegInto(live_,repository_,token_,settleOutcome,/*reduceMotion=*/false,fault,continueSiege)
       : JourneyTransaction::beginBoardingInto(live_,repository_,token_,fault);
     if(!written.published){Result r;r.code=Code::Refused;r.message=std::move(written.warning);return r;}
     auto applied=published(std::move(written));

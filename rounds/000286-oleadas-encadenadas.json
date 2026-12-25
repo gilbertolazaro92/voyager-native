@@ -1,0 +1,77 @@
+{
+  "round": 286,
+  "date": "2026-12-25",
+  "title": "Oleadas encadenadas del asedio orbital (continueSiege): ganar una fase presenta la siguiente en el mismo trayecto; cierre del paquete fortaleza",
+  "base": "1.8.4",
+  "nativeVersion": "0.247.1",
+  "status": "implemented-and-locally-verified",
+  "scope": {
+    "audited": [
+      "reference/base184-source273 (repo): 'Tras ganar una fase...' diferido; hueco exacto = encadenado continueSiege de flight_route.js",
+      "voyager-xdc 1.8.4 completo (/tmp/v184): blockade.js (123 l.), flight_model.js (41 l.), flight_route.js settleLeg/makeContact, flight_scene.js Siguiente/Cancelar en result/won, fort_watch.js (370 l.) y fort_inside.js (302 l.) — SIN oleadas interiores; foe_siege.js (forzar cofres de ruinas enemigas en ~3 s) es otra mecanica y NO pertenece a oleadas"
+    ],
+    "alreadyPorted": [
+      "blockade.js completo (blockade.hpp): plan de fases ships/sats/guns, nextPhase/markPhase/canonicalCleared, cuotas con topes {ships:5,sats:4,guns:3}",
+      "perfiles y spawn por fase y mounts del boss (sortie_model.hpp armSiege/armForFlight/goalOf, BOSS_MOUNTS)",
+      "armSiege desde el ticket en makeContact y marcado de fase dentro del checkpoint transaccional (285)",
+      "requestFortressLanding tras guns ganadas y kTravelFloor=0.57 observables en Journey",
+      "los tres paisajes de contacto (scene->makeContact, auto-arm del host de jornada, settleLeg 'boarded')"
+    ],
+    "implemented": [
+      "Journey::settleLeg(..., continueSiege=false) (journey.hpp): con won y fase siguiente pendiente (nextSiegeKey), marca la fase ganada dentro del checkpoint, rearma el ticket sobre la siguiente (settled vacío, siegeKey nuevo), re-puebla el aire con makeContact en la MISMA escritura sin consumir serial nuevo; suelo de trayecto 0.57 aplicado al despegar. Rollback completo (progreso, landFortress, siegeKey, settled) si el checkpoint no publica",
+      "journey_repository.hpp: settleLegInto propaga continueSiege hasta Journey::settleLeg",
+      "journey_controller.hpp: intenciones wonContinue (encadena) y wonWithdraw (liquida el won sin encadenar ni descender a F0) con outcome efectivo 'won'",
+      "journey_scene.hpp: tecla 3 = «Siguiente» si hay siguiente oleada (si guarda won, «Aterrizar en estación» por el camino guns/requestFortressLanding, intacto); tecla 4 nueva = «Retirarse» sólo en result/won con siegeKey y siguiente pendiente; Keys.four cableada en la escena",
+      "journey_host.hpp: SDL_SCANCODE_4 en Keys.four, con limpieza en el modal de nombre y en neutral() (verificable sólo en CI: sin SDL2 en el sandbox)"
+    ],
+    "notDone": [
+      "foe_siege.js (forzar cofres de ruinas en bases enemigas, 3 s) NO portado: es una mecanica distinta de las oleadas, sin cobertura en 280/285; queda como diferido explicito fuera del paquete fortaleza",
+      "Escena SDL del panel (teclas 3/4, rotulos Siguiente/Retirarse) no verificable en el sandbox: sintaxis CPU verificada; render/input real solo en CI del PR"
+    ]
+  },
+  "upstreamEvidence": {
+    "flightRouteSettle": "voyager-xdc 1.8.4 flight_route.js settleLeg(s,outcome,continueSiege=false): si continueSiege && outcome==='won' && plan, nextPhase(markPhase(...)); ticket -> {body:next.body, siegeKey:next.key}, settled='', tick suelo 0.57, s.air=makeContact(s) en la misma escritura; la escena (flight_scene.js:288) activa continueSiege solo con choose==='finish' && f.siege && result==='won'",
+    "blockade": "voyager-xdc 1.8.4 blockade.js: BLOCK_SALT=0x2c9be51d, fases ships/sats/guns (foe nave/satelite/canon), base ships:2+d+(wide?1:0), sats:2+(d>=2), guns:3, una tirada extra por semilla, topes {ships:5,sats:4,guns:3}",
+    "flightModel": "voyager-xdc 1.8.4 flight_model.js: perfiles satelite {life5,shot1.9,drift.2}, canon {life6,shot2.5,drift0,big}, nave {life4,shot2.8,drift1}; BOSS_MOUNTS [(40,28),(91,28),(143,28)]; estacion X=410/Y=52 approach /10.5 ease; goalOf clamp [1, TRACK.goal*4]; changelog 1.7.15: «Asedio por oleadas»",
+    "fortInterior": "voyager-xdc 1.8.4 fort_watch.js + fort_inside.js leidos completos: ningun sistema de oleadas en el interior F0 (la defensa es Screw-It-All por sala); las oleadas son exclusivamente las fases del bloqueo orbital"
+  },
+  "verification": {
+    "newSuite": {
+      "file": "tests/fort286_tests.cpp",
+      "result": "FORT286_CPU_PASS checks=101 serials=6",
+      "compiler": "g++ -std=c++17 -O2 -ffp-contract=off (stub zlib local)"
+    },
+    "scenarios": [
+      "guarda sin trayecto: wonContinue/wonWithdraw no pesan nada sin pierna viva",
+      "contacto suelto won + wonContinue: liquidacion normal, sin marcar fase ni encadenar (4 seriales: recolocacion, contacto, cadena, guns — el conteo final serials=6 incluye la retirada y el marco armado)",
+      "encadenado ships=>sats: mismo serial, ticket rearmado (settled vacio, siegeKey sats), progreso {ships} persistido, estado recargado identico, humo de oleada spawnea satelites reales antes de los 1.85 s",
+      "rollback por fault BeforeRename: el encadenado no publica nada (progreso en vacio, ticket intacto), tambien con la inyeccion lanzando excepcion",
+      "retirada tras sats: wonWithdraw conserva {ships,sats} y vuelve a orbita sellada (sin trayecto, sin descender a F0)",
+      "guns: boss montado (canon) con humo de oleada real sobre el contacto armado, requestFortressLanding y aterrizaje en la F0 tras ganar"
+    ],
+    "regressionsLocal": [
+      "FORT280_CPU_PASS checks=95 (firma settleLeg extendida sin romper el asedio 280)",
+      "FORT285_CPU_PASS checks=149",
+      "SORTIE248_CPU_PASS checks=95",
+      "ARCHIVE71_CPU_PASS checks=11446",
+      "ALCAUDON245_CPU_PASS checks=65",
+      "BANCO272_CPU_PASS checks=69"
+    ],
+    "pendingCI": [
+      "sintaxis y render SDL de journey_host (SCANCODE_4) y journey_scene: solo verificables en CI (sin SDL2 en sandbox); probe CPU de journey_controller/journey_scene compila limpio"
+    ]
+  },
+  "coexistence": [
+    "tools/run-cpu-sweep.py: 79 -> 80 suites (fort286 con timeout 1200 s); encabezado y paso del workflow renombrados a «80 suites, rondas 259-286»",
+    "tools/check-ci259.py: EXPECTED_286_ADDED=['fort286_tests']; check-ci267/268/275/276/278/280 admiten el renombre",
+    "tools/check-ci281.py: informe Fortalezas 85 % -> «92 % escrito» tras la 286",
+    "tools/check-all.py: entrada ci286 (48 entradas); tools/check-manifests.py admite 238-286",
+    "README: seccion ronda-286; reference/active-version.json: prioridad 286 y deferred vacio (paquete fortaleza cerrado)",
+    "INFORME-PARIDAD: §2 bis tras la 286 (Fortalezas 92 % escrito), §3 sub-bloques y orden de trabajo actualizados; barrido 80 suites y check-all 48"
+  ],
+  "next": [
+    "fusionar el PR con la CI verde observada (incluido el paso SDL de journey_host); sin bump ni tag sin orden expresa",
+    "foe_siege.js (forzar cofres de ruinas enemigas) queda fuera del paquete fortaleza, solo si se ordena expresamente",
+    "resto de frentes abiertos (solo con orden expresa): combate espacial 39 %, ruinas/refugios 67 %, multijugador 0 %"
+  ]
+}

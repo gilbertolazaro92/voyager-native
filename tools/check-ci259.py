@@ -86,8 +86,9 @@ EXPECTED_276_ADDED = ['flora276_tests', 'cues276_tests', 'relief276_tests']
 EXPECTED_278_ADDED = ['fort278_tests']
 EXPECTED_280_ADDED = ['fort280_tests']
 EXPECTED_285_ADDED = ['fort285_tests']
-require(SUITES == EXPECTED + EXPECTED_260_ADDED + EXPECTED_261_ADDED + EXPECTED_262_ADDED + EXPECTED_266_ADDED + EXPECTED_268_ADDED + EXPECTED_272_ADDED + EXPECTED_273_ADDED + EXPECTED_274_ADDED + EXPECTED_275_ADDED + EXPECTED_276_ADDED + EXPECTED_278_ADDED + EXPECTED_280_ADDED + EXPECTED_285_ADDED,
-        f'el script lista exactamente las 56 de ronda-259 + las 9 de ronda-260 + save_order261_tests de ronda-261 + edition262_tests de ronda-262 + inventory266_tests de ronda-266 + flora268_tests de ronda-268 + banco272_tests de ronda-272 + mix273_tests de ronda-273 + space274_tests de ronda-274 + ui275_tests de ronda-275 + flora276/cues276/relief276 de ronda-276 + fort278_tests de ronda-278 + fort280_tests de ronda-280 + fort285_tests de ronda-285 (tiene {len(SUITES)})')
+EXPECTED_286_ADDED = ['fort286_tests']
+require(SUITES == EXPECTED + EXPECTED_260_ADDED + EXPECTED_261_ADDED + EXPECTED_262_ADDED + EXPECTED_266_ADDED + EXPECTED_268_ADDED + EXPECTED_272_ADDED + EXPECTED_273_ADDED + EXPECTED_274_ADDED + EXPECTED_275_ADDED + EXPECTED_276_ADDED + EXPECTED_278_ADDED + EXPECTED_280_ADDED + EXPECTED_285_ADDED + EXPECTED_286_ADDED,
+        f'el script lista exactamente las 56 de ronda-259 + las 9 de ronda-260 + save_order261_tests de ronda-261 + edition262_tests de ronda-262 + inventory266_tests de ronda-266 + flora268_tests de ronda-268 + banco272_tests de ronda-272 + mix273_tests de ronda-273 + space274_tests de ronda-274 + ui275_tests de ronda-275 + flora276/cues276/relief276 de ronda-276 + fort278_tests de ronda-278 + fort280_tests de ronda-280 + fort285_tests de ronda-285 + fort286_tests de ronda-286 (tiene {len(SUITES)})')
 for n in EXPECTED:
     require((R/'tests'/f'{n}.cpp').exists(), f'tests/{n}.cpp existe')
     require((R/'tests'/f'{n}.cpp').read_text(encoding='utf-8', errors='ignore').strip() != '',

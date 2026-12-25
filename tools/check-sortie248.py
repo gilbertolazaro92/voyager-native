@@ -96,7 +96,7 @@ for needle in ['session().yard().state()', 'resources().state()', '.eva=twin.inv
 for fn in ['Journey::settleLeg', 'Journey::beginBoarding']:
     fm = journey.find('inline vy::ledger::LedgerVerdict ' + fn)
     require(fm != -1, f'{fn} presente')
-    fbody = journey[fm:fm + (2800 if fn == 'Journey::settleLeg' else 1400)]  # 280: settleLeg crece (checkpoint envuelto con progreso); la propiedad no cambia
+    fbody = journey[fm:fm + (4200 if fn == 'Journey::settleLeg' else 1400)]  # 280/286: settleLeg crece (checkpoint envuelto con progreso; encadenado de oleadas); la propiedad no cambia
     ai = fbody.find('LedgerVerdict::Applied')  # 280: el retorno tras Applied ya no es de una línea
     ri = fbody.find('return verdict', ai) if ai != -1 else -1
     si = fbody.find('syncPaidLegBack()')

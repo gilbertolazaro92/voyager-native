@@ -156,6 +156,20 @@ public:
   auto it=siegeProgress_.find(bodyId);return it==siegeProgress_.end()?std::vector<std::string>{}:it->second;
  }
  const std::map<std::string,std::vector<std::string>>&siegeProgress()const{return siegeProgress_;}
+ //286 Siguiente oleada tras ganar la fase en curso (contact_art.js nextName):
+ //marca hipotéticamente la fase del asalto vivo y busca la primera pendiente.
+ std::optional<std::string> nextSiegeKey()const{
+  if(!bodyLeg_||!bodyLeg_->air||bodyLeg_->air->siegeKey.empty())return {};
+  auto cleared=siegeCleared(bodyLeg_->air->siegeBody);
+  cleared.push_back(bodyLeg_->air->siegeKey);
+  auto canon=vy::blockade::canonicalCleared(cleared);
+  for(auto&p:vy::blockade::PHASES)if(std::find(canon.begin(),canon.end(),p.key)==canon.end())return std::string(p.key);
+  return {};
+ }
+ //286 Predicados para la escena: fase ganada (result/won con clave) y
+ //siguiente pendiente; la vista no nombra el vocabulario del asedio.
+ bool airPhaseWon()const{return bodyLeg_&&bodyLeg_->air&&bodyLeg_->air->phase=="result"&&bodyLeg_->air->result=="won"&&!bodyLeg_->air->siegeKey.empty();}
+ bool airNextPhase()const{return nextSiegeKey().has_value();}
  //285 Registro interior del cuerpo: {} si nunca se entró (inside vacío al adoptar).
  catalog::J fortRecordFor(const std::string&bodyId)const{
   auto it=fortProgress_.find(bodyId);return it==fortProgress_.end()?catalog::object():it->second;
@@ -198,7 +212,10 @@ public:
  // durabilidad — JourneyTransaction lo liga a JourneyRepository::save (rollback
  // verbatim: si publica false o lanza, el libro revierte inv/bodega/log/settled).
  // makeContact NO guarda (verbatim); la escena de vuelo lo dispara en .55.
- vy::ledger::LedgerVerdict settleLeg(const std::string&outcome,bool reduceMotion,const std::function<bool()>&checkpoint);
+ //286 continueSiege (flight_route.js settleLeg): tras ganar una fase con
+ //siguiente oleada pendiente, el mismo trayecto presenta el asalto siguiente
+ //sin liquidar (ticket rearmado dentro del checkpoint; makeContact inmediato).
+ vy::ledger::LedgerVerdict settleLeg(const std::string&outcome,bool reduceMotion,const std::function<bool()>&checkpoint,bool continueSiege=false);
  vy::ledger::LedgerVerdict beginBoarding(const std::function<bool()>&checkpoint,vy::ledger::Boarding&receipt);
  void syncPaidLegBack();
  void makeContact();
@@ -549,7 +566,7 @@ inline void Journey::syncPaidLegBack(){
 inline surface::State*Journey::legExpedition(){
  return bodyLeg_&&bodyLeg_->paid?bodyLeg_->paid->surface_.get():nullptr;
 }
-inline vy::ledger::LedgerVerdict Journey::settleLeg(const std::string&outcome,bool reduceMotion,const std::function<bool()>&checkpoint){
+inline vy::ledger::LedgerVerdict Journey::settleLeg(const std::string&outcome,bool reduceMotion,const std::function<bool()>&checkpoint,bool continueSiege){
  if(!bodyLeg_||!bodyLeg_->ticket||!bodyLeg_->air)return vy::ledger::LedgerVerdict::Refused;
  //280 settleLeg upstream: una fase fortaleza sólo se liquida contra el mismo
  //objetivo grabado en el ticket (body+key); si divergen, no hay liquidación.
@@ -561,22 +578,30 @@ inline vy::ledger::LedgerVerdict Journey::settleLeg(const std::string&outcome,bo
  //280 La fase ganada y landFortress se fijan DENTRO del checkpoint (como
  //upstream: el guardado incluye progreso+ticket); si no publica, se revierten.
  const std::string siegeBody=bodyLeg_->air->siegeBody,siegeKey=bodyLeg_->air->siegeKey;
+ //286 Oleada encadenada: won con siguiente pendiente ⇒ el ticket se rearma
+ //sobre ella dentro del checkpoint y al presentar nadie vuelve a órbita.
+ const std::optional<std::string> chainNext=(continueSiege&&outcome=="won"&&!siegeKey.empty())?nextSiegeKey():std::nullopt;
  const auto progressBefore=siegeProgress_;const bool landBefore=bodyLeg_->ticket->landFortress;
+ const std::string ticketKeyBefore=bodyLeg_->ticket->siegeKey,ticketSettledBefore=bodyLeg_->ticket->settled;
  const std::function<bool()>wrapped=[&](){
   if(outcome=="won"&&!siegeKey.empty()){
    auto cleared=siegeCleared(siegeBody);cleared.push_back(siegeKey);
    siegeProgress_[siegeBody]=vy::blockade::canonicalCleared(cleared);
   }
   bodyLeg_->ticket->landFortress=(outcome=="won"&&siegeKey=="guns"&&landBefore&&!bodyLeg_->ticket->siegeBody.empty()&&bodyLeg_->ticket->siegeBody==siegeBody);
+  if(chainNext){bodyLeg_->ticket->settled="";bodyLeg_->ticket->siegeKey=*chainNext;} //286 k.settled=""; k.siege=next
   return checkpoint&&checkpoint();
  };
  vy::ledger::LedgerVerdict verdict;
  try{verdict=vy::ledger::settleLeg(*bodyLeg_->air,book,expedition->inventory,expedition->cargoHold,outcome,board,reduceMotion,wrapped);}
- catch(...){siegeProgress_=progressBefore;bodyLeg_->ticket->landFortress=landBefore;throw;}
- if(verdict!=vy::ledger::LedgerVerdict::Applied){siegeProgress_=progressBefore;bodyLeg_->ticket->landFortress=landBefore;return verdict;} // libro revirtió; propietario intacto
+ catch(...){siegeProgress_=progressBefore;bodyLeg_->ticket->landFortress=landBefore;bodyLeg_->ticket->siegeKey=ticketKeyBefore;bodyLeg_->ticket->settled=ticketSettledBefore;throw;}
+ if(verdict!=vy::ledger::LedgerVerdict::Applied){siegeProgress_=progressBefore;bodyLeg_->ticket->landFortress=landBefore;bodyLeg_->ticket->siegeKey=ticketKeyBefore;bodyLeg_->ticket->settled=ticketSettledBefore;return verdict;} // libro revirtió; propietario intacto
  syncPaidLegBack(); // botín/desgaste del gemelo quedan en el bastimento persistido
- flightLog_=std::move(book.log);bodyLeg_->elapsed=book.t;bodyLeg_->ticket->settled=std::move(book.settled);
+ flightLog_=std::move(book.log);bodyLeg_->elapsed=book.t;
+ if(chainNext){bodyLeg_->ticket->settled="";bodyLeg_->ticket->siegeKey=*chainNext;}
+ else bodyLeg_->ticket->settled=std::move(book.settled);
  bodyLeg_->air.reset();bodyLeg_->board.reset(); // s.air=null tras liquidar (el recibo ya no hace falta)
+ if(chainNext)makeContact(); //286 s.air=makeContact(s): la siguiente oleada entra en alerta en el mismo trayecto
  return verdict;
 }
 inline vy::ledger::LedgerVerdict Journey::beginBoarding(const std::function<bool()>&checkpoint,vy::ledger::Boarding&receipt){

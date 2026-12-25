@@ -542,6 +542,18 @@ jobs:
             exit $code
           fi
 
+      # Ronda-286: contratos estáticos del encadenado de asaltos.
+      - name: Run CI286 static contracts (round-286)
+        run: |
+          set +e
+          python3 tools/check-ci286.py >/tmp/ci286.log 2>&1
+          code=$?
+          cat /tmp/ci286.log
+          if [ $code -ne 0 ]; then
+            echo "::error file=tools/check-ci286.py,title=ci286 falló::$(tail -c 1500 /tmp/ci286.log | tr '\n' ' ' | tr '%' '_')"
+            exit $code
+          fi
+
   full-validation:
     # Nivel completo: builds SDL/GL, todas las suites CPU obligatorias, el barrido legado,
     # SDL/GL bajo Xvfb+Mesa, compilación de cabeceras — todo lo que no es «fast».
@@ -866,7 +878,7 @@ jobs:
           set -e
           g++ -std=c++17 -O2 -ffp-contract=off -I src -I tests tests/intro_music_254_tests.cpp -o /tmp/intro_music_254_tests -lz
           /tmp/intro_music_254_tests
-      - name: Run legacy CPU sweep (79 suites, rondas 259-285)
+      - name: Run legacy CPU sweep (80 suites, rondas 259-286)
         env:
           SWEEP_JOBS: 4
           SWEEP_TIMEOUT: 180
