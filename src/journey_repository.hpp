@@ -53,7 +53,7 @@ public:
  // repositorio: guardar exige la revisión exacta). Si la publicación final
  // falla, el vivo ya refleja la liquidación aplicada y el disco conserva el
  // estado pre-reset (crash-consistent: nunca doble cobro, nunca pérdida).
- static JourneyRepository::Written settleLegInto(std::unique_ptr<Journey>&live,JourneyRepository&r,const std::string&token,const std::string&outcome,bool reduceMotion,Fault f=Fault::None){
+ static JourneyRepository::Written settleLegInto(std::unique_ptr<Journey>&live,JourneyRepository&r,const std::string&token,const std::string&outcome,bool reduceMotion,Fault f=Fault::None,bool continueSiege=false){
   if(!live)return {false,false,{},"Missing journey owner"};
   //250 Publica el desgaste del asalto (casco/dotación) en AMBAS capas de
   //autoridad ANTES de la decodificación crash-consistent. Sin esto el gemelo
@@ -66,7 +66,7 @@ public:
   auto candidate=JourneyArchive::decode(JourneyArchive::encode(*live));
   std::optional<JourneyRepository::Written>saved;
   const std::function<bool()>checkpoint=[&]{saved=r.save(*candidate,token,f);return saved->published;};
-  auto verdict=candidate->settleLeg(outcome,reduceMotion,checkpoint);
+  auto verdict=candidate->settleLeg(outcome,reduceMotion,checkpoint,continueSiege); //286 oleadas encadenadas
   if(verdict!=vy::ledger::LedgerVerdict::Applied){
    if(saved)return std::move(*saved); // CheckpointFailed: published=false; el cabezal explica por qué
    return {false,false,{},"Settlement refused"};

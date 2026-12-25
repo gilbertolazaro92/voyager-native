@@ -129,6 +129,8 @@ REGISTRY = [
      "obligatorio": True, "deps": [], "timeout": 300, "ci_only": False, "desc": "allow-list de capacidad {8,40,41} + sonda negativa a 42 (ronda-284)"},
     {"id": "ci285", "path": "tools/check-ci285.py", "args": [], "category": "estatico", "fast": True,
      "obligatorio": True, "deps": [], "timeout": 300, "ci_only": False, "desc": "interior F0 jugable tras stationLanding + «Nueva F0» del Banco; rótulos «aplazada» retirados (ronda-285)"},
+    {"id": "ci286", "path": "tools/check-ci286.py", "args": [], "category": "estatico", "fast": True,
+     "obligatorio": True, "deps": [], "timeout": 300, "ci_only": False, "desc": "oleadas encadenadas (continueSiege) del asedio orbital: siguiente/retirarse tras ganar la fase (ronda-286)"},
     {"id": "wired", "path": "tools/check-wired.py", "args": [], "category": "integridad", "fast": True,
      "obligatorio": True, "deps": [], "timeout": 300, "ci_only": False,
      "desc": "inventario central de los 146 cues + coherencia manifiestos (ronda-265)"},

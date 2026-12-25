@@ -41,7 +41,7 @@ require('Estado por partes' in report, 'informe: sección «Estado por partes» 
 require('§2 bis' in report, 'informe: el cierre documental cita la foto «Por partes» (§2 bis)')
 require('Multijugador (chat, grupos, flotas)' in report, 'informe: fila Multijugador presente (0 %, excluido)')
 require('interior F0 jugable' in report, 'informe: Fortalezas con interior F0 jugable (285; quedan las oleadas)')
-require('85 % escrito' in report, 'informe: Fortalezas «85 % escrito (est.)» tras la 285 (antes 70 % tras 278/280)')
+require('92 % escrito' in report, 'informe: Fortalezas «92 % escrito (est.)» tras la 286 (antes 85 % en la 285; 70 % tras 278/280)')
 require('78 suites' in report, 'informe: cobertura CI real (78 suites desde la 280)')
 require('ya es visitable en órbita' in report, 'informe: fortaleza visitable en órbita desde la 280 (ya no «sigue sin ser visitable»)')
 

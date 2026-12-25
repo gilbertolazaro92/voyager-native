@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""257→268/272: barrido CPU. Compila y ejecuta las 79 suites CPU (antes 56→68, +banco272 en 272, +mix273 en 273, +space274 en 274, +ui275 en 275,  +flora276/cues276/relief276 en 276, +fort278 en 278, +fort280 en 280 (78 suites), +fort285 en 285) que la
+"""257→268/272: barrido CPU. Compila y ejecuta las 80 suites CPU (antes 56→68, +banco272 en 272, +mix273 en 273, +space274 en 274, +ui275 en 275,  +flora276/cues276/relief276 en 276, +fort278 en 278, +fort280 en 280 (78 suites), +fort285 en 285 (79 suites), +fort286 en 286) que la
 ronda-259 verificó EN VERDE localmente (build -O2 + exit 0, repo root) y que el
 árbol contiene desde rondas anteriores pero CI nunca ejecutaba.
 
@@ -27,7 +27,7 @@ Uso: `python3 tools/run-cpu-sweep.py list`   imprime las 71
 ZLIB_INCLUDE fija el -I de zlib (por defecto /tmp/zlib-fresh si existe; en CI,
 el zlib del sistema — zlib1g-dev — y zinc queda vacío). SWEEP_JOBS controla el
 paralelismo del paso CI (por defecto 1; el workflow usa SWEEP_JOBS=4). Timeout por suite:
-SUITE_TIMEOUTS (283: fort280_tests 1200 s, generación pesada; 285: fort285_tests 1200 s, viaje real completo; el workflow además la corre
+SUITE_TIMEOUTS (283: fort280_tests 1200 s, generación pesada; 285: fort285_tests 1200 s, viaje real completo; 286: fort286_tests 1200 s, cadena de oleadas completa; el workflow además la corre
 en su paso dedicado sin ese tope).
 """
 import os, subprocess, sys, glob
@@ -81,6 +81,8 @@ SUITES = [
     'fort280_tests',
     # ronda-285: interior F0 jugable en flujo (sesión de prueba P1: combate/botín/cofre/roundtrip, eyección por derrota, viaje real desde el Banco)
     'fort285_tests',
+    # ronda-286: oleadas encadenadas (continueSiege) en flujo real con humo de oleada por fase (ships/sats/guns)
+    'fort286_tests',
 ]
 
 if sys.argv[1:] == ['list']:
@@ -110,7 +112,7 @@ import concurrent.futures, shutil
 JOBS = max(1, int(os.environ.get('SWEEP_JOBS', '1')))
 SUITE_TIMEOUT = max(10, int(os.environ.get('SWEEP_TIMEOUT', '60')))
 #283 Suites cuya ejecución excede el tope general del paso CI (180 s): timeout propio.
-SUITE_TIMEOUTS = {'fort280_tests': 1200, 'fort285_tests': 1200}
+SUITE_TIMEOUTS = {'fort280_tests': 1200, 'fort285_tests': 1200, 'fort286_tests': 1200}
 
 def one(n):
     binary = f'/tmp/cpu-sweep-{n}'

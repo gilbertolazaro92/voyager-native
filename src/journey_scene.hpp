@@ -8,7 +8,7 @@ namespace vy::expedition {
 class JourneyScene {
 public:
  using Controller=JourneyController;using Panel=JourneyPanel;
- struct Keys {bool one=false,two=false,three=false;bool left=false,right=false,up=false,down=false,primary=false,context=false,enter=false,tab=false,pause=false,save=false,tool=false,toggle=false,book=false;bool erase=false,pack=false,actions=false,map=false;};
+ struct Keys {bool one=false,two=false,three=false,four=false,left=false,right=false,up=false,down=false,primary=false,context=false,enter=false,tab=false,pause=false,save=false,tool=false,toggle=false,book=false;bool erase=false,pack=false,actions=false,map=false;}; //286 four: retirarse con la fase ganada (withdraw)
  struct Pointer {bool present=false,left=false,right=false;double x=0,y=0;int wheel=0;};
  struct Frame {Panel::Stamp stamp;double dt=0;Keys keys;Pointer mouse;pc::Snapshot pad;std::string text;};
  enum class Kind {Fenced,Rejected,Model,Interface,Failure};
@@ -284,7 +284,8 @@ public:
   int page=(k.right&&!previous_.right?1:0)-(k.left&&!previous_.left?1:0);
   bool saveEdge=(k.save&&!previous_.save);
   //250 Emisor del viaje pagado (warp a pantalla completa): 1=contacto, 2=abordaje en seco, 3=liquidar.
-  bool contactKeyEdge=(k.one&&!previous_.one),boardingKeyEdge=(k.two&&!previous_.two),settleKeyEdge=(k.three&&!previous_.three);
+  //286 4=retirarse tras ganar una fase (withdraw sin encadenar ni descender).
+  bool contactKeyEdge=(k.one&&!previous_.one),boardingKeyEdge=(k.two&&!previous_.two),settleKeyEdge=(k.three&&!previous_.three),withdrawKeyEdge=(k.four&&!previous_.four);
   bool choose=(k.enter&&!previous_.enter)||(k.primary&&!previous_.primary)||controls_.edges[0];
   bool click=m.present&&m.left&&!previousLeft_;
   int nav=(k.down&&!previous_.down?1:0)-(k.up&&!previous_.up?1:0);
@@ -489,14 +490,27 @@ public:
    //250 Emisión por teclado del viaje pagado (sin panel: el warp sigue a
    //full-screen): 1=armar contacto (no-op si ya está), 2=abordaje en seco,
    //3=liquidar (won/lost tomados del resultado; boarded tras la ventana de
-   //abordaje; retired en alarma en seco). Las puertas del controlador revalidan.
+   //abordaje; retired en alarma en seco). 286: 3 tras ganar con la
+   //siguiente pendiente = «Siguiente» (encadena); 4 = «Retirarse».
+   //Las puertas del controlador revalidan.
    if(contactKeyEdge)return perform({Panel::Kind::Game,"",true,Controller::Action::AlcaudonContact},Controller::Fault::None);
    if(boardingKeyEdge)return perform({Panel::Kind::Game,"",true,Controller::Action::BeginBoarding},Controller::Fault::None);
+   if(withdrawKeyEdge){
+    //286 withdraw (contact_art.js): sólo con la fase ganada en result/won;
+    //liquida el won conservando la fase, sin encadenar la siguiente ni descender.
+    if(controller_->journey().airPhaseWon()){
+     Panel::Button settle{Panel::Kind::Game,"",true,Controller::Action::SettleLeg};settle.id="wonWithdraw";return perform(settle,Controller::Fault::None);
+    }
+   }
    if(settleKeyEdge){
     std::string outcome="retired";
     if(const auto*air=controller_->journey().legAir()){
      if(air->phase=="stationLanding"){sync();Outcome out;out.kind=Kind::Model;return out;} //280: en pleno descenso no se liquida (ni retired)
-     if(air->phase=="result")outcome=air->result;
+     if(air->phase=="result"){
+      outcome=air->result;
+      //286 finish con siguiente pendiente (flight_scene.js): encadena en el mismo trayecto.
+      if(outcome=="won"&&controller_->journey().airNextPhase())outcome="wonContinue";
+     }
      else if(air->phase=="boarding")outcome="boarded";
     }
     Panel::Button settle{Panel::Kind::Game,"",true,Controller::Action::SettleLeg};settle.id=outcome;return perform(settle,Controller::Fault::None);

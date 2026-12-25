@@ -37,8 +37,8 @@ continuar»); este informe se actualiza cuando cambia el estado macro, y su foto
   sub-bloques. El sub-bloque 1 (ronda-278) portó y verificó 1×1 las **capas puras** (interior,
   bloqueo orbital, cuotas de superficie; 1820 casos de oráculo). La fortaleza **ya es visitable en órbita** desde la ronda-280
   (sub-bloque 2: destino planetario natural, asedio `ships→sats→guns` en flujo y descenso
-  `stationLanding`); queda el runtime de interior/F0 en flujo, las oleadas y la entrada
-  del Banco («Nueva F0»), sub-bloque siguiente.
+  `stationLanding`); el paquete quedó completo en las rondas 285 (interior F0 en flujo +
+  «Nueva F0») y 286 (oleadas encadenadas).
 - **Sin bump en las rondas 271–279** más allá del autorizado 0.247.1 (publicado para 271–276);
   merge/tag/release solo con orden expresa y CI verde observado.
 
@@ -63,13 +63,13 @@ bit-a-bit demostrada); **portado** = implementado y ejercitado por suites existe
 | Audio (146 cues + MIDI) | Cableado completo | Inventario central 146 wired / 0 pending (`check-wired.py`); motor probado en CI/headless, no en hardware | Nada en inventario; la escucha en hardware no se certifica |
 | UI, título y menús | Portado (+ 1×1 por piezas) | UX 275 (borrado/sobreescritura explícitos, menús); cues de apertura 264 **adaptados** (analog mapping declarado, no 1:1) | sin rótulos «aplazada»: la F0 se aborda tras el asedio desde la 285 (antes: solo para la F0 de astillero) |
 | Banco de pruebas DEV (`voyager.banco.v1`) | Portado | 272: 13 interruptores ≡ `banco.js`, persistencia y consumo al entrar | Entrada «Nueva F0» cableada (285): botón del pie del Banco, marca `fortressTest` persistida y aviso «F0 · PRUEBA» |
-| **Fortaleza (paquete completo)** | **Capas puras 1×1 (278); asedio orbital jugable (280); interior F0 jugable + «Nueva F0» (285)** | Interior puro (`fort_inside.js`: salas dinámicas, cofres de materiales, botín/HP/resto persistidos), bloqueo orbital (`blockade.js`), cuotas (`fort_ground.js`): 1820 casos de oráculo JS 1.8.4 real; runtime F0 en flujo verificado por `fort285_tests` (149 checks) | Oleadas (waves) del asedio interior; el resto entró: visitabilidad/asedio (280), interior F0 y Banco (285) |
+| **Fortaleza (paquete completo)** | **Capas puras 1×1 (278); asedio orbital y oleadas encadenadas (280/286); interior F0 jugable + «Nueva F0» (285)** | Interior puro (`fort_inside.js`: salas dinámicas, cofres de materiales, botín/HP/resto persistidos), bloqueo orbital (`blockade.js`), cuotas (`fort_ground.js`): 1820 casos de oráculo JS 1.8.4 real; runtime F0 en flujo verificado por `fort285_tests` (149 checks); oleadas encadenadas verificadas por `fort286_tests` (101 checks) | Nada del paquete: capas (278), asedio (280), interior F0 y Banco (285), oleadas (286) |
 | Rendimiento | Proceso, sin cifras atribuidas | Medición antes que optimización (ronda-265); índice espacial de flora con fallback (276) | No se publican FPS de hardware no observado |
 
-## 2 bis. Estado por partes (foto resumida para el usuario, tras la ronda-285)
+## 2 bis. Estado por partes (foto resumida para el usuario, tras la ronda-286)
 
 > Foto entregada por el usuario el 2026-12-23 («Por partes»), actualizada solo donde las rondas
-> 278/280/285 cambiaron el estado demostrable (Fortalezas, Mapas y viajes y Estación); el resto de cifras y
+> 278/280/285/286 cambiaron el estado demostrable (Fortalezas, Mapas y viajes y Estación); el resto de cifras y
 > situaciones se conserva tal cual. Los porcentajes son **estimaciones (est.)**, no una métrica
 > automatizada, y esta tabla se refresca en cada cierre de ronda (regla de la ronda-279).
 
@@ -86,15 +86,15 @@ bit-a-bit demostrada); **portado** = implementado y ejercitado por suites existe
 | Mapas y viajes | 85 % (est.) | Hay mapas y saltos entre estrellas; los planetas fortaleza ya son destino natural (280) y la F0 se aborda tras el asedio orbital (285) |
 | Ruinas, refugios y base propia | 67 % | Exteriores simplificados; la estación abandonada no está conectada al juego |
 | Combate espacial | 39 % | Funciona, pero se ve como un panel pequeño con cuadritos (el asedio de la 280 juega sobre él, sin cambio visual) |
-| Fortalezas | 85 % escrito (est.), jugable salvo oleadas | Capas puras 1×1 (278), asedio orbital y descenso (280) e interior F0 jugable tras stationLanding + «Nueva F0» del Banco (285); quedan las oleadas del asedio interior |
+| Fortalezas | 92 % escrito (est.), jugable completo | Capas puras 1×1 (278), asedio orbital y descenso (280), interior F0 jugable tras stationLanding + «Nueva F0» del Banco (285) y oleadas encadenadas en el mismo trayecto (286) |
 | Multijugador (chat, grupos, flotas) | 0 % | También excluido; es una cuarta parte del original |
 
 ## 3. Cobertura de pruebas y CI (qué se ejecuta realmente)
 
-- **Barrido CPU legado:** 79 suites compiladas y ejecutadas en cada push (`tools/run-cpu-sweep.py`;
-  78 suites hasta la 280, paso «Run legacy CPU sweep (79 suites, rondas 259-285)»), más un paso dedicado por ronda
+- **Barrido CPU legado:** 80 suites compiladas y ejecutadas en cada push (`tools/run-cpu-sweep.py`;
+  78 suites hasta la 280, 79 desde la 285, paso «Run legacy CPU sweep (80 suites, rondas 259-286)»), más un paso dedicado por ronda
   reciente (p. ej. `fort278`, `flora276`, `space274`…).
-- **Contratos estáticos:** `tools/check-all.py` (47 entradas tras la 285; `--static` observado en
+- **Contratos estáticos:** `tools/check-all.py` (48 entradas tras la 286; `--static` observado en
   verde local: sin fallos obligatorios; el resto de entradas son chequeos no-estáticos o de CI).
 - **SDL/GL:** solo CI (build SDL/GL + batería xvfb). En local, los headers SDL no compilan en el
   sandbox; este informe no afirma ningún PASS de esa clase sin observación en CI.
@@ -122,11 +122,9 @@ bit-a-bit demostrada); **portado** = implementado y ejercitado por suites existe
 
 ## 5. Pendientes priorizados
 
-1. **Paquete fortaleza, sub-bloque siguiente** (autorizado 277, paquete completo decidido):
-   el sub-bloque 2 (visitabilidad planetaria + asedio orbital en flujo, ronda-280) ya entró;
-   queda el runtime de interior/F0 cableado tras el descenso (`fort_watch`, guardias por sala
-   con `guardHp`, Screw-It-All) → oleadas → «Nueva F0» del Banco, retirando el último rótulo
-   «aplazada». Las capas puras ya están verificadas (278) y actúan de oráculo interno.
+1. **Paquete fortaleza completo** (autorizado 277; sub-bloques 278/280/285/286): capas puras
+   1×1, visitabilidad y asedio orbital con oleadas encadenadas, interior F0 jugable tras el
+   descenso y «Nueva F0» del Banco, sin rótulos «aplazada» pendientes.
 2. **Recuperación opcional de corpus ausentes** (`reference/*-1.6.7/*.jsonl.gz`): solo si se
    decide regenerarlos desde su fuente, para resucitar suites excluidas como `field_tests`.
    No es bloqueante: su ausencia está documentada y esas suites no están cableadas.

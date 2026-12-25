@@ -12,7 +12,7 @@
   "scope": "A184_BASE_273",
   "delta_manifest": "reference/BASE-184-DELTA-273.json",
   "guide_plan": "rounds/ (manifiestos JSON por ronda); el historial narrativo hasta la ronda-244 vive en el historial Git (cierres/ se retiró en la ronda-252)",
-  "current_priority": "Ronda-285 (2026-12-25): interior F0 jugable tras stationLanding (guarnición por sala, cofres y botín persistidos, eyección por derrota a órbita) + botón «NUEVA F0» del Banco (sub-bloque 3 del paquete fortaleza); la foto «Por partes» del informe se refresca en esta ronda (desde la de la 281, tras el asedio orbital de la 280, la capacidad 41 de la 283 y la allow-list {8,40,41} de la 284). Siguiente paso natural: oleadas (waves) del asedio interior. Identidad intacta: 0.247.1 / base 1.8.4; pending de audio = 0; tag/release sólo con orden expresa y CI verde observado.",
+  "current_priority": "Ronda-286 (2026-12-25): oleadas encadenadas del asedio orbital (continueSiege: ganar una fase presenta la siguiente en el mismo trayecto; tecla 3 «Siguiente», tecla 4 «Retirarse»), cerrando el paquete fortaleza (interior F0 y «Nueva F0» en la 285; asedio en flujo en la 280; capacidad 41 en la 283; allow-list {8,40,41} en la 284; foto «Por partes» desde la 281). Identidad intacta: 0.247.1 / base 1.8.4; pending de audio = 0; sin diferidos de fortaleza; tag/release sólo con orden expresa y CI verde observado.",
   "resolutions": [
     {
       "id": 3,
@@ -40,9 +40,7 @@
     "architecture": "i686",
     "includes_215_216": false
   },
-  "deferred": [
-    "oleadas (waves) del asedio interior de la F0: el interior jugable tras stationLanding y la entrada «Nueva F0» del Banco entraron en la ronda-285 (sub-bloque 3); la visitabilidad planetaria y el asedio orbital en la 280 (sub-bloque 2); las capas puras —interior, bloqueo orbital y cuotas— se portaron y verificaron 1×1 en la 278"
-  ],
+  "deferred": [],
   "historical_metadata": "Git:ronda-273:reference/active-version.json",
   "fortress_authorization": {
     "status": "authorized",
